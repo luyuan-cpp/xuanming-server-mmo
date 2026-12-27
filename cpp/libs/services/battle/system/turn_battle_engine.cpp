@@ -62,6 +62,15 @@ uint64_t SaturatingAdd(uint64_t lhs, uint64_t rhs) {
     return sum < lhs ? UINT64_MAX : sum;
 }
 
+// 回蓝并返回实际回复量。快照带来的法力可以高于上限:这时一点不回,也不把多出来的扣掉。
+uint64_t RestoreMana(BattleActorState& target, uint64_t amount) {
+    const uint64_t before = target.attributes().mana();
+    const uint64_t missing = target.max_mana() > before ? target.max_mana() - before : 0;
+    const uint64_t restored = std::min(missing, amount);
+    target.mutable_attributes()->set_mana(before + restored);
+    return restored;
+}
+
 // ceil(value × percent / 100) 的整数算法。先拆商和余数再乘,value 再大也不溢出;
 // 前提 percent <= 100(调用处的常量由 turn_battle_constants.h 的 static_assert 守住)
 uint64_t PercentCeil(uint64_t value, uint32_t percent) {
@@ -247,6 +256,7 @@ bool TurnBattleEngine::Initialize(const CreateBattleRequest& request) {
     antiControlOrSeasonSkillPlayers.clear();
     castSeasonSkillPlayers.clear();
     seasonResonanceMaskByPlayer.clear();
+    hasWuxingAffinity = false;
     trialVowMask = 0;
     hasTacticalPuzzleContext = false;
     tacticalPuzzleContext.Clear();
@@ -651,10 +661,13 @@ bool TurnBattleEngine::Initialize(const CreateBattleRequest& request) {
     if (IsSkillCloneBattle()) {
         teamAFormationId = 0;
         teamBFormationId = 0;
+        hasWuxingAffinity = false;
         for (auto& actor : actors) {
             if (actor.actor_type() != BATTLE_ACTOR_TYPE_PLAYER) {
                 continue;
             }
+            actor.set_wuxing_element(0u);
+            actor.set_yinyang_stance(0u);
             const uint64_t dualAttack = std::max(actor.physical_attack(), actor.magic_attack());
             actor.set_physical_attack(dualAttack);
             actor.set_magic_attack(dualAttack);
@@ -724,15 +737,25 @@ bool TurnBattleEngine::Initialize(const CreateBattleRequest& request) {
         ApplyTacticalPuzzleSetup();
     }
 
-    // 锦标赛 V2 土厚灵脉 + 地载阵 + 五行幻境土系奇策与共鸣：开场第 1 回合叠加最大气血护盾。
     leylineEarthShieldByActor.clear();
+    if (!prepActive) {
+        GrantOpeningEarthShields();
+    }
+
+    initialized = true;
+    return true;
+}
+
+// 锦标赛 V2 土厚灵脉 + 地载阵 + 五行幻境土系奇策与共鸣：开场第 1 回合叠加最大气血护盾。
+void TurnBattleEngine::GrantOpeningEarthShields() {
     const bool earthLeyline = ActiveTournamentLeyline() == TOURNAMENT_LEYLINE_EARTH;
     for (const auto& actor : actors) {
         if (!IsActorActive(actor) || actor.max_health() == 0) {
             continue;
         }
         uint64_t shieldPct = earthLeyline ? 8ULL : 0ULL;
-        shieldPct += wuxing::FormationOf(TeamFormationId(actor.team_index())).openingShieldPct;
+        shieldPct += wuxing::FormationOf(TeamFormationId(actor.team_index())).openingShieldPct +
+            ActorAffinityStance(actor).openingShieldPct;
         if (actor.team_index() == 0) {
             if (HasRealmBoon(wuxing::kBoonEarthShieldStrike)) {
                 shieldPct += 18ULL;
@@ -749,9 +772,6 @@ bool TurnBattleEngine::Initialize(const CreateBattleRequest& request) {
             AddEarthShield(actor.actor_id(), std::max<uint64_t>(1ULL, (actor.max_health() * shieldPct) / 100ULL));
         }
     }
-
-    initialized = true;
-    return true;
 }
 
 bool TurnBattleEngine::IsValidRewardProfile(const BattleRewardProfile& profile) const {
@@ -868,6 +888,23 @@ bool TurnBattleEngine::InitPlayers(const CreateBattleRequest& request) {
             actor.set_physical_attack(underdog::ApplyRestraintStat(actor.physical_attack(), trialRestraintTier));
             actor.set_magic_attack(underdog::ApplyRestraintStat(actor.magic_attack(), trialRestraintTier));
             actor.set_defense(underdog::ApplyRestraintStat(actor.defense(), trialRestraintTier));
+        }
+        if (!UsesFreePreset() && !IsSkillCloneBattle() && wuxing::IsValidWuxingElement(snapshot.wuxing_element())) {
+            actor.set_wuxing_element(snapshot.wuxing_element());
+            actor.set_yinyang_stance(wuxing::NormalizeYinYangStance(snapshot.yinyang_stance()));
+            hasWuxingAffinity = true;
+            if (const uint32_t maxHpPct = ActorAffinityStance(actor).maxHealthBonusPct;
+                maxHpPct > 0u && actor.max_health() > 0u) {
+                const uint64_t oldMax = actor.max_health();
+                const uint64_t newMax = std::max<uint64_t>(1ULL, (oldMax * (100ULL + maxHpPct)) / 100ULL);
+                actor.set_max_health(newMax);
+                if (actor.attributes().health() >= oldMax) {
+                    actor.mutable_attributes()->set_health(newMax);
+                } else if (actor.attributes().health() > 0u) {
+                    actor.mutable_attributes()->set_health(
+                        std::max<uint64_t>(1ULL, (actor.attributes().health() * newMax) / oldMax));
+                }
+            }
         }
         if (snapshot.has_equipment_effects()) {
             if (snapshot.team_index() == 0u && HasTrialVow(trialjournal::kVowSingleArtifact) &&
@@ -1925,7 +1962,9 @@ TurnResultS2C TurnBattleEngine::ResolveCurrentRound() {
             if (owner.actor_type() != BATTLE_ACTOR_TYPE_PLAYER || !IsActorActive(owner)) {
                 continue;
             }
-            const uint32_t ownerElement = wuxing::ElementOfClass(owner.class_id());
+            const uint32_t ownerElement = wuxing::IsValidWuxingElement(owner.wuxing_element())
+                ? owner.wuxing_element()
+                : wuxing::ElementOfClass(owner.class_id());
             if (ownerElement == wuxing::kElementNone) {
                 continue;
             }
@@ -1956,7 +1995,8 @@ TurnResultS2C TurnBattleEngine::ResolveCurrentRound() {
             continue;
         }
         uint64_t manaRegenPct = waterLeyline ? 5ULL : 0ULL;
-        manaRegenPct += wuxing::FormationOf(TeamFormationId(actor.team_index())).roundManaRegenPct;
+        manaRegenPct += wuxing::FormationOf(TeamFormationId(actor.team_index())).roundManaRegenPct +
+            ActorAffinityStance(actor).roundManaRegenPct;
         if (manaRegenPct > 0 && actor.max_mana() > 0 && actor.attributes().mana() < actor.max_mana()) {
             const uint64_t curMana = actor.attributes().mana();
             const uint64_t regen = WaterResonanceManaRegen(
@@ -3261,7 +3301,8 @@ void TurnBattleEngine::TryReflectDamage(BattleActorState& attacker, BattleActorS
     // 击杀归属受击者(怪物普攻被玩家弹死,照常记进玩家方的击杀簿)
     EffectContext context;
     context.origin = BattleDamageOrigin::Reflect;
-    ResolveConfiguredDamage(target, attacker, static_cast<double>(std::max<uint64_t>(1, PercentCeil(dealt, kReflectDamagePercent))),
+    const uint64_t reflectPct = kReflectDamagePercent + ActorAffinityStance(target).reflectDamageBonusPct;
+    ResolveConfiguredDamage(target, attacker, static_cast<double>(std::max<uint64_t>(1, PercentCeil(dealt, reflectPct))),
         combatdamage::kPhysicalDamage, context, result, BATTLE_HIT_REFLECT);
 }
 
@@ -3839,16 +3880,20 @@ uint64_t TurnBattleEngine::EffectiveDefense(const BattleActorState& actor) const
         it != sunderUntilRound.end() && it->second >= roundIndex) {
         multiplier *= 0.80;
     }
+    if (const uint32_t stanceDefPct = ActorAffinityStance(actor).defenseBonusPct; stanceDefPct > 0u) {
+        multiplier *= (100.0 + stanceDefPct) / 100.0;
+    }
     return multiplier == 1.0 ? actor.defense() : classskill::FloorRatio(actor.defense(), multiplier);
 }
 
 uint64_t TurnBattleEngine::EffectiveSpeed(const BattleActorState& actor) const {
     double multiplier = ClassBuffStatMultiplier(actor, ClassBuffStat::kSpeed) *
         std::max(0.1, 1 + ConfiguredModifier(actor, BattleModifier::Speed));
-    // 阵法速度只加人物,宝宝按自身速度出手(2026-12-21 第四轮):同养成的宝宝不再因阵法整队抢在对面宝宝之前。
-    if (const uint32_t formationSpeedPct = wuxing::FormationOf(TeamFormationId(actor.team_index())).speedBonusPct;
-        formationSpeedPct > 0 && actor.actor_type() == BATTLE_ACTOR_TYPE_PLAYER) {
-        multiplier *= (100.0 + formationSpeedPct) / 100.0;
+    // 阵法与阳火速度只加人物,宝宝按自身速度出手(2026-12-21 第四轮):同养成的宝宝不再因阵法整队抢在对面宝宝之前。
+    const uint32_t wuxingSpeedPct = wuxing::FormationOf(TeamFormationId(actor.team_index())).speedBonusPct +
+        ActorAffinityStance(actor).playerSpeedBonusPct;
+    if (wuxingSpeedPct > 0u && actor.actor_type() == BATTLE_ACTOR_TYPE_PLAYER) {
+        multiplier *= (100.0 + wuxingSpeedPct) / 100.0;
     }
     return multiplier == 1.0 ? actor.attributes().speed() : classskill::FloorRatio(actor.attributes().speed(), multiplier);
 }
@@ -4225,15 +4270,9 @@ void TurnBattleEngine::ExecuteItem(BattleActorState& actor, const BattleAction& 
     const uint64_t healed = itemRow->battle_heal_hp() > 0
                                 ? ApplyHeal(*target, static_cast<double>(itemRow->battle_heal_hp()))
                                 : 0;
-    uint64_t restoredMana = 0;
-    if (itemRow->battle_heal_mp() > 0 && !target->is_dead()) {
-        const uint64_t manaBefore = target->attributes().mana();
-        const uint64_t manaAfter =
-            std::min<uint64_t>(target->max_mana(),
-                               manaBefore + WaterResonanceManaRegen(*target, itemRow->battle_heal_mp()));
-        restoredMana = manaAfter - manaBefore;
-        target->mutable_attributes()->set_mana(manaAfter);
-    }
+    const uint64_t restoredMana = itemRow->battle_heal_mp() > 0 && !target->is_dead()
+                                      ? RestoreMana(*target, WaterResonanceManaRegen(*target, itemRow->battle_heal_mp()))
+                                      : 0;
 
     // value 取回血量;纯回蓝药回蓝量,客户端两个 after 字段都能拿到终值
     auto* itemEvent = AppendEvent(result, BATTLE_EVENT_ITEM, actor.actor_id(), target->actor_id());
@@ -4463,6 +4502,11 @@ void TurnBattleEngine::ApplyBuffIntervalEffect(BattleActorState& actor,
             const auto* source = FindActor(entry.caster_id());
             if (source != nullptr && source->team_index() == 0) {
                 rawDamage = rawDamage * (100.0 + bossaffix::kWaterChargeOrPeriodicDamageBonusPct) / 100.0;
+            }
+        }
+        if (const auto* dotSource = FindActor(entry.caster_id()); dotSource != nullptr) {
+            if (const uint32_t dotPct = ActorAffinityStance(*dotSource).periodicDamageBonusPct; dotPct > 0u) {
+                rawDamage = rawDamage * (100.0 + dotPct) / 100.0;
             }
         }
         const auto shieldBefore = ShieldTotalsOf(actor);
@@ -4729,7 +4773,11 @@ double TurnBattleEngine::DamageBeforeCriticalRoll(const BattleActorState& caster
         resistBonus = target.combat().magic_resist();
     }
 
-    const double penetration = std::clamp(ConfiguredModifier(caster, BattleModifier::DefensePenetration), 0.0, 0.5);
+    double basePenetration = ConfiguredModifier(caster, BattleModifier::DefensePenetration);
+    if (damageType == combatdamage::kPhysicalDamage) {
+        basePenetration += static_cast<double>(ActorAffinityStance(caster).physicalPenetrationBps) / 10000.0;
+    }
+    const double penetration = std::clamp(basePenetration, 0.0, 0.5);
     const double defenseKeep = 1.0 - penetration;
     const uint64_t effectiveArmor = penetration > 0.0
         ? static_cast<uint64_t>(std::floor(static_cast<double>(target.attributes().armor()) * defenseKeep))
@@ -4833,6 +4881,41 @@ double TurnBattleEngine::DamageBeforeCriticalRoll(const BattleActorState& caster
     if (defenderReducePct > 0u) {
         damage *= std::max(0.1, (100.0 - static_cast<double>(std::min<uint32_t>(defenderReducePct, 80u))) / 100.0);
     }
+    // 本命五行生克双环（外圈相克 +5% / 内圈相生泄劲 -3%）与阴阳攻守拨片 10 态修正。
+    const auto srcStance = ActorAffinityStance(caster);
+    const auto dstStance = ActorAffinityStance(target);
+    uint32_t affinityBonusBps = damageType == combatdamage::kPhysicalDamage ? srcStance.physicalDamageBonusBps :
+        damageType == combatdamage::kMagicDamage ? srcStance.magicDamageBonusBps : 0u;
+    if (roundIndex >= 1u && roundIndex <= 3u) {
+        affinityBonusBps += srcStance.opening3RoundDamagePct * 100u;
+    }
+    if (IsActorControlLocked(target)) {
+        affinityBonusBps += srcStance.vsControlledDamagePct * 100u;
+    }
+    const uint32_t srcElem = ActorCombatWuxingElement(caster);
+    const uint32_t dstElem = ActorCombatWuxingElement(target);
+    const bool elemInteract = srcElem != wuxing::kElementNone && dstElem != wuxing::kElementNone &&
+        caster.team_index() != target.team_index() &&
+        !(caster.actor_type() == BATTLE_ACTOR_TYPE_MONSTER && target.actor_type() == BATTLE_ACTOR_TYPE_MONSTER);
+    if (elemInteract && wuxing::ElementCounters(srcElem, dstElem)) {
+        affinityBonusBps += wuxing::kWuxingCounterBonusPct * 100u;
+    }
+    if (affinityBonusBps > 0u) {
+        damage *= (10000.0 + static_cast<double>(affinityBonusBps)) / 10000.0;
+    }
+    uint32_t affinityReducePct = (elemInteract && wuxing::ElementDrainsAttacker(srcElem, dstElem))
+        ? wuxing::kWuxingDrainReducePct
+        : 0u;
+    if (damageType == combatdamage::kMagicDamage) {
+        affinityReducePct += dstStance.magicTakenReducePct;
+    }
+    const uint64_t curHp = target.attributes().health();
+    if (target.max_health() > 0u && SaturatingAdd(curHp, curHp) < target.max_health()) {
+        affinityReducePct += dstStance.lowHpTakenReducePct;
+    }
+    if (affinityReducePct > 0u) {
+        damage *= std::max(0.1, (100.0 - static_cast<double>(std::min<uint32_t>(affinityReducePct, 80u))) / 100.0);
+    }
     return damage;
 }
 
@@ -4850,6 +4933,9 @@ double TurnBattleEngine::CriticalChance(const BattleActorState& caster, uint32_t
     }
     if (const uint32_t formCrit = wuxing::FormationOf(TeamFormationId(caster.team_index())).critBonusPct; formCrit > 0u) {
         critRateBonus = SaturatingAdd(critRateBonus, formCrit);
+    }
+    if (const uint32_t stanceCrit = ActorAffinityStance(caster).critBonusPct; stanceCrit > 0u) {
+        critRateBonus = SaturatingAdd(critRateBonus, stanceCrit);
     }
     if (caster.team_index() == 0 && HasRealmBoon(wuxing::kBoonFireLowHpFury) && caster.max_health() > 0u) {
         const uint64_t hpPct = (caster.attributes().health() * 100ULL) / caster.max_health();
@@ -5655,9 +5741,17 @@ uint64_t TurnBattleEngine::ApplyEncounterDamageModifiers(const BattleActorState&
     }
     // 5. 灵障首领：灵障护盾在生命扣血之前优先吸收伤害，击破时记录破盾者与有效贡献。
     if (bossTrialKind == kBossTrialKindBarrier && target.is_boss() && bossBarrierShield > 0 && damage > 0) {
-        const uint64_t absorbed = std::min<uint64_t>(damage, bossBarrierShield);
+        const uint64_t preBarrierDamage = damage;
+        uint64_t absorbed = std::min<uint64_t>(damage, bossBarrierShield);
         bossBarrierShield -= absorbed;
         damage -= absorbed;
+        if (isDirectPrimary && isPrimaryTarget && bossBarrierShield > 0) {
+            if (const uint32_t sbBps = ActorAffinityStance(source).shieldBreakBonusBps; sbBps > 0u) {
+                const uint64_t extraBreak = std::min<uint64_t>(bossBarrierShield, equipbattle::FloorBps(preBarrierDamage, sbBps));
+                bossBarrierShield -= extraBreak;
+                absorbed = SaturatingAdd(absorbed, extraBreak);
+            }
+        }
         if (absorbed > 0) {
             RecordTrialDirectDamage(source, target, damageType, absorbed);
             RecordEffectiveContribution(source);
@@ -8283,6 +8377,8 @@ void TurnBattleEngine::RefreshReplayActorBuilds(std::vector<::BattleActorBuildSu
         }
         if (skillCloneRule != SKILL_CLONE_NONE) {
             summary.set_formation_id(0u);
+            summary.set_wuxing_element(0u);
+            summary.set_yinyang_stance(0u);
         }
         summary.set_season_seal_id(actor->equipment_effects().season_seal().seal_id());
         summary.clear_skill_table_ids();
@@ -8603,6 +8699,8 @@ bool TurnBattleEngine::FinalizePrepPhase() {
     RebuildMidBattleStandbyPools();
     // 在最终亮牌阵容上一次性初始化全部开场光环/成长被动，杜绝被换掉宠物的残留光环。
     InitializeConfiguredAbilities();
+    // 开场护盾同样只给亮牌后的阵容：按换上的灵宠自己的气血上限算，补发的灵宠也有。
+    GrantOpeningEarthShields();
     return true;
 }
 
@@ -9171,7 +9269,8 @@ bool TurnBattleEngine::HasAnyActiveShield(const BattleActorState& target) const 
 }
 
 uint32_t TurnBattleEngine::WuxingHealShieldBonusPct(const BattleActorState& caster) const {
-    uint32_t pct = wuxing::FormationOf(TeamFormationId(caster.team_index())).healShieldBonusPct;
+    uint32_t pct = wuxing::FormationOf(TeamFormationId(caster.team_index())).healShieldBonusPct +
+        ActorAffinityStance(caster).outgoingHealShieldPct;
     if (IsWuxingSynergyActiveForActor(caster.actor_id())) {
         pct += wuxing::kSynergyBonusPct;
     }
@@ -9179,7 +9278,8 @@ uint32_t TurnBattleEngine::WuxingHealShieldBonusPct(const BattleActorState& cast
 }
 
 uint32_t TurnBattleEngine::WuxingControlResistPct(const BattleActorState& target) const {
-    return wuxing::FormationOf(TeamFormationId(target.team_index())).controlResistPct;
+    return wuxing::FormationOf(TeamFormationId(target.team_index())).controlResistPct +
+        ActorAffinityStance(target).controlResistPct;
 }
 
 bool TurnBattleEngine::IsControlSkill(const SkillTable& skillRow) const {
@@ -9441,9 +9541,7 @@ void TurnBattleEngine::ApplyWuxingPostDirectHitEffects(BattleActorState& attacke
     if (brokenShieldCapacity > 0 && attacker.team_index() == 0 && target.team_index() == 1 &&
         HasRealmBoon(wuxing::kBoonMetalBreakRefund) && IsActorActive(attacker)) {
         if (attacker.max_mana() > 0) {
-            const uint64_t refund = std::max<uint64_t>(1ULL, attacker.max_mana() / 2ULL);
-            attacker.mutable_attributes()->set_mana(
-                std::min(attacker.max_mana(), SaturatingAdd(attacker.attributes().mana(), refund)));
+            RestoreMana(attacker, std::max<uint64_t>(1ULL, attacker.max_mana() / 2ULL));
         }
         if (IsActorActive(target)) {
             const uint64_t atk = std::max<uint64_t>({EffectivePhysicalAttack(attacker), EffectiveMagicAttack(attacker), uint64_t{1}});

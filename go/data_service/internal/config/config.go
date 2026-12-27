@@ -671,8 +671,8 @@ const (
 	MaxSnapshotBatchMaxRows  = 256
 	MinSnapshotBatchMaxBytes = 64 << 10
 	// MaxSnapshotBatchMaxBytes 远低于 MySQL 8.0 默认 max_allowed_packet 64MiB,也低于 TiDB txn-total-size-limit 100MB;
-	// 但**高于** TiKV raft-entry-max-size 默认 8MB —— 今天 TiDB 上建不出唯一键、批量不生效(退路逐行);将来 TiDB 形态的
-	// 去重让批量在 TiDB 上生效时,批字节须 <= 4MiB(超了由消费者的逐条兜底接住,不会卡死,只是变慢)。
+	// 但**高于** TiKV raft-entry-max-size 默认 8MB —— 流水库在 TiDB 上时批字节须 <= 4MiB
+	// (超了由消费者的逐条兜底接住,不会卡死,只是变慢)。
 	// 调大前还要核对目标库的 innodb_redo_log_capacity:单事务 BLOB 不得超过其 10%(默认 100MB → 10MB)。
 	MaxSnapshotBatchMaxBytes   = 32 << 20
 	MaxSnapshotFlushIntervalMs = 5000

@@ -5835,6 +5835,8 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED SkillLoadoutSchemeInfo final : publ
     kRoleTagFieldNumber = 2,
     kAttributeRemainingFieldNumber = 8,
     kAttributeTotalPointsFieldNumber = 9,
+    kWuxingElementFieldNumber = 10,
+    kYinyangStanceFieldNumber = 11,
     kAttributeAllocatedFieldNumber = 7,
   };
   // repeated uint32 passive_skill_ids = 3;
@@ -5952,6 +5954,26 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED SkillLoadoutSchemeInfo final : publ
   void _internal_set_attribute_total_points(::uint32_t value);
 
   public:
+  // uint32 wuxing_element = 10;
+  void clear_wuxing_element() ;
+  [[nodiscard]] ::uint32_t wuxing_element() const;
+  void set_wuxing_element(::uint32_t value);
+
+  private:
+  ::uint32_t _internal_wuxing_element() const;
+  void _internal_set_wuxing_element(::uint32_t value);
+
+  public:
+  // uint32 yinyang_stance = 11;
+  void clear_yinyang_stance() ;
+  [[nodiscard]] ::uint32_t yinyang_stance() const;
+  void set_yinyang_stance(::uint32_t value);
+
+  private:
+  ::uint32_t _internal_yinyang_stance() const;
+  void _internal_set_yinyang_stance(::uint32_t value);
+
+  public:
   // map<uint32, uint32> attribute_allocated = 7;
   [[nodiscard]] int attribute_allocated_size()
       const;
@@ -5972,7 +5994,7 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED SkillLoadoutSchemeInfo final : publ
  private:
   class _Internal;
   using ParseTableT_ =
-      ::google::protobuf::internal::TcParseTable<4, 9,
+      ::google::protobuf::internal::TcParseTable<4, 11,
                           1, 43,
                           2>;
   static constexpr ParseTableT_ InternalGenerateParseTable_(
@@ -6012,6 +6034,8 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED SkillLoadoutSchemeInfo final : publ
     ::uint32_t role_tag_;
     ::uint32_t attribute_remaining_;
     ::uint32_t attribute_total_points_;
+    ::uint32_t wuxing_element_;
+    ::uint32_t yinyang_stance_;
     ::google::protobuf::internal::MapField<SkillLoadoutSchemeInfo_AttributeAllocatedEntry_DoNotUse, ::uint32_t, ::uint32_t> attribute_allocated_;
     PROTOBUF_TSAN_DECLARE_MEMBER
   };
@@ -7246,6 +7270,8 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED SaveSkillLoadoutRequest final : pub
     kStateVersionFieldNumber = 6,
     kUpdateAttributeAllocationFieldNumber = 9,
     kResetAttributeIfNeededFieldNumber = 11,
+    kWuxingElementFieldNumber = 12,
+    kYinyangStanceFieldNumber = 13,
     kAttributeAllocatedFieldNumber = 10,
   };
   // repeated uint32 passive_skill_ids = 3;
@@ -7388,6 +7414,26 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED SaveSkillLoadoutRequest final : pub
   void _internal_set_reset_attribute_if_needed(bool value);
 
   public:
+  // uint32 wuxing_element = 12;
+  void clear_wuxing_element() ;
+  [[nodiscard]] ::uint32_t wuxing_element() const;
+  void set_wuxing_element(::uint32_t value);
+
+  private:
+  ::uint32_t _internal_wuxing_element() const;
+  void _internal_set_wuxing_element(::uint32_t value);
+
+  public:
+  // uint32 yinyang_stance = 13;
+  void clear_yinyang_stance() ;
+  [[nodiscard]] ::uint32_t yinyang_stance() const;
+  void set_yinyang_stance(::uint32_t value);
+
+  private:
+  ::uint32_t _internal_yinyang_stance() const;
+  void _internal_set_yinyang_stance(::uint32_t value);
+
+  public:
   // map<uint32, uint32> attribute_allocated = 10;
   [[nodiscard]] int attribute_allocated_size()
       const;
@@ -7408,7 +7454,7 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED SaveSkillLoadoutRequest final : pub
  private:
   class _Internal;
   using ParseTableT_ =
-      ::google::protobuf::internal::TcParseTable<4, 11,
+      ::google::protobuf::internal::TcParseTable<4, 13,
                           1, 54,
                           2>;
   static constexpr ParseTableT_ InternalGenerateParseTable_(
@@ -7450,6 +7496,8 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED SaveSkillLoadoutRequest final : pub
     ::uint64_t state_version_;
     bool update_attribute_allocation_;
     bool reset_attribute_if_needed_;
+    ::uint32_t wuxing_element_;
+    ::uint32_t yinyang_stance_;
     ::google::protobuf::internal::MapField<SaveSkillLoadoutRequest_AttributeAllocatedEntry_DoNotUse, ::uint32_t, ::uint32_t> attribute_allocated_;
     PROTOBUF_TSAN_DECLARE_MEMBER
   };
@@ -14983,7 +15031,7 @@ inline int SkillLoadoutSchemeInfo::attribute_allocated_size() const {
 inline void SkillLoadoutSchemeInfo::clear_attribute_allocated() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.attribute_allocated_.Clear();
-  ClearHasBit(_impl_._has_bits_[0], 0x00000100U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00000400U);
 }
 inline const ::google::protobuf::Map<::uint32_t, ::uint32_t>& SkillLoadoutSchemeInfo::_internal_attribute_allocated() const {
   ::google::protobuf::internal::TSanRead(&_impl_);
@@ -14999,7 +15047,7 @@ inline ::google::protobuf::Map<::uint32_t, ::uint32_t>* PROTOBUF_NONNULL SkillLo
 }
 inline ::google::protobuf::Map<::uint32_t, ::uint32_t>* PROTOBUF_NONNULL SkillLoadoutSchemeInfo::mutable_attribute_allocated()
     ABSL_ATTRIBUTE_LIFETIME_BOUND {
-  SetHasBit(_impl_._has_bits_[0], 0x00000100U);
+  SetHasBit(_impl_._has_bits_[0], 0x00000400U);
   // @@protoc_insertion_point(field_mutable_map:SkillLoadoutSchemeInfo.attribute_allocated)
   return _internal_mutable_attribute_allocated();
 }
@@ -15050,6 +15098,54 @@ inline ::uint32_t SkillLoadoutSchemeInfo::_internal_attribute_total_points() con
 inline void SkillLoadoutSchemeInfo::_internal_set_attribute_total_points(::uint32_t value) {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.attribute_total_points_ = value;
+}
+
+// uint32 wuxing_element = 10;
+inline void SkillLoadoutSchemeInfo::clear_wuxing_element() {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.wuxing_element_ = 0u;
+  ClearHasBit(_impl_._has_bits_[0], 0x00000100U);
+}
+inline ::uint32_t SkillLoadoutSchemeInfo::wuxing_element() const {
+  // @@protoc_insertion_point(field_get:SkillLoadoutSchemeInfo.wuxing_element)
+  return _internal_wuxing_element();
+}
+inline void SkillLoadoutSchemeInfo::set_wuxing_element(::uint32_t value) {
+  _internal_set_wuxing_element(value);
+  SetHasBit(_impl_._has_bits_[0], 0x00000100U);
+  // @@protoc_insertion_point(field_set:SkillLoadoutSchemeInfo.wuxing_element)
+}
+inline ::uint32_t SkillLoadoutSchemeInfo::_internal_wuxing_element() const {
+  ::google::protobuf::internal::TSanRead(&_impl_);
+  return _impl_.wuxing_element_;
+}
+inline void SkillLoadoutSchemeInfo::_internal_set_wuxing_element(::uint32_t value) {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.wuxing_element_ = value;
+}
+
+// uint32 yinyang_stance = 11;
+inline void SkillLoadoutSchemeInfo::clear_yinyang_stance() {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.yinyang_stance_ = 0u;
+  ClearHasBit(_impl_._has_bits_[0], 0x00000200U);
+}
+inline ::uint32_t SkillLoadoutSchemeInfo::yinyang_stance() const {
+  // @@protoc_insertion_point(field_get:SkillLoadoutSchemeInfo.yinyang_stance)
+  return _internal_yinyang_stance();
+}
+inline void SkillLoadoutSchemeInfo::set_yinyang_stance(::uint32_t value) {
+  _internal_set_yinyang_stance(value);
+  SetHasBit(_impl_._has_bits_[0], 0x00000200U);
+  // @@protoc_insertion_point(field_set:SkillLoadoutSchemeInfo.yinyang_stance)
+}
+inline ::uint32_t SkillLoadoutSchemeInfo::_internal_yinyang_stance() const {
+  ::google::protobuf::internal::TSanRead(&_impl_);
+  return _impl_.yinyang_stance_;
+}
+inline void SkillLoadoutSchemeInfo::_internal_set_yinyang_stance(::uint32_t value) {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.yinyang_stance_ = value;
 }
 
 // -------------------------------------------------------------------
@@ -16048,7 +16144,7 @@ inline int SaveSkillLoadoutRequest::attribute_allocated_size() const {
 inline void SaveSkillLoadoutRequest::clear_attribute_allocated() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.attribute_allocated_.Clear();
-  ClearHasBit(_impl_._has_bits_[0], 0x00000400U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00001000U);
 }
 inline const ::google::protobuf::Map<::uint32_t, ::uint32_t>& SaveSkillLoadoutRequest::_internal_attribute_allocated() const {
   ::google::protobuf::internal::TSanRead(&_impl_);
@@ -16064,7 +16160,7 @@ inline ::google::protobuf::Map<::uint32_t, ::uint32_t>* PROTOBUF_NONNULL SaveSki
 }
 inline ::google::protobuf::Map<::uint32_t, ::uint32_t>* PROTOBUF_NONNULL SaveSkillLoadoutRequest::mutable_attribute_allocated()
     ABSL_ATTRIBUTE_LIFETIME_BOUND {
-  SetHasBit(_impl_._has_bits_[0], 0x00000400U);
+  SetHasBit(_impl_._has_bits_[0], 0x00001000U);
   // @@protoc_insertion_point(field_mutable_map:SaveSkillLoadoutRequest.attribute_allocated)
   return _internal_mutable_attribute_allocated();
 }
@@ -16091,6 +16187,54 @@ inline bool SaveSkillLoadoutRequest::_internal_reset_attribute_if_needed() const
 inline void SaveSkillLoadoutRequest::_internal_set_reset_attribute_if_needed(bool value) {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.reset_attribute_if_needed_ = value;
+}
+
+// uint32 wuxing_element = 12;
+inline void SaveSkillLoadoutRequest::clear_wuxing_element() {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.wuxing_element_ = 0u;
+  ClearHasBit(_impl_._has_bits_[0], 0x00000400U);
+}
+inline ::uint32_t SaveSkillLoadoutRequest::wuxing_element() const {
+  // @@protoc_insertion_point(field_get:SaveSkillLoadoutRequest.wuxing_element)
+  return _internal_wuxing_element();
+}
+inline void SaveSkillLoadoutRequest::set_wuxing_element(::uint32_t value) {
+  _internal_set_wuxing_element(value);
+  SetHasBit(_impl_._has_bits_[0], 0x00000400U);
+  // @@protoc_insertion_point(field_set:SaveSkillLoadoutRequest.wuxing_element)
+}
+inline ::uint32_t SaveSkillLoadoutRequest::_internal_wuxing_element() const {
+  ::google::protobuf::internal::TSanRead(&_impl_);
+  return _impl_.wuxing_element_;
+}
+inline void SaveSkillLoadoutRequest::_internal_set_wuxing_element(::uint32_t value) {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.wuxing_element_ = value;
+}
+
+// uint32 yinyang_stance = 13;
+inline void SaveSkillLoadoutRequest::clear_yinyang_stance() {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.yinyang_stance_ = 0u;
+  ClearHasBit(_impl_._has_bits_[0], 0x00000800U);
+}
+inline ::uint32_t SaveSkillLoadoutRequest::yinyang_stance() const {
+  // @@protoc_insertion_point(field_get:SaveSkillLoadoutRequest.yinyang_stance)
+  return _internal_yinyang_stance();
+}
+inline void SaveSkillLoadoutRequest::set_yinyang_stance(::uint32_t value) {
+  _internal_set_yinyang_stance(value);
+  SetHasBit(_impl_._has_bits_[0], 0x00000800U);
+  // @@protoc_insertion_point(field_set:SaveSkillLoadoutRequest.yinyang_stance)
+}
+inline ::uint32_t SaveSkillLoadoutRequest::_internal_yinyang_stance() const {
+  ::google::protobuf::internal::TSanRead(&_impl_);
+  return _impl_.yinyang_stance_;
+}
+inline void SaveSkillLoadoutRequest::_internal_set_yinyang_stance(::uint32_t value) {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.yinyang_stance_ = value;
 }
 
 // -------------------------------------------------------------------

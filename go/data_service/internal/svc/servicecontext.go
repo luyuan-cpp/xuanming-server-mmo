@@ -658,8 +658,8 @@ func NewServiceContextWithAdmission(c config.Config, root, relay *drainproof.Ses
 		// 名字行「预留 → 绑定」(docs/design/guild-phase2/03-names.md §3.4a):目录建角提交之后绑定、删角之后释放,
 		// ReleasePlayerName 释放预留态之前由目录证明角色永远不会提交。两边用同一份 mysqlCfg 开,是同一组目录逻辑库。
 		directory.ConfigurePlayerNames(nameRegistry)
-		// 绑定、删角收尾没做完时计数告警,补回或删掉名字行之后删名字缓存(directory_events.go)。
-		s.configureDirectoryObservers(directory)
+		// 绑定、删角收尾没做完时计数告警,补回或删掉名字行之后删名字缓存,删角收尾摘掉控制集群里的公开条目(directory_events.go)。
+		s.configureDirectoryObservers(directory, routing.NewRemovedRoleProjections(nameCacheRedis, s.MergedZones))
 		s.PlayerRoleSeals = directory
 		var verifier store.RoleFreezeVerifier
 		if c.AccountDirectory.RoleTradeSQLProof.Enabled {

@@ -60,11 +60,11 @@ const (
 )
 
 // battle-smoke 各步超时。开战 30s 是给匹配 + battle 节点建局的预算;
-// 战斗/观战终局 120s 覆盖"自动战斗打满回合上限"的最坏情况。
+// 战斗/观战终局 300s:一回合 = 出手次数 × 1.5 秒 + 回合结束 3 秒,人宠对两只怪打满 30 回合约 270 秒。
 const (
 	battleSmokeStartTimeout    = 30 * time.Second
 	battleSmokeSpectateTimeout = 15 * time.Second
-	battleSmokeEndTimeout      = 120 * time.Second
+	battleSmokeEndTimeout      = 300 * time.Second
 )
 
 // battleSmokeBot 是一个已登录进场的机器人会话。

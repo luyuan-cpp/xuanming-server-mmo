@@ -231,6 +231,8 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED MissionTable final : public ::googl
     kConditionIdFieldNumber = 2,
     kNextMissionIdFieldNumber = 8,
     kTargetCountFieldNumber = 9,
+    kNameFieldNumber = 10,
+    kDescriptionFieldNumber = 11,
     kIdFieldNumber = 1,
     kMissionTypeFieldNumber = 3,
     kMissionSubTypeFieldNumber = 4,
@@ -298,6 +300,36 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED MissionTable final : public ::googl
   ::google::protobuf::RepeatedField<::uint32_t>* PROTOBUF_NONNULL _internal_mutable_target_count();
 
   public:
+  // string name = 10;
+  void clear_name() ;
+  [[nodiscard]] const ::std::string& name() const;
+  template <typename Arg_ = const ::std::string&, typename... Args_>
+  void set_name(Arg_&& arg, Args_... args);
+  ::std::string* PROTOBUF_NONNULL mutable_name();
+  [[nodiscard]] ::std::string* PROTOBUF_NULLABLE release_name();
+  void set_allocated_name(::std::string* PROTOBUF_NULLABLE value);
+
+  private:
+  const ::std::string& _internal_name() const;
+  PROTOBUF_ALWAYS_INLINE void _internal_set_name(const ::std::string& value);
+  ::std::string* PROTOBUF_NONNULL _internal_mutable_name();
+
+  public:
+  // string description = 11;
+  void clear_description() ;
+  [[nodiscard]] const ::std::string& description() const;
+  template <typename Arg_ = const ::std::string&, typename... Args_>
+  void set_description(Arg_&& arg, Args_... args);
+  ::std::string* PROTOBUF_NONNULL mutable_description();
+  [[nodiscard]] ::std::string* PROTOBUF_NULLABLE release_description();
+  void set_allocated_description(::std::string* PROTOBUF_NULLABLE value);
+
+  private:
+  const ::std::string& _internal_description() const;
+  PROTOBUF_ALWAYS_INLINE void _internal_set_description(const ::std::string& value);
+  ::std::string* PROTOBUF_NONNULL _internal_mutable_description();
+
+  public:
   // uint32 id = 1;
   void clear_id() ;
   [[nodiscard]] ::uint32_t id() const;
@@ -362,8 +394,8 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED MissionTable final : public ::googl
  private:
   class _Internal;
   using ParseTableT_ =
-      ::google::protobuf::internal::TcParseTable<4, 9,
-                          0, 0,
+      ::google::protobuf::internal::TcParseTable<4, 11,
+                          0, 44,
                           2>;
   static constexpr ParseTableT_ InternalGenerateParseTable_(
       const ::google::protobuf::internal::ClassData* PROTOBUF_NONNULL class_data);
@@ -397,6 +429,8 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED MissionTable final : public ::googl
     ::google::protobuf::internal::CachedSize _next_mission_id_cached_byte_size_;
     ::google::protobuf::RepeatedField<::uint32_t> target_count_;
     ::google::protobuf::internal::CachedSize _target_count_cached_byte_size_;
+    ::google::protobuf::internal::ArenaStringPtr name_;
+    ::google::protobuf::internal::ArenaStringPtr description_;
     ::uint32_t id_;
     ::uint32_t mission_type_;
     ::uint32_t mission_sub_type_;
@@ -641,7 +675,7 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED MissionTableData final : public ::g
 inline void MissionTable::clear_id() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.id_ = 0u;
-  ClearHasBit(_impl_._has_bits_[0], 0x00000008U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00000020U);
 }
 inline ::uint32_t MissionTable::id() const {
   // @@protoc_insertion_point(field_get:MissionTable.id)
@@ -649,7 +683,7 @@ inline ::uint32_t MissionTable::id() const {
 }
 inline void MissionTable::set_id(::uint32_t value) {
   _internal_set_id(value);
-  SetHasBit(_impl_._has_bits_[0], 0x00000008U);
+  SetHasBit(_impl_._has_bits_[0], 0x00000020U);
   // @@protoc_insertion_point(field_set:MissionTable.id)
 }
 inline ::uint32_t MissionTable::_internal_id() const {
@@ -716,7 +750,7 @@ MissionTable::_internal_mutable_condition_id() {
 inline void MissionTable::clear_mission_type() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.mission_type_ = 0u;
-  ClearHasBit(_impl_._has_bits_[0], 0x00000010U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00000040U);
 }
 inline ::uint32_t MissionTable::mission_type() const {
   // @@protoc_insertion_point(field_get:MissionTable.mission_type)
@@ -724,7 +758,7 @@ inline ::uint32_t MissionTable::mission_type() const {
 }
 inline void MissionTable::set_mission_type(::uint32_t value) {
   _internal_set_mission_type(value);
-  SetHasBit(_impl_._has_bits_[0], 0x00000010U);
+  SetHasBit(_impl_._has_bits_[0], 0x00000040U);
   // @@protoc_insertion_point(field_set:MissionTable.mission_type)
 }
 inline ::uint32_t MissionTable::_internal_mission_type() const {
@@ -740,7 +774,7 @@ inline void MissionTable::_internal_set_mission_type(::uint32_t value) {
 inline void MissionTable::clear_mission_sub_type() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.mission_sub_type_ = 0u;
-  ClearHasBit(_impl_._has_bits_[0], 0x00000020U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00000080U);
 }
 inline ::uint32_t MissionTable::mission_sub_type() const {
   // @@protoc_insertion_point(field_get:MissionTable.mission_sub_type)
@@ -748,7 +782,7 @@ inline ::uint32_t MissionTable::mission_sub_type() const {
 }
 inline void MissionTable::set_mission_sub_type(::uint32_t value) {
   _internal_set_mission_sub_type(value);
-  SetHasBit(_impl_._has_bits_[0], 0x00000020U);
+  SetHasBit(_impl_._has_bits_[0], 0x00000080U);
   // @@protoc_insertion_point(field_set:MissionTable.mission_sub_type)
 }
 inline ::uint32_t MissionTable::_internal_mission_sub_type() const {
@@ -764,7 +798,7 @@ inline void MissionTable::_internal_set_mission_sub_type(::uint32_t value) {
 inline void MissionTable::clear_condition_order() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.condition_order_ = 0u;
-  ClearHasBit(_impl_._has_bits_[0], 0x00000040U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00000100U);
 }
 inline ::uint32_t MissionTable::condition_order() const {
   // @@protoc_insertion_point(field_get:MissionTable.condition_order)
@@ -772,7 +806,7 @@ inline ::uint32_t MissionTable::condition_order() const {
 }
 inline void MissionTable::set_condition_order(::uint32_t value) {
   _internal_set_condition_order(value);
-  SetHasBit(_impl_._has_bits_[0], 0x00000040U);
+  SetHasBit(_impl_._has_bits_[0], 0x00000100U);
   // @@protoc_insertion_point(field_set:MissionTable.condition_order)
 }
 inline ::uint32_t MissionTable::_internal_condition_order() const {
@@ -788,7 +822,7 @@ inline void MissionTable::_internal_set_condition_order(::uint32_t value) {
 inline void MissionTable::clear_auto_reward() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.auto_reward_ = 0u;
-  ClearHasBit(_impl_._has_bits_[0], 0x00000080U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00000200U);
 }
 inline ::uint32_t MissionTable::auto_reward() const {
   // @@protoc_insertion_point(field_get:MissionTable.auto_reward)
@@ -796,7 +830,7 @@ inline ::uint32_t MissionTable::auto_reward() const {
 }
 inline void MissionTable::set_auto_reward(::uint32_t value) {
   _internal_set_auto_reward(value);
-  SetHasBit(_impl_._has_bits_[0], 0x00000080U);
+  SetHasBit(_impl_._has_bits_[0], 0x00000200U);
   // @@protoc_insertion_point(field_set:MissionTable.auto_reward)
 }
 inline ::uint32_t MissionTable::_internal_auto_reward() const {
@@ -812,7 +846,7 @@ inline void MissionTable::_internal_set_auto_reward(::uint32_t value) {
 inline void MissionTable::clear_reward_id() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.reward_id_ = 0u;
-  ClearHasBit(_impl_._has_bits_[0], 0x00000100U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00000400U);
 }
 inline ::uint32_t MissionTable::reward_id() const {
   // @@protoc_insertion_point(field_get:MissionTable.reward_id)
@@ -820,7 +854,7 @@ inline ::uint32_t MissionTable::reward_id() const {
 }
 inline void MissionTable::set_reward_id(::uint32_t value) {
   _internal_set_reward_id(value);
-  SetHasBit(_impl_._has_bits_[0], 0x00000100U);
+  SetHasBit(_impl_._has_bits_[0], 0x00000400U);
   // @@protoc_insertion_point(field_set:MissionTable.reward_id)
 }
 inline ::uint32_t MissionTable::_internal_reward_id() const {
@@ -932,6 +966,134 @@ inline ::google::protobuf::RepeatedField<::uint32_t>* PROTOBUF_NONNULL
 MissionTable::_internal_mutable_target_count() {
   ::google::protobuf::internal::TSanRead(&_impl_);
   return &_impl_.target_count_;
+}
+
+// string name = 10;
+inline void MissionTable::clear_name() {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.name_.ClearToEmpty();
+  ClearHasBit(_impl_._has_bits_[0], 0x00000008U);
+}
+inline const ::std::string& MissionTable::name() const
+    ABSL_ATTRIBUTE_LIFETIME_BOUND {
+  // @@protoc_insertion_point(field_get:MissionTable.name)
+  return _internal_name();
+}
+template <typename Arg_, typename... Args_>
+PROTOBUF_ALWAYS_INLINE void MissionTable::set_name(Arg_&& arg, Args_... args) {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  SetHasBit(_impl_._has_bits_[0], 0x00000008U);
+  _impl_.name_.Set(static_cast<Arg_&&>(arg), args..., GetArena());
+  // @@protoc_insertion_point(field_set:MissionTable.name)
+}
+inline ::std::string* PROTOBUF_NONNULL MissionTable::mutable_name()
+    ABSL_ATTRIBUTE_LIFETIME_BOUND {
+  SetHasBit(_impl_._has_bits_[0], 0x00000008U);
+  ::std::string* _s = _internal_mutable_name();
+  // @@protoc_insertion_point(field_mutable:MissionTable.name)
+  return _s;
+}
+inline const ::std::string& MissionTable::_internal_name() const {
+  ::google::protobuf::internal::TSanRead(&_impl_);
+  return _impl_.name_.Get();
+}
+inline void MissionTable::_internal_set_name(const ::std::string& value) {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.name_.Set(value, GetArena());
+}
+inline ::std::string* PROTOBUF_NONNULL MissionTable::_internal_mutable_name() {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  return _impl_.name_.Mutable( GetArena());
+}
+inline ::std::string* PROTOBUF_NULLABLE MissionTable::release_name() {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  // @@protoc_insertion_point(field_release:MissionTable.name)
+  if (!CheckHasBit(_impl_._has_bits_[0], 0x00000008U)) {
+    return nullptr;
+  }
+  ClearHasBit(_impl_._has_bits_[0], 0x00000008U);
+  auto* released = _impl_.name_.Release();
+  if (::google::protobuf::internal::DebugHardenForceCopyDefaultString()) {
+    _impl_.name_.Set("", GetArena());
+  }
+  return released;
+}
+inline void MissionTable::set_allocated_name(::std::string* PROTOBUF_NULLABLE value) {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  if (value != nullptr) {
+    SetHasBit(_impl_._has_bits_[0], 0x00000008U);
+  } else {
+    ClearHasBit(_impl_._has_bits_[0], 0x00000008U);
+  }
+  _impl_.name_.SetAllocated(value, GetArena());
+  if (::google::protobuf::internal::DebugHardenForceCopyDefaultString() && _impl_.name_.IsDefault()) {
+    _impl_.name_.Set("", GetArena());
+  }
+  // @@protoc_insertion_point(field_set_allocated:MissionTable.name)
+}
+
+// string description = 11;
+inline void MissionTable::clear_description() {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.description_.ClearToEmpty();
+  ClearHasBit(_impl_._has_bits_[0], 0x00000010U);
+}
+inline const ::std::string& MissionTable::description() const
+    ABSL_ATTRIBUTE_LIFETIME_BOUND {
+  // @@protoc_insertion_point(field_get:MissionTable.description)
+  return _internal_description();
+}
+template <typename Arg_, typename... Args_>
+PROTOBUF_ALWAYS_INLINE void MissionTable::set_description(Arg_&& arg, Args_... args) {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  SetHasBit(_impl_._has_bits_[0], 0x00000010U);
+  _impl_.description_.Set(static_cast<Arg_&&>(arg), args..., GetArena());
+  // @@protoc_insertion_point(field_set:MissionTable.description)
+}
+inline ::std::string* PROTOBUF_NONNULL MissionTable::mutable_description()
+    ABSL_ATTRIBUTE_LIFETIME_BOUND {
+  SetHasBit(_impl_._has_bits_[0], 0x00000010U);
+  ::std::string* _s = _internal_mutable_description();
+  // @@protoc_insertion_point(field_mutable:MissionTable.description)
+  return _s;
+}
+inline const ::std::string& MissionTable::_internal_description() const {
+  ::google::protobuf::internal::TSanRead(&_impl_);
+  return _impl_.description_.Get();
+}
+inline void MissionTable::_internal_set_description(const ::std::string& value) {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.description_.Set(value, GetArena());
+}
+inline ::std::string* PROTOBUF_NONNULL MissionTable::_internal_mutable_description() {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  return _impl_.description_.Mutable( GetArena());
+}
+inline ::std::string* PROTOBUF_NULLABLE MissionTable::release_description() {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  // @@protoc_insertion_point(field_release:MissionTable.description)
+  if (!CheckHasBit(_impl_._has_bits_[0], 0x00000010U)) {
+    return nullptr;
+  }
+  ClearHasBit(_impl_._has_bits_[0], 0x00000010U);
+  auto* released = _impl_.description_.Release();
+  if (::google::protobuf::internal::DebugHardenForceCopyDefaultString()) {
+    _impl_.description_.Set("", GetArena());
+  }
+  return released;
+}
+inline void MissionTable::set_allocated_description(::std::string* PROTOBUF_NULLABLE value) {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  if (value != nullptr) {
+    SetHasBit(_impl_._has_bits_[0], 0x00000010U);
+  } else {
+    ClearHasBit(_impl_._has_bits_[0], 0x00000010U);
+  }
+  _impl_.description_.SetAllocated(value, GetArena());
+  if (::google::protobuf::internal::DebugHardenForceCopyDefaultString() && _impl_.description_.IsDefault()) {
+    _impl_.description_.Set("", GetArena());
+  }
+  // @@protoc_insertion_point(field_set_allocated:MissionTable.description)
 }
 
 // -------------------------------------------------------------------

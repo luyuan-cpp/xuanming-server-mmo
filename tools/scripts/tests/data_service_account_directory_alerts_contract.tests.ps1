@@ -92,6 +92,7 @@ Test-Case 'result 的取值是 account_directory.go 的常量;计数序列在装
         Assert-Match -Text $script:Metrics -Pattern ('RoleRemovalResume\w+\s*=\s*"{0}"' -f [regex]::Escape($value)) -Because "result=`"$value`" 必须是 account_directory.go 的常量"
     }
     Assert-Match -Text $script:Events -Pattern 'metrics\.PrimeAccountDirectory\(store\.NameBindFailureReasons\(\),\s*store\.RemovalSettleSteps\(\)\)' -Because '装配时预置,第一次失败也能被 increase 看到'
+    Assert-Match -Text $script:Events -Pattern 'directory\.ConfigureRemovedRoleProjections\(projections\)' -Because '不接的话每一次删角收尾都停在 purge_data'
     Assert-Match -Text $script:StoreEvents -Pattern 'func NameBindFailureReasons\(\) \[\]string' -Because 'reason 的封闭集合在 store'
     Assert-Match -Text $script:StoreEvents -Pattern 'func RemovalSettleSteps\(\) \[\]string' -Because 'step 的封闭集合在 store'
     Assert-Match -Text $script:RoleFence -Pattern 'metrics\.ObserveRoleRemovalResume\(result\.Finished, result\.Abandoned, result\.Unsettled, result\.Failed\)' -Because '后台收尾每一轮都计'

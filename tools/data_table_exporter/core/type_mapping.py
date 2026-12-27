@@ -210,7 +210,7 @@ _CSHARP_TYPE_MAP: dict[str, str] = {
 
 # protoc csharp 生成器保留的成员名；字段属性名撞上它们（或撞上外层 message 名）
 # 会被追加一个下划线。见 protobuf/src/google/protobuf/compiler/csharp/csharp_helpers.cc
-# 的 GetPropertyName()。现网 21 张表里 GlobalVariable.to_string 就命中 ToString -> ToString_。
+# 的 GetPropertyName()。例:字段 to_string 会命中 ToString -> ToString_(已删的 GlobalVariable 表有过这一列)。
 _CSHARP_RESERVED_MEMBERS: frozenset[str] = frozenset({
     "Types", "Descriptor", "Equals", "ToString", "GetHashCode",
     "WriteTo", "Clone", "CalculateSize", "MergeFrom", "OnConstruction",

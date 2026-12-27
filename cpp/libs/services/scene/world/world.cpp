@@ -54,7 +54,7 @@ void World::Update()
     double accumulatedTime = std::clamp(tlsFrameTimeManager.frameTime.time_accumulator() + deltaTime, -1.0, 1.0);
     int simulationIterations = 0;
     const double fixedDeltaTime = tlsFrameTimeManager.frameTime.delta_time();
-    // 服务器压力监控:每个场景线程一份,按模拟步耗时调 AOI 关注容量(spatial/system/aoi_load.h)。
+    // 服务器压力监控:每个场景线程一份,按逻辑线程有多忙调 AOI 关注容量(spatial/system/aoi_load.h)。
     static thread_local AoiLoadMonitor aoiLoad;
 
     while (accumulatedTime > fixedDeltaTime)
@@ -86,9 +86,12 @@ void World::Update()
             ActorAttributeCalculatorSystem::Update();
             ActorStateAttributeSyncSystem::Update(fixedDeltaTime);
 
-            // 这一步的耗时报给压力监控;到了做决定的时候(每秒一次)把压力写进各场景,容量变了就裁表或补回。
-            const double stepSeconds = duration<double>(steady_clock::now() - stepStart).count();
-            if (aoiLoad.Observe(stepSeconds, fixedDeltaTime))
+            // 这一步的读数报给压力监控;到了做决定的时候(每秒一次)把压力写进各场景,容量变了就裁表或补回。
+            const auto stepEnd = steady_clock::now();
+            if (aoiLoad.Observe({.stepSeconds = duration<double>(stepEnd - stepStart).count(),
+                                 .fixedDeltaSeconds = fixedDeltaTime,
+                                 .threadCpuSeconds = ThreadCpuSeconds(),
+                                 .wallSeconds = duration<double>(stepEnd.time_since_epoch()).count()}))
             {
                 AoiSystem::ApplyServerPressure(aoiLoad.PressureFactor());
             }

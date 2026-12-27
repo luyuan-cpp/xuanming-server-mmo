@@ -13,6 +13,8 @@ class CatchupSeasonSealRequest;
 class CatchupSeasonSealResponse;
 class ChooseWuxingRealmBranchRequest;
 class ChooseWuxingRealmBranchResponse;
+class ConfigureWuxingAffinityRequest;
+class ConfigureWuxingAffinityResponse;
 class DeleteBattleBuildBookmarkRequest;
 class DeleteBattleBuildBookmarkResponse;
 class EquipSeasonSealRequest;
@@ -57,6 +59,10 @@ public:
     static uint32_t ActiveSeasonId(uint64_t nowMs);
     static uint32_t ActiveWeeklyAffixId(uint64_t nowMs);
     static uint32_t EquippedFormationId(entt::entity player);
+    static uint32_t EffectiveWuxingElement(entt::entity player);
+    static uint32_t EffectiveYinYangStance(entt::entity player);
+    static uint32_t EffectiveUnlockedWuxingMask(entt::entity player);
+    static bool IsWuxingElementUnlockedForSwitch(entt::entity player, uint32_t element);
 
     static bool IsEligibleBattle(const BattleSettlementData& settlement);
     static uint32_t PrepareBattleCredit(const PlayerSeasonComp& current,
@@ -110,6 +116,11 @@ public:
                                EquipWuxingFormationResponse& response);
     // 流派方案一键联动切阵接缝（只改已加载组件、不重复落盘，由调用方统一 RequestKeyProgressSave）。
     static uint32_t TryEquipLinkedFormation(entt::entity player, uint32_t formationId);
+    static void ConfigureWuxingAffinity(entt::entity player, uint64_t nowMs,
+                                        const ConfigureWuxingAffinityRequest& request,
+                                        ConfigureWuxingAffinityResponse& response);
+    // 流派方案一键联动切本命五行与阴阳拨片（仅限已参悟或新手免费期 0 银两秒切，不重复落盘）。
+    static uint32_t TryApplyLinkedWuxingAffinity(entt::entity player, uint32_t wuxingElement, uint32_t yinyangStance);
     static uint32_t GetWuxingTowerState(entt::entity player, uint64_t nowMs,
                                         GetWuxingTowerStateResponse& response);
     static void StartWuxingTowerRun(entt::entity player, uint64_t nowMs,
@@ -138,7 +149,6 @@ public:
     static constexpr uint32_t kBaseSavedBuildCapacity = 12u;
     static constexpr uint32_t kSavedBuildExpandStep = 12u;
     static constexpr uint32_t kMaxSavedBuildCapacity = 48u;
-    static constexpr uint64_t kSavedBuildExpandPriceDiamond = 60ULL;
     static void ExpandSavedBuildSlots(entt::entity player, uint64_t nowMs,
                                       const ExpandSavedBuildSlotsRequest& request,
                                       ExpandSavedBuildSlotsResponse& response);

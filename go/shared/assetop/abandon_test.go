@@ -32,6 +32,7 @@ type abandonStore struct {
 	candidates    []uint64
 	candidatesErr error
 	abandonErr    error
+	releaseErr    error
 
 	listCalls []abandonListCall
 	abandoned []Op
@@ -59,7 +60,7 @@ func (s *abandonStore) ReleaseLease(_ context.Context, op Op, _ uint64) error {
 	s.mu.Lock()
 	defer s.mu.Unlock()
 	s.released = append(s.released, op)
-	return nil
+	return s.releaseErr
 }
 
 // abandonRig 是一轮放弃的全部替身。默认装配下唯一的候选(op_id=1)满足全部六个条件。

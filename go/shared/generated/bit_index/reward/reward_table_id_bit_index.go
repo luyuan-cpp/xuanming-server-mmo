@@ -3,13 +3,21 @@
 package reward
 
 const (
-	ID_1 = 0
-	ID_2 = 1
-	ID_3 = 2
-	ID_4 = 3
-	ID_5 = 4
-	ID_6 = 5
-	ID_7 = 6
+	ID_1  = 0
+	ID_2  = 1
+	ID_3  = 2
+	ID_4  = 3
+	ID_5  = 4
+	ID_6  = 5
+	ID_7  = 6
+	ID_8  = 7
+	ID_9  = 8
+	ID_10 = 9
+	ID_11 = 10
+	ID_12 = 11
+	ID_13 = 12
+	ID_14 = 13
+	ID_15 = 14
 )
 
-const BitmapCapacity = 7
+const BitmapCapacity = 15

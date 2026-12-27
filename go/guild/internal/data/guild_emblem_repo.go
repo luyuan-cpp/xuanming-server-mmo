@@ -31,7 +31,7 @@ const (
 		" WHERE `guild_id` = ? AND `kind` = ? AND `status` = ? AND `deadline_ms` > ? ORDER BY `op_id`"
 )
 
-// EquipGuildEmblem 仅帮主可切换帮会徽记（0=默认免费，1..6=须已在本帮 unlocked_emblem_bits 中解锁）。
+// EquipGuildEmblem 仅帮主可切换帮会徽记（0=默认免费，其余须已在本帮 unlocked_emblem_bits 中解锁）。
 func (r *GuildRepo) EquipGuildEmblem(ctx context.Context, guildID, leaderID uint64, emblemID uint32) (*GuildData, error) {
 	if emblemID > constants.MaxGuildEmblemID {
 		return nil, ErrGuildEmblemNotUnlocked

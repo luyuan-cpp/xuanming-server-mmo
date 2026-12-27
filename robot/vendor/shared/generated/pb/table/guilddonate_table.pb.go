@@ -29,7 +29,7 @@ type GuildDonateTable struct {
 	CostAmount       uint64                 `protobuf:"varint,4,opt,name=cost_amount,json=costAmount,proto3" json:"cost_amount,omitempty"`
 	ContributionGain uint64                 `protobuf:"varint,5,opt,name=contribution_gain,json=contributionGain,proto3" json:"contribution_gain,omitempty"`
 	FundsGain        uint64                 `protobuf:"varint,6,opt,name=funds_gain,json=fundsGain,proto3" json:"funds_gain,omitempty"`
-	DailyLimit       uint32                 `protobuf:"varint,7,opt,name=daily_limit,json=dailyLimit,proto3" json:"daily_limit,omitempty"`
+	WeeklyLimit      uint32                 `protobuf:"varint,7,opt,name=weekly_limit,json=weeklyLimit,proto3" json:"weekly_limit,omitempty"`
 	MinGuildLevel    uint32                 `protobuf:"varint,8,opt,name=min_guild_level,json=minGuildLevel,proto3" json:"min_guild_level,omitempty"`
 	unknownFields    protoimpl.UnknownFields
 	sizeCache        protoimpl.SizeCache
@@ -107,9 +107,9 @@ func (x *GuildDonateTable) GetFundsGain() uint64 {
 	return 0
 }
 
-func (x *GuildDonateTable) GetDailyLimit() uint32 {
+func (x *GuildDonateTable) GetWeeklyLimit() uint32 {
 	if x != nil {
-		return x.DailyLimit
+		return x.WeeklyLimit
 	}
 	return 0
 }
@@ -169,7 +169,7 @@ var File_guilddonate_table_proto protoreflect.FileDescriptor
 
 const file_guilddonate_table_proto_rawDesc = "" +
 	"\n" +
-	"\x17guilddonate_table.proto\"\x91\x02\n" +
+	"\x17guilddonate_table.proto\"\x93\x02\n" +
 	"\x10GuildDonateTable\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\rR\x02id\x12\x12\n" +
 	"\x04name\x18\x02 \x01(\tR\x04name\x12#\n" +
@@ -178,9 +178,8 @@ const file_guilddonate_table_proto_rawDesc = "" +
 	"costAmount\x12+\n" +
 	"\x11contribution_gain\x18\x05 \x01(\x04R\x10contributionGain\x12\x1d\n" +
 	"\n" +
-	"funds_gain\x18\x06 \x01(\x04R\tfundsGain\x12\x1f\n" +
-	"\vdaily_limit\x18\a \x01(\rR\n" +
-	"dailyLimit\x12&\n" +
+	"funds_gain\x18\x06 \x01(\x04R\tfundsGain\x12!\n" +
+	"\fweekly_limit\x18\a \x01(\rR\vweeklyLimit\x12&\n" +
 	"\x0fmin_guild_level\x18\b \x01(\rR\rminGuildLevel\"=\n" +
 	"\x14GuildDonateTableData\x12%\n" +
 	"\x04data\x18\x01 \x03(\v2\x11.GuildDonateTableR\x04dataBB\n" +

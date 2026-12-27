@@ -1749,10 +1749,10 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED RewardedAdLedger final : public ::g
 
   // accessors -------------------------------------------------------
   enum : int {
-    kDayStartsAtMsFieldNumber = 1,
+    kWeekStartsAtMsFieldNumber = 1,
     kLastClaimAtMsFieldNumber = 3,
     kTotalClaimedLifetimeFieldNumber = 4,
-    kClaimedTodayFieldNumber = 2,
+    kClaimedThisWeekFieldNumber = 2,
     kActiveSessionSlotIdFieldNumber = 7,
     kActiveSessionIdFieldNumber = 5,
     kActiveSessionIssuedMsFieldNumber = 6,
@@ -1760,14 +1760,14 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED RewardedAdLedger final : public ::g
     kMerchantRerollSeqFieldNumber = 10,
     kSlotClaimedThisWeekFieldNumber = 8,
   };
-  // uint64 day_starts_at_ms = 1;
-  void clear_day_starts_at_ms() ;
-  [[nodiscard]] ::uint64_t day_starts_at_ms() const;
-  void set_day_starts_at_ms(::uint64_t value);
+  // uint64 week_starts_at_ms = 1;
+  void clear_week_starts_at_ms() ;
+  [[nodiscard]] ::uint64_t week_starts_at_ms() const;
+  void set_week_starts_at_ms(::uint64_t value);
 
   private:
-  ::uint64_t _internal_day_starts_at_ms() const;
-  void _internal_set_day_starts_at_ms(::uint64_t value);
+  ::uint64_t _internal_week_starts_at_ms() const;
+  void _internal_set_week_starts_at_ms(::uint64_t value);
 
   public:
   // uint64 last_claim_at_ms = 3;
@@ -1790,14 +1790,14 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED RewardedAdLedger final : public ::g
   void _internal_set_total_claimed_lifetime(::uint64_t value);
 
   public:
-  // uint32 claimed_today = 2;
-  void clear_claimed_today() ;
-  [[nodiscard]] ::uint32_t claimed_today() const;
-  void set_claimed_today(::uint32_t value);
+  // uint32 claimed_this_week = 2;
+  void clear_claimed_this_week() ;
+  [[nodiscard]] ::uint32_t claimed_this_week() const;
+  void set_claimed_this_week(::uint32_t value);
 
   private:
-  ::uint32_t _internal_claimed_today() const;
-  void _internal_set_claimed_today(::uint32_t value);
+  ::uint32_t _internal_claimed_this_week() const;
+  void _internal_set_claimed_this_week(::uint32_t value);
 
   public:
   // uint32 active_session_slot_id = 7;
@@ -1899,10 +1899,10 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED RewardedAdLedger final : public ::g
         const RewardedAdLedger& from_msg);
     ::google::protobuf::internal::HasBits<1> _has_bits_;
     ::google::protobuf::internal::CachedSize _cached_size_;
-    ::uint64_t day_starts_at_ms_;
+    ::uint64_t week_starts_at_ms_;
     ::uint64_t last_claim_at_ms_;
     ::uint64_t total_claimed_lifetime_;
-    ::uint32_t claimed_today_;
+    ::uint32_t claimed_this_week_;
     ::uint32_t active_session_slot_id_;
     ::uint64_t active_session_id_;
     ::uint64_t active_session_issued_ms_;
@@ -4003,52 +4003,52 @@ inline void BattleEconomyLedger::_internal_set_silver_rollover_hard_cap(::uint64
 
 // RewardedAdLedger
 
-// uint64 day_starts_at_ms = 1;
-inline void RewardedAdLedger::clear_day_starts_at_ms() {
+// uint64 week_starts_at_ms = 1;
+inline void RewardedAdLedger::clear_week_starts_at_ms() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
-  _impl_.day_starts_at_ms_ = ::uint64_t{0u};
+  _impl_.week_starts_at_ms_ = ::uint64_t{0u};
   ClearHasBit(_impl_._has_bits_[0], 0x00000001U);
 }
-inline ::uint64_t RewardedAdLedger::day_starts_at_ms() const {
-  // @@protoc_insertion_point(field_get:RewardedAdLedger.day_starts_at_ms)
-  return _internal_day_starts_at_ms();
+inline ::uint64_t RewardedAdLedger::week_starts_at_ms() const {
+  // @@protoc_insertion_point(field_get:RewardedAdLedger.week_starts_at_ms)
+  return _internal_week_starts_at_ms();
 }
-inline void RewardedAdLedger::set_day_starts_at_ms(::uint64_t value) {
-  _internal_set_day_starts_at_ms(value);
+inline void RewardedAdLedger::set_week_starts_at_ms(::uint64_t value) {
+  _internal_set_week_starts_at_ms(value);
   SetHasBit(_impl_._has_bits_[0], 0x00000001U);
-  // @@protoc_insertion_point(field_set:RewardedAdLedger.day_starts_at_ms)
+  // @@protoc_insertion_point(field_set:RewardedAdLedger.week_starts_at_ms)
 }
-inline ::uint64_t RewardedAdLedger::_internal_day_starts_at_ms() const {
+inline ::uint64_t RewardedAdLedger::_internal_week_starts_at_ms() const {
   ::google::protobuf::internal::TSanRead(&_impl_);
-  return _impl_.day_starts_at_ms_;
+  return _impl_.week_starts_at_ms_;
 }
-inline void RewardedAdLedger::_internal_set_day_starts_at_ms(::uint64_t value) {
+inline void RewardedAdLedger::_internal_set_week_starts_at_ms(::uint64_t value) {
   ::google::protobuf::internal::TSanWrite(&_impl_);
-  _impl_.day_starts_at_ms_ = value;
+  _impl_.week_starts_at_ms_ = value;
 }
 
-// uint32 claimed_today = 2;
-inline void RewardedAdLedger::clear_claimed_today() {
+// uint32 claimed_this_week = 2;
+inline void RewardedAdLedger::clear_claimed_this_week() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
-  _impl_.claimed_today_ = 0u;
+  _impl_.claimed_this_week_ = 0u;
   ClearHasBit(_impl_._has_bits_[0], 0x00000008U);
 }
-inline ::uint32_t RewardedAdLedger::claimed_today() const {
-  // @@protoc_insertion_point(field_get:RewardedAdLedger.claimed_today)
-  return _internal_claimed_today();
+inline ::uint32_t RewardedAdLedger::claimed_this_week() const {
+  // @@protoc_insertion_point(field_get:RewardedAdLedger.claimed_this_week)
+  return _internal_claimed_this_week();
 }
-inline void RewardedAdLedger::set_claimed_today(::uint32_t value) {
-  _internal_set_claimed_today(value);
+inline void RewardedAdLedger::set_claimed_this_week(::uint32_t value) {
+  _internal_set_claimed_this_week(value);
   SetHasBit(_impl_._has_bits_[0], 0x00000008U);
-  // @@protoc_insertion_point(field_set:RewardedAdLedger.claimed_today)
+  // @@protoc_insertion_point(field_set:RewardedAdLedger.claimed_this_week)
 }
-inline ::uint32_t RewardedAdLedger::_internal_claimed_today() const {
+inline ::uint32_t RewardedAdLedger::_internal_claimed_this_week() const {
   ::google::protobuf::internal::TSanRead(&_impl_);
-  return _impl_.claimed_today_;
+  return _impl_.claimed_this_week_;
 }
-inline void RewardedAdLedger::_internal_set_claimed_today(::uint32_t value) {
+inline void RewardedAdLedger::_internal_set_claimed_this_week(::uint32_t value) {
   ::google::protobuf::internal::TSanWrite(&_impl_);
-  _impl_.claimed_today_ = value;
+  _impl_.claimed_this_week_ = value;
 }
 
 // uint64 last_claim_at_ms = 3;

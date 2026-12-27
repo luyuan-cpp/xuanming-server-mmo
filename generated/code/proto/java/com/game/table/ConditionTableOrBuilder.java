@@ -113,4 +113,16 @@ public interface ConditionTableOrBuilder extends
    * @return The comparisonOp.
    */
   int getComparisonOp();
+
+  /**
+   * <code>string description = 11;</code>
+   * @return The description.
+   */
+  java.lang.String getDescription();
+  /**
+   * <code>string description = 11;</code>
+   * @return The bytes for description.
+   */
+  com.google.protobuf.ByteString
+      getDescriptionBytes();
 }

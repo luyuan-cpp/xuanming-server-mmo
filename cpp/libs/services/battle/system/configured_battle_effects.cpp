@@ -535,6 +535,9 @@ void TurnBattleEngine::ApplyConfiguredEffect(BattleActorState& caster, BattleAct
         if (const uint32_t wuxingShieldPct = WuxingHealShieldBonusPct(caster); wuxingShieldPct > 0) {
             value *= (100.0 + wuxingShieldPct) / 100.0;
         }
+        if (const uint32_t inShieldPct = ActorAffinityStance(receiver).incomingHealShieldPct; inShieldPct > 0u) {
+            value *= (100.0 + inShieldPct) / 100.0;
+        }
     }
     if (op == BattleEffectOp::Shield && EscalationStacks() > 0) {
         value *= static_cast<double>(EscalationSupportPct()) / 100.0;
@@ -891,6 +894,9 @@ uint64_t TurnBattleEngine::ResolveConfiguredHeal(BattleActorState& source, Battl
     if (const uint32_t wuxingHealPct = WuxingHealShieldBonusPct(source); wuxingHealPct > 0) {
         amount *= (100.0 + wuxingHealPct) / 100.0;
     }
+    if (const uint32_t inHealPct = ActorAffinityStance(target).incomingHealShieldPct; inHealPct > 0u) {
+        amount *= (100.0 + inHealPct) / 100.0;
+    }
     uint64_t beforeNextRoundHealBoost = 0u;
     bool applyNextRoundHealBoost = false;
     if (context.origin == BattleDamageOrigin::Direct &&
@@ -981,6 +987,9 @@ uint64_t TurnBattleEngine::ResolveConfiguredDamage(BattleActorState& source, Bat
         for (const auto id : consume) RemoveConfiguredBuff(source, id, result);
     } else if (context.origin == BattleDamageOrigin::Periodic) {
         damage *= std::max(0.0, 1.0 + ConfiguredModifier(source, BattleModifier::PeriodicDamageBonus));
+        if (const uint32_t dotPct = ActorAffinityStance(source).periodicDamageBonusPct; dotPct > 0u) {
+            damage *= (100.0 + dotPct) / 100.0;
+        }
     }
     // 护盾处理前不能按当前生命截断:残血不应把一记致死重击缩成可被小盾全吃的伤害。
     if (ActorHasBuffOfType(target, kBuffTypeInvincibility)) damage = 0;
@@ -1198,7 +1207,9 @@ void TurnBattleEngine::TriggerConfiguredBuffs(BattleActorState& owner, BattleAct
         case BattleEffectOp::ReflectDamage: {
             EffectContext reflected = triggered; reflected.origin = BattleDamageOrigin::Reflect;
             reflected.critical = false;
-            ResolveConfiguredDamage(owner, other, context.actualDamage * row.secondary_ratio(), damageType, reflected, result, BATTLE_HIT_REFLECT);
+            const double reflectRatio = row.secondary_ratio() +
+                static_cast<double>(ActorAffinityStance(owner).reflectDamageBonusPct) / 100.0;
+            ResolveConfiguredDamage(owner, other, context.actualDamage * reflectRatio, damageType, reflected, result, BATTLE_HIT_REFLECT);
             break;
         }
         case BattleEffectOp::PursuitDamage: {

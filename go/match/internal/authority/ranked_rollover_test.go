@@ -272,6 +272,13 @@ func TestRankedTiDBSeasonRollover(t *testing.T) {
 		insertPendingFixture(t, s, "match_ranked_featured_build", &pb.MatchRankedFeaturedBuildRecord{SeasonId: 1, BuildKeyHigh: build, BuildKeyLow: build, BuildKey: fmt.Sprint(build), FeaturedBattleId: 900 + build})
 		insertPendingFixture(t, s, "match_battle_report", &pb.MatchBattleReportRecord{BattleId: 900 + build, RefCount: uint32(build)}) // 901 只有名局在引用
 	}
+	for _, battle := range []struct {
+		season, refs uint32
+		id           uint64
+	}{{1, 1, 904}, {1, 3, 905}, {2, 1, 906}} { // 以弱胜强神局:904 只有榜在引用,905 还有别人引用,906 是新赛季的
+		insertPendingFixture(t, s, "match_ranked_underdog_battle", &pb.MatchRankedUnderdogBattleRecord{SeasonId: battle.season, BattleId: battle.id})
+		insertPendingFixture(t, s, "match_battle_report", &pb.MatchBattleReportRecord{BattleId: battle.id, RefCount: battle.refs})
+	}
 	for _, player := range []uint64{21, 23, 24, 26} { // 21 号那一片归别的副本,自己这边比一批多一张
 		insertPendingFixture(t, s, "match_authority_ticket", &pb.MatchAuthorityTicketRecord{PlayerId: player, Ticket: "ranked", Mode: pvpTeam, State: 1})
 	}
@@ -326,6 +333,11 @@ func TestRankedTiDBSeasonRollover(t *testing.T) {
 	require.Zero(t, countRows(t, s, "SELECT COUNT(*) FROM match_battle_report WHERE battle_id=901"), "只有名局引用的正文随引用归零删掉")
 	require.Equal(t, 1, countRows(t, s, "SELECT ref_count FROM match_battle_report WHERE battle_id=902"))
 	require.Equal(t, 2, countRows(t, s, "SELECT ref_count FROM match_battle_report WHERE battle_id=903"))
+	require.Zero(t, countRows(t, s, "SELECT COUNT(*) FROM match_ranked_underdog_battle WHERE season_id=1"))
+	require.Zero(t, countRows(t, s, "SELECT COUNT(*) FROM match_battle_report WHERE battle_id=904"), "只有神局榜引用的正文随引用归零删掉")
+	require.Equal(t, 2, countRows(t, s, "SELECT ref_count FROM match_battle_report WHERE battle_id=905"))
+	require.Equal(t, 1, countRows(t, s, "SELECT COUNT(*) FROM match_ranked_underdog_battle WHERE season_id=2"), "新赛季的榜不动")
+	require.Equal(t, 1, countRows(t, s, "SELECT ref_count FROM match_battle_report WHERE battle_id=906"))
 }
 
 // 第一名的分没到无双才题名,榜首空缺;换到一半换副本重做同一步,不改结果也不报错。

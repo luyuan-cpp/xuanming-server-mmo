@@ -761,6 +761,8 @@ type SkillLoadoutSchemeInfo struct {
 	AttributeAllocated   map[uint32]uint32      `protobuf:"bytes,7,rep,name=attribute_allocated,json=attributeAllocated,proto3" json:"attribute_allocated,omitempty" protobuf_key:"varint,1,opt,name=key" protobuf_val:"varint,2,opt,name=value"` // 本套流派方案对应的四维加点已分配值（dimension_id 101..104 -> 点数）
 	AttributeRemaining   uint32                 `protobuf:"varint,8,opt,name=attribute_remaining,json=attributeRemaining,proto3" json:"attribute_remaining,omitempty"`                                                                            // 本套流派方案当前剩余可分配属性点
 	AttributeTotalPoints uint32                 `protobuf:"varint,9,opt,name=attribute_total_points,json=attributeTotalPoints,proto3" json:"attribute_total_points,omitempty"`                                                                    // 角色当前有效等级总属性点（如 85 级 = 425）
+	WuxingElement        uint32                 `protobuf:"varint,10,opt,name=wuxing_element,json=wuxingElement,proto3" json:"wuxing_element,omitempty"`                                                                                          // 本方案绑定的本命五行（0=不改动，1..5）
+	YinyangStance        uint32                 `protobuf:"varint,11,opt,name=yinyang_stance,json=yinyangStance,proto3" json:"yinyang_stance,omitempty"`                                                                                          // 本方案绑定的阴阳攻守拨片（0=不改动，1=阳势，2=阴势）
 	unknownFields        protoimpl.UnknownFields
 	sizeCache            protoimpl.SizeCache
 }
@@ -854,6 +856,20 @@ func (x *SkillLoadoutSchemeInfo) GetAttributeRemaining() uint32 {
 func (x *SkillLoadoutSchemeInfo) GetAttributeTotalPoints() uint32 {
 	if x != nil {
 		return x.AttributeTotalPoints
+	}
+	return 0
+}
+
+func (x *SkillLoadoutSchemeInfo) GetWuxingElement() uint32 {
+	if x != nil {
+		return x.WuxingElement
+	}
+	return 0
+}
+
+func (x *SkillLoadoutSchemeInfo) GetYinyangStance() uint32 {
+	if x != nil {
+		return x.YinyangStance
 	}
 	return 0
 }
@@ -1083,6 +1099,8 @@ type SaveSkillLoadoutRequest struct {
 	UpdateAttributeAllocation bool                   `protobuf:"varint,9,opt,name=update_attribute_allocation,json=updateAttributeAllocation,proto3" json:"update_attribute_allocation,omitempty"`                                                      // true = 本次保存同时提交该套四维加点
 	AttributeAllocated        map[uint32]uint32      `protobuf:"bytes,10,rep,name=attribute_allocated,json=attributeAllocated,proto3" json:"attribute_allocated,omitempty" protobuf_key:"varint,1,opt,name=key" protobuf_val:"varint,2,opt,name=value"` // 目标四维已分配点（dimension_id 101..104 -> 点数）
 	ResetAttributeIfNeeded    bool                   `protobuf:"varint,11,opt,name=reset_attribute_if_needed,json=resetAttributeIfNeeded,proto3" json:"reset_attribute_if_needed,omitempty"`                                                            // true = 若目标点低于该套已存点，按表扣银两洗点后重配
+	WuxingElement             uint32                 `protobuf:"varint,12,opt,name=wuxing_element,json=wuxingElement,proto3" json:"wuxing_element,omitempty"`                                                                                           // 0 = 保留原值或不绑定；1..5 = 绑定已参悟本命五行
+	YinyangStance             uint32                 `protobuf:"varint,13,opt,name=yinyang_stance,json=yinyangStance,proto3" json:"yinyang_stance,omitempty"`                                                                                           // 0 = 保留原值或不绑定；1..2 = 绑定阴阳攻守拨片
 	unknownFields             protoimpl.UnknownFields
 	sizeCache                 protoimpl.SizeCache
 }
@@ -1192,6 +1210,20 @@ func (x *SaveSkillLoadoutRequest) GetResetAttributeIfNeeded() bool {
 		return x.ResetAttributeIfNeeded
 	}
 	return false
+}
+
+func (x *SaveSkillLoadoutRequest) GetWuxingElement() uint32 {
+	if x != nil {
+		return x.WuxingElement
+	}
+	return 0
+}
+
+func (x *SaveSkillLoadoutRequest) GetYinyangStance() uint32 {
+	if x != nil {
+		return x.YinyangStance
+	}
+	return 0
 }
 
 type SaveSkillLoadoutResponse struct {
@@ -1414,7 +1446,7 @@ func (x *SwitchSkillLoadoutResponse) GetAttributeSyncNotice() string {
 	return ""
 }
 
-// 非永久按套租用 / 扩容 / 续期流派方案槽位（单套 30 灵石 / 30 天，共享统一到期日，上限 180 天，仅扣真实灵石）。
+// 永久买断流派方案席位（装备 + 战法 + 加点共用，仅扣真实灵石，不过期）。单价见快照的 rent_unit_price_diamond。
 type RentSkillLoadoutSlotsRequest struct {
 	state               protoimpl.MessageState `protogen:"open.v1"`
 	ClientRequestId     uint64                 `protobuf:"varint,1,opt,name=client_request_id,json=clientRequestId,proto3" json:"client_request_id,omitempty"`             // 必填非 0 持久化幂等键（ClientRequestLedgerComp）
@@ -3930,7 +3962,7 @@ const file_proto_scene_player_skill_proto_rawDesc = "" +
 	"\x10unlocked_by_book\x18\x1c \x01(\bR\x0eunlockedByBook\x126\n" +
 	"\x17secondary_target_policy\x18\x1d \x01(\rR\x15secondaryTargetPolicy\x12'\n" +
 	"\x0fexclusive_group\x18\x1e \x01(\rR\x0eexclusiveGroup\x12\x1a\n" +
-	"\bequipped\x18\x1f \x01(\bR\bequippedJ\x04\b\x02\x10\x03J\x04\b\x03\x10\x04J\x04\b\x06\x10\aR\x04nameR\vdescriptionR\bcategory\"\xf8\x03\n" +
+	"\bequipped\x18\x1f \x01(\bR\bequippedJ\x04\b\x02\x10\x03J\x04\b\x03\x10\x04J\x04\b\x06\x10\aR\x04nameR\vdescriptionR\bcategory\"\xc6\x04\n" +
 	"\x16SkillLoadoutSchemeInfo\x12\x1b\n" +
 	"\tscheme_id\x18\x01 \x01(\rR\bschemeId\x12\x19\n" +
 	"\brole_tag\x18\x02 \x01(\rR\aroleTag\x12*\n" +
@@ -3940,7 +3972,10 @@ const file_proto_scene_player_skill_proto_rawDesc = "" +
 	"\x04name\x18\x06 \x01(\tR\x04name\x12`\n" +
 	"\x13attribute_allocated\x18\a \x03(\v2/.SkillLoadoutSchemeInfo.AttributeAllocatedEntryR\x12attributeAllocated\x12/\n" +
 	"\x13attribute_remaining\x18\b \x01(\rR\x12attributeRemaining\x124\n" +
-	"\x16attribute_total_points\x18\t \x01(\rR\x14attributeTotalPoints\x1aE\n" +
+	"\x16attribute_total_points\x18\t \x01(\rR\x14attributeTotalPoints\x12%\n" +
+	"\x0ewuxing_element\x18\n" +
+	" \x01(\rR\rwuxingElement\x12%\n" +
+	"\x0eyinyang_stance\x18\v \x01(\rR\ryinyangStance\x1aE\n" +
 	"\x17AttributeAllocatedEntry\x12\x10\n" +
 	"\x03key\x18\x01 \x01(\rR\x03key\x12\x14\n" +
 	"\x05value\x18\x02 \x01(\rR\x05value:\x028\x01\"\x96\b\n" +
@@ -3968,7 +4003,7 @@ const file_proto_scene_player_skill_proto_rawDesc = "" +
 	"\x0fdiamond_balance\x18\x13 \x01(\x04R\x0ediamondBalance\x129\n" +
 	"\x19attribute_reset_cost_gold\x18\x14 \x01(\x04R\x16attributeResetCostGold\x12E\n" +
 	"\x1fattribute_switch_cooldown_until\x18\x15 \x01(\x04R\x1cattributeSwitchCooldownUntil\x12;\n" +
-	"\x1aactive_attribute_scheme_id\x18\x16 \x01(\rR\x17activeAttributeSchemeId\"\xd2\x04\n" +
+	"\x1aactive_attribute_scheme_id\x18\x16 \x01(\rR\x17activeAttributeSchemeId\"\xa0\x05\n" +
 	"\x17SaveSkillLoadoutRequest\x12\x1b\n" +
 	"\tscheme_id\x18\x01 \x01(\rR\bschemeId\x12\x19\n" +
 	"\brole_tag\x18\x02 \x01(\rR\aroleTag\x12*\n" +
@@ -3982,7 +4017,9 @@ const file_proto_scene_player_skill_proto_rawDesc = "" +
 	"\x1bupdate_attribute_allocation\x18\t \x01(\bR\x19updateAttributeAllocation\x12a\n" +
 	"\x13attribute_allocated\x18\n" +
 	" \x03(\v20.SaveSkillLoadoutRequest.AttributeAllocatedEntryR\x12attributeAllocated\x129\n" +
-	"\x19reset_attribute_if_needed\x18\v \x01(\bR\x16resetAttributeIfNeeded\x1aE\n" +
+	"\x19reset_attribute_if_needed\x18\v \x01(\bR\x16resetAttributeIfNeeded\x12%\n" +
+	"\x0ewuxing_element\x18\f \x01(\rR\rwuxingElement\x12%\n" +
+	"\x0eyinyang_stance\x18\r \x01(\rR\ryinyangStance\x1aE\n" +
 	"\x17AttributeAllocatedEntry\x12\x10\n" +
 	"\x03key\x18\x01 \x01(\rR\x03key\x12\x14\n" +
 	"\x05value\x18\x02 \x01(\rR\x05value:\x028\x01\"\xea\x01\n" +

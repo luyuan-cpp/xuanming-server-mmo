@@ -151,9 +151,10 @@ cd tools/data_table_exporter && py -m pytest -q
 ```
 
 ## NOTES
-- `GlobalVariable.xlsx` 的 `to_uint32`/`to_int32`/`to_string`/`to_float`/`to_double`
-  五列 owner 为空，**整列被丢弃、表里有数据也进不了产物**。这是历史坏数据，
-  导表时每列会打一条 WARNING。修它会给 `GlobalVariableTable` 加 5 个字段，属独立决策。
+- 字段的 `(cfg_owner)` 不能留空：留空时**整列被丢弃、表里有数据也进不了产物**，导表只打一条 WARNING。
+  原来只有 `GlobalVariable` 是这样，2026-12-25 整张表删掉了（没有代码读它，
+  `tools/scripts/config_audit_cleanup_xlsx_patch.py --drop-globalvariable`）；
+  以后再出现，配表合规审计（`tools/balance_sim/compliance_audit.py`，CI `balance-checks`）会判红。
 - 复合键 `(cfg_composite)` 词表与模板都支持，但当前 **0 张表在用**，第一次使用需单独验证。
 - `Operator.xlsx` / `Tip.xlsx` 表头格式与主表**不同**，走 `enum_gen.py`，不吃权威 schema。
 
@@ -165,7 +166,7 @@ cd tools/data_table_exporter && py -m pytest -q
 
 | 表 | 源表 | 权威 schema | 列 | 字段 | 行 | 唯一键 | 多值键 | 索引 | 外键 | 位序 | 表达式 | 子消息 |
 |---|---|---|---:|---:|---:|---|---|---|---|---|---|---|
-| **ActivitySchedule** | `ActivitySchedule.xlsx` | `activityschedule_table.proto` | 11 | 11 | 3 | — | — | `id` | `id→Mission.id` | — | — | — |
+| **ActivitySchedule** | `ActivitySchedule.xlsx` | `activityschedule_table.proto` | 11 | 11 | 0 | — | — | `id` | `id→Mission.id` | — | — | — |
 | **ActivityVitalityReward** | `ActivityVitalityReward.xlsx` | `activityvitalityreward_table.proto` | 4 | 4 | 0 | — | — | `rule_id` `reward_id` | `rule_id→ActivityVitalityRule.id` `reward_id→Reward.id` | — | — | — |
 | **ActivityVitalityRule** | `ActivityVitalityRule.xlsx` | `activityvitalityrule_table.proto` | 6 | 6 | 0 | — | — | — | — | — | — | — |
 | **ActorActionCombatState** | `ActorActionCombatState.xlsx` | `actoractioncombatstate_table.proto` | 5 | 4 | 8 | — | — | — | — | — | — | — |
@@ -184,7 +185,7 @@ cd tools/data_table_exporter && py -m pytest -q
 | **Buff** | `Buff.xlsx` | `buff_table.proto` | 64 | 54 | 217 | — | — | — | — | — | `health_regeneration:double` `bonus_damage:double` | — |
 | **CharacterAppearance** | `CharacterAppearance.xlsx` | `characterappearance_table.proto` | 14 | 14 | 241 | — | — | `series_id` | `series_id→AppearanceSeries.id` | `id` | — | — |
 | **Class** | `Class.xlsx` | `class_table.proto` | 11 | 9 | 4 | — | — | — | — | — | — | — |
-| **Condition** | `Condition.xlsx` | `condition_table.proto` | 20 | 10 | 29 | — | — | — | — | — | — | — |
+| **Condition** | `Condition.xlsx` | `condition_table.proto` | 21 | 11 | 15 | — | — | — | — | — | — | — |
 | **Cooldown** | `Cooldown.xlsx` | `cooldown_table.proto` | 2 | 2 | 9 | — | — | — | — | — | — | — |
 | **CosmeticShowcase** | `CosmeticShowcase.xlsx` | `cosmeticshowcase_table.proto` | 13 | 13 | 16 | — | — | — | — | `id` | — | — |
 | **Dungeon** | `Dungeon.xlsx` | `dungeon_table.proto` | 12 | 10 | 41 | — | — | `scene_id` | `scene_id→BaseScene.id` `monster→Monster.id` | — | — | — |
@@ -204,6 +205,7 @@ cd tools/data_table_exporter && py -m pytest -q
 | **GlobalVariable** | `GlobalVariable.xlsx` | `globalvariable_table.proto` | 8 | 1 | 16 | — | — | — | — | — | — | — |
 | **GuildActivity** | `GuildActivity.xlsx` | `guildactivity_table.proto` | 15 | 15 | 3 | — | — | `reward_id` `dungeon_id` | `reward_id→Reward.id` `dungeon_id→Dungeon.id` | — | — | — |
 | **GuildDonate** | `GuildDonate.xlsx` | `guilddonate_table.proto` | 8 | 8 | 1 | — | — | — | — | — | — | — |
+| **GuildEmblem** | `GuildEmblem.xlsx` | `guildemblem_table.proto` | 2 | 2 | 6 | — | — | — | — | — | — | — |
 | **GuildLevel** | `GuildLevel.xlsx` | `guildlevel_table.proto` | 4 | 4 | 10 | — | — | — | — | — | — | — |
 | **GuildRule** | `GuildRule.xlsx` | `guildrule_table.proto` | 13 | 13 | 1 | — | — | — | — | — | — | — |
 | **GuildShop** | `GuildShop.xlsx` | `guildshop_table.proto` | 9 | 9 | 17 | — | — | `item_id` | `item_id→Item.id` | — | — | — |
@@ -213,7 +215,7 @@ cd tools/data_table_exporter && py -m pytest -q
 | **JianghuRule** | `JianghuRule.xlsx` | `jianghurule_table.proto` | 18 | 18 | 1 | — | — | `gold_writ_item_id` `clear_item_id` | `gold_writ_item_id→Item.id` `clear_item_id→Item.id` | — | — | — |
 | **MessageLimiter** | `MessageLimiter.xlsx` | `messagelimiter_table.proto` | 5 | 4 | 148 | — | — | — | — | — | — | — |
 | **Mirror** | `Mirror.xlsx` | `mirror_table.proto` | 3 | 3 | 2 | — | — | `scene_id` `main_scene_id` | `scene_id→BaseScene.id` `main_scene_id→World.id` | — | — | — |
-| **Mission** | `Mission.xlsx` | `mission_table.proto` | 15 | 9 | 17 | — | — | `reward_id` | `reward_id→Reward.id` `condition_id→Condition.id(组)` | `id` | — | — |
+| **Mission** | `Mission.xlsx` | `mission_table.proto` | 17 | 11 | 8 | — | — | `reward_id` | `reward_id→Reward.id` `condition_id→Condition.id(组)` | `id` | — | — |
 | **Monster** | `Monster.xlsx` | `monster_table.proto` | 19 | 13 | 70 | — | — | `capture_pet_table_id` | `capture_pet_table_id→Pet.id` | — | — | `drop` |
 | **MysteryMerchantGoods** | `MysteryMerchantGoods.xlsx` | `mysterymerchantgoods_table.proto` | 8 | 8 | 12 | — | — | `item_id` | `item_id→Item.id` | — | — | — |
 | **MysteryMerchantRule** | `MysteryMerchantRule.xlsx` | `mysterymerchantrule_table.proto` | 9 | 9 | 1 | — | — | — | — | — | — | — |
@@ -227,7 +229,7 @@ cd tools/data_table_exporter && py -m pytest -q
 | **PlayerLevelExp** | `PlayerLevelExp.xlsx` | `playerlevelexp_table.proto` | 2 | 2 | 85 | — | — | — | — | — | — | — |
 | **RankedPreset** | `RankedPreset.xlsx` | `rankedpreset_table.proto` | 21 | 16 | 6 | — | — | `pet_table_id` | `pet_table_id→Pet.id` `skill_ids→Skill.id` `pet_entry_ids→PetEntry.id` | — | — | — |
 | **RankedRule** | `RankedRule.xlsx` | `rankedrule_table.proto` | 25 | 25 | 1 | — | — | `battle_config_id` `reference_class_id` | `battle_config_id→Dungeon.id` `reference_class_id→Class.id` | — | — | — |
-| **Reward** | `Reward.xlsx` | `reward_table.proto` | 5 | 2 | 7 | — | — | — | — | `id` | — | `reward` |
+| **Reward** | `Reward.xlsx` | `reward_table.proto` | 5 | 2 | 8 | — | — | — | — | `id` | — | `reward` |
 | **RewardedAdSlot** | `RewardedAdSlot.xlsx` | `rewardedadslot_table.proto` | 12 | 12 | 4 | — | — | — | — | — | — | — |
 | **RoleNameRule** | `RoleNameRule.xlsx` | `rolenamerule_table.proto` | 11 | 11 | 1 | — | — | — | — | — | — | — |
 | **SeasonRule** | `SeasonRule.xlsx` | `seasonrule_table.proto` | 19 | 19 | 10 | — | — | — | — | — | — | — |
@@ -247,9 +249,11 @@ cd tools/data_table_exporter && py -m pytest -q
 | **TrialJournalEntry** | `TrialJournalEntry.xlsx` | `trialjournalentry_table.proto` | 16 | 16 | 42 | — | — | `chapter_id` | — | — | — | — |
 | **TrialJournalMilestone** | `TrialJournalMilestone.xlsx` | `trialjournalmilestone_table.proto` | 17 | 17 | 31 | — | — | `scope_chapter_id` | — | `id` | — | — |
 | **TrialJournalSeal** | `TrialJournalSeal.xlsx` | `trialjournalseal_table.proto` | 8 | 8 | 96 | — | — | `entry_id` | `entry_id→TrialJournalEntry.id` | `id` | — | — |
+| **UtilityExpandRule** | `UtilityExpandRule.xlsx` | `utilityexpandrule_table.proto` | 6 | 6 | 1 | — | — | — | — | — | — | — |
 | **World** | `World.xlsx` | `world_table.proto` | 2 | 2 | 7 | — | — | `scene_id` | `scene_id→BaseScene.id` | — | — | — |
+| **WorldTideRule** | `WorldTideRule.xlsx` | `worldtiderule_table.proto` | 9 | 4 | 1 | — | — | — | `scene_ids→BaseScene.id` | — | — | — |
 | **ZoneGroup** | `ZoneGroup.xlsx` | `zonegroup_table.proto` | 5 | 4 | 2 | — | — | — | — | — | — | — |
 
-合计 **84** 张表、**1106** 个物理列、**952** 个进产物的字段。
+合计 **87** 张表、**1126** 个物理列、**967** 个进产物的字段。
 
 <!-- END GENERATED -->

@@ -53,6 +53,18 @@ public final class MissionTableComp {
         }
     }
 
+    public record Name(String value) {
+        public static Name from(MissionTable row) {
+            return new Name(row.getName());
+        }
+    }
+
+    public record Description(String value) {
+        public static Description from(MissionTable row) {
+            return new Description(row.getDescription());
+        }
+    }
+
     public record Condition_id(List<Integer> values) {
         public static Condition_id from(MissionTable row) {
             return new Condition_id(row.getConditionIdList());

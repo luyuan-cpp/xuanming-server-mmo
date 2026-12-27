@@ -30,6 +30,7 @@
 #include "player/system/player_mutability.h"
 #include "player/system/player_skill.h"
 #include "player/system/scheme_name_rules.h"
+#include "player/system/utility_expand_rule.h"
 #include "proto/battle/battle_data.pb.h"
 #include "proto/common/component/actor_comp.pb.h"
 #include "proto/common/component/equipment_effects.pb.h"
@@ -43,6 +44,7 @@
 #include "table/code/seasonrule_table.h"
 #include "table/code/seasonseal_table.h"
 #include "table/code/skill_table.h"
+#include "table/proto/tip/attribute_error_tip.pb.h"
 #include "table/proto/tip/common_error_tip.pb.h"
 #include "table/proto/tip/rewarded_ad_error_tip.pb.h"
 #include "table/proto/tip/season_error_tip.pb.h"
@@ -429,6 +431,26 @@ void CopyBookmarkToView(const SavedBattleBuildBookmark& src, SavedBattleBuildBoo
     }
     dst.set_saved_at_ms(src.saved_at_ms());
     dst.set_pin_replay(src.pin_replay());
+    dst.set_wuxing_element(src.wuxing_element());
+    dst.set_yinyang_stance(src.yinyang_stance());
+}
+
+uint32_t ResolveDefaultClassWuxing(entt::entity player) {
+    const auto* uint32Comp = tlsEcs.actorRegistry.try_get<PlayerUint32Comp>(player);
+    const uint32_t classId = uint32Comp != nullptr ? uint32Comp->class_() : 0u;
+    const uint32_t def = turnbattle::wuxing::DefaultElementOfClass(classId);
+    return turnbattle::wuxing::IsValidWuxingElement(def) ? def : turnbattle::wuxing::kElementMetal;
+}
+
+uint32_t ResolvePersistedUnlockedWuxingMask(entt::entity player, const PlayerSeasonComp& seasonComp) {
+    uint32_t mask = seasonComp.unlocked_wuxing_mask() & turnbattle::wuxing::kAllWuxingElementsMask;
+    if (turnbattle::wuxing::IsValidWuxingElement(seasonComp.wuxing_element())) {
+        mask |= turnbattle::wuxing::WuxingElementBit(seasonComp.wuxing_element());
+    }
+    if (mask == 0u) {
+        mask = turnbattle::wuxing::WuxingElementBit(ResolveDefaultClassWuxing(player));
+    }
+    return mask;
 }
 
 uint32_t EffectiveSavedBuildCapacity(const PlayerSeasonComp& comp) {
@@ -737,11 +759,21 @@ uint32_t FillState(entt::entity player, uint64_t nowMs, SeasonStateSnapshot& out
     if (seasonComp == nullptr || levelComp == nullptr) {
         return kSeasonUnavailable;
     }
-    // 阵法与配装收藏夹与赛季开关解耦，始终随赛季状态一并返回。
+    // 阵法、本命五行阴阳拨片与配装收藏夹与赛季开关解耦，始终随赛季状态一并返回。
     out.set_equipped_formation_id(
         turnbattle::wuxing::IsValidFormationId(seasonComp->equipped_formation_id())
             ? seasonComp->equipped_formation_id()
             : 0u);
+    out.set_wuxing_element(PlayerSeasonSystem::EffectiveWuxingElement(player));
+    out.set_yinyang_stance(PlayerSeasonSystem::EffectiveYinYangStance(player));
+    out.set_unlocked_wuxing_mask(PlayerSeasonSystem::EffectiveUnlockedWuxingMask(player));
+    const uint32_t effLevel = playerlevel::CappedLevel(levelComp->level());
+    out.set_wuxing_free_below_level(turnbattle::wuxing::kWuxingUnlockFreeBelowLevel);
+    out.set_wuxing_unlock_cost_gold(
+        effLevel < turnbattle::wuxing::kWuxingUnlockFreeBelowLevel
+            ? 0ULL
+            : turnbattle::wuxing::kWuxingUnlockCostGold);
+    out.set_gold_with_bind_balance(CurrencySystem::GetSpendableGoldWithBind(player));
     for (const auto& bm : seasonComp->saved_builds()) {
         CopyBookmarkToView(bm, *out.add_saved_builds());
     }
@@ -750,7 +782,7 @@ uint32_t FillState(entt::entity player, uint64_t nowMs, SeasonStateSnapshot& out
     out.set_max_saved_build_capacity(PlayerSeasonSystem::kMaxSavedBuildCapacity);
     out.set_next_saved_build_expand_price_diamond(
         savedCap < PlayerSeasonSystem::kMaxSavedBuildCapacity
-            ? PlayerSeasonSystem::kSavedBuildExpandPriceDiamond
+            ? UtilityExpandRule().saved_build_expand_price_diamond()
             : 0ULL);
     const auto active = ResolveCurrentSeason(nowMs);
     const auto* rule = active.Rule();
@@ -951,6 +983,48 @@ uint32_t PlayerSeasonSystem::EquippedFormationId(entt::entity player) {
         return 0u;
     }
     return seasonComp->equipped_formation_id();
+}
+
+uint32_t PlayerSeasonSystem::EffectiveWuxingElement(entt::entity player) {
+    if (!tlsEcs.actorRegistry.valid(player)) {
+        return turnbattle::wuxing::kElementMetal;
+    }
+    const auto* seasonComp = tlsEcs.actorRegistry.try_get<PlayerSeasonComp>(player);
+    if (seasonComp != nullptr && turnbattle::wuxing::IsValidWuxingElement(seasonComp->wuxing_element())) {
+        return seasonComp->wuxing_element();
+    }
+    return ResolveDefaultClassWuxing(player);
+}
+
+uint32_t PlayerSeasonSystem::EffectiveYinYangStance(entt::entity player) {
+    if (!tlsEcs.actorRegistry.valid(player)) {
+        return turnbattle::wuxing::kStanceYang;
+    }
+    const auto* seasonComp = tlsEcs.actorRegistry.try_get<PlayerSeasonComp>(player);
+    return turnbattle::wuxing::NormalizeYinYangStance(seasonComp != nullptr ? seasonComp->yinyang_stance() : 0u);
+}
+
+uint32_t PlayerSeasonSystem::EffectiveUnlockedWuxingMask(entt::entity player) {
+    if (!tlsEcs.actorRegistry.valid(player)) {
+        return 0u;
+    }
+    const auto* seasonComp = tlsEcs.actorRegistry.try_get<PlayerSeasonComp>(player);
+    const auto* levelComp = tlsEcs.actorRegistry.try_get<LevelComp>(player);
+    if (seasonComp == nullptr) {
+        return turnbattle::wuxing::WuxingElementBit(ResolveDefaultClassWuxing(player));
+    }
+    if (levelComp != nullptr &&
+        playerlevel::CappedLevel(levelComp->level()) < turnbattle::wuxing::kWuxingUnlockFreeBelowLevel) {
+        return turnbattle::wuxing::kAllWuxingElementsMask;
+    }
+    return ResolvePersistedUnlockedWuxingMask(player, *seasonComp);
+}
+
+bool PlayerSeasonSystem::IsWuxingElementUnlockedForSwitch(entt::entity player, uint32_t element) {
+    if (!turnbattle::wuxing::IsValidWuxingElement(element) || !tlsEcs.actorRegistry.valid(player)) {
+        return false;
+    }
+    return (EffectiveUnlockedWuxingMask(player) & turnbattle::wuxing::WuxingElementBit(element)) != 0u;
 }
 
 bool PlayerSeasonSystem::IsEligibleBattle(const BattleSettlementData& settlement) {
@@ -1674,6 +1748,115 @@ uint32_t PlayerSeasonSystem::TryEquipLinkedFormation(entt::entity player, uint32
     return kSuccess;
 }
 
+void PlayerSeasonSystem::ConfigureWuxingAffinity(entt::entity player, uint64_t nowMs,
+                                                 const ConfigureWuxingAffinityRequest& request,
+                                                 ConfigureWuxingAffinityResponse& response) {
+    response.Clear();
+    uint64_t goldSpent = 0ULL;
+    const auto finish = [&](uint32_t err) {
+        if (err != kSuccess) {
+            response.mutable_error_message()->set_id(err);
+        }
+        response.set_wuxing_element(EffectiveWuxingElement(player));
+        response.set_yinyang_stance(EffectiveYinYangStance(player));
+        response.set_unlocked_wuxing_mask(EffectiveUnlockedWuxingMask(player));
+        response.set_gold_spent(goldSpent);
+        (void)FillState(player, nowMs, *response.mutable_state());
+    };
+    if (!tlsEcs.actorRegistry.valid(player)) {
+        response.mutable_error_message()->set_id(kEntityIsNull);
+        return;
+    }
+    auto* seasonComp = tlsEcs.actorRegistry.try_get<PlayerSeasonComp>(player);
+    const auto* levelComp = tlsEcs.actorRegistry.try_get<LevelComp>(player);
+    if (seasonComp == nullptr || levelComp == nullptr) {
+        finish(kSeasonUnavailable);
+        return;
+    }
+    if ((request.wuxing_element() == 0u && request.yinyang_stance() == 0u) ||
+        (request.wuxing_element() != 0u && !turnbattle::wuxing::IsValidWuxingElement(request.wuxing_element())) ||
+        (request.yinyang_stance() != 0u && !turnbattle::wuxing::IsValidYinYangStance(request.yinyang_stance()))) {
+        finish(kInvalidParameter);
+        return;
+    }
+    if (const uint32_t writableErr = CheckWritable(player); writableErr != kSuccess) {
+        finish(writableErr);
+        return;
+    }
+
+    const uint32_t targetElem =
+        request.wuxing_element() != 0u ? request.wuxing_element() : EffectiveWuxingElement(player);
+    const uint32_t targetStance =
+        request.yinyang_stance() != 0u ? request.yinyang_stance() : EffectiveYinYangStance(player);
+    const uint32_t effLevel = playerlevel::CappedLevel(levelComp->level());
+    const uint32_t targetBit = turnbattle::wuxing::WuxingElementBit(targetElem);
+    uint32_t persistedMask = ResolvePersistedUnlockedWuxingMask(player, *seasonComp);
+
+    if (effLevel < turnbattle::wuxing::kWuxingUnlockFreeBelowLevel) {
+        // 新手期（<30 级）：0 银两自由体验全部 5 行并改选初始本命五行，不额外刷满其余 4 位防 29 级套利。
+        persistedMask = targetBit;
+    } else if ((persistedMask & targetBit) == 0u) {
+        constexpr int64_t kCost = static_cast<int64_t>(turnbattle::wuxing::kWuxingUnlockCostGold);
+        if (!CurrencySystem::CanAffordGoldWithBind(player, kCost)) {
+            finish(kAttributeGoldNotEnough);
+            return;
+        }
+        if (const uint32_t deductErr = CurrencySystem::DeductGoldPreferBind(player, kCost); deductErr != kSuccess) {
+            finish(deductErr);
+            return;
+        }
+        goldSpent = turnbattle::wuxing::kWuxingUnlockCostGold;
+        persistedMask |= targetBit;
+    }
+
+    if (goldSpent == 0ULL &&
+        seasonComp->wuxing_element() == targetElem &&
+        seasonComp->yinyang_stance() == targetStance &&
+        seasonComp->unlocked_wuxing_mask() == persistedMask) {
+        finish(kSuccess);
+        return;
+    }
+
+    seasonComp->set_wuxing_element(targetElem);
+    seasonComp->set_yinyang_stance(targetStance);
+    seasonComp->set_unlocked_wuxing_mask(persistedMask);
+    (void)gSeasonPersistFn(player);
+    finish(kSuccess);
+}
+
+uint32_t PlayerSeasonSystem::TryApplyLinkedWuxingAffinity(entt::entity player,
+                                                          uint32_t wuxingElement,
+                                                          uint32_t yinyangStance) {
+    if (wuxingElement == 0u && yinyangStance == 0u) {
+        return kSuccess;
+    }
+    if (!tlsEcs.actorRegistry.valid(player)) {
+        return kEntityIsNull;
+    }
+    auto* seasonComp = tlsEcs.actorRegistry.try_get<PlayerSeasonComp>(player);
+    const auto* levelComp = tlsEcs.actorRegistry.try_get<LevelComp>(player);
+    if (seasonComp == nullptr || levelComp == nullptr) {
+        return kSeasonUnavailable;
+    }
+    if ((wuxingElement != 0u && !IsWuxingElementUnlockedForSwitch(player, wuxingElement)) ||
+        (yinyangStance != 0u && !turnbattle::wuxing::IsValidYinYangStance(yinyangStance))) {
+        return kInvalidParameter;
+    }
+    if (const uint32_t writableErr = CheckWritable(player); writableErr != kSuccess) {
+        return writableErr;
+    }
+    const uint32_t targetElem = wuxingElement != 0u ? wuxingElement : EffectiveWuxingElement(player);
+    const uint32_t targetStance = yinyangStance != 0u ? yinyangStance : EffectiveYinYangStance(player);
+    const uint32_t effLevel = playerlevel::CappedLevel(levelComp->level());
+    const uint32_t persistedMask = effLevel < turnbattle::wuxing::kWuxingUnlockFreeBelowLevel
+        ? turnbattle::wuxing::WuxingElementBit(targetElem)
+        : ResolvePersistedUnlockedWuxingMask(player, *seasonComp);
+    seasonComp->set_wuxing_element(targetElem);
+    seasonComp->set_yinyang_stance(targetStance);
+    seasonComp->set_unlocked_wuxing_mask(persistedMask);
+    return kSuccess;
+}
+
 uint32_t PlayerSeasonSystem::GetWuxingTowerState(entt::entity player, uint64_t nowMs,
                                                  GetWuxingTowerStateResponse& response) {
     response.Clear();
@@ -2081,6 +2264,10 @@ void PlayerSeasonSystem::SaveBattleBuildBookmark(entt::entity player, uint64_t n
     }
     target->set_saved_at_ms(nowMs);
     target->set_pin_replay(src.pin_replay() && src.source_battle_id() != 0u);
+    target->set_wuxing_element(
+        turnbattle::wuxing::IsValidWuxingElement(src.wuxing_element()) ? src.wuxing_element() : 0u);
+    target->set_yinyang_stance(
+        turnbattle::wuxing::IsValidYinYangStance(src.yinyang_stance()) ? src.yinyang_stance() : 0u);
 
     (void)gSeasonPersistFn(player);
     CopyBookmarkToView(*target, *response.mutable_saved());
@@ -2179,15 +2366,17 @@ void PlayerSeasonSystem::ExpandSavedBuildSlots(entt::entity player, uint64_t now
         response.set_diamond_balance(CurrencySystem::GetBalance(player, kCurrencyDiamond));
         return;
     }
-    if (request.expected_capacity() != curCap ||
-        request.expected_price_diamond() != kSavedBuildExpandPriceDiamond) {
+    const uint64_t expandPrice = UtilityExpandRule().saved_build_expand_price_diamond();
+    // 价格 0 = 当前不卖,先于比对拒绝:客户端也报 0 时不能白送。
+    if (expandPrice == 0u || request.expected_capacity() != curCap ||
+        request.expected_price_diamond() != expandPrice) {
         response.mutable_error_message()->set_id(kSeasonBuildBookmarkPriceChanged);
         response.set_new_capacity(curCap);
         response.set_diamond_balance(CurrencySystem::GetBalance(player, kCurrencyDiamond));
         return;
     }
     if (const uint32_t err = CurrencySystem::DeductCurrency(
-            player, kCurrencyDiamond, kSavedBuildExpandPriceDiamond, TX_BUILD_BOOKMARK_EXPAND, clientRequestId);
+            player, kCurrencyDiamond, static_cast<int64_t>(expandPrice), TX_BUILD_BOOKMARK_EXPAND, clientRequestId);
         err != kSuccess) {
         response.mutable_error_message()->set_id(err);
         response.set_new_capacity(curCap);
@@ -2198,15 +2387,15 @@ void PlayerSeasonSystem::ExpandSavedBuildSlots(entt::entity player, uint64_t now
     seasonComp->set_extra_saved_build_slots(nextCap - kBaseSavedBuildCapacity);
     ClientRequestResult rec;
     rec.buildBookmarkNewCapacity = nextCap;
-    rec.buildBookmarkSpentDiamond = kSavedBuildExpandPriceDiamond;
+    rec.buildBookmarkSpentDiamond = expandPrice;
     client_request_dedup::Remember(player, clientRequestId, ClientRequestKind::kExpandSavedBuildSlots, fingerprint, rec);
     (void)gSeasonPersistFn(player);
     LOG_INFO << "[PlayerSeason] metric=saved_build_slots_expanded player_id=" << tlsEcs.GetPlayerId(player)
              << " before=" << curCap << " after=" << nextCap
-             << " spent_diamond=" << kSavedBuildExpandPriceDiamond
+             << " spent_diamond=" << expandPrice
              << " client_request_id=" << clientRequestId;
     response.set_new_capacity(nextCap);
-    response.set_spent_diamond(kSavedBuildExpandPriceDiamond);
+    response.set_spent_diamond(expandPrice);
     response.set_diamond_balance(CurrencySystem::GetBalance(player, kCurrencyDiamond));
     GetSeasonStateResponse stateResp;
     if (GetState(player, nowMs, stateResp) == kSuccess) {

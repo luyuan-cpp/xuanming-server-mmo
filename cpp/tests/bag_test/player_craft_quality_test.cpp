@@ -784,6 +784,42 @@ TEST_F(PlayerCraftQualityTest, SkillScrollCraftingDismantleRareAntiLaunderingAnd
     EXPECT_EQ(kSkillBookNotDismantlable, badDisResp.error_message().id());
 }
 
+// 启用了自定义方案以后,没装进方案的战法不生效。从书里学会的和修习学会的一样:当前方案有空槽就装上,满了不顶掉别的。
+TEST_F(PlayerCraftQualityTest, LearningFromABookFillsAFreeSlotOfTheActiveScheme) {
+    auto& craft = tlsEcs.actorRegistry.get<PlayerCraftComp>(buyer);
+    auto& skills = tlsEcs.actorRegistry.get<PlayerSkillListComp>(buyer);
+    uint64_t nextBook = 900;
+    const auto learn = [&](uint32_t skillId) {
+        auto* book = craft.add_skill_books();
+        book->set_book_id(++nextBook);
+        book->set_skill_table_id(skillId);
+        book->set_scroll_id(3);
+        LearnSkillBookRequest request;
+        request.set_book_id(nextBook);
+        request.set_expected_revision(craft.scroll_craft_revision());
+        request.set_client_request_id(++nextKey);
+        LearnSkillBookResponse response;
+        PlayerCraftSystem::LearnSkillBook(buyer, request, response);
+        EXPECT_FALSE(response.has_error_message()) << response.DebugString();
+    };
+    learn(12020);
+    EXPECT_EQ(0, skills.loadout_schemes_size()) << "没启用自定义方案:学会就生效,不替他建方案";
+
+    skills.set_active_loadout_scheme_id(1);
+    learn(12022);
+    ASSERT_EQ(1, skills.loadout_schemes_size());
+    auto& equipped = *skills.mutable_loadout_schemes(0)->mutable_passive_skill_ids();
+    ASSERT_EQ(1, equipped.size());
+    EXPECT_EQ(12022u, equipped.Get(0));
+    EXPECT_TRUE(PlayerSkillSystem::IsSkillEquipped(buyer, 12022));
+
+    equipped.Add(1);
+    equipped.Add(2);
+    learn(12021);
+    EXPECT_EQ(3, equipped.size()) << "三个被动槽都满了";
+    EXPECT_EQ(1u, PlayerSkillSystem::EffectiveRank(buyer, 12021)) << "照样学会,只是没装";
+}
+
 TEST_F(PlayerCraftQualityTest, UnsealTalismanStripsBoundProgressionAndInheritCopiesEnhanceAsBound) {
     GrantItem(buyer, kForgeMat, 200, false);
     GrantItem(buyer, equipcraft::kPolishSandConfigId, 1, true);
@@ -2625,8 +2661,8 @@ TEST_F(PlayerCraftHomeZoneTest, MarketZoneFollowsMergedZonesAndFallsBackToTheNod
 
     // 成环的映射整份不用,沿用上一份。
     EXPECT_FALSE(PlayerCraftSystem::SetMergedZonesForTest({{3, 5}, {5, 3}}));
-    SetMasterStall(true, 110);
-    EXPECT_EQ(110u, FeeInDirectory(7));
+    SetMasterStall(true, 90);
+    EXPECT_EQ(90u, FeeInDirectory(7));
 }
 
 // 源区的节点合服之后还会跑一段时间:它上面的玩家归属区已经是最终区,列表、现读、发布都走最终区的目录。

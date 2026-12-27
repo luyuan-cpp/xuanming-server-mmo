@@ -47,6 +47,7 @@ struct FestivalBeastTierTableSnapshot;
 struct GlobalVariableTableSnapshot;
 struct GuildActivityTableSnapshot;
 struct GuildDonateTableSnapshot;
+struct GuildEmblemTableSnapshot;
 struct GuildLevelTableSnapshot;
 struct GuildRuleTableSnapshot;
 struct GuildShopTableSnapshot;
@@ -90,7 +91,9 @@ struct TravelPassTierTableSnapshot;
 struct TrialJournalEntryTableSnapshot;
 struct TrialJournalMilestoneTableSnapshot;
 struct TrialJournalSealTableSnapshot;
+struct UtilityExpandRuleTableSnapshot;
 struct WorldTableSnapshot;
+struct WorldTideRuleTableSnapshot;
 struct ZoneGroupTableSnapshot;
 
 
@@ -98,7 +101,7 @@ using LoadSuccessCallback = std::function<void()>;
 
 // 整批服务端配置表结构摘要(16 位小写十六进制,docs/design/config-table-hot-reload.md §5.1)。
 // 运行期只加载 schema_digest 与本常量一致的表包。
-inline constexpr std::string_view kTableSchemaDigest = "6a578cdcd421283b";
+inline constexpr std::string_view kTableSchemaDigest = "344cc88378969426";
 
 // 一次加载或热更表包的身份元数据。
 struct TableBundleIdentity {
@@ -191,6 +194,8 @@ struct TableSet {
 
     std::shared_ptr<const GuildDonateTableSnapshot> guildDonateTable;
 
+    std::shared_ptr<const GuildEmblemTableSnapshot> guildEmblemTable;
+
     std::shared_ptr<const GuildLevelTableSnapshot> guildLevelTable;
 
     std::shared_ptr<const GuildRuleTableSnapshot> guildRuleTable;
@@ -277,7 +282,11 @@ struct TableSet {
 
     std::shared_ptr<const TrialJournalSealTableSnapshot> trialJournalSealTable;
 
+    std::shared_ptr<const UtilityExpandRuleTableSnapshot> utilityExpandRuleTable;
+
     std::shared_ptr<const WorldTableSnapshot> worldTable;
+
+    std::shared_ptr<const WorldTideRuleTableSnapshot> worldTideRuleTable;
 
     std::shared_ptr<const ZoneGroupTableSnapshot> zoneGroupTable;
 

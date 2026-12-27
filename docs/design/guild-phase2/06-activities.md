@@ -2186,6 +2186,10 @@ TEST(BattleResultActivity, ClassifyRetryOrder)             // (false,99,30)→kD
 
 ## 6.44 robot 冒烟(`robot/guild_smoke_scenario.go` 新阶段 `activities`)
 
+> 〔2026-12-25 修订〕三个活动自反「上班」整改起在 `GuildActivity` 表里停用(`docs/planning/anti-chore-remediation-v1.md` A2),本段开着必定红在 S1,
+> `robot/etc/guild_smoke.yaml` 的 `activities`、`trial` 已改为 `false`。下文 S6、S11 断言的物品 1 来自旧奖励 1、2 号,两行已退役,活动的 `reward_id` 现在是 0。
+> 重新启用活动时先改 `robot/guild_activity_smoke.go` 的期望常量,再打开开关;开关和表对不上时 `tools/scripts/tests/smoke_gate.tests.ps1`「帮会活动」会红。
+
 - **账号**(写进契约 §6):B2 = `robot_9211–9213`,B5 = `robot_9214–9215`(**S5 须把默认值从 9217/9218 改为 9214/9215**),B6 = `robot_9216`(A,帮主)、`9217`(B)、`9218`(C)、`9219`(D)。头注释第 4 条补:这些账号首次必须在 zone_a 建角。
 - **yaml** `robot/etc/guild_smoke.yaml` 追加 `activities: true`、`activity_accounts: [robot_9216, robot_9217, robot_9218, robot_9219]`、`trial: true`(B6a 阶段 false);字段加在 `robot/config/config.go` 的 guild smoke 结构。
 - `guildSmokeIsGuildMessage`(`:567`)追加 5 个消息号;推送沿用 B2 的 `waitPush`。

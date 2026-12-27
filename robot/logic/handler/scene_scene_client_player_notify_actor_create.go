@@ -9,5 +9,4 @@ func SceneSceneClientPlayerNotifyActorCreateHandler(player *gameobject.Player, r
 	if response.Guid == player.ID {
 		player.SetEntityID(response.Entity)
 	}
-	player.AddEntity(response.Entity)
 }

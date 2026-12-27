@@ -301,7 +301,7 @@ int main(int argc, char *argv[])
         RegisterSceneOwnershipMetrics();
         // 每次广播发给了几台 gate 的直方图(network/broadcast_fanout_stats.h),同一个出口。
         RegisterBroadcastFanoutMetrics();
-        // 服务器压力监控的读数:模拟步利用率、AOI 压力、因容量收缩裁掉的关注条目(spatial/system/aoi_load.h)。
+        // 服务器压力监控的读数:模拟步与逻辑线程的利用率、AOI 压力、因容量收缩裁掉的关注条目(spatial/system/aoi_load.h)。
         RegisterAoiLoadMetrics();
         // 补缴扣还因欠款带更新版本字段而跳过的次数(player/system/currency_metrics.h),同一个出口。
         RegisterCurrencyMetrics();

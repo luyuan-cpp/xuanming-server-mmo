@@ -154,6 +154,7 @@ Redis 物理水平扩展的选定方案（玩家域 Redis Cluster 按 `{player_i
 - [tactical-puzzle-workshop-v1.md](planning/tactical-puzzle-workshop-v1.md) — 《五行奇谈》万象残局坊（UGC 玩家自创回合残局工坊）V1 策划与技术设计方案
 - [trial-journal-v3-wild-bosses-vows-replay-share.md](planning/trial-journal-v3-wild-bosses-vows-replay-share.md) — 《五行奇谈》五行试炼志 V3 扩展设计：卷四·三境明雷、试炼誓约与好友约战录像
 - [trial-journal-v4-seasonal-s2-s10.md](planning/trial-journal-v4-seasonal-s2-s10.md) — 《五行奇谈》五行试炼志 V4：卷三·季游奇谈 S2–S10 全十季无缝轮换与技印共鸣解题
+- [wuxing-affinity-yinyang-dial-v1.md](planning/wuxing-affinity-yinyang-dial-v1.md) — 《五行奇谈》本命五行 × 阴阳攻守拨片（5 行 × 2 态）策划与技术设计方案（V1）
 - [wuxing-roguelike-realm-v2.md](planning/wuxing-roguelike-realm-v2.md) — 《五行奇谈》五行幻境 V2 · 五行奇策轻肉鸽秘境策划与工程设计方案
 
 #### 成套策划
@@ -455,6 +456,7 @@ Redis 物理水平扩展的选定方案（玩家域 Redis Cluster 按 `{player_i
 - [config-table-hot-reload.md](design/config-table-hot-reload.md) — 配置表热更：表包、轨道指针与进程内整批切换（2026-11-20）
 - [excel-6row-header-format.md](design/excel-6row-header-format.md) — 配置表格式说明入口（旧六行表头已停用） · [EN](design/excel-6row-header-format_en.md) · [中文](design/excel-6row-header-format_zh.md)
 - [generated-table-header-decoupling-plan.md](design/generated-table-header-decoupling-plan.md) — 交接：mmorpg 导表器生成头文件解耦（①exprtk ②FK声明化 ③muduo）
+- [hardcoded-config-to-tables.md](design/hardcoded-config-to-tables.md) — 写死在代码里的数挪进配置表
 - [published-contract-compatibility-20261017.md](design/published-contract-compatibility-20261017.md) — 两套已发布客户端契约的合并兼容方案
 - [tip-code-axis.md](design/tip-code-axis.md) — tip 码轴：段是发号器的输入
 
@@ -528,6 +530,7 @@ Redis 物理水平扩展的选定方案（玩家域 Redis Cluster 按 `{player_i
 - [role-appearance-directory-projection.md](design/role-appearance-directory-projection.md) — 选角目录外观副本：投影一致性设计
 - [skill-book-wanted-order-trade-escrow.md](design/skill-book-wanted-order-trade-escrow.md) — 悬赏求书迁 go/trade 托管合同与未学书架上限(数据覆写审计 r2 第 4 轮 craft#1、#2)
 - [smoke-only-defect-gates.md](design/smoke-only-defect-gates.md) — 只有冒烟才暴露的问题：怎么变成自动门禁
+- [starter-onboarding-weak-guide-v1.md](design/starter-onboarding-weak-guide-v1.md) — 新手四步非阻塞情景弱引导与路牌任务一键直达技术设计（V1）
 - [summit-snow-scene18000-nav-20261128.md](design/summit-snow-scene18000-nav-20261128.md) — 18000 山顶雪区（`summit-snow` / 场景 18000）双版服务端导航与联机配表接入设计方案
 - [team-voice-channel.md](design/team-voice-channel.md) — 组队实时语音通道技术设计方案（`ITeamVoiceChannel` 多端分流标准架构）
 - [waterfall-town-map24000-nearfix-and-azure-provenance-20261205.md](design/waterfall-town-map24000-nearfix-and-azure-provenance-20261205.md) — 瀑布镇 34 新增 + 水田土路 24000 近景返修升级 + 五图 Azure 正式溯源对齐记录

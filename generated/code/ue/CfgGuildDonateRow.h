@@ -79,9 +79,9 @@ struct FCfgGuildDonateRow : public FTableRowBase
 	UPROPERTY(BlueprintReadOnly, Category = "Config|GuildDonate")
 	int64 funds_gain = 0;
 
-	/** 每游戏日次数上限(>=1);游戏日 = UTC+8 每天 05:00 切日 */
+	/** 每周次数上限(>=1);UTC+8 周一 05:00 切周(go/shared/gameday 的 WeekKey) */
 	UPROPERTY(BlueprintReadOnly, Category = "Config|GuildDonate")
-	int32 daily_limit = 0;
+	int32 weekly_limit = 0;
 
 	/** 需要的帮会等级(1..GuildLevel 最高级) */
 	UPROPERTY(BlueprintReadOnly, Category = "Config|GuildDonate")

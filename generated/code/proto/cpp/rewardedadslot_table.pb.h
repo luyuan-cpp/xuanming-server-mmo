@@ -231,7 +231,7 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED RewardedAdSlotTable final : public 
     kIdFieldNumber = 1,
     kEnabledFieldNumber = 2,
     kMinLevelFieldNumber = 3,
-    kDailyLimitFieldNumber = 4,
+    kWeeklyLimitFieldNumber = 4,
     kCooldownSecFieldNumber = 5,
     kMinWatchSecFieldNumber = 6,
     kSessionTtlSecFieldNumber = 7,
@@ -271,14 +271,14 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED RewardedAdSlotTable final : public 
   void _internal_set_min_level(::uint32_t value);
 
   public:
-  // uint32 daily_limit = 4;
-  void clear_daily_limit() ;
-  [[nodiscard]] ::uint32_t daily_limit() const;
-  void set_daily_limit(::uint32_t value);
+  // uint32 weekly_limit = 4;
+  void clear_weekly_limit() ;
+  [[nodiscard]] ::uint32_t weekly_limit() const;
+  void set_weekly_limit(::uint32_t value);
 
   private:
-  ::uint32_t _internal_daily_limit() const;
-  void _internal_set_daily_limit(::uint32_t value);
+  ::uint32_t _internal_weekly_limit() const;
+  void _internal_set_weekly_limit(::uint32_t value);
 
   public:
   // uint32 cooldown_sec = 5;
@@ -397,7 +397,7 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED RewardedAdSlotTable final : public 
     ::uint32_t id_;
     ::uint32_t enabled_;
     ::uint32_t min_level_;
-    ::uint32_t daily_limit_;
+    ::uint32_t weekly_limit_;
     ::uint32_t cooldown_sec_;
     ::uint32_t min_watch_sec_;
     ::uint32_t session_ttl_sec_;
@@ -712,28 +712,28 @@ inline void RewardedAdSlotTable::_internal_set_min_level(::uint32_t value) {
   _impl_.min_level_ = value;
 }
 
-// uint32 daily_limit = 4;
-inline void RewardedAdSlotTable::clear_daily_limit() {
+// uint32 weekly_limit = 4;
+inline void RewardedAdSlotTable::clear_weekly_limit() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
-  _impl_.daily_limit_ = 0u;
+  _impl_.weekly_limit_ = 0u;
   ClearHasBit(_impl_._has_bits_[0], 0x00000008U);
 }
-inline ::uint32_t RewardedAdSlotTable::daily_limit() const {
-  // @@protoc_insertion_point(field_get:RewardedAdSlotTable.daily_limit)
-  return _internal_daily_limit();
+inline ::uint32_t RewardedAdSlotTable::weekly_limit() const {
+  // @@protoc_insertion_point(field_get:RewardedAdSlotTable.weekly_limit)
+  return _internal_weekly_limit();
 }
-inline void RewardedAdSlotTable::set_daily_limit(::uint32_t value) {
-  _internal_set_daily_limit(value);
+inline void RewardedAdSlotTable::set_weekly_limit(::uint32_t value) {
+  _internal_set_weekly_limit(value);
   SetHasBit(_impl_._has_bits_[0], 0x00000008U);
-  // @@protoc_insertion_point(field_set:RewardedAdSlotTable.daily_limit)
+  // @@protoc_insertion_point(field_set:RewardedAdSlotTable.weekly_limit)
 }
-inline ::uint32_t RewardedAdSlotTable::_internal_daily_limit() const {
+inline ::uint32_t RewardedAdSlotTable::_internal_weekly_limit() const {
   ::google::protobuf::internal::TSanRead(&_impl_);
-  return _impl_.daily_limit_;
+  return _impl_.weekly_limit_;
 }
-inline void RewardedAdSlotTable::_internal_set_daily_limit(::uint32_t value) {
+inline void RewardedAdSlotTable::_internal_set_weekly_limit(::uint32_t value) {
   ::google::protobuf::internal::TSanWrite(&_impl_);
-  _impl_.daily_limit_ = value;
+  _impl_.weekly_limit_ = value;
 }
 
 // uint32 cooldown_sec = 5;

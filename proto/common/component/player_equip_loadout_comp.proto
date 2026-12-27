@@ -19,6 +19,8 @@ message EquipLoadoutScheme {
   uint32 linked_attribute_scheme_id = 6;        // 0 = 不联动；>0 = 联动 AttributeScheme
   uint64 linked_pet_id = 7;                     // 0 = 不联动；>0 = 联动首发灵宠永久 pet_id
   uint32 linked_formation_id = 8;               // 0 = 不联动；1..5 = 联动免费五行阵法 ID
+  uint32 linked_wuxing_element = 9;             // 0 = 不联动；1..5 = 联动已参悟本命五行（战外 0 银两秒切）
+  uint32 linked_yinyang_stance = 10;            // 0 = 不联动；1..2 = 联动阴阳攻守拨片
 }
 
 message PlayerEquipLoadoutComp {

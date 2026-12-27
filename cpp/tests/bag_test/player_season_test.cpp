@@ -4,12 +4,19 @@
 
 #include <gtest/gtest.h>
 
+#include <algorithm>
 #include <cstdint>
+#include <functional>
 #include <limits>
 #include <memory>
+#include <set>
+#include <string>
+#include <utility>
+#include <vector>
 
 #include "engine/core/time/system/time.h"
 #include "engine/core/type_define/player_guid_comp.h"
+#include "engine/infra/storage/redis_cluster/redis_slot.h"
 #include "modules/bag/comp/player_bags_comp.h"
 #include "modules/currency/comp/player_currency_comp.h"
 #include "modules/currency/constants/currency.h"
@@ -44,6 +51,7 @@
 #include "services/scene/player/system/player_season.h"
 #include "services/scene/player/system/player_skill.h"
 #include "table/proto/tip/bag_error_tip.pb.h"
+#include "table/proto/tip/attribute_error_tip.pb.h"
 #include "table/proto/tip/pet_error_tip.pb.h"
 #include "table/code/attributeallocratio_table.h"
 #include "table/code/attributedimension_table.h"
@@ -55,7 +63,9 @@
 #include "table/code/seasonseal_table.h"
 #include "table/code/skill_table.h"
 #include "table/proto/tip/common_error_tip.pb.h"
+#include "table/proto/tip/rewarded_ad_error_tip.pb.h"
 #include "table/proto/tip/season_error_tip.pb.h"
+#include "../utility_expand_sample_table.h"
 #include "thread_context/ecs_context.h"
 
 namespace {
@@ -159,6 +169,108 @@ TEST(SeasonRulesTest, ScaledBonusAndCatchupPlanAndSeasonalSkill) {
     EXPECT_FALSE(seasonrules::IsSkillActiveInSeason(1, 2));
 }
 
+// 周次每周一 05:00（UTC+8）换。C++、Java、Go 各写了一份算法，三处钉同一组时刻。
+TEST(SeasonRulesTest, WeekIndexTurnsOverAtMondayFiveUtc8) {
+    EXPECT_EQ(seasonrules::WeekIndexAt(1795381199000ULL), 2969u); // 2026-11-22T20:59:59Z
+    EXPECT_EQ(seasonrules::WeekIndexAt(1795381200000ULL), 2970u); // 2026-11-22T21:00:00Z
+    EXPECT_EQ(seasonrules::WeekIndexAt(1797800399000ULL), 2973u); // 2026-12-20T20:59:59Z
+    EXPECT_EQ(seasonrules::WeekIndexAt(1797800400000ULL), 2974u); // 2026-12-20T21:00:00Z
+    EXPECT_EQ(seasonrules::WeekIndexAt(1798156800000ULL), 2974u); // 2026-12-25T00:00:00Z
+    EXPECT_EQ(seasonrules::SecondsIntoWeek(1797800399000ULL), 604799u);
+    EXPECT_EQ(seasonrules::SecondsIntoWeek(1797800400000ULL), 0u);
+}
+
+// 抽三选一：三枚互不相同、不出已排除的；首关普通战不出仙品；精英战必出灵/仙品；同一组入参永远同一结果。
+TEST(WuxingRealmRulesTest, OffersAreDistinctRepeatableAndHonorNodeGuarantees) {
+    using namespace turnbattle::wuxing;
+    const std::vector<uint32_t> excluded{kBoonMetalCritSplash, kBoonFireRoundEndBurn};
+    const auto rarityOf = [](uint32_t boonId) { return FindRealmBoon(boonId).rarity; };
+    for (uint64_t seed = 0; seed < 200; ++seed) {
+        SCOPED_TRACE(seed);
+        const auto first = RollRealmBoonOffer(seed, 1u, kRealmNodeNormal, 0u, excluded);
+        const auto elite = RollRealmBoonOffer(seed, 5u, kRealmNodeElite, 0u, excluded);
+        for (const auto& offers : {first, elite}) {
+            EXPECT_EQ(std::set<uint32_t>(offers.begin(), offers.end()).size(), 3u);
+            for (const uint32_t boonId : offers) {
+                EXPECT_TRUE(IsValidRealmBoonId(boonId));
+                EXPECT_EQ(std::count(excluded.begin(), excluded.end(), boonId), 0);
+            }
+        }
+        EXPECT_TRUE(std::all_of(first.begin(), first.end(), [&](uint32_t id) { return rarityOf(id) <= 2u; }));
+        EXPECT_TRUE(std::any_of(elite.begin(), elite.end(), [&](uint32_t id) { return rarityOf(id) >= 2u; }));
+        EXPECT_EQ(RollRealmBoonOffer(seed, 5u, kRealmNodeElite, 0u, excluded), elite);
+    }
+}
+
+// 抽策与赠策的固定答案，由独立的 Python 重写算出。Java 版 WuxingRealmRulesTest 钉同一组：两版服务端对同一局必须抽出同样的候选。
+TEST(WuxingRealmRulesTest, RollsMatchThePinnedAnswersSharedWithTheJavaServer) {
+    using namespace turnbattle::wuxing;
+    using Ids = std::vector<uint32_t>;
+    const Ids all{601u, 602u, 603u, 611u, 612u, 613u, 621u, 622u, 623u, 631u, 632u, 633u, 641u, 642u, 643u};
+    struct Offer {
+        uint64_t runSeed;
+        uint32_t node;
+        uint32_t kind;
+        uint32_t reroll;
+        Ids excluded;
+        uint32_t preferred;
+        Ids expected;
+    };
+    const Offer offers[] = {
+        {1u, 1u, kRealmNodeNormal, 0u, {}, 0u, {612u, 611u, 601u}},
+        {2u, 2u, kRealmNodeElite, 0u, {601u}, 0u, {603u, 623u, 632u}},
+        {7u, 3u, kRealmNodeNormal, 0u, {601u, 612u}, 0u, {623u, 621u, 622u}},
+        {std::numeric_limits<uint64_t>::max(), 4u, kRealmNodeElite, 1u, {601u, 602u, 611u}, 1u, {603u, 623u, 633u}},
+        {uint64_t{1} << 63, 4u, kRealmNodeElite, 3u, {621u, 622u, 641u}, 3u, {623u, 603u, 613u}},
+        {123456789012345u, 5u, kRealmNodeElite, 0u, {602u, 612u, 622u, 632u, 642u}, 0u, {613u, 633u, 641u}},
+        {42u, 5u, kRealmNodeElite, 0u, Ids(all.begin(), all.begin() + 13), 0u, {642u, 643u}},
+        {42u, 1u, kRealmNodeNormal, 0u, {601u, 602u, 611u, 612u, 621u, 622u, 631u, 632u, 641u}, 0u, {642u, 643u, 623u}},
+        {42u, 4u, kRealmNodeElite, 1u, all, 5u, {}},
+        {0u, 2u, kRealmNodeNormal, 0u, {}, 0u, {612u, 611u, 642u}},
+    };
+    for (const Offer& offer : offers) {
+        SCOPED_TRACE(::testing::Message() << "seed " << offer.runSeed << " node " << offer.node);
+        EXPECT_EQ(RollRealmBoonOffer(offer.runSeed, offer.node, offer.kind, offer.reroll, offer.excluded, offer.preferred),
+                  offer.expected);
+    }
+    EXPECT_EQ(RollRealmEncounterBoon(1u, {}), 632u);
+    EXPECT_EQ(RollRealmEncounterBoon(std::numeric_limits<uint64_t>::max(), {602u, 612u}), 622u);
+    EXPECT_EQ(RollRealmEncounterBoon(5u, {602u, 612u, 622u, 632u, 642u}), 603u) << "灵品都有了，在其余没持有的里给";
+    EXPECT_EQ(RollRealmEncounterBoon(5u, all), 0u);
+}
+
+// 周榜名次：关数高的在前；都全通时总回合少的在前；一样好时先达成的在前。
+TEST(WuxingRealmRulesTest, LeaderboardScoreOrdersFloorThenRoundsThenEarliest) {
+    constexpr uint64_t kWeekStartMs = 1797800400000ULL;
+    constexpr uint64_t kWeekLastMs = kWeekStartMs + seasonrules::kMsPerWeek - 1000ULL;
+    const auto score = [](uint32_t floor, uint32_t rounds, uint64_t achievedMs) {
+        WuxingTowerLeaderboardEntry entry;
+        entry.set_best_floor(floor);
+        entry.set_best_rounds(rounds);
+        entry.set_achieved_ms(achievedMs);
+        return PlayerSeasonSystem::RealmLeaderboardScore(entry);
+    };
+    EXPECT_GT(score(2u, 0u, kWeekLastMs), score(1u, 0u, kWeekStartMs));
+    EXPECT_GT(score(6u, 999u, kWeekLastMs), score(5u, 0u, kWeekStartMs));
+    EXPECT_GT(score(6u, 12u, kWeekLastMs), score(6u, 13u, kWeekStartMs));
+    EXPECT_GT(score(6u, 12u, kWeekStartMs), score(6u, 12u, kWeekStartMs + 1000ULL));
+    EXPECT_LT(score(6u, 1u, kWeekStartMs), int64_t{1} << 53) << "ZSET 的分数是 double，要能精确表示";
+}
+
+// 一张榜的两把键要在同一条脚本里改：共用控制集群登记过的族 tag，否则命令发不出去。
+TEST(WuxingRealmRulesTest, LeaderboardKeysShareOneRegisteredControlTag) {
+    EXPECT_EQ(PlayerSeasonSystem::RealmLeaderboardZsetKey(2974u, false), "wuxing:realm:lb:{wr:2974}:self");
+    EXPECT_EQ(PlayerSeasonSystem::RealmLeaderboardMetaKey(2974u, false), "wuxing:realm:lb_meta:{wr:2974}:self");
+    EXPECT_EQ(PlayerSeasonSystem::RealmLeaderboardZsetKey(2974u, true), "wuxing:realm:lb:{wr:2974}:preset");
+    EXPECT_EQ(PlayerSeasonSystem::RealmLeaderboardMetaKey(2974u, true), "wuxing:realm:lb_meta:{wr:2974}:preset");
+    for (const bool useFreePreset : {false, true}) {
+        const std::string zsetKey = PlayerSeasonSystem::RealmLeaderboardZsetKey(2974u, useFreePreset);
+        const std::string metaKey = PlayerSeasonSystem::RealmLeaderboardMetaKey(2974u, useFreePreset);
+        EXPECT_TRUE(redis_slot::IsControlTag(redis_slot::HashTagContent(zsetKey)));
+        EXPECT_EQ(redis_slot::HashTagContent(zsetKey), redis_slot::HashTagContent(metaKey));
+    }
+}
+
 // ── Scene 集成测试 ──────────────────────────────────────────────────────────
 
 namespace {
@@ -170,6 +282,7 @@ protected:
         prevSealSnap = SeasonSealTableManager::Instance().CurrentSnapshot();
         SeasonRuleTableManager::Instance().Load();
         SeasonSealTableManager::Instance().Load();
+        utility_expand_samples::InstallPrices();
         SkillTableManager::Instance().Load();
         BuffTableManager::Instance().Load();
         ClassTableManager::Instance().Load();
@@ -536,8 +649,7 @@ TEST_F(PlayerSeasonSystemTest, SeasonalSkillsFreeInBookAndSnapshotAndVanishWhenS
     EXPECT_EQ(effectsS2.season_seal().seal_id(), 201u);
 }
 
-TEST_F(PlayerSeasonSystemTest, WuxingFormationTowerRunSigilPickLeaderboardAndBuildBookmarks) {
-    PlayerSeasonSystem::ResetTowerLeaderboardForTest();
+TEST_F(PlayerSeasonSystemTest, WuxingFormationSwitchAndBuildBookmarkCapacity) {
     const uint64_t nowMs = TimeSystem::NowMillisecondsUTC();
 
     // 1. 免费切换 5 套五行阵法，越界 6 被拒绝
@@ -555,75 +667,7 @@ TEST_F(PlayerSeasonSystemTest, WuxingFormationTowerRunSigilPickLeaderboardAndBui
     EXPECT_EQ(okFormResp.equipped_formation_id(), 3u);
     EXPECT_EQ(PlayerSeasonSystem::EquippedFormationId(player), 3u);
 
-    // 2. 五行幻境开轮 -> 校验层上下文 -> 通关 1 层 -> 3 选 1 符印 -> 推进至 2 层 -> 榜更新 -> 放弃保留本周首通位图
-    StartWuxingTowerRunResponse startResp;
-    PlayerSeasonSystem::StartWuxingTowerRun(player, nowMs, startResp);
-    ASSERT_EQ(startResp.error_message().id(), 0u);
-    ASSERT_TRUE(startResp.state().run_active());
-    EXPECT_EQ(startResp.state().current_floor(), 1u);
-    EXPECT_EQ(startResp.state().current_floor_dungeon_id(), 101u);
-
-    WuxingTowerBattleContext towerCtx;
-    EXPECT_NE(PlayerSeasonSystem::PrepareWuxingTowerContext(player, nowMs, 999u, towerCtx), kSuccess);
-    ASSERT_EQ(PlayerSeasonSystem::PrepareWuxingTowerContext(player, nowMs, 101u, towerCtx), kSuccess);
-    EXPECT_EQ(towerCtx.floor(), 1u);
-
-    // 模拟 1 层胜利结算推进
-    auto& seasonComp = tlsEcs.actorRegistry.get<PlayerSeasonComp>(player);
-    BattleSettlementData settle;
-    settle.set_battle_id(8801);
-    settle.set_player_id(99001);
-    settle.set_player_team_index(0);
-    settle.set_match_mode(match::MATCH_MODE_PVE_SOLO);
-    settle.set_outcome(BATTLE_OUTCOME_SIDE_A_WIN);
-    settle.set_total_rounds(4);
-    auto* ts = settle.mutable_tower_settlement();
-    ts->set_week_key(towerCtx.week_key());
-    ts->set_run_id(towerCtx.run_id());
-    ts->set_floor(1);
-    ts->set_total_rounds(4);
-
-    PlayerSeasonComp candidate;
-    bool pointsIncreased = false;
-    bool towerChanged = false;
-    ASSERT_EQ(PlayerSeasonSystem::PrepareBattleCredit(seasonComp, settle, nowMs, candidate, pointsIncreased, &towerChanged), kSuccess);
-    ASSERT_TRUE(towerChanged);
-    EXPECT_FALSE(pointsIncreased);
-    seasonComp.Swap(&candidate);
-    PlayerSeasonSystem::OnTowerSettlementApplied(player, seasonComp, nowMs);
-
-    GetWuxingTowerStateResponse stateAfterF1;
-    ASSERT_EQ(PlayerSeasonSystem::GetWuxingTowerState(player, nowMs, stateAfterF1), kSuccess);
-    EXPECT_EQ(stateAfterF1.state().weekly_cleared_mask(), 1u);
-    EXPECT_EQ(stateAfterF1.state().weekly_best_floor(), 1u);
-    ASSERT_EQ(stateAfterF1.state().pending_offer_sigil_ids_size(), 3);
-    EXPECT_GE(stateAfterF1.state().weekly_leaderboard_size(), 1);
-    // 有未选符印时禁止直接开下一层
-    EXPECT_NE(PlayerSeasonSystem::PrepareWuxingTowerContext(player, nowMs, 101u, towerCtx), kSuccess);
-
-    // 选第 1 枚候选符印 → 推进到第 2 层
-    PickWuxingTowerSigilRequest pickReq;
-    pickReq.set_expected_run_id(stateAfterF1.state().run_id());
-    pickReq.set_sigil_id(stateAfterF1.state().pending_offer_sigil_ids(0));
-    PickWuxingTowerSigilResponse pickResp;
-    PlayerSeasonSystem::PickWuxingTowerSigil(player, nowMs, pickReq, pickResp);
-    ASSERT_EQ(pickResp.error_message().id(), 0u);
-    EXPECT_EQ(pickResp.state().current_floor(), 2u);
-    EXPECT_EQ(pickResp.state().pending_offer_sigil_ids_size(), 0);
-    ASSERT_EQ(pickResp.state().active_sigil_ids_size(), 1);
-    EXPECT_EQ(pickResp.state().active_sigil_ids(0), pickReq.sigil_id());
-
-    // 放弃本轮：清局内符印，保留本周首通位图
-    AbandonWuxingTowerRunRequest abReq;
-    abReq.set_expected_run_id(pickResp.state().run_id());
-    AbandonWuxingTowerRunResponse abResp;
-    PlayerSeasonSystem::AbandonWuxingTowerRun(player, nowMs, abReq, abResp);
-    ASSERT_EQ(abResp.error_message().id(), 0u);
-    EXPECT_FALSE(abResp.state().run_active());
-    EXPECT_EQ(abResp.state().active_sigil_ids_size(), 0);
-    EXPECT_EQ(abResp.state().weekly_cleared_mask(), 1u);
-
-    // 3. 配装收藏夹 CRUD + 12 条上限约束
+    // 2. 配装收藏夹 CRUD + 12 条上限约束
     for (int i = 1; i <= 12; ++i) {
         SaveBattleBuildBookmarkRequest bmReq;
         bmReq.mutable_bookmark()->set_title("配装" + std::to_string(i));
@@ -946,15 +990,9 @@ TEST_F(PlayerSeasonSystemTest, InfiniteCycleTermResetRetroHonorCatchupAndRpc) {
     EXPECT_EQ(comp.retro_honor_progress().size(), 0u) << "灵石追赶绝不允许给往季追忆加点";
 }
 
-TEST_F(PlayerSeasonSystemTest, WuxingRealmV2SixNodeBranchingEventsFairPresetCrossWeekAndRedisKeys) {
+TEST_F(PlayerSeasonSystemTest, WuxingRealmV2SixNodeBranchingEventsFairPresetAndCrossWeek) {
     const uint64_t nowMs = TimeSystem::NowMillisecondsUTC();
     constexpr uint64_t kOneWeekMs = 7ULL * 24ULL * 3600ULL * 1000ULL;
-
-    // 验证水平扩展周榜 Redis Cluster 键带同一 {weekKey} hash-tag 且本人/公平双榜隔离
-    EXPECT_EQ(PlayerSeasonSystem::RealmLeaderboardZsetKey(202648u, false), "wuxing:realm:lb:{202648}:self");
-    EXPECT_EQ(PlayerSeasonSystem::RealmLeaderboardMetaKey(202648u, false), "wuxing:realm:lb_meta:{202648}:self");
-    EXPECT_EQ(PlayerSeasonSystem::RealmLeaderboardZsetKey(202648u, true), "wuxing:realm:lb:{202648}:preset");
-    EXPECT_EQ(PlayerSeasonSystem::RealmLeaderboardMetaKey(202648u, true), "wuxing:realm:lb_meta:{202648}:preset");
 
     // 1. 公平试炼模式非法预设必须拒收
     {
@@ -1151,7 +1189,12 @@ TEST_F(PlayerSeasonSystemTest, WuxingRealmV2SixNodeBranchingEventsFairPresetCros
     ASSERT_EQ(stNw2.state().weekly_leaderboard_preset(0).sigil_ids_size(), 1);
     const uint32_t savedBestBoon = stNw2.state().weekly_leaderboard_preset(0).sigil_ids(0);
 
-    // 同一周再开新轮仅打通第 1 关（此时无奇策），榜单必须保留第 2 关成绩与已选奇策
+    // 同一周放弃后再开新轮仅打通第 1 关（此时无奇策），榜单必须保留第 2 关成绩与已选奇策
+    AbandonWuxingTowerRunRequest abandonReq;
+    abandonReq.set_expected_run_id(stNw2.state().run_id());
+    AbandonWuxingTowerRunResponse abandonResp;
+    PlayerSeasonSystem::AbandonWuxingTowerRun(player, nextWeekMs, abandonReq, abandonResp);
+    ASSERT_EQ(abandonResp.error_message().id(), 0u);
     StartWuxingTowerRunResponse rerunResp;
     PlayerSeasonSystem::StartWuxingTowerRun(player, nextWeekMs, startReq, rerunResp);
     ASSERT_EQ(rerunResp.error_message().id(), 0u);
@@ -1163,6 +1206,342 @@ TEST_F(PlayerSeasonSystemTest, WuxingRealmV2SixNodeBranchingEventsFairPresetCros
     ASSERT_EQ(stRerun.state().weekly_leaderboard_preset(0).sigil_ids_size(), 1);
     EXPECT_EQ(stRerun.state().weekly_leaderboard_preset(0).sigil_ids(0), savedBestBoon)
         << "低层重开局绝不允许覆盖本周最高层数的上榜奇策构筑";
+}
+
+// ── 五行幻境：一局的推进、抽策、周榜与存档 ──────────────────────────────────
+
+namespace {
+
+constexpr uint64_t kRealmNowMs = 1798027200000ULL; // 2026-12-23T12:00:00Z，这一周的第三天
+
+class WuxingRealmTest : public PlayerSeasonSystemTest {
+protected:
+    void SetUp() override {
+        PlayerSeasonSystemTest::SetUp();
+        published.clear();
+        PlayerSeasonSystem::SetRealmLeaderboardPublishForTest(
+            [](uint32_t, const WuxingTowerLeaderboardEntry& entry) { published.push_back(entry); });
+    }
+
+    void TearDown() override {
+        PlayerSeasonSystem::SetRealmLeaderboardPublishForTest(nullptr);
+        PlayerSeasonSystemTest::TearDown();
+    }
+
+    WuxingTowerCompState& Tower() const {
+        return *tlsEcs.actorRegistry.get<PlayerSeasonComp>(player).mutable_wuxing_tower();
+    }
+
+    WuxingTowerStateSnapshot State(uint64_t nowMs = kRealmNowMs) const {
+        GetWuxingTowerStateResponse response;
+        EXPECT_EQ(PlayerSeasonSystem::GetWuxingTowerState(player, nowMs, response), kSuccess);
+        return response.state();
+    }
+
+    // 本人流派周榜从第 1 名往下的名字。
+    std::vector<std::string> BoardNames(uint64_t nowMs = kRealmNowMs) const {
+        std::vector<std::string> names;
+        for (const auto& entry : State(nowMs).weekly_leaderboard()) {
+            names.push_back(entry.player_name());
+        }
+        return names;
+    }
+
+    uint32_t Start(uint64_t nowMs = kRealmNowMs, bool useFreePreset = false) const {
+        StartWuxingTowerRunRequest request;
+        request.set_use_free_preset(useFreePreset);
+        StartWuxingTowerRunResponse response;
+        PlayerSeasonSystem::StartWuxingTowerRun(player, nowMs, request, response);
+        return response.error_message().id();
+    }
+
+    uint32_t Abandon(uint64_t nowMs = kRealmNowMs) const {
+        AbandonWuxingTowerRunRequest request;
+        request.set_expected_run_id(Tower().run_id());
+        AbandonWuxingTowerRunResponse response;
+        PlayerSeasonSystem::AbandonWuxingTowerRun(player, nowMs, request, response);
+        return response.error_message().id();
+    }
+
+    uint32_t Pick(uint32_t boonId) const {
+        PickWuxingTowerSigilRequest request;
+        request.set_expected_run_id(Tower().run_id());
+        request.set_sigil_id(boonId);
+        PickWuxingTowerSigilResponse response;
+        PlayerSeasonSystem::PickWuxingTowerSigil(player, kRealmNowMs, request, response);
+        return response.error_message().id();
+    }
+
+    uint32_t PickFirst() const {
+        const auto& offers = Tower().pending_offer_sigil_ids();
+        return Pick(offers.empty() ? 0u : offers.Get(0));
+    }
+
+    uint32_t Branch(uint32_t branch) const {
+        ChooseWuxingRealmBranchRequest request;
+        request.set_expected_run_id(Tower().run_id());
+        request.set_branch(branch);
+        ChooseWuxingRealmBranchResponse response;
+        PlayerSeasonSystem::ChooseWuxingRealmBranch(player, kRealmNowMs, request, response);
+        return response.error_message().id();
+    }
+
+    uint32_t Resolve(uint32_t optionIndex) const {
+        ResolveWuxingRealmEventRequest request;
+        request.set_expected_run_id(Tower().run_id());
+        request.set_option_index(optionIndex);
+        ResolveWuxingRealmEventResponse response;
+        PlayerSeasonSystem::ResolveWuxingRealmEvent(player, kRealmNowMs, request, response);
+        return response.error_message().id();
+    }
+
+    uint32_t Reroll(uint32_t runId, std::vector<uint32_t>& offers, bool dryRun = false) const {
+        return PlayerSeasonSystem::RerollWuxingTowerOffersByAd(player, runId, offers, dryRun);
+    }
+
+    // 按开战上下文拼一份「打赢当前这一关」的结算。
+    BattleSettlementData WonSettlement(uint32_t rounds = 3u) const {
+        WuxingTowerBattleContext context;
+        const uint32_t dungeonId =
+            turnbattle::wuxing::RealmNodeDungeonId(Tower().current_floor(), Tower().current_node_kind());
+        EXPECT_EQ(PlayerSeasonSystem::PrepareWuxingTowerContext(player, kRealmNowMs, dungeonId, context), kSuccess);
+        BattleSettlementData settlement;
+        settlement.set_battle_id(93000u + context.floor());
+        settlement.set_player_id(99001u);
+        settlement.set_match_mode(match::MATCH_MODE_PVE_SOLO);
+        settlement.set_outcome(BATTLE_OUTCOME_SIDE_A_WIN);
+        settlement.set_total_rounds(rounds);
+        auto* echo = settlement.mutable_tower_settlement();
+        echo->set_week_key(context.week_key());
+        echo->set_run_id(context.run_id());
+        echo->set_floor(context.floor());
+        echo->set_total_rounds(rounds);
+        return settlement;
+    }
+
+    // 落一份结算，回「它有没有推进这一局」。
+    bool Settle(const BattleSettlementData& settlement) const {
+        auto& comp = tlsEcs.actorRegistry.get<PlayerSeasonComp>(player);
+        PlayerSeasonComp candidate;
+        bool pointsIncreased = false;
+        bool towerChanged = false;
+        EXPECT_EQ(PlayerSeasonSystem::PrepareBattleCredit(comp, settlement, kRealmNowMs, candidate, pointsIncreased,
+                                                          &towerChanged),
+                  kSuccess);
+        comp.Swap(&candidate);
+        if (towerChanged) {
+            PlayerSeasonSystem::OnTowerSettlementApplied(player, comp, kRealmNowMs);
+        }
+        return towerChanged;
+    }
+
+    // 另一名玩家的本周成绩上榜（本人流派）。
+    static void PublishRival(uint64_t playerId, uint32_t floor, uint64_t achievedMs) {
+        const auto rival = tlsEcs.actorRegistry.create();
+        tlsEcs.actorRegistry.emplace<PlayerGuidComp>(rival).value = playerId;
+        auto& tower = *tlsEcs.actorRegistry.emplace<PlayerSeasonComp>(rival).mutable_wuxing_tower();
+        tower.set_week_key(seasonrules::WeekIndexAt(kRealmNowMs));
+        tower.mutable_weekly_best_self()->set_floor(floor);
+        tower.mutable_weekly_best_self()->set_achieved_ms(achievedMs);
+        PlayerSeasonSystem::RepublishRealmLeaderboards(rival, kRealmNowMs);
+        tlsEcs.actorRegistry.destroy(rival);
+    }
+
+    static inline std::vector<WuxingTowerLeaderboardEntry> published;
+};
+
+} // namespace
+
+// 有一局没打完时不许直接再开：面板还没拿到最新状态就点了开局，打到一半的局不能被冲掉。要重开先放弃。
+TEST_F(WuxingRealmTest, StartIsRefusedWhileARunIsInProgress) {
+    const uint64_t nextWeekMs = kRealmNowMs + seasonrules::kMsPerWeek;
+    ASSERT_EQ(Start(), kSuccess);
+    ASSERT_TRUE(Settle(WonSettlement()));
+    const std::string before = Tower().SerializeAsString();
+    EXPECT_EQ(Start(), kInvalidParameter);
+    EXPECT_EQ(Start(nextWeekMs, /*useFreePreset=*/true), kInvalidParameter) << "换了周、换了模式也一样";
+    EXPECT_EQ(Tower().SerializeAsString(), before);
+
+    // 放弃只清这一局，本周的首通与最好成绩留着；换了周才归零。
+    ASSERT_EQ(Abandon(), kSuccess);
+    EXPECT_FALSE(State().run_active());
+    EXPECT_EQ(State().weekly_cleared_mask(), 1u);
+    EXPECT_EQ(State().weekly_best_floor(), 1u);
+    EXPECT_EQ(State(nextWeekMs).weekly_cleared_mask(), 0u);
+    EXPECT_EQ(State(nextWeekMs).weekly_best_floor(), 0u);
+
+    // 规则改版后，旧版本的在途局作废：看不到、打不了，直接开新的。
+    ASSERT_EQ(Start(), kSuccess);
+    const uint64_t runId = Tower().run_id();
+    Tower().set_realm_version(turnbattle::wuxing::kRealmV2Version - 1u);
+    EXPECT_FALSE(State().run_active());
+    WuxingTowerBattleContext context;
+    EXPECT_NE(PlayerSeasonSystem::PrepareWuxingTowerContext(player, kRealmNowMs, 101u, context), kSuccess);
+    EXPECT_EQ(Start(), kSuccess);
+    EXPECT_EQ(Tower().run_id(), runId + 1u);
+}
+
+// 结算对不上眼前这一局这一关的一律不认：输了、逃了、别的局、别的关、重复投递。
+TEST_F(WuxingRealmTest, SettlementThatDoesNotMatchTheCurrentNodeIsIgnored) {
+    ASSERT_EQ(Start(), kSuccess);
+    WuxingTowerBattleContext context;
+    EXPECT_EQ(PlayerSeasonSystem::PrepareWuxingTowerContext(player, kRealmNowMs, 999u, context), kInvalidParameter);
+    const auto won = WonSettlement();
+    const std::string before = Tower().SerializeAsString();
+    const auto ignored = [&](const std::function<void(BattleSettlementData&)>& change) {
+        auto settlement = won;
+        change(settlement);
+        return !Settle(settlement) && Tower().SerializeAsString() == before;
+    };
+    EXPECT_TRUE(ignored([](auto& s) { s.set_outcome(BATTLE_OUTCOME_SIDE_B_WIN); }));
+    EXPECT_TRUE(ignored([](auto& s) { s.set_fled(true); }));
+    EXPECT_TRUE(ignored([](auto& s) { s.mutable_tower_settlement()->set_run_id(s.tower_settlement().run_id() + 1u); }));
+    EXPECT_TRUE(ignored([](auto& s) { s.mutable_tower_settlement()->set_floor(2u); }));
+    EXPECT_TRUE(ignored([](auto& s) { s.mutable_tower_settlement()->set_week_key(1u); }));
+    EXPECT_TRUE(published.empty());
+
+    ASSERT_TRUE(Settle(won));
+    EXPECT_FALSE(Settle(won)) << "同一份结算再来一次";
+    EXPECT_EQ(Tower().run_total_rounds(), 3u);
+    EXPECT_EQ(published.size(), 1u);
+    EXPECT_NE(PlayerSeasonSystem::PrepareWuxingTowerContext(player, kRealmNowMs, 101u, context), kSuccess)
+        << "三选一没选完不能开下一关";
+}
+
+// 第 2 关奇遇「五行悟道」给三选一，选完才去下一关；第 4 关休整「同源寻策」偏向持有最多的五行。
+TEST_F(WuxingRealmTest, EnlightenmentAndSameElementSearchOfferNewBoons) {
+    using namespace turnbattle::wuxing;
+    ASSERT_EQ(Start(), kSuccess);
+    ASSERT_TRUE(Settle(WonSettlement()));
+    EXPECT_NE(Pick(999u), kSuccess) << "不在三枚候选里";
+    ASSERT_EQ(PickFirst(), kSuccess);
+    const uint32_t owned = Tower().active_sigil_ids(0);
+    EXPECT_NE(Resolve(1u), kSuccess) << "还没选分岔，没有事件可抉择";
+    EXPECT_NE(Branch(3u), kSuccess);
+    ASSERT_EQ(Branch(kRealmBranchSpecial), kSuccess);
+    EXPECT_NE(Branch(kRealmBranchElite), kSuccess) << "选过的分岔不能改";
+    EXPECT_NE(Resolve(3u), kSuccess);
+
+    ASSERT_EQ(Resolve(2u), kSuccess);
+    EXPECT_EQ(Tower().current_floor(), 2u);
+    const auto enlightened = State().pending_offer_sigil_ids();
+    EXPECT_EQ(enlightened.size(), 3);
+    EXPECT_EQ(std::count(enlightened.begin(), enlightened.end(), owned), 0);
+    EXPECT_NE(Resolve(2u), kSuccess) << "同一个事件不能抉择两次";
+    ASSERT_EQ(PickFirst(), kSuccess);
+    ASSERT_EQ(Tower().current_floor(), 3u);
+
+    ASSERT_TRUE(Settle(WonSettlement()));
+    ASSERT_EQ(PickFirst(), kSuccess);
+    ASSERT_EQ(Branch(kRealmBranchSpecial), kSuccess);
+    // 手上两金一木：金系只剩 603 没拿，寻策必出它，拿到就凑齐三金共鸣。
+    Tower().clear_active_sigil_ids();
+    for (const uint32_t boonId : {kBoonMetalBreakRefund, kBoonMetalCritSplash, kBoonWoodDotSpread}) {
+        Tower().add_active_sigil_ids(boonId);
+    }
+    ASSERT_EQ(Resolve(2u), kSuccess);
+    ASSERT_EQ(Pick(kBoonMetalFirstPierce), kSuccess);
+    EXPECT_EQ(State().active_resonance_element(), kElementMetal);
+    EXPECT_EQ(State().current_floor(), 5u);
+}
+
+// 看广告换一批：三枚全换新、抽法与这一关本来的一致、每局一次；预检不动存档。
+TEST_F(WuxingRealmTest, AdRerollSwapsAllThreeOncePerRun) {
+    std::vector<uint32_t> rerolled;
+    EXPECT_NE(Reroll(0u, rerolled), kSuccess) << "没有在途局";
+    for (int run = 0; run < 40; ++run) {
+        SCOPED_TRACE(run);
+        ASSERT_EQ(Start(), kSuccess);
+        const auto runId = static_cast<uint32_t>(Tower().run_id());
+        EXPECT_NE(Reroll(runId, rerolled), kSuccess) << "没有待选的奇策";
+        ASSERT_TRUE(Settle(WonSettlement()));
+        const auto original = Tower().pending_offer_sigil_ids();
+        const std::string saved = Tower().SerializeAsString();
+        ASSERT_EQ(Reroll(0u, rerolled, /*dryRun=*/true), kSuccess);
+        EXPECT_NE(Reroll(runId + 1u, rerolled), kSuccess) << "别的局";
+        EXPECT_EQ(Tower().SerializeAsString(), saved);
+        EXPECT_FALSE(State().ad_reroll_used());
+
+        ASSERT_EQ(Reroll(runId, rerolled), kSuccess);
+        EXPECT_TRUE(State().ad_reroll_used());
+        EXPECT_EQ(rerolled.size(), 3u);
+        for (const uint32_t boonId : rerolled) {
+            EXPECT_EQ(std::count(original.begin(), original.end(), boonId), 0);
+            EXPECT_LE(turnbattle::wuxing::FindRealmBoon(boonId).rarity, 2u) << "第 1 关普通战不出仙品，换一批也一样";
+        }
+        EXPECT_EQ(Reroll(runId, rerolled), kRewardedAdDailyLimitReached);
+        ASSERT_EQ(Abandon(), kSuccess);
+    }
+}
+
+// 抽策跟着开局时随机生成、只留在存档里的种子走：同一份存档怎么重放都一样，换一局就换一个种子。
+TEST_F(WuxingRealmTest, OffersFollowTheSavedRunSeed) {
+    ASSERT_EQ(Start(), kSuccess);
+    const uint64_t firstSeed = Tower().run_seed();
+    const auto settlement = WonSettlement();
+    const auto& comp = tlsEcs.actorRegistry.get<PlayerSeasonComp>(player);
+    PlayerSeasonComp restored;
+    ASSERT_TRUE(restored.ParseFromString(comp.SerializeAsString()));
+    ASSERT_TRUE(Settle(settlement));
+
+    PlayerSeasonComp replayed;
+    bool pointsIncreased = false;
+    ASSERT_EQ(PlayerSeasonSystem::PrepareBattleCredit(restored, settlement, kRealmNowMs, replayed, pointsIncreased),
+              kSuccess);
+    EXPECT_EQ(replayed.SerializeAsString(), comp.SerializeAsString());
+
+    ASSERT_EQ(Abandon(), kSuccess);
+    ASSERT_EQ(Start(), kSuccess);
+    EXPECT_NE(Tower().run_seed(), firstSeed);
+}
+
+// 周榜的条目只由存档生成：进程重启、Redis 丢了数据、改了名字之后，打开面板就补回去；没变就不重复发。
+TEST_F(WuxingRealmTest, LeaderboardEntryIsRebuiltFromTheSave) {
+    using Names = std::vector<std::string>;
+    auto& profile = tlsEcs.actorRegistry.emplace<PlayerProfileComp>(player);
+    profile.set_name("青岚");
+    ASSERT_EQ(Start(), kSuccess);
+    EXPECT_EQ(BoardNames(), Names{});
+    ASSERT_TRUE(Settle(WonSettlement()));
+    ASSERT_EQ(published.size(), 1u);
+    EXPECT_EQ(published.back().achieved_ms(), kRealmNowMs);
+
+    PlayerSeasonSystem::ResetTowerLeaderboardForTest();
+    EXPECT_EQ(BoardNames(), Names{"青岚"});
+    EXPECT_EQ(published.size(), 2u);
+    EXPECT_EQ(BoardNames(), Names{"青岚"});
+    EXPECT_EQ(published.size(), 2u);
+
+    profile.set_name("云栖");
+    PlayerSeasonSystem::RepublishRealmLeaderboards(player, kRealmNowMs); // 改名成功时调
+    ASSERT_EQ(published.size(), 3u);
+    EXPECT_EQ(published.back().player_name(), "云栖");
+    profile.set_name("听泉");
+    EXPECT_EQ(BoardNames(), Names{"听泉"}) << "改名那一下没发出去，开面板照样补上";
+    EXPECT_EQ(published.size(), 4u);
+
+    // 换了周，上周的成绩不再上榜。
+    const uint64_t nextWeekMs = kRealmNowMs + seasonrules::kMsPerWeek;
+    EXPECT_EQ(BoardNames(nextWeekMs), Names{});
+    PlayerSeasonSystem::RepublishRealmLeaderboards(player, nextWeekMs);
+    EXPECT_EQ(published.size(), 4u);
+}
+
+// 每张榜只留前 20 名，一样好的先达成的在前；够不着前 20 的人打开面板不会反复补发。
+TEST_F(WuxingRealmTest, LeaderboardKeepsTopTwentyEarliestFirst) {
+    ASSERT_EQ(Start(), kSuccess);
+    ASSERT_TRUE(Settle(WonSettlement()));
+    for (uint64_t i = 0; i < 20; ++i) {
+        PublishRival(/*playerId=*/900u - i, /*floor=*/2u, kRealmNowMs + i * 1000u);
+    }
+    published.clear();
+    const auto state = State();
+    ASSERT_EQ(state.weekly_leaderboard_size(), 20);
+    for (int i = 0; i < 20; ++i) {
+        EXPECT_EQ(state.weekly_leaderboard(i).player_id(), 900u - static_cast<uint64_t>(i));
+        EXPECT_EQ(state.weekly_leaderboard(i).rank(), static_cast<uint32_t>(i) + 1u);
+    }
+    EXPECT_TRUE(published.empty());
 }
 
 TEST_F(PlayerSeasonSystemTest, BatchB3_WarehousePetSquadAndBookmarkExpansions) {
@@ -1180,19 +1559,25 @@ TEST_F(PlayerSeasonSystemTest, BatchB3_WarehousePetSquadAndBookmarkExpansions) {
     ASSERT_EQ(CurrencySystem::AddCurrency(player, kCurrencyBindDiamond, 999u, TX_GM_GRANT), kSuccess);
     ASSERT_EQ(CurrencySystem::AddCurrency(player, kCurrencyDiamond, 100u, TX_GM_GRANT), kSuccess); // 500 + 100 = 600
 
-    // 1. 仓库扩容（+20 格，60 真实灵石，绝不扣绑石，同键幂等，最多扩 5 次至 300 格）
+    // 1. 仓库扩容（格数与价格读 UtilityExpandRule，绝不扣绑石，同键幂等，最多到 300 格）
+    const auto warehouseOffer = [this] {
+        BagInfo info;
+        EXPECT_EQ(PlayerBagSystem::BuildSnapshot(player, kWarehouse, info), kSuccess);
+        return std::pair{info.next_expand_slots(), info.next_expand_price_diamond()};
+    };
+    EXPECT_EQ(warehouseOffer(), std::pair(utility_expand_samples::kWarehouseSlots, utility_expand_samples::kWarehousePrice));
     ExpandBagCapacityRequest bagReq;
     bagReq.set_client_request_id(83001u);
     bagReq.set_bag_type(kWarehouse);
     bagReq.set_expected_capacity(200u);
-    bagReq.set_expected_price_diamond(60u);
+    bagReq.set_expected_price_diamond(utility_expand_samples::kWarehousePrice);
     ExpandBagCapacityResponse bagResp;
     PlayerBagSystem::ExpandCapacity(player, bagReq, bagResp);
     ASSERT_EQ(bagResp.error_message().id(), 0u);
     EXPECT_FALSE(bagResp.replayed());
-    EXPECT_EQ(bagResp.new_capacity(), 220u);
-    EXPECT_EQ(bagResp.spent_diamond(), 60u);
-    EXPECT_EQ(CurrencySystem::GetBalance(player, kCurrencyDiamond), 540u);
+    EXPECT_EQ(bagResp.new_capacity(), 230u);
+    EXPECT_EQ(bagResp.spent_diamond(), utility_expand_samples::kWarehousePrice);
+    EXPECT_EQ(CurrencySystem::GetBalance(player, kCurrencyDiamond), 530u);
     EXPECT_EQ(CurrencySystem::GetBalance(player, kCurrencyBindDiamond), 999u);
 
     // 同键重放幂等不双扣
@@ -1200,8 +1585,15 @@ TEST_F(PlayerSeasonSystemTest, BatchB3_WarehousePetSquadAndBookmarkExpansions) {
     PlayerBagSystem::ExpandCapacity(player, bagReq, bagReplay);
     ASSERT_EQ(bagReplay.error_message().id(), 0u);
     EXPECT_TRUE(bagReplay.replayed());
-    EXPECT_EQ(bagReplay.new_capacity(), 220u);
-    EXPECT_EQ(CurrencySystem::GetBalance(player, kCurrencyDiamond), 540u);
+    EXPECT_EQ(bagReplay.new_capacity(), 230u);
+    EXPECT_EQ(CurrencySystem::GetBalance(player, kCurrencyDiamond), 530u);
+
+    // 最后一次只补到 300 格；到顶后两项报价都是 0。
+    auto& warehouseBag = tlsEcs.actorRegistry.get<PlayerBagsComp>(player).bags[kWarehouse];
+    warehouseBag.ExpandCapacity(60u);
+    EXPECT_EQ(warehouseOffer(), std::pair(10u, utility_expand_samples::kWarehousePrice));
+    warehouseBag.ExpandCapacity(10u);
+    EXPECT_EQ(warehouseOffer(), std::pair(0u, uint64_t{0}));
 
     // 2. 灵宠编队快捷预设：默认 2 套免费，第 3 套未解锁拒，解锁后保存并测试放生/交易自动过滤死引用
     SavePetSquadPresetRequest saveLocked;
@@ -1212,15 +1604,19 @@ TEST_F(PlayerSeasonSystemTest, BatchB3_WarehousePetSquadAndBookmarkExpansions) {
     PetSystem::SaveSquadPreset(player, saveLocked, saveLockedResp);
     EXPECT_EQ(saveLockedResp.error_message().id(), kPetSquadSlotLocked);
 
+    PetListInfo petOffer;
+    ASSERT_EQ(PetSystem::BuildList(player, petOffer), kSuccess);
+    const uint64_t petSlotPrice = petOffer.next_squad_slot_price_diamond();
+    EXPECT_EQ(petSlotPrice, utility_expand_samples::kPetSquadSlotPrice);
     UnlockPetSquadPresetSlotRequest unlockPet;
     unlockPet.set_client_request_id(83002u);
     unlockPet.set_expected_unlocked_slots(2u);
-    unlockPet.set_expected_price_diamond(60u);
+    unlockPet.set_expected_price_diamond(petSlotPrice);
     UnlockPetSquadPresetSlotResponse unlockPetResp;
     PetSystem::UnlockSquadPresetSlot(player, unlockPet, unlockPetResp);
     ASSERT_EQ(unlockPetResp.error_message().id(), 0u);
     EXPECT_EQ(unlockPetResp.unlocked_slots(), 3u);
-    EXPECT_EQ(CurrencySystem::GetBalance(player, kCurrencyDiamond), 480u);
+    EXPECT_EQ(CurrencySystem::GetBalance(player, kCurrencyDiamond), 450u);
 
     SavePetSquadPresetRequest saveOk;
     saveOk.set_slot_id(3u);
@@ -1241,17 +1637,20 @@ TEST_F(PlayerSeasonSystemTest, BatchB3_WarehousePetSquadAndBookmarkExpansions) {
     ASSERT_EQ(listAfter.squad_presets(0).pet_ids_size(), 1);
     EXPECT_EQ(listAfter.squad_presets(0).pet_ids(0), 9001u);
 
-    // 3. 战报配装收藏夹扩容（12 -> 24 @ 60 真实灵石，支持 pin_replay 与第 13 条收藏）
+    // 3. 战报配装收藏夹扩容（12 -> 24，支持 pin_replay 与第 13 条收藏）
+    GetSeasonStateResponse seasonOffer;
+    ASSERT_EQ(PlayerSeasonSystem::GetState(player, kNowMs, seasonOffer), kSuccess);
+    EXPECT_EQ(seasonOffer.state().next_saved_build_expand_price_diamond(), utility_expand_samples::kSavedBuildPrice);
     ExpandSavedBuildSlotsRequest bmExpand;
     bmExpand.set_client_request_id(83003u);
     bmExpand.set_expected_capacity(12u);
-    bmExpand.set_expected_price_diamond(60u);
+    bmExpand.set_expected_price_diamond(utility_expand_samples::kSavedBuildPrice);
     ExpandSavedBuildSlotsResponse bmExpandResp;
     PlayerSeasonSystem::ExpandSavedBuildSlots(player, kNowMs, bmExpand, bmExpandResp);
     ASSERT_EQ(bmExpandResp.error_message().id(), 0u);
     EXPECT_EQ(bmExpandResp.new_capacity(), 24u);
     EXPECT_EQ(bmExpandResp.state().saved_build_capacity(), 24u);
-    EXPECT_EQ(CurrencySystem::GetBalance(player, kCurrencyDiamond), 420u);
+    EXPECT_EQ(CurrencySystem::GetBalance(player, kCurrencyDiamond), 360u);
 
     for (int i = 0; i < 13; ++i) {
         SaveBattleBuildBookmarkRequest bmReq;
@@ -1264,6 +1663,44 @@ TEST_F(PlayerSeasonSystemTest, BatchB3_WarehousePetSquadAndBookmarkExpansions) {
         ASSERT_EQ(bmResp.error_message().id(), 0u) << "第 " << (i + 1) << " 条应成功写入扩容后的 24 格收藏夹";
         EXPECT_TRUE(bmResp.saved().pin_replay());
     }
+}
+
+// 价目缺行(或价格填 0)= 不卖:报价发 0,而且客户端跟着报 0 也不能白送。
+TEST_F(PlayerSeasonSystemTest, BatchB3_ExpansionsWithoutPriceAreRefusedNotFree) {
+    constexpr uint64_t kNowMs = 1800000100000ULL;
+    utility_expand_samples::InstallNothingForSale();
+    tlsEcs.actorRegistry.emplace<PlayerPetComp>(player);
+
+    BagInfo warehouse;
+    ASSERT_EQ(PlayerBagSystem::BuildSnapshot(player, kWarehouse, warehouse), kSuccess);
+    EXPECT_EQ(warehouse.next_expand_slots(), 0u);
+    EXPECT_EQ(warehouse.next_expand_price_diamond(), 0u);
+    ExpandBagCapacityRequest bagReq;
+    bagReq.set_client_request_id(83011u);
+    bagReq.set_bag_type(kWarehouse);
+    bagReq.set_expected_capacity(200u);
+    ExpandBagCapacityResponse bagResp;
+    PlayerBagSystem::ExpandCapacity(player, bagReq, bagResp);
+    EXPECT_EQ(bagResp.error_message().id(), kBagExpandPriceChanged);
+    EXPECT_EQ(bagResp.new_capacity(), 200u);
+
+    UnlockPetSquadPresetSlotRequest petReq;
+    petReq.set_client_request_id(83012u);
+    petReq.set_expected_unlocked_slots(2u);
+    UnlockPetSquadPresetSlotResponse petResp;
+    PetSystem::UnlockSquadPresetSlot(player, petReq, petResp);
+    EXPECT_EQ(petResp.error_message().id(), kPetSquadPriceChanged);
+    EXPECT_EQ(petResp.unlocked_slots(), 2u);
+
+    ExpandSavedBuildSlotsRequest buildReq;
+    buildReq.set_client_request_id(83013u);
+    buildReq.set_expected_capacity(12u);
+    ExpandSavedBuildSlotsResponse buildResp;
+    PlayerSeasonSystem::ExpandSavedBuildSlots(player, kNowMs, buildReq, buildResp);
+    EXPECT_EQ(buildResp.error_message().id(), kSeasonBuildBookmarkPriceChanged);
+    EXPECT_EQ(buildResp.new_capacity(), 12u);
+
+    EXPECT_EQ(CurrencySystem::GetBalance(player, kCurrencyDiamond), 500u);
 }
 
 TEST_F(PlayerSeasonSystemTest, BookmarkTitleRejectsUninjectedFilterAndReservedTokenPrefix) {
@@ -1300,5 +1737,145 @@ TEST_F(PlayerSeasonSystemTest, BookmarkTitleRejectsUninjectedFilterAndReservedTo
         SaveBattleBuildBookmarkResponse resp;
         PlayerSeasonSystem::SaveBattleBuildBookmark(player, kNowMs + 2, req, resp);
         EXPECT_EQ(resp.error_message().id(), static_cast<uint32_t>(kInvalidParameter));
+    }
+}
+
+TEST_F(PlayerSeasonSystemTest, WuxingAffinityNewbieFreeSwitchSilverUnlockAndLoadoutSync) {
+    namespace wuxing = turnbattle::wuxing;
+    constexpr uint64_t kNowMs = 1760000000000ULL;
+
+    // 1. 创角门派 1（破军）默认本命五行为 5=土、1=阳势；20 级新手期返回 0x1F 全部免费可切
+    GetSeasonStateResponse initState;
+    ASSERT_EQ(PlayerSeasonSystem::GetState(player, kNowMs, initState), kSuccess);
+    EXPECT_EQ(initState.state().wuxing_element(), wuxing::kElementEarth);
+    EXPECT_EQ(initState.state().yinyang_stance(), wuxing::kStanceYang);
+    EXPECT_EQ(initState.state().unlocked_wuxing_mask(), wuxing::kAllWuxingElementsMask);
+    EXPECT_EQ(initState.state().wuxing_unlock_cost_gold(), 0ULL);
+
+    // 2. <30 级期间改选本命五行为 3=水、2=阴势：0 银两消耗，且升至 35 级后仅保留最后选定的 3=水 1 位，防 29 级点亮全 5 位套利
+    const uint64_t goldBeforeNewbie = CurrencySystem::GetBalance(player, kCurrencyGold);
+    {
+        ConfigureWuxingAffinityRequest req;
+        req.set_wuxing_element(wuxing::kElementWater);
+        req.set_yinyang_stance(wuxing::kStanceYin);
+        ConfigureWuxingAffinityResponse resp;
+        PlayerSeasonSystem::ConfigureWuxingAffinity(player, kNowMs, req, resp);
+        ASSERT_EQ(resp.error_message().id(), 0u);
+        EXPECT_EQ(resp.gold_spent(), 0ULL);
+        EXPECT_EQ(resp.wuxing_element(), wuxing::kElementWater);
+        EXPECT_EQ(resp.yinyang_stance(), wuxing::kStanceYin);
+    }
+    EXPECT_EQ(CurrencySystem::GetBalance(player, kCurrencyGold), goldBeforeNewbie);
+
+    // 3. 升至 35 级：仅 3=水 已参悟；首次参悟 1=金 优先扣绑定银两（1200 绑银 + 800 流通银两 = 2000 银两）
+    tlsEcs.actorRegistry.get<LevelComp>(player).set_level(35);
+    ASSERT_EQ(CurrencySystem::DeductCurrency(player, kCurrencyGold, static_cast<int64_t>(goldBeforeNewbie - 1000)), kSuccess);
+    ASSERT_EQ(CurrencySystem::AddCurrency(player, kCurrencyBindGold, 1200), kSuccess);
+    EXPECT_EQ(CurrencySystem::GetBalance(player, kCurrencyBindGold), 1200u);
+    EXPECT_EQ(CurrencySystem::GetBalance(player, kCurrencyGold), 1000u);
+
+    {
+        ConfigureWuxingAffinityRequest req;
+        req.set_wuxing_element(wuxing::kElementMetal);
+        req.set_yinyang_stance(wuxing::kStanceYang);
+        ConfigureWuxingAffinityResponse resp;
+        PlayerSeasonSystem::ConfigureWuxingAffinity(player, kNowMs, req, resp);
+        ASSERT_EQ(resp.error_message().id(), 0u);
+        EXPECT_EQ(resp.gold_spent(), wuxing::kWuxingUnlockCostGold);
+        EXPECT_EQ(resp.wuxing_element(), wuxing::kElementMetal);
+        EXPECT_EQ(resp.yinyang_stance(), wuxing::kStanceYang);
+        EXPECT_EQ(resp.unlocked_wuxing_mask(),
+                  wuxing::WuxingElementBit(wuxing::kElementWater) | wuxing::WuxingElementBit(wuxing::kElementMetal));
+    }
+    EXPECT_EQ(CurrencySystem::GetBalance(player, kCurrencyBindGold), 0u);
+    EXPECT_EQ(CurrencySystem::GetBalance(player, kCurrencyGold), 200u);
+
+    // 4. 余额仅剩 200 银两时参悟未解锁的 4=火 拒回 kAttributeGoldNotEnough；同五行拨阴阳与切回已参悟 3=水 均 0 银两
+    {
+        ConfigureWuxingAffinityRequest failReq;
+        failReq.set_wuxing_element(wuxing::kElementFire);
+        ConfigureWuxingAffinityResponse failResp;
+        PlayerSeasonSystem::ConfigureWuxingAffinity(player, kNowMs, failReq, failResp);
+        EXPECT_EQ(failResp.error_message().id(), static_cast<uint32_t>(kAttributeGoldNotEnough));
+        EXPECT_EQ(CurrencySystem::GetBalance(player, kCurrencyGold), 200u);
+
+        ConfigureWuxingAffinityRequest dialReq;
+        dialReq.set_yinyang_stance(wuxing::kStanceYin);
+        ConfigureWuxingAffinityResponse dialResp;
+        PlayerSeasonSystem::ConfigureWuxingAffinity(player, kNowMs, dialReq, dialResp);
+        ASSERT_EQ(dialResp.error_message().id(), 0u);
+        EXPECT_EQ(dialResp.gold_spent(), 0ULL);
+        EXPECT_EQ(dialResp.yinyang_stance(), wuxing::kStanceYin);
+
+        ConfigureWuxingAffinityRequest backReq;
+        backReq.set_wuxing_element(wuxing::kElementWater);
+        ConfigureWuxingAffinityResponse backResp;
+        PlayerSeasonSystem::ConfigureWuxingAffinity(player, kNowMs, backReq, backResp);
+        ASSERT_EQ(backResp.error_message().id(), 0u);
+        EXPECT_EQ(backResp.gold_spent(), 0ULL);
+        EXPECT_EQ(backResp.wuxing_element(), wuxing::kElementWater);
+    }
+
+    // 5. 战斗中禁止切换（kSeasonInBattle）
+    tlsEcs.actorRegistry.emplace<InBattleComp>(player).set_battle_id(777);
+    {
+        ConfigureWuxingAffinityRequest req;
+        req.set_yinyang_stance(wuxing::kStanceYang);
+        ConfigureWuxingAffinityResponse resp;
+        PlayerSeasonSystem::ConfigureWuxingAffinity(player, kNowMs, req, resp);
+        EXPECT_EQ(resp.error_message().id(), static_cast<uint32_t>(kSeasonInBattle));
+    }
+    tlsEcs.actorRegistry.remove<InBattleComp>(player);
+
+    // 6. 绑入 7 套战法流派方案：方案 1 绑 1=阳金，方案 2 绑 3=阴水，切换方案 0 银两一键联动；绑定未参悟的 4=火 拒回
+    ListSkillsResponse book;
+    ASSERT_EQ(PlayerSkillSystem::BuildSkillBook(player, book), kSuccess);
+    uint64_t ver = book.loadout().state_version();
+    {
+        SaveSkillLoadoutRequest badSave;
+        badSave.set_scheme_id(1u);
+        badSave.set_state_version(ver);
+        badSave.set_request_id("req-wuxing-locked-fire-0001");
+        badSave.set_wuxing_element(wuxing::kElementFire);
+        SaveSkillLoadoutResponse badResp;
+        PlayerSkillSystem::SaveLoadout(player, badSave, badResp);
+        EXPECT_EQ(badResp.error_message().id(), static_cast<uint32_t>(kInvalidParameter));
+
+        SaveSkillLoadoutRequest s1;
+        s1.set_scheme_id(1u);
+        s1.set_state_version(ver);
+        s1.set_request_id("req-wuxing-scheme1-metal-01");
+        s1.set_wuxing_element(wuxing::kElementMetal);
+        s1.set_yinyang_stance(wuxing::kStanceYang);
+        SaveSkillLoadoutResponse r1;
+        PlayerSkillSystem::SaveLoadout(player, s1, r1);
+        ASSERT_EQ(r1.error_message().id(), 0u);
+        ver = r1.state().loadout().state_version();
+        EXPECT_EQ(PlayerSeasonSystem::EffectiveWuxingElement(player), wuxing::kElementMetal);
+        EXPECT_EQ(PlayerSeasonSystem::EffectiveYinYangStance(player), wuxing::kStanceYang);
+
+        SaveSkillLoadoutRequest s2;
+        s2.set_scheme_id(2u);
+        s2.set_state_version(ver);
+        s2.set_request_id("req-wuxing-scheme2-water-02");
+        s2.set_wuxing_element(wuxing::kElementWater);
+        s2.set_yinyang_stance(wuxing::kStanceYin);
+        SaveSkillLoadoutResponse r2;
+        PlayerSkillSystem::SaveLoadout(player, s2, r2);
+        ASSERT_EQ(r2.error_message().id(), 0u);
+        ver = r2.state().loadout().state_version();
+        EXPECT_EQ(PlayerSeasonSystem::EffectiveWuxingElement(player), wuxing::kElementWater);
+        EXPECT_EQ(PlayerSeasonSystem::EffectiveYinYangStance(player), wuxing::kStanceYin);
+
+        SwitchSkillLoadoutRequest sw1;
+        sw1.set_scheme_id(1u);
+        sw1.set_state_version(ver);
+        sw1.set_request_id("req-wuxing-switch-back-s1-03");
+        SwitchSkillLoadoutResponse swResp;
+        PlayerSkillSystem::SwitchLoadout(player, sw1, swResp);
+        ASSERT_EQ(swResp.error_message().id(), 0u);
+        EXPECT_EQ(PlayerSeasonSystem::EffectiveWuxingElement(player), wuxing::kElementMetal);
+        EXPECT_EQ(PlayerSeasonSystem::EffectiveYinYangStance(player), wuxing::kStanceYang);
+        EXPECT_EQ(CurrencySystem::GetBalance(player, kCurrencyGold), 200u);
     }
 }

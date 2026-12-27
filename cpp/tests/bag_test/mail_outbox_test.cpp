@@ -6,6 +6,7 @@
 //   * 两包都放不下时先问去处能不能接住整批:接住了照常扣消耗、发布,获得一件不进包,commit 恰好一次;接不住就整笔照旧拒绝;
 //   * 待寄队列满、请求号取不到、组件缺失时整批不收,存档一字不改;
 //   * 只寄「已提交的存档快照里已有」的条目,每名玩家至多一封在途;回了 mail_id 才删条目,其余按退避重试,没有放弃;
+//   * 离场时把还欠着的各寄一次,不改存档;
 //   * 发给邮件的请求由条目确定性重建:battle 身份、收件人是本人、不带过期时刻,同一条目每次逐字节相同。
 //
 // 铺底走 Bag::InsertItemForRestore(预设 guid,不铸号)。寄送替身只收下回调,由用例决定什么时候、以什么结果回;
@@ -15,6 +16,7 @@
 
 #include <cstdint>
 #include <functional>
+#include <memory>
 #include <set>
 #include <string>
 #include <utility>
@@ -31,6 +33,7 @@
 #include "proto/mail/mail_admin.pb.h"
 #include "services/scene/player/comp/player_ownership_comp.h"
 #include "services/scene/player/system/mail_outbox_rules.h"
+#include "services/scene/player/system/player_craft.h"
 #include "services/scene/player/system/player_mail_outbox.h"
 #include "table/code/item_table.h"
 #include "table/proto/tip/bag_error_tip.pb.h"
@@ -668,6 +671,36 @@ TEST_F(MailOutboxPlayerTest, PlayersThatCannotBeModifiedAreNotSentAndKeepDeliver
 	EXPECT_EQ(1, Outbox().entries_size());
 }
 
+// 他找人代打之后马上下线、很久不再上线:宗师的分成不能一直压在他的存档里。退出存盘提交之后,还欠着的各寄一次。
+TEST_F(MailOutboxPlayerTest, LeavingSendsEveryDurableEntryOnceAndLeavesTheSaveAlone)
+{
+	const auto inFlight = QueueEntry({{kPotion, 1}});
+	const auto owed = QueueEntry({{kElixir, 1}});
+	const auto alsoOwed = QueueEntry({{kPotion, 2}});
+	QueueEntry({{kElixir, 2}}); // 没落盘
+	durable = {inFlight, owed, alsoOwed};
+	Tick(1'000);
+	ASSERT_EQ(1u, sends.size());
+	ASSERT_EQ(inFlight, sends[0].requestId);
+
+	PlayerMailOutboxSystem::OnPlayerLeaving(player);
+	ASSERT_EQ(3u, sends.size()) << "在途的不重复寄,没落盘的不寄";
+	EXPECT_EQ(owed, sends[1].requestId);
+	EXPECT_EQ(alsoOwed, sends[2].requestId);
+	EXPECT_EQ(4, Outbox().entries_size()) << "退出存盘已经提交,条目留给下次上线";
+	EXPECT_TRUE(saveRequests.empty());
+
+	tlsEcs.playerList.erase(playerId);
+	sends[1].done(SendOutcome{true, 0, 51});
+	EXPECT_EQ(4, Outbox().entries_size()) << "人已经不在本节点:回答什么都不改";
+	tlsEcs.playerList.emplace(playerId, player);
+	sends[2].done(SendOutcome{true, 0, 52});
+	EXPECT_EQ(3, Outbox().entries_size()) << "他又回到本节点:迟到的「寄到了」照样删条目";
+
+	PlayerMailOutboxSystem::OnPlayerLeaving(entt::null);
+	EXPECT_EQ(3u, sends.size());
+}
+
 TEST(MailOutboxRules, CurrencyAttachmentAndRecipientValidationAndDeletedDrop)
 {
 	PlayerMailOutboxComp outbox;
@@ -696,6 +729,14 @@ TEST(MailOutboxRules, CurrencyAttachmentAndRecipientValidationAndDeletedDrop)
 
 TEST_F(MailOutboxPlayerTest, RecipientDeletedDropsProxyFeeEntryCleanly)
 {
+	const auto stallWrites = std::make_shared<std::vector<PlayerCraftSystem::ProxyStallWrite>>();
+	PlayerCraftSystem::SetProxyStallDirectoryWriterForTest(
+		[stallWrites](const PlayerCraftSystem::ProxyStallWrite& write, PlayerCraftSystem::ProxyStallWriteDone written)
+		{
+			stallWrites->push_back(write);
+			written(true);
+			return true;
+		});
 	PlayerMailOutboxSystem::PreparedProxyFeeMail prepared;
 	ASSERT_EQ(kSuccess,
 			  PlayerMailOutboxSystem::PrepareProxyFeePayout(player, 777777, 95, 12345, "侠客甲", prepared));
@@ -706,6 +747,10 @@ TEST_F(MailOutboxPlayerTest, RecipientDeletedDropsProxyFeeEntryCleanly)
 	Tick(1'000);
 	ASSERT_EQ(1u, sends.size());
 	sends[0].done(SendOutcome{true, static_cast<uint32_t>(kMailRecipientDeleted), 0});
+	PlayerCraftSystem::SetProxyStallDirectoryWriterForTest({});
 	EXPECT_EQ(0, Outbox().entries_size()) << "收件宗师已删角时应终态摘除，避免永久卡死买家出箱";
+	ASSERT_EQ(1u, stallWrites->size()) << "他的摊位还在目录里才下得到单,退信就是他已注销的证明,再摘一次";
+	EXPECT_EQ(777777u, stallWrites->front().masterId);
+	EXPECT_FALSE(stallWrites->front().stallBytes.has_value());
 }
 } // namespace

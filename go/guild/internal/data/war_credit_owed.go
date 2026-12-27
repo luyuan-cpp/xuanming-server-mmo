@@ -205,15 +205,15 @@ func playersWithVerdict(verdicts map[uint64]creditFenceVerdict, want creditFence
 // 建 seq 行的守卫是本事务已持的他的护栏副本行锁(他的全部建行者都先锁它)与成员行锁(他还在帮的话)。
 func (r *WarRepo) creditOrOweTx(ctx context.Context, tx *sql.Tx, c WarCreditOwed, frozen bool, lease warOpLease, nowMs uint64) (*AssetOpRow, *WarCreditOwed, error) {
 	const stream = assetpb.AssetOpStream_ASSET_OP_STREAM_GUILD_CREDIT
-	if err := ensureSeqRowTx(ctx, tx, c.PlayerID, stream, nowMs); err != nil {
-		return nil, nil, err
-	}
 	c.CreatedMs = nowMs
 	if frozen {
-		if _, err := lockRowExists(ctx, tx, sqlLockSeqGuard, c.PlayerID, uint32(stream)); err != nil {
-			return nil, nil, fmt.Errorf("lock %s guard (player=%d) for a fenced war credit: %w", guildPlayerOpSeqTable, c.PlayerID, err)
+		if err := lockCreditSeqTx(ctx, tx, c.PlayerID, nowMs); err != nil {
+			return nil, nil, err
 		}
 		return nil, &c, nil
+	}
+	if err := ensureSeqRowTx(ctx, tx, c.PlayerID, stream, nowMs); err != nil {
+		return nil, nil, err
 	}
 	alloc, err := assetop.AllocateSeq(ctx, tx, r.seq, c.PlayerID, stream, assetop.DefaultLimits, nowMs)
 	if errors.Is(err, assetop.ErrTooManyPending) {
@@ -228,6 +228,18 @@ func (r *WarRepo) creditOrOweTx(ctx context.Context, tx *sql.Tx, c WarCreditOwed
 	}
 	row := assetOpRowFrom(rec)
 	return &row, nil, nil
+}
+
+// lockCreditSeqTx 只锁住他 GUILD_CREDIT 流的 seq 行(没有先建),不分 seq:给同一事务里写领赏计数的那一步当写者守卫(C6)。
+func lockCreditSeqTx(ctx context.Context, tx *sql.Tx, playerID uint64, nowMs uint64) error {
+	const stream = assetpb.AssetOpStream_ASSET_OP_STREAM_GUILD_CREDIT
+	if err := ensureSeqRowTx(ctx, tx, playerID, stream, nowMs); err != nil {
+		return err
+	}
+	if _, err := lockRowExists(ctx, tx, sqlLockSeqGuard, playerID, uint32(stream)); err != nil {
+		return fmt.Errorf("lock %s guard (player=%d) without allocating a seq: %w", guildPlayerOpSeqTable, playerID, err)
+	}
+	return nil
 }
 
 // insertWarCreditOwedTx 在全序末尾插待入账行(锁序位置 24)。结算的幂等闸门 / 到期收尾的状态复核已保证这是首次落定。

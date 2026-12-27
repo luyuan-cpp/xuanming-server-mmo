@@ -2959,7 +2959,7 @@ func (x *SavePetSquadPresetResponse) GetPets() *PetListInfo {
 	return nil
 }
 
-// 永久解锁下一套灵宠编队快捷预设槽位（3..5 套，每套 60 真实灵石，零战力纯切换便利）。
+// 永久解锁下一套灵宠编队快捷预设槽位（3..5 套，零战力纯切换便利）。真实灵石价见 PetListInfo.next_squad_slot_price_diamond。
 type UnlockPetSquadPresetSlotRequest struct {
 	state                 protoimpl.MessageState `protogen:"open.v1"`
 	ClientRequestId       uint64                 `protobuf:"varint,1,opt,name=client_request_id,json=clientRequestId,proto3" json:"client_request_id,omitempty"`

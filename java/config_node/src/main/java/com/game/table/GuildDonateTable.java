@@ -143,15 +143,15 @@ private static final long serialVersionUID = 0L;
     return fundsGain_;
   }
 
-  public static final int DAILY_LIMIT_FIELD_NUMBER = 7;
-  private int dailyLimit_ = 0;
+  public static final int WEEKLY_LIMIT_FIELD_NUMBER = 7;
+  private int weeklyLimit_ = 0;
   /**
-   * <code>uint32 daily_limit = 7;</code>
-   * @return The dailyLimit.
+   * <code>uint32 weekly_limit = 7;</code>
+   * @return The weeklyLimit.
    */
   @java.lang.Override
-  public int getDailyLimit() {
-    return dailyLimit_;
+  public int getWeeklyLimit() {
+    return weeklyLimit_;
   }
 
   public static final int MIN_GUILD_LEVEL_FIELD_NUMBER = 8;
@@ -197,8 +197,8 @@ private static final long serialVersionUID = 0L;
     if (fundsGain_ != 0L) {
       output.writeUInt64(6, fundsGain_);
     }
-    if (dailyLimit_ != 0) {
-      output.writeUInt32(7, dailyLimit_);
+    if (weeklyLimit_ != 0) {
+      output.writeUInt32(7, weeklyLimit_);
     }
     if (minGuildLevel_ != 0) {
       output.writeUInt32(8, minGuildLevel_);
@@ -230,9 +230,9 @@ private static final long serialVersionUID = 0L;
       size += com.google.protobuf.CodedOutputStream
         .computeUInt64Size(6, fundsGain_);
     }
-    if (dailyLimit_ != 0) {
+    if (weeklyLimit_ != 0) {
       size += com.google.protobuf.CodedOutputStream
-        .computeUInt32Size(7, dailyLimit_);
+        .computeUInt32Size(7, weeklyLimit_);
     }
     if (minGuildLevel_ != 0) {
       size += com.google.protobuf.CodedOutputStream
@@ -274,8 +274,8 @@ private static final long serialVersionUID = 0L;
         != other.getContributionGain()) return false;
     if (getFundsGain()
         != other.getFundsGain()) return false;
-    if (getDailyLimit()
-        != other.getDailyLimit()) return false;
+    if (getWeeklyLimit()
+        != other.getWeeklyLimit()) return false;
     if (getMinGuildLevel()
         != other.getMinGuildLevel()) return false;
     if (!getUnknownFields().equals(other.getUnknownFields())) return false;
@@ -304,8 +304,8 @@ private static final long serialVersionUID = 0L;
     hash = (37 * hash) + FUNDS_GAIN_FIELD_NUMBER;
     hash = (53 * hash) + com.google.protobuf.Internal.hashLong(
         getFundsGain());
-    hash = (37 * hash) + DAILY_LIMIT_FIELD_NUMBER;
-    hash = (53 * hash) + getDailyLimit();
+    hash = (37 * hash) + WEEKLY_LIMIT_FIELD_NUMBER;
+    hash = (53 * hash) + getWeeklyLimit();
     hash = (37 * hash) + MIN_GUILD_LEVEL_FIELD_NUMBER;
     hash = (53 * hash) + getMinGuildLevel();
     hash = (29 * hash) + getUnknownFields().hashCode();
@@ -445,7 +445,7 @@ private static final long serialVersionUID = 0L;
       costAmount_ = 0L;
       contributionGain_ = 0L;
       fundsGain_ = 0L;
-      dailyLimit_ = 0;
+      weeklyLimit_ = 0;
       minGuildLevel_ = 0;
       return this;
     }
@@ -499,7 +499,7 @@ private static final long serialVersionUID = 0L;
         result.fundsGain_ = fundsGain_;
       }
       if (((from_bitField0_ & 0x00000040) != 0)) {
-        result.dailyLimit_ = dailyLimit_;
+        result.weeklyLimit_ = weeklyLimit_;
       }
       if (((from_bitField0_ & 0x00000080) != 0)) {
         result.minGuildLevel_ = minGuildLevel_;
@@ -538,8 +538,8 @@ private static final long serialVersionUID = 0L;
       if (other.getFundsGain() != 0L) {
         setFundsGain(other.getFundsGain());
       }
-      if (other.getDailyLimit() != 0) {
-        setDailyLimit(other.getDailyLimit());
+      if (other.getWeeklyLimit() != 0) {
+        setWeeklyLimit(other.getWeeklyLimit());
       }
       if (other.getMinGuildLevel() != 0) {
         setMinGuildLevel(other.getMinGuildLevel());
@@ -601,7 +601,7 @@ private static final long serialVersionUID = 0L;
               break;
             } // case 48
             case 56: {
-              dailyLimit_ = input.readUInt32();
+              weeklyLimit_ = input.readUInt32();
               bitField0_ |= 0x00000040;
               break;
             } // case 56
@@ -859,34 +859,34 @@ private static final long serialVersionUID = 0L;
       return this;
     }
 
-    private int dailyLimit_ ;
+    private int weeklyLimit_ ;
     /**
-     * <code>uint32 daily_limit = 7;</code>
-     * @return The dailyLimit.
+     * <code>uint32 weekly_limit = 7;</code>
+     * @return The weeklyLimit.
      */
     @java.lang.Override
-    public int getDailyLimit() {
-      return dailyLimit_;
+    public int getWeeklyLimit() {
+      return weeklyLimit_;
     }
     /**
-     * <code>uint32 daily_limit = 7;</code>
-     * @param value The dailyLimit to set.
+     * <code>uint32 weekly_limit = 7;</code>
+     * @param value The weeklyLimit to set.
      * @return This builder for chaining.
      */
-    public Builder setDailyLimit(int value) {
+    public Builder setWeeklyLimit(int value) {
 
-      dailyLimit_ = value;
+      weeklyLimit_ = value;
       bitField0_ |= 0x00000040;
       onChanged();
       return this;
     }
     /**
-     * <code>uint32 daily_limit = 7;</code>
+     * <code>uint32 weekly_limit = 7;</code>
      * @return This builder for chaining.
      */
-    public Builder clearDailyLimit() {
+    public Builder clearWeeklyLimit() {
       bitField0_ = (bitField0_ & ~0x00000040);
-      dailyLimit_ = 0;
+      weeklyLimit_ = 0;
       onChanged();
       return this;
     }

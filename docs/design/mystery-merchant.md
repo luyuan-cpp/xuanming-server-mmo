@@ -25,7 +25,7 @@
 | # | 决定 | 在哪改 |
 |---|---|---|
 | D1 | 商人只去天墉城(地图 1),六个候选站位随机一个 | `MysteryMerchantSpot` 表:加别的地图的行,商人就会去 |
-| D2 | 每轮上架 6 件,从 12 件商品池里按权重不放回地抽 | `MysteryMerchantRule.shelf_size`、`MysteryMerchantGoods.weight` |
+| D2 | 每轮上架 6 件,从商品池里按权重不放回地抽(表里 12 件,2026-12-25 起在售 9 件,见 §3.2) | `MysteryMerchantRule.shelf_size`、`MysteryMerchantGoods.weight` |
 | D3 | 每件独立掷折扣:6 折 50% / 5 折 35% / 4 折 15% | `MysteryMerchantRule.weight_discount60/50/40` |
 | D4 | 全部用银两结算;原价量级参照宝宝改名 200、加点方案 1000 | `MysteryMerchantGoods.currency_type / price` |
 | D5 | 折后价向上取整(原价 1 打 4 折仍是 1,不会白送) | `mystery_merchant_rules.h` `DiscountedPrice` |
@@ -134,6 +134,10 @@ schema 在 `data/schema/mysterymerchant{rule,goods,spot}_table.proto`。
 
 初始数据:回血丹 / 回蓝丹 / 培元丹 / 回灵散(各限购 5)、精炼石 / 修行秘录残页 / 灵兽口粮(限购 3)、
 玄铁护符 / 藏经阁手札 / 青锋剑 / 青纱袍 / 寒铁剑(限购 1)。展示名与帮会商店卖同一物品时的叫法一致。
+
+〔2026-12-25 修订〕青锋剑、青纱袍、寒铁剑(10～12 号)停售,`weight` 改为 0,行和编号保留。这三件是旧规则装备(`Item.equip_profile = 0`):
+强化走 `EquipEnhance` 1～12 号旧行,要用的 2001 强化石没有任何来源,买到手也练不了。装备只从打造来,没有别的表出售或掉落装备。
+以后要让商人卖装备,必须选 `equip_profile > 0` 的;配表合规审计(`tools/balance_sim/compliance_audit.py`)会拦住在售的旧规则装备。
 
 折后价 = `ceil(price × 折扣百分比 / 100)`,公式唯一出处是 `mystery_merchant_rules.h` 的 `DiscountedPrice`;
 下发货架与结算调的是同一个函数。

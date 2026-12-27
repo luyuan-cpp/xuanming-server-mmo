@@ -1124,7 +1124,6 @@ func SettledTradeFact(r *tradepb.TradeCommerceRecord, w *tradepb.TradeCommerceWo
 	if r == nil || w == nil || r.Status != Settled || r.SellerPlayerId == 0 {
 		return CompletedTradeFact{}, false
 	}
-	orderID := "commerce:" + strconv.FormatUint(r.CommerceId, 10)
 	var buyerID uint64
 	var amount uint64
 	switch r.Kind {
@@ -1150,9 +1149,6 @@ func SettledTradeFact(r *tradepb.TradeCommerceRecord, w *tradepb.TradeCommerceWo
 		}
 		buyerID = r.BuyerPlayerId
 		amount = w.Rmb.PriceFen
-		if w.Rmb.MallOrderId != "" {
-			orderID = w.Rmb.MallOrderId
-		}
 	default:
 		return CompletedTradeFact{}, false
 	}
@@ -1168,7 +1164,7 @@ func SettledTradeFact(r *tradepb.TradeCommerceRecord, w *tradepb.TradeCommerceWo
 		return CompletedTradeFact{}, false
 	}
 	return CompletedTradeFact{
-		OrderID:             orderID,
+		ContractID:          r.CommerceId,
 		SellerPlayerID:      r.SellerPlayerId,
 		SellerAccount:       sellerAcct,
 		SellerOwnerRevision: sellerRev,

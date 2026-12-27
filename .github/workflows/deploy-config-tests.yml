@@ -129,6 +129,7 @@ on:
       - "go/content_guard/etc/content_guard.yaml"
       - "robot/etc/*_smoke*.yaml"
       - "generated/tables/world.json"
+      - "generated/tables/guildactivity.json"
       - "robot/guild_economy_smoke.go"
       - "generated/tables/guilddonate.json"
       - "generated/tables/guildlevel.json"
@@ -157,6 +158,7 @@ on:
       - "go/scene_manager/scene_manager_service.go"
       - "go/scene_manager/internal/config/config.go"
       - "go/scene_manager/internal/agones/k8s_allocator.go"
+      - "go/*/*.go"
   pull_request:
     branches: [main]
     paths:
@@ -307,6 +309,8 @@ on:
       # 同一组契约用例的「场景配置」核对冒烟配置点名的地图都还在世界表里:删地图的提交只动世界表、不动 robot/etc,
       # 所以世界表变了也要跑(2026-12-16 删 2、3 号图之后 team_smoke 的换图候选没跟着改,门禁红了才发现)
       - "generated/tables/world.json"
+      # 「帮会活动」核对 guild_smoke.yaml 的活动开关和活动表的启用状态一致
+      - "generated/tables/guildactivity.json"
       # 「帮会经济」核对经济冒烟里写死的期望值和帮会三张表、物品表一致:改表的提交只动 generated/tables,
       # 所以这几张表变了也要跑(2026-11-26 重做帮会数值之后经济冒烟没跟着改,12-18 跑门禁才红出来)
       - "robot/guild_economy_smoke.go"
@@ -339,6 +343,9 @@ on:
       - "go/scene_manager/scene_manager_service.go"
       - "go/scene_manager/internal/config/config.go"
       - "go/scene_manager/internal/agones/k8s_allocator.go"
+      # 一键启动的契约用例(start_game_command_contract.tests.ps1「配置表核对名单」)扫各 Go 服务 main 里的 --validate-tables 接线:
+      # 新增会读配置表的服务却没进启动器的核对名单,要在这次推送上就红
+      - "go/*/*.go"
   workflow_dispatch:
 
 permissions:

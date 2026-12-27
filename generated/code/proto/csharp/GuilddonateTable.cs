@@ -22,18 +22,18 @@ public static partial class GuilddonateTableReflection {
   static GuilddonateTableReflection() {
     byte[] descriptorData = global::System.Convert.FromBase64String(
         string.Concat(
-          "ChdndWlsZGRvbmF0ZV90YWJsZS5wcm90byK1AQoQR3VpbGREb25hdGVUYWJs",
+          "ChdndWlsZGRvbmF0ZV90YWJsZS5wcm90byK2AQoQR3VpbGREb25hdGVUYWJs",
           "ZRIKCgJpZBgBIAEoDRIMCgRuYW1lGAIgASgJEhUKDWN1cnJlbmN5X3R5cGUY",
           "AyABKA0SEwoLY29zdF9hbW91bnQYBCABKAQSGQoRY29udHJpYnV0aW9uX2dh",
-          "aW4YBSABKAQSEgoKZnVuZHNfZ2FpbhgGIAEoBBITCgtkYWlseV9saW1pdBgH",
-          "IAEoDRIXCg9taW5fZ3VpbGRfbGV2ZWwYCCABKA0iNwoUR3VpbGREb25hdGVU",
-          "YWJsZURhdGESHwoEZGF0YRgBIAMoCzIRLkd1aWxkRG9uYXRlVGFibGVCQgoO",
-          "Y29tLmdhbWUudGFibGVCGkd1aWxkRG9uYXRlVGFibGVPdXRlckNsYXNzUAFa",
-          "EmdlbmVyYXRlZC9wYi90YWJsZWIGcHJvdG8z"));
+          "aW4YBSABKAQSEgoKZnVuZHNfZ2FpbhgGIAEoBBIUCgx3ZWVrbHlfbGltaXQY",
+          "ByABKA0SFwoPbWluX2d1aWxkX2xldmVsGAggASgNIjcKFEd1aWxkRG9uYXRl",
+          "VGFibGVEYXRhEh8KBGRhdGEYASADKAsyES5HdWlsZERvbmF0ZVRhYmxlQkIK",
+          "DmNvbS5nYW1lLnRhYmxlQhpHdWlsZERvbmF0ZVRhYmxlT3V0ZXJDbGFzc1AB",
+          "WhJnZW5lcmF0ZWQvcGIvdGFibGViBnByb3RvMw=="));
     descriptor = pbr::FileDescriptor.FromGeneratedCode(descriptorData,
         new pbr::FileDescriptor[] { },
         new pbr::GeneratedClrTypeInfo(null, null, new pbr::GeneratedClrTypeInfo[] {
-          new pbr::GeneratedClrTypeInfo(typeof(global::GuildDonateTable), global::GuildDonateTable.Parser, new[]{ "Id", "Name", "CurrencyType", "CostAmount", "ContributionGain", "FundsGain", "DailyLimit", "MinGuildLevel" }, null, null, null, null),
+          new pbr::GeneratedClrTypeInfo(typeof(global::GuildDonateTable), global::GuildDonateTable.Parser, new[]{ "Id", "Name", "CurrencyType", "CostAmount", "ContributionGain", "FundsGain", "WeeklyLimit", "MinGuildLevel" }, null, null, null, null),
           new pbr::GeneratedClrTypeInfo(typeof(global::GuildDonateTableData), global::GuildDonateTableData.Parser, new[]{ "Data" }, null, null, null, null)
         }));
   }
@@ -82,7 +82,7 @@ public sealed partial class GuildDonateTable : pb::IMessage<GuildDonateTable>
     costAmount_ = other.costAmount_;
     contributionGain_ = other.contributionGain_;
     fundsGain_ = other.fundsGain_;
-    dailyLimit_ = other.dailyLimit_;
+    weeklyLimit_ = other.weeklyLimit_;
     minGuildLevel_ = other.minGuildLevel_;
     _unknownFields = pb::UnknownFieldSet.Clone(other._unknownFields);
   }
@@ -165,15 +165,15 @@ public sealed partial class GuildDonateTable : pb::IMessage<GuildDonateTable>
     }
   }
 
-  /// <summary>Field number for the "daily_limit" field.</summary>
-  public const int DailyLimitFieldNumber = 7;
-  private uint dailyLimit_;
+  /// <summary>Field number for the "weekly_limit" field.</summary>
+  public const int WeeklyLimitFieldNumber = 7;
+  private uint weeklyLimit_;
   [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
   [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
-  public uint DailyLimit {
-    get { return dailyLimit_; }
+  public uint WeeklyLimit {
+    get { return weeklyLimit_; }
     set {
-      dailyLimit_ = value;
+      weeklyLimit_ = value;
     }
   }
 
@@ -210,7 +210,7 @@ public sealed partial class GuildDonateTable : pb::IMessage<GuildDonateTable>
     if (CostAmount != other.CostAmount) return false;
     if (ContributionGain != other.ContributionGain) return false;
     if (FundsGain != other.FundsGain) return false;
-    if (DailyLimit != other.DailyLimit) return false;
+    if (WeeklyLimit != other.WeeklyLimit) return false;
     if (MinGuildLevel != other.MinGuildLevel) return false;
     return Equals(_unknownFields, other._unknownFields);
   }
@@ -225,7 +225,7 @@ public sealed partial class GuildDonateTable : pb::IMessage<GuildDonateTable>
     if (CostAmount != 0UL) hash ^= CostAmount.GetHashCode();
     if (ContributionGain != 0UL) hash ^= ContributionGain.GetHashCode();
     if (FundsGain != 0UL) hash ^= FundsGain.GetHashCode();
-    if (DailyLimit != 0) hash ^= DailyLimit.GetHashCode();
+    if (WeeklyLimit != 0) hash ^= WeeklyLimit.GetHashCode();
     if (MinGuildLevel != 0) hash ^= MinGuildLevel.GetHashCode();
     if (_unknownFields != null) {
       hash ^= _unknownFields.GetHashCode();
@@ -269,9 +269,9 @@ public sealed partial class GuildDonateTable : pb::IMessage<GuildDonateTable>
       output.WriteRawTag(48);
       output.WriteUInt64(FundsGain);
     }
-    if (DailyLimit != 0) {
+    if (WeeklyLimit != 0) {
       output.WriteRawTag(56);
-      output.WriteUInt32(DailyLimit);
+      output.WriteUInt32(WeeklyLimit);
     }
     if (MinGuildLevel != 0) {
       output.WriteRawTag(64);
@@ -311,9 +311,9 @@ public sealed partial class GuildDonateTable : pb::IMessage<GuildDonateTable>
       output.WriteRawTag(48);
       output.WriteUInt64(FundsGain);
     }
-    if (DailyLimit != 0) {
+    if (WeeklyLimit != 0) {
       output.WriteRawTag(56);
-      output.WriteUInt32(DailyLimit);
+      output.WriteUInt32(WeeklyLimit);
     }
     if (MinGuildLevel != 0) {
       output.WriteRawTag(64);
@@ -347,8 +347,8 @@ public sealed partial class GuildDonateTable : pb::IMessage<GuildDonateTable>
     if (FundsGain != 0UL) {
       size += 1 + pb::CodedOutputStream.ComputeUInt64Size(FundsGain);
     }
-    if (DailyLimit != 0) {
-      size += 1 + pb::CodedOutputStream.ComputeUInt32Size(DailyLimit);
+    if (WeeklyLimit != 0) {
+      size += 1 + pb::CodedOutputStream.ComputeUInt32Size(WeeklyLimit);
     }
     if (MinGuildLevel != 0) {
       size += 1 + pb::CodedOutputStream.ComputeUInt32Size(MinGuildLevel);
@@ -383,8 +383,8 @@ public sealed partial class GuildDonateTable : pb::IMessage<GuildDonateTable>
     if (other.FundsGain != 0UL) {
       FundsGain = other.FundsGain;
     }
-    if (other.DailyLimit != 0) {
-      DailyLimit = other.DailyLimit;
+    if (other.WeeklyLimit != 0) {
+      WeeklyLimit = other.WeeklyLimit;
     }
     if (other.MinGuildLevel != 0) {
       MinGuildLevel = other.MinGuildLevel;
@@ -433,7 +433,7 @@ public sealed partial class GuildDonateTable : pb::IMessage<GuildDonateTable>
           break;
         }
         case 56: {
-          DailyLimit = input.ReadUInt32();
+          WeeklyLimit = input.ReadUInt32();
           break;
         }
         case 64: {
@@ -484,7 +484,7 @@ public sealed partial class GuildDonateTable : pb::IMessage<GuildDonateTable>
           break;
         }
         case 56: {
-          DailyLimit = input.ReadUInt32();
+          WeeklyLimit = input.ReadUInt32();
           break;
         }
         case 64: {

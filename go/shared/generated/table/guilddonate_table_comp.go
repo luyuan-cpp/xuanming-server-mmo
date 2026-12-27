@@ -35,7 +35,7 @@ type GuildDonateFunds_gainComp struct {
 	Value uint64
 }
 
-type GuildDonateDaily_limitComp struct {
+type GuildDonateWeekly_limitComp struct {
 	Value uint32
 }
 
@@ -71,8 +71,8 @@ func MakeGuildDonateFunds_gainComp(row *pb.GuildDonateTable) GuildDonateFunds_ga
 	return GuildDonateFunds_gainComp{Value: row.FundsGain}
 }
 
-func MakeGuildDonateDaily_limitComp(row *pb.GuildDonateTable) GuildDonateDaily_limitComp {
-	return GuildDonateDaily_limitComp{Value: row.DailyLimit}
+func MakeGuildDonateWeekly_limitComp(row *pb.GuildDonateTable) GuildDonateWeekly_limitComp {
+	return GuildDonateWeekly_limitComp{Value: row.WeeklyLimit}
 }
 
 func MakeGuildDonateMin_guild_levelComp(row *pb.GuildDonateTable) GuildDonateMin_guild_levelComp {

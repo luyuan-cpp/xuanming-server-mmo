@@ -259,7 +259,7 @@ services:
   kafka-ui:
     # 固定发行版(2026-12-11 起;原来是 latest)。v0.7.2 是上游最后一个正式发行版(2024-04),latest 跟的是开发分支的构建。
     # 只是本机看 Kafka 的界面,没有数据卷,start_game 也不起它;换版本不涉及数据。
-    image: provectuslabs/kafka-ui:v0.7.2
+    image: provectuslabs/kafka-ui:v0.7.2@sha256:8f2ff02d64b0a7a2b71b6b3b3148b85f66d00ec20ad40c30bdcd415d46d31818
     container_name: kafka-ui
     ports:
       - "8080:8080"
@@ -499,7 +499,9 @@ services:
 
   # Nacos service (config center / service registry)
   nacos:
-    image: nacos/nacos-server:latest
+    # 只给 Java 版的 nacos profile 做 Dubbo 注册中心(start_game 不起它)。跟着 Java 用的客户端 nacos-client 2.5.1 走 2.5 这条线、取它的
+    # 最后一个补丁版本;3.x 的端口与鉴权缺省值不同,不要跟 latest。infra_image_pin_contract.tests.ps1 核对本文件每个镜像都钉到摘要。
+    image: nacos/nacos-server:v2.5.2@sha256:de4fc59c2c3b2a6f87d30265c5d3c8b549316c17575ce2b32eab8d02a8be26dd
     container_name: nacos
     ports:
       - "8848:8848"  # Service port

@@ -137,7 +137,7 @@ type SellerEnvironmentEvent struct {
 
 // CompletedTradeFact 描述一笔经官方托管真实完成的交易事实。BuyerIP、BuyerDeviceID 是评价那一刻买家会话的来源,只有评价用。
 type CompletedTradeFact struct {
-	OrderID             string
+	ContractID          uint64
 	SellerPlayerID      uint64
 	SellerAccount       string
 	SellerOwnerRevision uint64
@@ -156,9 +156,9 @@ type SellerReviewRequest struct {
 	Comment string
 }
 
-// SellerReviewRecord 是持久化保存的单笔评价凭证（按 OrderID 幂等唯一）。
+// SellerReviewRecord 是持久化保存的单笔评价凭证,一张合同最多一条。
 type SellerReviewRecord struct {
-	OrderID             string
+	ContractID          uint64
 	SellerPlayerID      uint64
 	SellerOwnerRevision uint64
 	BuyerPlayerID       uint64
@@ -249,8 +249,8 @@ type SellerCreditStore interface {
 type SellerCreditTx interface {
 	Profile(ctx context.Context, sellerPlayerID uint64) (*SellerCreditProfile, error)
 	SaveProfile(ctx context.Context, profile SellerCreditProfile) error
-	// ReviewByOrder 读这一单的评价,没有评过回 nil。
-	ReviewByOrder(ctx context.Context, orderID string) (*SellerReviewRecord, error)
+	// ReviewByContract 读这张合同的评价,没有评过回 nil。
+	ReviewByContract(ctx context.Context, contractID uint64) (*SellerReviewRecord, error)
 	// CountPairScoredReviews 统计窗口内来自同一买家账号、同一买家 IP 或同一买家设备的已计分评价数，防多小号同机/同网刷分。
 	// 只看这一任持有者最近的 pairReviewScanRows 条评价。
 	CountPairScoredReviews(ctx context.Context, key SellerCreditKey, buyerKey, buyerIP, buyerDeviceID string, sinceMs, nowMs uint64) (int, error)
@@ -261,7 +261,7 @@ type SellerCreditTx interface {
 	SaveViolation(ctx context.Context, rec SellerViolationRecord) error
 	// SaveRevocation 给这张合同的违约凭证记上撤销的依据,登记时的内容不动。没有登记过、已经撤销过都报错。
 	SaveRevocation(ctx context.Context, contractID uint64, ruling SellerCreditRuling) error
-	// ForgetBuyer 抹掉这名角色作为买家写过的评价里的账号、IP、设备与评语,订单号与评分留着:角色换主或删除时用。
+	// ForgetBuyer 抹掉这名角色作为买家写过的评价里的账号、IP、设备与评语,合同号与评分留着:角色换主或删除时用。
 	// 一单一条,越积越多,所以一次只抹一批还没抹过的,没抹完回 more=true。keepAccount 写的不动:换主时传新主人的账号,删角传空。
 	ForgetBuyer(ctx context.Context, buyerPlayerID uint64, keepAccount string) (more bool, err error)
 }
@@ -550,7 +550,7 @@ func (s *SellerCreditService) GetProfile(ctx context.Context, sellerPlayerID uin
 
 // check 核一笔成交事实是否齐全,并拒绝自己买自己的。
 func (f CompletedTradeFact) check() error {
-	if f.OrderID == "" || f.SellerPlayerID == 0 || f.BuyerPlayerID == 0 || f.SellerOwnerRevision == 0 || f.SellerAccount == "" {
+	if f.ContractID == 0 || f.SellerPlayerID == 0 || f.BuyerPlayerID == 0 || f.SellerOwnerRevision == 0 || f.SellerAccount == "" {
 		return ErrInvalid
 	}
 	if f.SellerPlayerID == f.BuyerPlayerID || (f.BuyerAccount != "" && f.SellerAccount == f.BuyerAccount) {
@@ -615,7 +615,7 @@ func submitReviewTx(ctx context.Context, credit SellerCreditTx, policy SellerCre
 	if err != nil {
 		return rec, profile, false, err
 	}
-	prior, err := credit.ReviewByOrder(ctx, t.OrderID)
+	prior, err := credit.ReviewByContract(ctx, t.ContractID)
 	if err != nil {
 		return rec, profile, false, err
 	}
@@ -666,7 +666,7 @@ func submitReviewTx(ctx context.Context, credit SellerCreditTx, policy SellerCre
 	}
 
 	rec = SellerReviewRecord{
-		OrderID:             t.OrderID,
+		ContractID:          t.ContractID,
 		SellerPlayerID:      t.SellerPlayerID,
 		SellerOwnerRevision: t.SellerOwnerRevision,
 		BuyerPlayerID:       t.BuyerPlayerID,
@@ -836,14 +836,14 @@ type MemorySellerCreditStore struct {
 	txMu       sync.Mutex
 	mu         sync.Mutex
 	profiles   map[uint64]SellerCreditProfile
-	reviews    map[string]SellerReviewRecord
+	reviews    map[uint64]SellerReviewRecord
 	violations map[uint64]SellerViolationRecord
 }
 
 func NewMemorySellerCreditStore() *MemorySellerCreditStore {
 	return &MemorySellerCreditStore{
 		profiles:   map[uint64]SellerCreditProfile{},
-		reviews:    map[string]SellerReviewRecord{},
+		reviews:    map[uint64]SellerReviewRecord{},
 		violations: map[uint64]SellerViolationRecord{},
 	}
 }
@@ -873,10 +873,10 @@ func (m *MemorySellerCreditStore) SaveProfile(_ context.Context, profile SellerC
 	return nil
 }
 
-func (m *MemorySellerCreditStore) ReviewByOrder(_ context.Context, orderID string) (*SellerReviewRecord, error) {
+func (m *MemorySellerCreditStore) ReviewByContract(_ context.Context, contractID uint64) (*SellerReviewRecord, error) {
 	m.mu.Lock()
 	defer m.mu.Unlock()
-	r, ok := m.reviews[orderID]
+	r, ok := m.reviews[contractID]
 	if !ok {
 		return nil, nil
 	}
@@ -905,7 +905,7 @@ func (m *MemorySellerCreditStore) CountPairScoredReviews(_ context.Context, key 
 func (m *MemorySellerCreditStore) SaveReview(_ context.Context, rec SellerReviewRecord) error {
 	m.mu.Lock()
 	defer m.mu.Unlock()
-	m.reviews[rec.OrderID] = rec
+	m.reviews[rec.ContractID] = rec
 	return nil
 }
 
@@ -913,7 +913,7 @@ func (m *MemorySellerCreditStore) ForgetBuyer(_ context.Context, buyerPlayerID u
 	m.mu.Lock()
 	defer m.mu.Unlock()
 	forgotten := 0
-	for orderID, r := range m.reviews {
+	for contractID, r := range m.reviews {
 		if r.BuyerPlayerID != buyerPlayerID || r.BuyerAccount == "" || r.BuyerAccount == keepAccount {
 			continue
 		}
@@ -921,7 +921,7 @@ func (m *MemorySellerCreditStore) ForgetBuyer(_ context.Context, buyerPlayerID u
 			return true, nil
 		}
 		r.BuyerAccount, r.BuyerIP, r.BuyerDeviceID, r.Comment = "", "", "", ""
-		m.reviews[orderID] = r
+		m.reviews[contractID] = r
 		forgotten++
 	}
 	return false, nil

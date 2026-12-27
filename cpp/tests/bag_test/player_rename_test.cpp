@@ -7,6 +7,7 @@
 #include <string>
 #include <vector>
 
+#include "engine/core/time/system/time.h"
 #include "engine/core/type_define/player_guid_comp.h"
 #include "engine/core/type_define/type_define.h"
 #include "modules/bag/bag_service.h"
@@ -14,15 +15,19 @@
 #include "modules/bag/item_hold.h"
 #include "proto/common/component/player_comp.pb.h"
 #include "proto/common/component/player_item_hold_comp.pb.h"
+#include "proto/common/component/player_season_comp.pb.h"
 #include "proto/common/database/player_cache.pb.h"
 #include "proto/content_guard/content_guard.pb.h"
 #include "proto/data_service/data_service.pb.h"
 #include "proto/scene/client_player_common.pb.h"
+#include "proto/scene/player_season.pb.h"
+#include "services/battle/system/season_rules.h"
 #include "services/scene/player/comp/player_frozen_comp.h"
 #include "services/scene/player/comp/player_ownership_comp.h"
 #include "services/scene/player/system/content_guard_client.h"
 #include "services/scene/player/system/player_rename.h"
 #include "services/scene/player/system/player_rename_rules.h"
+#include "services/scene/player/system/player_season.h"
 #include "table/code/item_table.h"
 #include "table/code/rolenamerule_table.h"
 #include "table/proto/tip/common_error_tip.pb.h"
@@ -256,6 +261,36 @@ TEST_F(PlayerRenameSystemTest, FullCommitFlowPersistsHoldBeforeRpcAndConsumesCar
 	EXPECT_EQ(notifies[0].error_message().id(), 0u);
 	EXPECT_EQ(notifies[0].name(), "青冥剑仙");
 	EXPECT_EQ(notifies[0].next_rename_time(), (kNowMs + 100 + static_cast<uint64_t>(cooldownSeconds) * 1000ull) / 1000ull);
+}
+
+// 五行幻境周榜的条目里带着名字:改名落定就用新名字补发一次,不等本人下次打开面板。
+TEST_F(PlayerRenameSystemTest, RenameRepublishesTheWeeklyRealmLeaderboardEntry)
+{
+	static std::vector<std::string> publishedNames;
+	publishedNames.clear();
+	PlayerSeasonSystem::SetRealmLeaderboardPublishForTest(
+		[](uint32_t, const WuxingTowerLeaderboardEntry &entry) { publishedNames.push_back(entry.player_name()); });
+	auto &tower = *tlsEcs.actorRegistry.emplace<PlayerSeasonComp>(player).mutable_wuxing_tower();
+	tower.set_week_key(seasonrules::WeekIndexAt(TimeSystem::NowMillisecondsUTC()));
+	tower.mutable_weekly_best_self()->set_floor(4);
+
+	EXPECT_EQ(PlayerRenameSystem::RequestRename(player, "踏雪寻梅", kNowMs), kSuccess);
+	PassContentGuard();
+	PlayerRenameSystem::OnSaveCommitted(kPlayerGuid, SnapshotCurrent(), kNowMs + 20);
+	EXPECT_TRUE(publishedNames.empty());
+	data_service::RenameRoleResponse resp;
+	resp.set_result(data_service::RENAME_ROLE_OK);
+	resp.set_name("踏雪寻梅");
+	resp.set_renamed_ms(kNowMs + 30);
+	EXPECT_TRUE(static_cast<bool>(pendingRpcDone));
+	if (pendingRpcDone)
+	{
+		pendingRpcDone(true, &resp);
+	}
+	EXPECT_EQ(publishedNames, std::vector<std::string>{"踏雪寻梅"});
+
+	PlayerSeasonSystem::SetRealmLeaderboardPublishForTest(nullptr);
+	PlayerSeasonSystem::ResetTowerLeaderboardForTest();
 }
 
 TEST_F(PlayerRenameSystemTest, StaleSeqAdvancesSequenceAndReleasesHoldWithoutConsumingCard)

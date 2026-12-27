@@ -53,10 +53,10 @@ public interface GuildDonateTableOrBuilder extends
   long getFundsGain();
 
   /**
-   * <code>uint32 daily_limit = 7;</code>
-   * @return The dailyLimit.
+   * <code>uint32 weekly_limit = 7;</code>
+   * @return The weeklyLimit.
    */
-  int getDailyLimit();
+  int getWeeklyLimit();
 
   /**
    * <code>uint32 min_guild_level = 8;</code>

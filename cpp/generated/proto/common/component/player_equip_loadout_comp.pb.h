@@ -457,6 +457,8 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED EquipLoadoutScheme final : public :
     kLinkedAttributeSchemeIdFieldNumber = 6,
     kLinkedPetIdFieldNumber = 7,
     kLinkedFormationIdFieldNumber = 8,
+    kLinkedWuxingElementFieldNumber = 9,
+    kLinkedYinyangStanceFieldNumber = 10,
   };
   // repeated .EquipLoadoutSlotBinding slots = 4;
   [[nodiscard]] int slots_size()
@@ -554,11 +556,31 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED EquipLoadoutScheme final : public :
   void _internal_set_linked_formation_id(::uint32_t value);
 
   public:
+  // uint32 linked_wuxing_element = 9;
+  void clear_linked_wuxing_element() ;
+  [[nodiscard]] ::uint32_t linked_wuxing_element() const;
+  void set_linked_wuxing_element(::uint32_t value);
+
+  private:
+  ::uint32_t _internal_linked_wuxing_element() const;
+  void _internal_set_linked_wuxing_element(::uint32_t value);
+
+  public:
+  // uint32 linked_yinyang_stance = 10;
+  void clear_linked_yinyang_stance() ;
+  [[nodiscard]] ::uint32_t linked_yinyang_stance() const;
+  void set_linked_yinyang_stance(::uint32_t value);
+
+  private:
+  ::uint32_t _internal_linked_yinyang_stance() const;
+  void _internal_set_linked_yinyang_stance(::uint32_t value);
+
+  public:
   // @@protoc_insertion_point(class_scope:EquipLoadoutScheme)
  private:
   class _Internal;
   using ParseTableT_ =
-      ::google::protobuf::internal::TcParseTable<3, 8,
+      ::google::protobuf::internal::TcParseTable<4, 10,
                           1, 39,
                           2>;
   static constexpr ParseTableT_ InternalGenerateParseTable_(
@@ -595,6 +617,8 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED EquipLoadoutScheme final : public :
     ::uint32_t linked_attribute_scheme_id_;
     ::uint64_t linked_pet_id_;
     ::uint32_t linked_formation_id_;
+    ::uint32_t linked_wuxing_element_;
+    ::uint32_t linked_yinyang_stance_;
     PROTOBUF_TSAN_DECLARE_MEMBER
   };
   union { Impl_ _impl_; };
@@ -1219,6 +1243,54 @@ inline ::uint32_t EquipLoadoutScheme::_internal_linked_formation_id() const {
 inline void EquipLoadoutScheme::_internal_set_linked_formation_id(::uint32_t value) {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.linked_formation_id_ = value;
+}
+
+// uint32 linked_wuxing_element = 9;
+inline void EquipLoadoutScheme::clear_linked_wuxing_element() {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.linked_wuxing_element_ = 0u;
+  ClearHasBit(_impl_._has_bits_[0], 0x00000100U);
+}
+inline ::uint32_t EquipLoadoutScheme::linked_wuxing_element() const {
+  // @@protoc_insertion_point(field_get:EquipLoadoutScheme.linked_wuxing_element)
+  return _internal_linked_wuxing_element();
+}
+inline void EquipLoadoutScheme::set_linked_wuxing_element(::uint32_t value) {
+  _internal_set_linked_wuxing_element(value);
+  SetHasBit(_impl_._has_bits_[0], 0x00000100U);
+  // @@protoc_insertion_point(field_set:EquipLoadoutScheme.linked_wuxing_element)
+}
+inline ::uint32_t EquipLoadoutScheme::_internal_linked_wuxing_element() const {
+  ::google::protobuf::internal::TSanRead(&_impl_);
+  return _impl_.linked_wuxing_element_;
+}
+inline void EquipLoadoutScheme::_internal_set_linked_wuxing_element(::uint32_t value) {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.linked_wuxing_element_ = value;
+}
+
+// uint32 linked_yinyang_stance = 10;
+inline void EquipLoadoutScheme::clear_linked_yinyang_stance() {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.linked_yinyang_stance_ = 0u;
+  ClearHasBit(_impl_._has_bits_[0], 0x00000200U);
+}
+inline ::uint32_t EquipLoadoutScheme::linked_yinyang_stance() const {
+  // @@protoc_insertion_point(field_get:EquipLoadoutScheme.linked_yinyang_stance)
+  return _internal_linked_yinyang_stance();
+}
+inline void EquipLoadoutScheme::set_linked_yinyang_stance(::uint32_t value) {
+  _internal_set_linked_yinyang_stance(value);
+  SetHasBit(_impl_._has_bits_[0], 0x00000200U);
+  // @@protoc_insertion_point(field_set:EquipLoadoutScheme.linked_yinyang_stance)
+}
+inline ::uint32_t EquipLoadoutScheme::_internal_linked_yinyang_stance() const {
+  ::google::protobuf::internal::TSanRead(&_impl_);
+  return _impl_.linked_yinyang_stance_;
+}
+inline void EquipLoadoutScheme::_internal_set_linked_yinyang_stance(::uint32_t value) {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.linked_yinyang_stance_ = value;
 }
 
 // -------------------------------------------------------------------

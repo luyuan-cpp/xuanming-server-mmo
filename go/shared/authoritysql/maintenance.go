@@ -89,6 +89,15 @@ func (c *Catalog) existingReceipt(ctx context.Context, input *pb.SqlWriterMainte
 	}
 	return r, nil
 }
+
+// blobColumn 把 nil 换成空字节串:驱动把 nil 发成 NULL,而维护表的列都是 NOT NULL,「没有」存的是空串。
+func blobColumn(value []byte) []byte {
+	if value == nil {
+		return []byte{}
+	}
+	return value
+}
+
 func (c *Catalog) insertReceipt(ctx context.Context, tx *sql.Tx, input *pb.SqlWriterMaintenanceReceipt) (*pb.SqlWriterMaintenanceReceipt, error) {
 	r := proto.Clone(input).(*pb.SqlWriterMaintenanceReceipt)
 	now, err := sqlClock(ctx, tx)
@@ -106,7 +115,7 @@ func (c *Catalog) insertReceipt(ctx context.Context, tx *sql.Tx, input *pb.SqlWr
 	if err != nil {
 		return nil, err
 	}
-	_, err = tx.ExecContext(ctx, "INSERT INTO "+c.table("sql_writer_maintenance_receipt")+"(request_id,request_digest,run_id,generation,before_epoch,after_epoch,catalog_revision,phase,plan_proto,committed_ms,kind,run_phase,attempt_revision,prior_receipt_id,prior_receipt_digest,evidence,receipt_digest) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)", r.RequestId, r.RequestDigest, r.RunId, r.Generation, r.BeforeEpoch, r.AfterEpoch, r.CatalogRevision, r.Phase, r.PlanProto, r.CommittedMs, r.Kind, r.RunPhase, r.AttemptRevision, r.PriorReceiptId, r.PriorReceiptDigest, evidence, r.ReceiptDigest)
+	_, err = tx.ExecContext(ctx, "INSERT INTO "+c.table("sql_writer_maintenance_receipt")+"(request_id,request_digest,run_id,generation,before_epoch,after_epoch,catalog_revision,phase,plan_proto,committed_ms,kind,run_phase,attempt_revision,prior_receipt_id,prior_receipt_digest,evidence,receipt_digest) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)", r.RequestId, r.RequestDigest, r.RunId, r.Generation, r.BeforeEpoch, r.AfterEpoch, r.CatalogRevision, r.Phase, r.PlanProto, r.CommittedMs, r.Kind, r.RunPhase, r.AttemptRevision, blobColumn(r.PriorReceiptId), blobColumn(r.PriorReceiptDigest), evidence, r.ReceiptDigest)
 	return r, err
 }
 func (c *Catalog) readRun(ctx context.Context, q interface {
@@ -124,7 +133,7 @@ func (c *Catalog) DrainRun(ctx context.Context, id []byte) (*pb.SqlWriterDrainRu
 	return c.readRun(ctx, c.db, id, false)
 }
 func (c *Catalog) writeRun(ctx context.Context, tx *sql.Tx, run *pb.SqlWriterDrainRun, receipt *pb.SqlWriterMaintenanceReceipt) error {
-	_, err := tx.ExecContext(ctx, "UPDATE "+c.table("sql_writer_drain_run")+" SET phase=?,attempt_revision=?,latest_receipt_id=?,latest_receipt_digest=?,frozen_request_id=?,updated_ms=? WHERE operation_id=?", run.Phase, run.AttemptRevision, receipt.RequestId, receipt.ReceiptDigest, run.FrozenRequestId, receipt.CommittedMs, run.OperationId)
+	_, err := tx.ExecContext(ctx, "UPDATE "+c.table("sql_writer_drain_run")+" SET phase=?,attempt_revision=?,latest_receipt_id=?,latest_receipt_digest=?,frozen_request_id=?,updated_ms=? WHERE operation_id=?", run.Phase, run.AttemptRevision, receipt.RequestId, receipt.ReceiptDigest, blobColumn(run.FrozenRequestId), receipt.CommittedMs, run.OperationId)
 	return err
 }
 func phaseTransition(from, to pb.SqlWriterDrainRun_Phase) bool {
@@ -402,7 +411,7 @@ func (c *Catalog) GrantTicket(ctx context.Context, ticket *pb.SqlWriterFreezeTic
 		if err != nil {
 			return err
 		}
-		_, err = tx.ExecContext(ctx, "INSERT INTO "+c.table("sql_writer_freeze_ticket")+"(ticket_id,operation_id,attempt_revision,generation,manifest_digest,non_sql_receipt_digest,freeze_request_id,freeze_request_digest,not_before_ms,expires_ms,state,consumed_receipt_digest,revocation_digest,updated_ms,authorization_kind,grant_receipt_id,grant_receipt_digest) VALUES(?,?,?,?,?,?,?,?,?,?,1,?,?,?,?,?,?)", ticket.TicketId, ticket.OperationId, ticket.AttemptRevision, ticket.Generation, ticket.ManifestDigest, ticket.NonSqlReceiptDigest, ticket.FreezeRequestId, ticket.FreezeRequestDigest, ticket.NotBeforeMs, ticket.ExpiresMs, []byte{}, []byte{}, now, ticket.AuthorizationKind, result.RequestId, result.ReceiptDigest)
+		_, err = tx.ExecContext(ctx, "INSERT INTO "+c.table("sql_writer_freeze_ticket")+"(ticket_id,operation_id,attempt_revision,generation,manifest_digest,non_sql_receipt_digest,freeze_request_id,freeze_request_digest,not_before_ms,expires_ms,state,consumed_receipt_digest,revocation_digest,updated_ms,authorization_kind,grant_receipt_id,grant_receipt_digest) VALUES(?,?,?,?,?,?,?,?,?,?,1,?,?,?,?,?,?)", ticket.TicketId, ticket.OperationId, ticket.AttemptRevision, ticket.Generation, ticket.ManifestDigest, blobColumn(ticket.NonSqlReceiptDigest), ticket.FreezeRequestId, ticket.FreezeRequestDigest, ticket.NotBeforeMs, ticket.ExpiresMs, []byte{}, []byte{}, now, ticket.AuthorizationKind, result.RequestId, result.ReceiptDigest)
 		if err != nil {
 			return err
 		}

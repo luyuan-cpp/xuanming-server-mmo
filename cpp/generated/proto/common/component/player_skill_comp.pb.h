@@ -242,6 +242,8 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED SkillLoadoutScheme final : public :
     kNameFieldNumber = 6,
     kSchemeIdFieldNumber = 1,
     kRoleTagFieldNumber = 2,
+    kWuxingElementFieldNumber = 7,
+    kYinyangStanceFieldNumber = 8,
   };
   // repeated uint32 passive_skill_ids = 3;
   [[nodiscard]] int passive_skill_ids_size()
@@ -338,12 +340,32 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED SkillLoadoutScheme final : public :
   void _internal_set_role_tag(::uint32_t value);
 
   public:
+  // uint32 wuxing_element = 7;
+  void clear_wuxing_element() ;
+  [[nodiscard]] ::uint32_t wuxing_element() const;
+  void set_wuxing_element(::uint32_t value);
+
+  private:
+  ::uint32_t _internal_wuxing_element() const;
+  void _internal_set_wuxing_element(::uint32_t value);
+
+  public:
+  // uint32 yinyang_stance = 8;
+  void clear_yinyang_stance() ;
+  [[nodiscard]] ::uint32_t yinyang_stance() const;
+  void set_yinyang_stance(::uint32_t value);
+
+  private:
+  ::uint32_t _internal_yinyang_stance() const;
+  void _internal_set_yinyang_stance(::uint32_t value);
+
+  public:
   // @@protoc_insertion_point(class_scope:SkillLoadoutScheme)
  private:
   class _Internal;
   using ParseTableT_ =
-      ::google::protobuf::internal::TcParseTable<3, 6,
-                          0, 31,
+      ::google::protobuf::internal::TcParseTable<3, 8,
+                          0, 39,
                           2>;
   static constexpr ParseTableT_ InternalGenerateParseTable_(
       const ::google::protobuf::internal::ClassData* PROTOBUF_NONNULL class_data);
@@ -380,6 +402,8 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED SkillLoadoutScheme final : public :
     ::google::protobuf::internal::ArenaStringPtr name_;
     ::uint32_t scheme_id_;
     ::uint32_t role_tag_;
+    ::uint32_t wuxing_element_;
+    ::uint32_t yinyang_stance_;
     PROTOBUF_TSAN_DECLARE_MEMBER
   };
   union { Impl_ _impl_; };
@@ -1290,6 +1314,54 @@ inline void SkillLoadoutScheme::set_allocated_name(::std::string* PROTOBUF_NULLA
     _impl_.name_.Set("", GetArena());
   }
   // @@protoc_insertion_point(field_set_allocated:SkillLoadoutScheme.name)
+}
+
+// uint32 wuxing_element = 7;
+inline void SkillLoadoutScheme::clear_wuxing_element() {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.wuxing_element_ = 0u;
+  ClearHasBit(_impl_._has_bits_[0], 0x00000040U);
+}
+inline ::uint32_t SkillLoadoutScheme::wuxing_element() const {
+  // @@protoc_insertion_point(field_get:SkillLoadoutScheme.wuxing_element)
+  return _internal_wuxing_element();
+}
+inline void SkillLoadoutScheme::set_wuxing_element(::uint32_t value) {
+  _internal_set_wuxing_element(value);
+  SetHasBit(_impl_._has_bits_[0], 0x00000040U);
+  // @@protoc_insertion_point(field_set:SkillLoadoutScheme.wuxing_element)
+}
+inline ::uint32_t SkillLoadoutScheme::_internal_wuxing_element() const {
+  ::google::protobuf::internal::TSanRead(&_impl_);
+  return _impl_.wuxing_element_;
+}
+inline void SkillLoadoutScheme::_internal_set_wuxing_element(::uint32_t value) {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.wuxing_element_ = value;
+}
+
+// uint32 yinyang_stance = 8;
+inline void SkillLoadoutScheme::clear_yinyang_stance() {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.yinyang_stance_ = 0u;
+  ClearHasBit(_impl_._has_bits_[0], 0x00000080U);
+}
+inline ::uint32_t SkillLoadoutScheme::yinyang_stance() const {
+  // @@protoc_insertion_point(field_get:SkillLoadoutScheme.yinyang_stance)
+  return _internal_yinyang_stance();
+}
+inline void SkillLoadoutScheme::set_yinyang_stance(::uint32_t value) {
+  _internal_set_yinyang_stance(value);
+  SetHasBit(_impl_._has_bits_[0], 0x00000080U);
+  // @@protoc_insertion_point(field_set:SkillLoadoutScheme.yinyang_stance)
+}
+inline ::uint32_t SkillLoadoutScheme::_internal_yinyang_stance() const {
+  ::google::protobuf::internal::TSanRead(&_impl_);
+  return _impl_.yinyang_stance_;
+}
+inline void SkillLoadoutScheme::_internal_set_yinyang_stance(::uint32_t value) {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.yinyang_stance_ = value;
 }
 
 // -------------------------------------------------------------------

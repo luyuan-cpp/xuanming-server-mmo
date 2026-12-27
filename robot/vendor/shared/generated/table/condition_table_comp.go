@@ -35,6 +35,10 @@ type ConditionComparison_opComp struct {
 	Value uint32
 }
 
+type ConditionDescriptionComp struct {
+	Value string
+}
+
 type ConditionCondition1Comp struct {
 	Values []uint32
 }
@@ -77,6 +81,10 @@ func MakeConditionTarget_countComp(row *pb.ConditionTable) ConditionTarget_count
 
 func MakeConditionComparison_opComp(row *pb.ConditionTable) ConditionComparison_opComp {
 	return ConditionComparison_opComp{Value: row.ComparisonOp}
+}
+
+func MakeConditionDescriptionComp(row *pb.ConditionTable) ConditionDescriptionComp {
+	return ConditionDescriptionComp{Value: row.Description}
 }
 
 func MakeConditionCondition1Comp(row *pb.ConditionTable) ConditionCondition1Comp {

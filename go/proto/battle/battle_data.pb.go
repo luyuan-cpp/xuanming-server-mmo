@@ -1272,8 +1272,12 @@ type BattlePlayerSnapshot struct {
 	WornFormalEquipCount uint32 `protobuf:"varint,39,opt,name=worn_formal_equip_count,json=wornFormalEquipCount,proto3" json:"worn_formal_equip_count,omitempty"`
 	// 玩家开局客观入场修为基准分（由 scene 按角色等级白板底线夹取后现算，不含束修折算；主城不设战力榜，仅作以弱胜强反杀与最低修为破关标尺）。
 	EntryPowerScore uint32 `protobuf:"varint,40,opt,name=entry_power_score,json=entryPowerScore,proto3" json:"entry_power_score,omitempty"`
-	unknownFields   protoimpl.UnknownFields
-	sizeCache       protoimpl.SizeCache
+	// 玩家本局生效的本命五行（0=未启用/公平预设，1金/2木/3水/4火/5土；由 scene 在 PrepareBattle 从 PlayerSeasonComp 权威冻结）。
+	WuxingElement uint32 `protobuf:"varint,41,opt,name=wuxing_element,json=wuxingElement,proto3" json:"wuxing_element,omitempty"`
+	// 玩家本局生效的阴阳攻守拨片（0=未启用/公平预设，1=阳势·攻破招，2=阴势·守化劲）。
+	YinyangStance uint32 `protobuf:"varint,42,opt,name=yinyang_stance,json=yinyangStance,proto3" json:"yinyang_stance,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
 }
 
 func (x *BattlePlayerSnapshot) Reset() {
@@ -1586,6 +1590,20 @@ func (x *BattlePlayerSnapshot) GetEntryPowerScore() uint32 {
 	return 0
 }
 
+func (x *BattlePlayerSnapshot) GetWuxingElement() uint32 {
+	if x != nil {
+		return x.WuxingElement
+	}
+	return 0
+}
+
+func (x *BattlePlayerSnapshot) GetYinyangStance() uint32 {
+	if x != nil {
+		return x.YinyangStance
+	}
+	return 0
+}
+
 // ---- 宝宝战斗快照:与主人同队、独立行动的战斗单位(设计文档 player-pet.md §5)----
 // 属性口径与玩家快照逐项对齐:base_attributes 带 speed(出手序)与当前 HP/MP,
 // max_* 与物伤/法伤/防御来自 PetSystem 现算的二级属性。
@@ -1834,8 +1852,12 @@ type BattleActorState struct {
 	// 仅本人与本人宝宝可见:此刻不可施放的主动技能 -> 原因(skill_table_ids 里不在本表的即可施放)。
 	// 由节点在脱敏后按收信人回填(TurnBattleEngine::FillSkillCastStateForViewer)。
 	SkillBlockReasons map[uint32]EBattleSkillBlockReason `protobuf:"bytes,51,rep,name=skill_block_reasons,json=skillBlockReasons,proto3" json:"skill_block_reasons,omitempty" protobuf_key:"varint,1,opt,name=key" protobuf_val:"varint,2,opt,name=value,enum=EBattleSkillBlockReason"`
-	unknownFields     protoimpl.UnknownFields
-	sizeCache         protoimpl.SizeCache
+	// 本局生效本命五行（0=未启用/公平预设，1金/2木/3水/4火/5土；敌我与观战可见）。
+	WuxingElement uint32 `protobuf:"varint,52,opt,name=wuxing_element,json=wuxingElement,proto3" json:"wuxing_element,omitempty"`
+	// 本局生效阴阳攻守拨片（0=未启用/公平预设，1=阳势，2=阴势；敌我与观战可见）。
+	YinyangStance uint32 `protobuf:"varint,53,opt,name=yinyang_stance,json=yinyangStance,proto3" json:"yinyang_stance,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
 }
 
 func (x *BattleActorState) Reset() {
@@ -2223,6 +2245,20 @@ func (x *BattleActorState) GetSkillBlockReasons() map[uint32]EBattleSkillBlockRe
 		return x.SkillBlockReasons
 	}
 	return nil
+}
+
+func (x *BattleActorState) GetWuxingElement() uint32 {
+	if x != nil {
+		return x.WuxingElement
+	}
+	return 0
+}
+
+func (x *BattleActorState) GetYinyangStance() uint32 {
+	if x != nil {
+		return x.YinyangStance
+	}
+	return 0
 }
 
 // 法宝按物品实例记录次数；死亡不刷新已用次数，仅清除待用补偿。
@@ -5675,11 +5711,11 @@ type WuxingTowerBattleContext struct {
 	state                  protoimpl.MessageState   `protogen:"open.v1"`
 	WeekKey                uint32                   `protobuf:"varint,1,opt,name=week_key,json=weekKey,proto3" json:"week_key,omitempty"`                                                    // 开局冻结轮次周键
 	RunId                  uint64                   `protobuf:"varint,2,opt,name=run_id,json=runId,proto3" json:"run_id,omitempty"`                                                          // 开战冻结轮次 ID
-	Floor                  uint32                   `protobuf:"varint,3,opt,name=floor,proto3" json:"floor,omitempty"`                                                                       // 当前挑战关数（V2 为 1..6；V1 为 1..10）
+	Floor                  uint32                   `protobuf:"varint,3,opt,name=floor,proto3" json:"floor,omitempty"`                                                                       // 当前挑战关数（1..6）
 	LeylineElement         TournamentLeylineElement `protobuf:"varint,4,opt,name=leyline_element,json=leylineElement,proto3,enum=TournamentLeylineElement" json:"leyline_element,omitempty"` // 本关环境五行灵脉（1..5）
-	ActiveSigilIds         []uint32                 `protobuf:"varint,5,rep,packed,name=active_sigil_ids,json=activeSigilIds,proto3" json:"active_sigil_ids,omitempty"`                      // 本轮已选局内奇策/符印（V2:601..643, V1:101..503）
-	RealmVersion           uint32                   `protobuf:"varint,6,opt,name=realm_version,json=realmVersion,proto3" json:"realm_version,omitempty"`                                     // 2=V2 五行奇策轻肉鸽秘境；0/1=V1 爬塔
-	NodeKind               uint32                   `protobuf:"varint,7,opt,name=node_kind,json=nodeKind,proto3" json:"node_kind,omitempty"`                                                 // V2 节点类型（1=普通战, 2=精英强敌, 3=终局首领）
+	ActiveSigilIds         []uint32                 `protobuf:"varint,5,rep,packed,name=active_sigil_ids,json=activeSigilIds,proto3" json:"active_sigil_ids,omitempty"`                      // 本轮已选局内奇策（601..643）；带了没登记过的 ID 拒绝开战
+	RealmVersion           uint32                   `protobuf:"varint,6,opt,name=realm_version,json=realmVersion,proto3" json:"realm_version,omitempty"`                                     // 玩法规则版本，只认 2；别的值拒绝开战
+	NodeKind               uint32                   `protobuf:"varint,7,opt,name=node_kind,json=nodeKind,proto3" json:"node_kind,omitempty"`                                                 // 节点类型（1=普通战, 2=精英强敌, 3=终局首领）
 	UseFreePreset          bool                     `protobuf:"varint,8,opt,name=use_free_preset,json=useFreePreset,proto3" json:"use_free_preset,omitempty"`                                // true=公平 3x3 试炼模式；false=本人流派
 	ActiveResonanceElement uint32                   `protobuf:"varint,9,opt,name=active_resonance_element,json=activeResonanceElement,proto3" json:"active_resonance_element,omitempty"`     // 集齐 >=3 枚同系奇策触发的五行共鸣（0=无, 1..5）
 	unknownFields          protoimpl.UnknownFields
@@ -6005,6 +6041,7 @@ type BattleActorBuildSummary struct {
 	SkillTableIds    []uint32               `protobuf:"varint,12,rep,packed,name=skill_table_ids,json=skillTableIds,proto3" json:"skill_table_ids,omitempty"`
 	WuxingSigilIds   []uint32               `protobuf:"varint,13,rep,packed,name=wuxing_sigil_ids,json=wuxingSigilIds,proto3" json:"wuxing_sigil_ids,omitempty"`
 	UsedFreePreset   bool                   `protobuf:"varint,14,opt,name=used_free_preset,json=usedFreePreset,proto3" json:"used_free_preset,omitempty"`
+	YinyangStance    uint32                 `protobuf:"varint,15,opt,name=yinyang_stance,json=yinyangStance,proto3" json:"yinyang_stance,omitempty"` // 1=阳势，2=阴势（公平预设或未启用为 0）
 	unknownFields    protoimpl.UnknownFields
 	sizeCache        protoimpl.SizeCache
 }
@@ -6135,6 +6172,13 @@ func (x *BattleActorBuildSummary) GetUsedFreePreset() bool {
 		return x.UsedFreePreset
 	}
 	return false
+}
+
+func (x *BattleActorBuildSummary) GetYinyangStance() uint32 {
+	if x != nil {
+		return x.YinyangStance
+	}
+	return 0
 }
 
 // ---- 江湖恩怨·天墉生死状开局冻结上下文(docs/design/battle-jianghu-grudge-duel-bounty-v1.md) ----
@@ -6625,7 +6669,7 @@ const file_proto_battle_battle_data_proto_rawDesc = "" +
 	"\x17_outgoing_heal_snapshot\"K\n" +
 	"\x0fBattleItemEntry\x12\"\n" +
 	"\ritem_table_id\x18\x01 \x01(\rR\vitemTableId\x12\x14\n" +
-	"\x05count\x18\x02 \x01(\x04R\x05count\"\xa0\x0f\n" +
+	"\x05count\x18\x02 \x01(\x04R\x05count\"\xee\x0f\n" +
 	"\x14BattlePlayerSnapshot\x12\x1b\n" +
 	"\tplayer_id\x18\x01 \x01(\x04R\bplayerId\x12\x1f\n" +
 	"\vplayer_name\x18\x02 \x01(\tR\n" +
@@ -6671,7 +6715,9 @@ const file_proto_battle_battle_data_proto_rawDesc = "" +
 	"\x0eoffline_hosted\x18% \x01(\bR\rofflineHosted\x12/\n" +
 	"\x14afk_hosting_until_ms\x18& \x01(\x04R\x11afkHostingUntilMs\x125\n" +
 	"\x17worn_formal_equip_count\x18' \x01(\rR\x14wornFormalEquipCount\x12*\n" +
-	"\x11entry_power_score\x18( \x01(\rR\x0fentryPowerScore\x1a=\n" +
+	"\x11entry_power_score\x18( \x01(\rR\x0fentryPowerScore\x12%\n" +
+	"\x0ewuxing_element\x18) \x01(\rR\rwuxingElement\x12%\n" +
+	"\x0eyinyang_stance\x18* \x01(\rR\ryinyangStance\x1a=\n" +
 	"\x0fSkillRanksEntry\x12\x10\n" +
 	"\x03key\x18\x01 \x01(\rR\x03key\x12\x14\n" +
 	"\x05value\x18\x02 \x01(\rR\x05value:\x028\x01\x1aC\n" +
@@ -6704,7 +6750,7 @@ const file_proto_battle_battle_data_proto_rawDesc = "" +
 	"\x10cosmetic_art_key\x18\x12 \x01(\tR\x0ecosmeticArtKey\x1a=\n" +
 	"\x0fSkillRanksEntry\x12\x10\n" +
 	"\x03key\x18\x01 \x01(\rR\x03key\x12\x14\n" +
-	"\x05value\x18\x02 \x01(\rR\x05value:\x028\x01\"\xce\x15\n" +
+	"\x05value\x18\x02 \x01(\rR\x05value:\x028\x01\"\x9c\x16\n" +
 	"\x10BattleActorState\x12\x19\n" +
 	"\bactor_id\x18\x01 \x01(\x04R\aactorId\x120\n" +
 	"\n" +
@@ -6765,7 +6811,9 @@ const file_proto_battle_battle_data_proto_rawDesc = "" +
 	"win_streak\x180 \x01(\rR\twinStreak\x12*\n" +
 	"\x11formation_skin_id\x181 \x01(\rR\x0fformationSkinId\x127\n" +
 	"\x18entrance_victory_skin_id\x182 \x01(\rR\x15entranceVictorySkinId\x12X\n" +
-	"\x13skill_block_reasons\x183 \x03(\v2(.BattleActorState.SkillBlockReasonsEntryR\x11skillBlockReasons\x1aF\n" +
+	"\x13skill_block_reasons\x183 \x03(\v2(.BattleActorState.SkillBlockReasonsEntryR\x11skillBlockReasons\x12%\n" +
+	"\x0ewuxing_element\x184 \x01(\rR\rwuxingElement\x12%\n" +
+	"\x0eyinyang_stance\x185 \x01(\rR\ryinyangStance\x1aF\n" +
 	"\x18SkillCooldownRoundsEntry\x12\x10\n" +
 	"\x03key\x18\x01 \x01(\rR\x03key\x12\x14\n" +
 	"\x05value\x18\x02 \x01(\rR\x05value:\x028\x01\x1a=\n" +
@@ -7187,7 +7235,7 @@ const file_proto_battle_battle_data_proto_rawDesc = "" +
 	"\x18skill_ban_slots_per_team\x18\b \x01(\rR\x14skillBanSlotsPerTeam\x127\n" +
 	"\x18rematch_source_battle_id\x18\t \x01(\x04R\x15rematchSourceBattleId\x12=\n" +
 	"\x10skill_clone_rule\x18\n" +
-	" \x01(\x0e2\x13.SkillCloneRuleKindR\x0eskillCloneRule\"\x8b\x04\n" +
+	" \x01(\x0e2\x13.SkillCloneRuleKindR\x0eskillCloneRule\"\xb2\x04\n" +
 	"\x17BattleActorBuildSummary\x12\x1b\n" +
 	"\tplayer_id\x18\x01 \x01(\x04R\bplayerId\x12\x12\n" +
 	"\x04name\x18\x02 \x01(\tR\x04name\x12\x1d\n" +
@@ -7204,7 +7252,8 @@ const file_proto_battle_battle_data_proto_rawDesc = "" +
 	"\x12active_pet_element\x18\v \x01(\rR\x10activePetElement\x12&\n" +
 	"\x0fskill_table_ids\x18\f \x03(\rR\rskillTableIds\x12(\n" +
 	"\x10wuxing_sigil_ids\x18\r \x03(\rR\x0ewuxingSigilIds\x12(\n" +
-	"\x10used_free_preset\x18\x0e \x01(\bR\x0eusedFreePreset\"\xa6\x05\n" +
+	"\x10used_free_preset\x18\x0e \x01(\bR\x0eusedFreePreset\x12%\n" +
+	"\x0eyinyang_stance\x18\x0f \x01(\rR\ryinyangStance\"\xa6\x05\n" +
 	"\x18JianghuDuelBattleContext\x12$\n" +
 	"\x0eduel_invite_id\x18\x01 \x01(\x04R\fduelInviteId\x12\x1b\n" +
 	"\twrit_tier\x18\x02 \x01(\rR\bwritTier\x122\n" +

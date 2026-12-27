@@ -437,7 +437,9 @@ type SavedBattleBuildBookmark struct {
 	SkillTableIds    []uint32               `protobuf:"varint,11,rep,packed,name=skill_table_ids,json=skillTableIds,proto3" json:"skill_table_ids,omitempty"`
 	WuxingSigilIds   []uint32               `protobuf:"varint,12,rep,packed,name=wuxing_sigil_ids,json=wuxingSigilIds,proto3" json:"wuxing_sigil_ids,omitempty"`
 	SavedAtMs        uint64                 `protobuf:"varint,13,opt,name=saved_at_ms,json=savedAtMs,proto3" json:"saved_at_ms,omitempty"`
-	PinReplay        bool                   `protobuf:"varint,14,opt,name=pin_replay,json=pinReplay,proto3" json:"pin_replay,omitempty"` // true = 锁定关联 source_battle_id 精彩录像防 30 天淘汰（删除收藏或删角释放引用）
+	PinReplay        bool                   `protobuf:"varint,14,opt,name=pin_replay,json=pinReplay,proto3" json:"pin_replay,omitempty"`             // true = 锁定关联 source_battle_id 精彩录像防 30 天淘汰（删除收藏或删角释放引用）
+	WuxingElement    uint32                 `protobuf:"varint,15,opt,name=wuxing_element,json=wuxingElement,proto3" json:"wuxing_element,omitempty"` // 本命五行（0=未记录，1金/2木/3水/4火/5土）
+	YinyangStance    uint32                 `protobuf:"varint,16,opt,name=yinyang_stance,json=yinyangStance,proto3" json:"yinyang_stance,omitempty"` // 阴阳攻守拨片（0=未记录，1=阳势，2=阴势）
 	unknownFields    protoimpl.UnknownFields
 	sizeCache        protoimpl.SizeCache
 }
@@ -570,6 +572,20 @@ func (x *SavedBattleBuildBookmark) GetPinReplay() bool {
 	return false
 }
 
+func (x *SavedBattleBuildBookmark) GetWuxingElement() uint32 {
+	if x != nil {
+		return x.WuxingElement
+	}
+	return 0
+}
+
+func (x *SavedBattleBuildBookmark) GetYinyangStance() uint32 {
+	if x != nil {
+		return x.YinyangStance
+	}
+	return 0
+}
+
 // 玩家赛季进度持久化组件（player_database 字段 30，GROWTH 分组）。
 // records 下标不承载任何业务顺序语义（AGENTS.md §11.6），按 season_id 定位。
 type PlayerSeasonComp struct {
@@ -582,6 +598,9 @@ type PlayerSeasonComp struct {
 	RetroHonorTargetSeasonId uint32                      `protobuf:"varint,6,opt,name=retro_honor_target_season_id,json=retroHonorTargetSeasonId,proto3" json:"retro_honor_target_season_id,omitempty"`                                                      // 玩家手动指定的往季徽章追忆目标赛季 ID（0=自动顺延首个未解锁往季）
 	RetroHonorProgress       map[uint32]uint32           `protobuf:"bytes,7,rep,name=retro_honor_progress,json=retroHonorProgress,proto3" json:"retro_honor_progress,omitempty" protobuf_key:"varint,1,opt,name=key" protobuf_val:"varint,2,opt,name=value"` // 未解锁往季的免费追忆溢出点数（满 12 点解锁后删除）
 	ExtraSavedBuildSlots     uint32                      `protobuf:"varint,8,opt,name=extra_saved_build_slots,json=extraSavedBuildSlots,proto3" json:"extra_saved_build_slots,omitempty"`                                                                    // 付费扩容的额外战报配装收藏位（0/12/24/36，总容量 = 12 + extra，封顶 48）
+	WuxingElement            uint32                      `protobuf:"varint,9,opt,name=wuxing_element,json=wuxingElement,proto3" json:"wuxing_element,omitempty"`                                                                                             // 本命五行（0=按门派自然初值，1金/2木/3水/4火/5土）
+	YinyangStance            uint32                      `protobuf:"varint,10,opt,name=yinyang_stance,json=yinyangStance,proto3" json:"yinyang_stance,omitempty"`                                                                                            // 阴阳攻守拨片（0=默认阳势，1=阳势·攻破招，2=阴势·守化劲；同五行永久 0 银两）
+	UnlockedWuxingMask       uint32                      `protobuf:"varint,11,opt,name=unlocked_wuxing_mask,json=unlockedWuxingMask,proto3" json:"unlocked_wuxing_mask,omitempty"`                                                                           // 已永久参悟的本命五行 5 位位图（bit0..4 对应 1..5，门派默认位自动视作已参悟）
 	unknownFields            protoimpl.UnknownFields
 	sizeCache                protoimpl.SizeCache
 }
@@ -672,6 +691,27 @@ func (x *PlayerSeasonComp) GetExtraSavedBuildSlots() uint32 {
 	return 0
 }
 
+func (x *PlayerSeasonComp) GetWuxingElement() uint32 {
+	if x != nil {
+		return x.WuxingElement
+	}
+	return 0
+}
+
+func (x *PlayerSeasonComp) GetYinyangStance() uint32 {
+	if x != nil {
+		return x.YinyangStance
+	}
+	return 0
+}
+
+func (x *PlayerSeasonComp) GetUnlockedWuxingMask() uint32 {
+	if x != nil {
+		return x.UnlockedWuxingMask
+	}
+	return 0
+}
+
 var File_proto_common_component_player_season_comp_proto protoreflect.FileDescriptor
 
 const file_proto_common_component_player_season_comp_proto_rawDesc = "" +
@@ -720,7 +760,7 @@ const file_proto_common_component_player_season_comp_proto_rawDesc = "" +
 	"\x10weekly_best_self\x18\x1b \x01(\v2\x16.WuxingTowerWeeklyBestR\x0eweeklyBestSelf\x12D\n" +
 	"\x12weekly_best_preset\x18\x1c \x01(\v2\x16.WuxingTowerWeeklyBestR\x10weeklyBestPresetJ\x04\b\t\x10\n" +
 	"J\x04\b\n" +
-	"\x10\vJ\x04\b\x16\x10\x17J\x04\b\x17\x10\x18R\x11weekly_best_floorR\x12weekly_best_roundsR\x18weekly_best_floor_presetR\x19weekly_best_rounds_preset\"\x9f\x04\n" +
+	"\x10\vJ\x04\b\x16\x10\x17J\x04\b\x17\x10\x18R\x11weekly_best_floorR\x12weekly_best_roundsR\x18weekly_best_floor_presetR\x19weekly_best_rounds_preset\"\xed\x04\n" +
 	"\x18SavedBattleBuildBookmark\x12\x1f\n" +
 	"\vbookmark_id\x18\x01 \x01(\x04R\n" +
 	"bookmarkId\x12\x14\n" +
@@ -738,7 +778,9 @@ const file_proto_common_component_player_season_comp_proto_rawDesc = "" +
 	"\x10wuxing_sigil_ids\x18\f \x03(\rR\x0ewuxingSigilIds\x12\x1e\n" +
 	"\vsaved_at_ms\x18\r \x01(\x04R\tsavedAtMs\x12\x1d\n" +
 	"\n" +
-	"pin_replay\x18\x0e \x01(\bR\tpinReplay\"\xbe\x04\n" +
+	"pin_replay\x18\x0e \x01(\bR\tpinReplay\x12%\n" +
+	"\x0ewuxing_element\x18\x0f \x01(\rR\rwuxingElement\x12%\n" +
+	"\x0eyinyang_stance\x18\x10 \x01(\rR\ryinyangStance\"\xbe\x05\n" +
 	"\x10PlayerSeasonComp\x121\n" +
 	"\arecords\x18\x01 \x03(\v2\x17.PlayerSeasonSealRecordR\arecords\x122\n" +
 	"\x15equipped_formation_id\x18\x02 \x01(\rR\x13equippedFormationId\x128\n" +
@@ -747,7 +789,11 @@ const file_proto_common_component_player_season_comp_proto_rawDesc = "" +
 	"\x14unlocked_honor_words\x18\x05 \x03(\x04R\x12unlockedHonorWords\x12>\n" +
 	"\x1cretro_honor_target_season_id\x18\x06 \x01(\rR\x18retroHonorTargetSeasonId\x12[\n" +
 	"\x14retro_honor_progress\x18\a \x03(\v2).PlayerSeasonComp.RetroHonorProgressEntryR\x12retroHonorProgress\x125\n" +
-	"\x17extra_saved_build_slots\x18\b \x01(\rR\x14extraSavedBuildSlots\x1aE\n" +
+	"\x17extra_saved_build_slots\x18\b \x01(\rR\x14extraSavedBuildSlots\x12%\n" +
+	"\x0ewuxing_element\x18\t \x01(\rR\rwuxingElement\x12%\n" +
+	"\x0eyinyang_stance\x18\n" +
+	" \x01(\rR\ryinyangStance\x120\n" +
+	"\x14unlocked_wuxing_mask\x18\v \x01(\rR\x12unlockedWuxingMask\x1aE\n" +
 	"\x17RetroHonorProgressEntry\x12\x10\n" +
 	"\x03key\x18\x01 \x01(\rR\x03key\x12\x14\n" +
 	"\x05value\x18\x02 \x01(\rR\x05value:\x028\x01B\x18Z\x16proto/common/componentb\x06proto3"

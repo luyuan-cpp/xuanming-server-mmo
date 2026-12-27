@@ -1663,21 +1663,7 @@ void PlayerCraftSystem::LearnSkillBook(entt::entity player, const LearnSkillBook
 
     // 永久解锁且绝不顶掉任何已有技能。
     if (request.pet_id() == 0) {
-        auto& skillList = tlsEcs.actorRegistry.get<PlayerSkillListComp>(player);
-        int existingIdx = -1;
-        for (int i = 0; i < skillList.skill_list_size(); ++i) {
-            if (skillList.skill_list(i).skill_table_id() == skillId) {
-                existingIdx = i;
-                break;
-            }
-        }
-        if (existingIdx < 0) {
-            auto* added = skillList.add_skill_list();
-            added->set_skill_table_id(skillId);
-            added->set_rank(1);
-        } else if (skillList.skill_list(existingIdx).rank() == 0) {
-            skillList.mutable_skill_list(existingIdx)->set_rank(1);
-        }
+        PlayerSkillSystem::LearnFromBook(player, *row);
         if (PlayerSkillSystem::IsPassiveSkill(*row)) {
             PlayerAttributeSystem::Recalculate(player, PlayerAttributeSystem::RecalcReason::kSkillChanged);
             PlayerAttributeSystem::PushPanel(player);
@@ -2410,6 +2396,11 @@ void PlayerCraftSystem::SyncPlayerProxyStall(entt::entity player) {
 void PlayerCraftSystem::OnPlayerLoaded(entt::entity player) {
     const auto* craft = tlsEcs.actorRegistry.try_get<PlayerCraftComp>(player);
     if (craft != nullptr && craft->proxy_stall_open()) SyncPlayerProxyStall(player);
+}
+
+void PlayerCraftSystem::RemoveDeletedMasterStall(uint64_t masterPlayerId) {
+    tlsProxyStallDirectory.erase(masterPlayerId);
+    RemoveStallFromRedis(LocalMarketZone(), masterPlayerId);
 }
 
 bool PlayerCraftSystem::ResolveSharedProxyStall(uint64_t buyerPlayerId, uint64_t masterPlayerId,

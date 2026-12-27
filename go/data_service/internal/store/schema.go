@@ -544,29 +544,21 @@ const (
 // (ER_DEPENDENT_BY_GENERATED_COLUMN),对它的 MODIFY 也不再能走 INPLACE(退化成拷表)。
 // 也就是说本步骤给 proto 侧的 snapshot_guid 字段加了一条新的不可改约束,不处理的症状是某一次 `-migrate` 硬失败。
 // 真要改 snapshot_guid 的名字 / 类型时,顺序是:先 DROP INDEX uk_snapshot_guid_nz、
-// 再 DROP COLUMN snapshot_guid_nz(即下面的回滚方案两条),改完再跑一次 -migrate 重建。
+// 再 DROP COLUMN snapshot_guid_nz(即下面「怎么改这个键」的两条),改完再跑一次 -migrate 重建。
 // 改那个字段的人从 proto 那边也能看到这条约束:proto/common/database/rollback_database_table.proto 的
 // player_snapshot 注释(2026-12-07 数据覆写审计 r2 第 5 轮补上)写明了去重靠 uk_snapshot_guid_nz、改列前先删键删列。
 //
-// # 回滚方案
+// # 怎么改这个键
 //
-// 生成列与唯一键都是**加法**,回滚只需两条 DROP,一行数据都不丢:
+// 先停掉全部 data_service(写者在场时去重判据会漂,而且会误删,见 dedupeBySourceColumn),再执行两条 DROP,一行数据都不丢:
 //
 //	ALTER TABLE `player_snapshot` DROP INDEX `uk_snapshot_guid_nz`;
 //	ALTER TABLE `player_snapshot` DROP COLUMN `snapshot_guid_nz`;
 //
-// 新旧版本二进制并存(滚动升级窗口)时的行为:
-//   - **旧二进制 + 新表结构**:旧版按 `INSERT ... SELECT ... WHERE NOT EXISTS` 去重,插之前
-//     先确认这个 guid 不在表里,所以它**不会**违反新加的唯一键;真撞上(与新版写者赛跑)时收到的是
-//     1062,旧版把它当普通错误交给消费者重试,重试时 NOT EXISTS 判假、0 行受影响,走"查已存在 id"
-//     的分支收敛。既不丢也不重。
-//   - **新二进制 + 旧表结构**(DDL 还没跑、或刚刚回滚):新版在建 store 时探测唯一键是否存在,
-//     探不到就继续走 NOT EXISTS 那条语句(见 snapshot_store.go 的 InsertSnapshotIfGuidAbsent),
-//     去重照旧有效,只是又回到了靠 RR 间隙锁、并因此需要有界 1213 重试的形态。
+// 然后跑一次 `-migrate` 把列和键重建出来,再起服务。
 //
-// (2026-10-30 起 id 由应用发号,更早的旧二进制不写 id,不能对着去掉自增的新表跑;这里说的是唯一键这一步本身。)
-// 两个方向都安全,所以 DDL 与二进制的上线顺序不需要编排;推荐仍是先 `-migrate` 再滚动发版,
-// 好让窗口里尽早只剩一条写路径。
+// 键不在的时候服务起不来:SnapshotStore 开池时核对这个键,MySQL 和 TiDB 一样拒绝(verifySnapshotGuidKey)。所以顺序恒为
+// 先 `-migrate` 后发版。2026-12-25 之前 MySQL 上键不在时退回 NOT EXISTS 去重,那条退路在 READ COMMITTED 的连接上不成立,已删。
 const (
 	// snapshotGuidNzColumnDDL 追加可空唯一列。
 	//
@@ -636,21 +628,19 @@ var snapshotGuidNullableKey = nullableUniqueKey{
 
 var nullableUniqueKeys = []nullableUniqueKey{snapshotGuidNullableKey}
 
-// 迁移与运行期探测使用同一方言契约，避免列已建成但 store 仍按另一种表达式退回不安全路径。
-func nullableUniqueKeyForServer(ctx context.Context, db *sql.DB, k nullableUniqueKey) (nullableUniqueKey, bool, error) {
+// 迁移与开池核对使用同一方言契约，避免列已建成而 store 按另一种表达式判它不合格。
+func nullableUniqueKeyForServer(ctx context.Context, db *sql.DB, k nullableUniqueKey) (nullableUniqueKey, error) {
 	isTiDB, _, err := serverIsTiDB(ctx, db)
-	if err != nil {
-		return k, false, err
+	if err != nil || !isTiDB {
+		return k, err
 	}
-	if isTiDB {
-		if k.table != PlayerSnapshotTableName || k.column != SnapshotGuidNzColumn {
-			return k, true, fmt.Errorf("table %s: no TiDB nullable unique column contract is defined", k.table)
-		}
-		k.columnExpr = snapshotGuidNzTiDBExpr
-		k.columnDDL = snapshotGuidNzTiDBColumnDDL
-		k.columnStorage = "VIRTUAL GENERATED"
+	if k.table != PlayerSnapshotTableName || k.column != SnapshotGuidNzColumn {
+		return k, fmt.Errorf("table %s: no TiDB nullable unique column contract is defined", k.table)
 	}
-	return k, isTiDB, nil
+	k.columnExpr = snapshotGuidNzTiDBExpr
+	k.columnDDL = snapshotGuidNzTiDBColumnDDL
+	k.columnStorage = "VIRTUAL GENERATED"
+	return k, nil
 }
 
 const (
@@ -695,7 +685,7 @@ func ensureNullableUniqueKeys(ctx context.Context, db *sql.DB, dbName, tableName
 
 func ensureNullableUniqueKey(ctx context.Context, db *sql.DB, dbName string, k nullableUniqueKey, opts MigrateOptions) error {
 	var err error
-	k, _, err = nullableUniqueKeyForServer(ctx, db, k)
+	k, err = nullableUniqueKeyForServer(ctx, db, k)
 	if err != nil {
 		return err
 	}
@@ -708,7 +698,7 @@ func ensureNullableUniqueKey(ctx context.Context, db *sql.DB, dbName string, k n
 		// 所以库里可能留下一个"键已建出、列却是坏的"的中间态 —— 一个把 `GENERATED ALWAYS AS (...) STORED`
 		// 解析后降级成普通列的兼容层会让 ADD COLUMN 与 ADD UNIQUE KEY 都不报错,只有随后的复核判红。
 		// 那一次运行是 fail-closed 的,但**下一次**运行如果只看键名就会从这条快路径直接 return nil,
-		// 迁移变成"成功",写路径切到 ODKU,而唯一键挂在一个恒为 NULL 的普通列上 ——
+		// 迁移变成"成功",而唯一键挂在一个恒为 NULL 的普通列上,写路径的 ODKU 永远撞不到重复 ——
 		// 同一个 guid 静默落成多行、全程零报错,正是本步骤要消灭的形态。
 		// 所以快路径必须把列的形状也校验一遍,把那次 fail-closed 钉住,不让它在重跑时翻成放行。
 		hasCol, err := hasGeneratedColumn(ctx, db, dbName, k.table, k.column, k.columnExpr, k.columnStorage)
@@ -752,8 +742,8 @@ func ensureNullableUniqueKey(ctx context.Context, db *sql.DB, dbName string, k n
 	return assertNullableUniqueKey(ctx, db, dbName, k)
 }
 
-// assertNullableUniqueKey 复核生成列与唯一键都已就位**且形状正确**。
-// 建出来之后立刻回读,而不是相信 ExecContext 没报错:ALTER 在个别兼容层(代理 / 旧版本)上
+// assertNullableUniqueKey 核对生成列与唯一键都已就位**且形状正确**。两处用:迁移建完之后,和 SnapshotStore 开池时。
+// 迁移建出来之后立刻回读,而不是相信 ExecContext 没报错:ALTER 在个别兼容层(代理 / 旧版本)上
 // 会被解析后忽略,那种"成功"正是这条键最不能出现的失败形态 —— 键不在而写入路径以为它在。
 // 形状(对应方言的可空 uint64 生成列 + 表达式、单列完整唯一键)由同一组探针判，
 // 它们在形状不符时直接返回错误:把 UNIQUE 降级成普通索引、把生成列建成普通列的兼容层,
@@ -764,7 +754,7 @@ func assertNullableUniqueKey(ctx context.Context, db *sql.DB, dbName string, k n
 		return err
 	}
 	if !hasCol {
-		return fmt.Errorf("table %s: generated column %s absent right after the ALTER reported success; "+
+		return fmt.Errorf("table %s: generated column %s is missing; "+
 			"refusing to continue (the unique key on it is the only enforcement of one-row-per-%s)",
 			k.table, k.column, k.sourceColumn)
 	}
@@ -773,7 +763,7 @@ func assertNullableUniqueKey(ctx context.Context, db *sql.DB, dbName string, k n
 		return err
 	}
 	if !hasKey {
-		return fmt.Errorf("table %s: unique key %s absent right after the ALTER reported success; "+
+		return fmt.Errorf("table %s: unique key %s is missing; "+
 			"refusing to continue (it is the only enforcement of one-row-per-%s)", k.table, k.indexName, k.sourceColumn)
 	}
 	return nil
@@ -787,7 +777,7 @@ func assertNullableUniqueKey(ctx context.Context, db *sql.DB, dbName string, k n
 // `data_service -f <yaml> -migrate`)。两条理由,都不是洁癖:
 //   - 判据会漂:每一批的"哪些值还重复"都从当前库重算,在线写者插进来的新行会让循环看不到终点;
 //   - 会误删:一个 guid 的"要删的 id"是在取批那一刻算出来的,若此时在线写者为同一个 guid 又插了一行
-//     (正是退路形态下会发生的重复),它会落进"待删"集合被顺手删掉,而消费者可能已经提交了
+//     (键还没建,库拦不住),它会落进"待删"集合被顺手删掉,而消费者可能已经提交了
 //     那条消息的 offset —— 迁移期悄悄丢一条快照。
 //
 // 为什么留**最小** id:自增 id 单调递增,最小 id 就是先到的那一行;而 rollback_audit_log.snapshot_id_used
@@ -995,10 +985,10 @@ func loadDuplicateBatch(ctx context.Context, db *sql.DB, k nullableUniqueKey, af
 
 // hasGeneratedColumn / hasUniqueIndex 是可空唯一列这一步的两个**存在性 + 形状**判据。
 // 刻意不复用 loadIndexColumns / assertColumnsPresent:那两个函数各自服务于别的判据(前缀覆盖、proto 列齐),
-// 把"这一个名字在不在"塞进去会让签名变浑;这几条 INFORMATION_SCHEMA 查询只在迁移 / 建 store 时各跑一次。
+// 把"这一个名字在不在"塞进去会让签名变浑;这几条 INFORMATION_SCHEMA 查询只在迁移 / 开池核对时各跑一次。
 //
 // 两个函数都**只按名字放行是不够的**,原因是同一条:它们同时是三处判据的唯一依据 ——
-// 迁移快路径(整步跳过)、建键后的复核、以及 SnapshotStore 建池时决定写路径形态的那次探测。
+// 迁移快路径(整步跳过)、建键后的复核、以及 SnapshotStore 开池时的核对(verifySnapshotGuidKey)。
 // 名字对而形状不对时放行,后果都是最坏的那一种:写路径以为唯一约束在,实际一行都约束不到,
 // 同一个 guid 静默落成多行且零报错(§11.3 数据完整性路径默认 fail-closed)。
 // 威胁模型不是假想:assertNullableUniqueKey 存在的理由就是"ALTER 在个别兼容层(代理 / 旧版本)上
@@ -1084,8 +1074,8 @@ func normalizeSQLExpr(expr string) string {
 
 // hasUniqueIndex 判定这个名字的索引在、且 **NON_UNIQUE = 0**(唯一键或主键)。
 // 少了 NON_UNIQUE 这一条,一个**同名的非唯一索引**会一路放行:迁移在快路径直接 return nil
-// (既不去重也不建唯一键),SnapshotStore 探测置 uniqueGuidKey=true、写路径切到 ODKU ——
-// 而 ODKU 在没有唯一约束的表上永远撞不到重复键,同一 guid 静默落成多行。
+// (既不去重也不建唯一键),SnapshotStore 照常开池,而 ODKU 在没有唯一约束的表上永远撞不到重复键,
+// 同一 guid 静默落成多行。
 // 同名但非唯一时返回错误而不是 false:false 会让调用方去 ADD UNIQUE KEY,撞上"索引名已存在"的 1061,
 // 错误文案同样指不到真正的原因。
 func hasUniqueIndex(ctx context.Context, db *sql.DB, dbName, tableName, indexName string) (bool, error) {
@@ -1205,10 +1195,6 @@ func assertTableNameLocked(model *proto2mysql.DB, table proto.Message) error {
 
 // MigrateOptions 迁移路径除 DDL 之外还要做的事。
 type MigrateOptions struct {
-	// AllowMissingGuidUniqueKey 仅保留旧调用方源码兼容，已不再允许绕过唯一约束。
-	// TiDB 采用 CASE + VIRTUAL 后，所有方言都必须通过相同唯一性验收。
-	AllowMissingGuidUniqueKey bool
-
 	// LockWait 是等迁移锁(见 acquireMigrateLock)的上限。0 = defaultMigrateLockWait;
 	// ctx 带截止时间时不会超过剩余时间。`-migrate` 用默认值(锁忙就以退出码 3 让部署侧重试,不在 Job 里无限等);
 	// 常驻进程不迁移,不取这把锁。
@@ -1405,8 +1391,9 @@ func verifyMigratedSchema(ctx context.Context, db *sql.DB, verify func(*sql.DB) 
 // 用 MySQL 的会话级命名锁 GET_LOCK:与 go/schemamigrate、go/db 的迁移器同一做法。锁跟着连接走 ——
 // 进程崩溃或连接断开时服务端自动释放,不会留下死锁;代价是迁移中途那条连接断了,锁也就没了(另一实例可能进来),
 // 那时两边的语句仍各自幂等,只是回到了加锁前的行为,不会更糟。
-// 锁名带库名:不同库互不阻塞,同一个库上的多个迁移进程 / 多次部署串行。
-// TiDB 上 GET_LOCK 的行为没有实测过(迁移在 TiDB 上本来就会停在 player_snapshot 的可空唯一键那一步)。
+// 锁名带库名:不同库互不阻塞,同一个库上的多个迁移进程 / 多次部署串行。一次迁移同时持有每一片和流水库的锁,
+// 所以不同的库必须是不同的锁名,超长的名字也一样(authoritysql.LockName)。
+// TiDB 上同样互斥:别的会话持着时等满上限、回 0(2026-12-25 真库用例实测)。
 
 // ErrMigrateLockBusy 表示迁移锁在等待上限内一直被另一个迁移进程持有。
 // `-migrate` 入口把它映射成退出码 3(与 go/schemamigrate 的 ExitLockBusy 同值:锁忙、可重试);
@@ -1415,8 +1402,6 @@ var ErrMigrateLockBusy = errors.New("data_service: schema migrate lock is held b
 
 const (
 	migrateLockPrefix = "data_service.schema_migrate."
-	// MySQL 的 GET_LOCK 锁名上限是 64 个字符。
-	maxMigrateLockNameLen = 64
 	// defaultMigrateLockWait 是 MigrateOptions.LockWait 为 0 时等锁的上限。
 	defaultMigrateLockWait = 60 * time.Second
 	// migrateLockReleaseTimeout 是释放锁那条语句的上限;超时也无妨,连接关闭时服务端会释放。
@@ -1424,11 +1409,7 @@ const (
 )
 
 func migrateLockName(dbName string) string {
-	name := migrateLockPrefix + dbName
-	if len(name) > maxMigrateLockNameLen {
-		name = name[:maxMigrateLockNameLen]
-	}
-	return name
+	return authoritysql.LockName(migrateLockPrefix + dbName)
 }
 
 // migrateLockWaitSeconds 把「愿意等多久」折算成 GET_LOCK 的秒数:wait<=0 取默认值;有截止时间时不超过

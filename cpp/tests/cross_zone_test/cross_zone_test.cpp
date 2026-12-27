@@ -26,6 +26,7 @@
 #include "player/system/bag_marshal.h"
 #include "player/comp/player_key_progress_save_comp.h"
 #include "player/comp/player_save_seq_floor_comp.h"
+#include "player/system/player_mail_outbox.h"
 #include "player/system/player_store_client.h"
 #include "player/system/role_admission_system.h"
 #include "proto/common/database/bag_quest_mail_data.pb.h"
@@ -2389,6 +2390,34 @@ TEST(PlayerStoreDirectEcs, ExitWithoutChangesStillReleasesAndFinishesOnCommit)
     EXPECT_FALSE(tlsEcs.actorRegistry.valid(player));
     EXPECT_EQ(tlsEcs.GetPlayer(kExitPlayerId), entt::entity{entt::null});
     EXPECT_EQ(SessionMap().count(kSessionAtExit), 0u);
+}
+
+// 找人代打、马上下线:欠宗师的那封信随退出存盘才落库。收尾之前快照要先换成刚提交的这一份,否则这封信会被当成没落盘,
+// 宗师的分成要压到买家下次上线。「是否已落盘」走生产实现,只换掉发件。
+TEST(PlayerStoreDirectEcs, ExitSendsTheMailWrittenJustBeforeLeavingOnceItIsCommitted)
+{
+    PlayerStoreDirectFixture f;
+    const auto player = MakeClaimedPlayer();
+    auto& registry = tlsEcs.actorRegistry;
+    registry.emplace<PlayerRoleAdmissionComp>(player, kFixtureAdmissionGeneration, kFixtureOwnerRevision);
+    std::vector<uint64_t> mailed;
+    PlayerMailOutboxSystem::Dependencies dependencies;
+    dependencies.send = [&mailed](uint64_t, const MailOutboxEntry& entry, PlayerMailOutboxSystem::SendDone)
+    {
+        mailed.push_back(entry.request_id());
+        return PlayerMailOutboxSystem::SendStart::kSent;
+    };
+    PlayerMailOutboxSystem::SetDependenciesForTest(std::move(dependencies));
+    mail_outbox_rules::AppendCurrency(registry.get<PlayerMailOutboxComp>(player), 501,
+        mail_outbox_rules::MailOutboxSource::kCraftProxyFee, 9001, 88888, "t", "b", {{0u, 95u}}, 1);
+
+    PlayerLifecycleSystem::HandleExitGameNode(player, ExitCause::kClientDisconnect);
+    EXPECT_TRUE(mailed.empty()) << "扣款还没落库,不能先寄";
+    CommitPendingExit(f, player);
+    PlayerMailOutboxSystem::SetDependenciesForTest({});
+
+    EXPECT_FALSE(registry.valid(player));
+    EXPECT_EQ(mailed, (std::vector<uint64_t>{501}));
 }
 
 // 有排队的最终存盘时,前一笔提交不能触发退出收尾,否则内存里最新的那份就丢了。
@@ -8164,6 +8193,23 @@ TEST_F(SceneLifecycleTest, RepeatedSceneIdReturnsSameInfoAndCountsOneUnitWithout
     EXPECT_TRUE(google::protobuf::util::MessageDifferencer::Equals(first, second));
     EXPECT_EQ(1u, tlsEcs.sceneRegistry.view<SceneInfoComp>().size());
     EXPECT_EQ(unitsBefore + 1, agones::GameServerLifecycle::Instance().UnitCount());
+}
+
+// 副本场景用副本权重表(先队友,后任务 NPC);开放世界场景不挂组件,用默认表。
+TEST_F(SceneLifecycleTest, OnlyDungeonScenesCarryTheDungeonPriorityPolicy)
+{
+    auto request = Request();
+    CreateSceneResponse response;
+    CreateAtEntry(request, response);
+    request.set_scene_id(4243);
+    request.clear_dungeon_config_id();
+    CreateAtEntry(request, response);
+
+    const auto* policy =
+        tlsEcs.sceneRegistry.try_get<ScenePriorityPolicyComp>(PlayerSceneSystem::FindSceneById(4242));
+    ASSERT_NE(nullptr, policy);
+    EXPECT_EQ(AoiPolicyKind::kDungeon, policy->policy);
+    EXPECT_FALSE(tlsEcs.sceneRegistry.any_of<ScenePriorityPolicyComp>(PlayerSceneSystem::FindSceneById(4243)));
 }
 
 TEST_F(SceneLifecycleTest, ResidentDrainKeepsSceneAndUnitUntilResidentLeaves)

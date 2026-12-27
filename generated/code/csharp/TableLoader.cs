@@ -22,7 +22,7 @@ namespace MmorpgClient.Table
     public static class TableLoader
     {
         /// <summary>Number of generated tables.</summary>
-        public const int TableCount = 84;
+        public const int TableCount = 87;
 
         private static Action s_loadSuccessCallback;
 
@@ -77,6 +77,7 @@ namespace MmorpgClient.Table
                 GlobalVariableTableManager.FileName(useBinary),
                 GuildActivityTableManager.FileName(useBinary),
                 GuildDonateTableManager.FileName(useBinary),
+                GuildEmblemTableManager.FileName(useBinary),
                 GuildLevelTableManager.FileName(useBinary),
                 GuildRuleTableManager.FileName(useBinary),
                 GuildShopTableManager.FileName(useBinary),
@@ -120,7 +121,9 @@ namespace MmorpgClient.Table
                 TrialJournalEntryTableManager.FileName(useBinary),
                 TrialJournalMilestoneTableManager.FileName(useBinary),
                 TrialJournalSealTableManager.FileName(useBinary),
+                UtilityExpandRuleTableManager.FileName(useBinary),
                 WorldTableManager.FileName(useBinary),
+                WorldTideRuleTableManager.FileName(useBinary),
                 ZoneGroupTableManager.FileName(useBinary),
             };
         }
@@ -168,6 +171,7 @@ namespace MmorpgClient.Table
             GlobalVariableTableManager.Instance.Load(configDir, useBinary);
             GuildActivityTableManager.Instance.Load(configDir, useBinary);
             GuildDonateTableManager.Instance.Load(configDir, useBinary);
+            GuildEmblemTableManager.Instance.Load(configDir, useBinary);
             GuildLevelTableManager.Instance.Load(configDir, useBinary);
             GuildRuleTableManager.Instance.Load(configDir, useBinary);
             GuildShopTableManager.Instance.Load(configDir, useBinary);
@@ -211,7 +215,9 @@ namespace MmorpgClient.Table
             TrialJournalEntryTableManager.Instance.Load(configDir, useBinary);
             TrialJournalMilestoneTableManager.Instance.Load(configDir, useBinary);
             TrialJournalSealTableManager.Instance.Load(configDir, useBinary);
+            UtilityExpandRuleTableManager.Instance.Load(configDir, useBinary);
             WorldTableManager.Instance.Load(configDir, useBinary);
+            WorldTideRuleTableManager.Instance.Load(configDir, useBinary);
             ZoneGroupTableManager.Instance.Load(configDir, useBinary);
             InvokeLoadSuccess();
         }
@@ -315,6 +321,8 @@ namespace MmorpgClient.Table
                 GuildActivityTableManager.Instance.LoadFromBytes, GuildActivityTableManager.Instance.LoadFromJson);
             LoadOne(GuildDonateTableManager.FileName(useBinary), byteProvider, useBinary,
                 GuildDonateTableManager.Instance.LoadFromBytes, GuildDonateTableManager.Instance.LoadFromJson);
+            LoadOne(GuildEmblemTableManager.FileName(useBinary), byteProvider, useBinary,
+                GuildEmblemTableManager.Instance.LoadFromBytes, GuildEmblemTableManager.Instance.LoadFromJson);
             LoadOne(GuildLevelTableManager.FileName(useBinary), byteProvider, useBinary,
                 GuildLevelTableManager.Instance.LoadFromBytes, GuildLevelTableManager.Instance.LoadFromJson);
             LoadOne(GuildRuleTableManager.FileName(useBinary), byteProvider, useBinary,
@@ -401,8 +409,12 @@ namespace MmorpgClient.Table
                 TrialJournalMilestoneTableManager.Instance.LoadFromBytes, TrialJournalMilestoneTableManager.Instance.LoadFromJson);
             LoadOne(TrialJournalSealTableManager.FileName(useBinary), byteProvider, useBinary,
                 TrialJournalSealTableManager.Instance.LoadFromBytes, TrialJournalSealTableManager.Instance.LoadFromJson);
+            LoadOne(UtilityExpandRuleTableManager.FileName(useBinary), byteProvider, useBinary,
+                UtilityExpandRuleTableManager.Instance.LoadFromBytes, UtilityExpandRuleTableManager.Instance.LoadFromJson);
             LoadOne(WorldTableManager.FileName(useBinary), byteProvider, useBinary,
                 WorldTableManager.Instance.LoadFromBytes, WorldTableManager.Instance.LoadFromJson);
+            LoadOne(WorldTideRuleTableManager.FileName(useBinary), byteProvider, useBinary,
+                WorldTideRuleTableManager.Instance.LoadFromBytes, WorldTideRuleTableManager.Instance.LoadFromJson);
             LoadOne(ZoneGroupTableManager.FileName(useBinary), byteProvider, useBinary,
                 ZoneGroupTableManager.Instance.LoadFromBytes, ZoneGroupTableManager.Instance.LoadFromJson);
             InvokeLoadSuccess();

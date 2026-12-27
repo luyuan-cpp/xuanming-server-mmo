@@ -13445,8 +13445,8 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED GuildDonateOptionView final : publi
     kCostAmountFieldNumber = 4,
     kContributionGainFieldNumber = 5,
     kFundsGainFieldNumber = 6,
-    kDailyLimitFieldNumber = 7,
-    kUsedTodayFieldNumber = 8,
+    kWeeklyLimitFieldNumber = 7,
+    kUsedThisWeekFieldNumber = 8,
     kMinGuildLevelFieldNumber = 9,
     kUnlockedFieldNumber = 10,
   };
@@ -13500,24 +13500,24 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED GuildDonateOptionView final : publi
   void _internal_set_funds_gain(::uint64_t value);
 
   public:
-  // uint32 daily_limit = 7;
-  void clear_daily_limit() ;
-  [[nodiscard]] ::uint32_t daily_limit() const;
-  void set_daily_limit(::uint32_t value);
+  // uint32 weekly_limit = 7;
+  void clear_weekly_limit() ;
+  [[nodiscard]] ::uint32_t weekly_limit() const;
+  void set_weekly_limit(::uint32_t value);
 
   private:
-  ::uint32_t _internal_daily_limit() const;
-  void _internal_set_daily_limit(::uint32_t value);
+  ::uint32_t _internal_weekly_limit() const;
+  void _internal_set_weekly_limit(::uint32_t value);
 
   public:
-  // uint32 used_today = 8;
-  void clear_used_today() ;
-  [[nodiscard]] ::uint32_t used_today() const;
-  void set_used_today(::uint32_t value);
+  // uint32 used_this_week = 8;
+  void clear_used_this_week() ;
+  [[nodiscard]] ::uint32_t used_this_week() const;
+  void set_used_this_week(::uint32_t value);
 
   private:
-  ::uint32_t _internal_used_today() const;
-  void _internal_set_used_today(::uint32_t value);
+  ::uint32_t _internal_used_this_week() const;
+  void _internal_set_used_this_week(::uint32_t value);
 
   public:
   // uint32 min_guild_level = 9;
@@ -13578,8 +13578,8 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED GuildDonateOptionView final : publi
     ::uint64_t cost_amount_;
     ::uint64_t contribution_gain_;
     ::uint64_t funds_gain_;
-    ::uint32_t daily_limit_;
-    ::uint32_t used_today_;
+    ::uint32_t weekly_limit_;
+    ::uint32_t used_this_week_;
     ::uint32_t min_guild_level_;
     bool unlocked_;
     PROTOBUF_TSAN_DECLARE_MEMBER
@@ -21722,6 +21722,7 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED GuildInfo final : public ::google::
   // accessors -------------------------------------------------------
   enum : int {
     kMembersFieldNumber = 8,
+    kEmblemPriceDiamondFieldNumber = 19,
     kNameFieldNumber = 2,
     kAnnouncementFieldNumber = 5,
     kLeaderNameFieldNumber = 14,
@@ -21759,6 +21760,26 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED GuildInfo final : public ::google::
   private:
   const ::google::protobuf::RepeatedPtrField<::guildpb::GuildMember>& _internal_members() const;
   ::google::protobuf::RepeatedPtrField<::guildpb::GuildMember>* PROTOBUF_NONNULL _internal_mutable_members();
+
+  public:
+  // repeated uint64 emblem_price_diamond = 19;
+  [[nodiscard]] int emblem_price_diamond_size()
+      const;
+  private:
+  int _internal_emblem_price_diamond_size() const;
+
+  public:
+  void clear_emblem_price_diamond() ;
+  [[nodiscard]] ::uint64_t emblem_price_diamond(int index) const;
+  void set_emblem_price_diamond(int index, ::uint64_t value);
+  void add_emblem_price_diamond(::uint64_t value);
+  [[nodiscard]] const ::google::protobuf::RepeatedField<::uint64_t>& emblem_price_diamond()
+      const;
+  ::google::protobuf::RepeatedField<::uint64_t>* PROTOBUF_NONNULL mutable_emblem_price_diamond();
+
+  private:
+  const ::google::protobuf::RepeatedField<::uint64_t>& _internal_emblem_price_diamond() const;
+  ::google::protobuf::RepeatedField<::uint64_t>* PROTOBUF_NONNULL _internal_mutable_emblem_price_diamond();
 
   public:
   // string name = 2;
@@ -21950,7 +21971,7 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED GuildInfo final : public ::google::
  private:
   class _Internal;
   using ParseTableT_ =
-      ::google::protobuf::internal::TcParseTable<5, 18,
+      ::google::protobuf::internal::TcParseTable<5, 19,
                           1, 69,
                           2>;
   static constexpr ParseTableT_ InternalGenerateParseTable_(
@@ -21980,6 +22001,8 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED GuildInfo final : public ::google::
     ::google::protobuf::internal::HasBits<1> _has_bits_;
     ::google::protobuf::internal::CachedSize _cached_size_;
     ::google::protobuf::RepeatedPtrField< ::guildpb::GuildMember > members_;
+    ::google::protobuf::RepeatedField<::uint64_t> emblem_price_diamond_;
+    ::google::protobuf::internal::CachedSize _emblem_price_diamond_cached_byte_size_;
     ::google::protobuf::internal::ArenaStringPtr name_;
     ::google::protobuf::internal::ArenaStringPtr announcement_;
     ::google::protobuf::internal::ArenaStringPtr leader_name_;
@@ -22729,6 +22752,7 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED GetGuildWarBattleResultResponse fin
     kBannerHpBeforeFieldNumber = 20,
     kBannerHpAfterFieldNumber = 21,
     kBountyCandidatePlayerIdFieldNumber = 24,
+    kSilverOverWeeklyCapFieldNumber = 29,
     kRivalryBonusFieldNumber = 27,
     kFeudBonusFieldNumber = 28,
   };
@@ -22973,6 +22997,16 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED GetGuildWarBattleResultResponse fin
   void _internal_set_bounty_candidate_player_id(::uint64_t value);
 
   public:
+  // uint64 silver_over_weekly_cap = 29;
+  void clear_silver_over_weekly_cap() ;
+  [[nodiscard]] ::uint64_t silver_over_weekly_cap() const;
+  void set_silver_over_weekly_cap(::uint64_t value);
+
+  private:
+  ::uint64_t _internal_silver_over_weekly_cap() const;
+  void _internal_set_silver_over_weekly_cap(::uint64_t value);
+
+  public:
   // bool rivalry_bonus = 27;
   void clear_rivalry_bonus() ;
   [[nodiscard]] bool rivalry_bonus() const;
@@ -22997,7 +23031,7 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED GetGuildWarBattleResultResponse fin
  private:
   class _Internal;
   using ParseTableT_ =
-      ::google::protobuf::internal::TcParseTable<5, 25,
+      ::google::protobuf::internal::TcParseTable<5, 26,
                           1, 93,
                           2>;
   static constexpr ParseTableT_ InternalGenerateParseTable_(
@@ -23049,6 +23083,7 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED GetGuildWarBattleResultResponse fin
     ::uint32_t banner_hp_before_;
     ::uint32_t banner_hp_after_;
     ::uint64_t bounty_candidate_player_id_;
+    ::uint64_t silver_over_weekly_cap_;
     bool rivalry_bonus_;
     bool feud_bonus_;
     PROTOBUF_TSAN_DECLARE_MEMBER
@@ -24280,7 +24315,7 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED GetGuildDonateOptionsResponse final
     kErrorMessageFieldNumber = 1,
     kContributionTotalFieldNumber = 4,
     kContributionBalanceFieldNumber = 5,
-    kNextDailyResetMsFieldNumber = 6,
+    kNextWeeklyResetMsFieldNumber = 6,
   };
   // repeated .guildpb.GuildDonateOptionView options = 2;
   [[nodiscard]] int options_size()
@@ -24381,14 +24416,14 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED GetGuildDonateOptionsResponse final
   void _internal_set_contribution_balance(::uint64_t value);
 
   public:
-  // uint64 next_daily_reset_ms = 6;
-  void clear_next_daily_reset_ms() ;
-  [[nodiscard]] ::uint64_t next_daily_reset_ms() const;
-  void set_next_daily_reset_ms(::uint64_t value);
+  // uint64 next_weekly_reset_ms = 6;
+  void clear_next_weekly_reset_ms() ;
+  [[nodiscard]] ::uint64_t next_weekly_reset_ms() const;
+  void set_next_weekly_reset_ms(::uint64_t value);
 
   private:
-  ::uint64_t _internal_next_daily_reset_ms() const;
-  void _internal_set_next_daily_reset_ms(::uint64_t value);
+  ::uint64_t _internal_next_weekly_reset_ms() const;
+  void _internal_set_next_weekly_reset_ms(::uint64_t value);
 
   public:
   // @@protoc_insertion_point(class_scope:guildpb.GetGuildDonateOptionsResponse)
@@ -24430,7 +24465,7 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED GetGuildDonateOptionsResponse final
     ::TipInfoMessage* PROTOBUF_NULLABLE error_message_;
     ::uint64_t contribution_total_;
     ::uint64_t contribution_balance_;
-    ::uint64_t next_daily_reset_ms_;
+    ::uint64_t next_weekly_reset_ms_;
     PROTOBUF_TSAN_DECLARE_MEMBER
   };
   union { Impl_ _impl_; };
@@ -30795,7 +30830,7 @@ inline void GuildMember::_internal_set_contribution_balance(::uint64_t value) {
 inline void GuildInfo::clear_guild_id() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.guild_id_ = ::uint64_t{0u};
-  ClearHasBit(_impl_._has_bits_[0], 0x00000010U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00000020U);
 }
 inline ::uint64_t GuildInfo::guild_id() const {
   // @@protoc_insertion_point(field_get:guildpb.GuildInfo.guild_id)
@@ -30803,7 +30838,7 @@ inline ::uint64_t GuildInfo::guild_id() const {
 }
 inline void GuildInfo::set_guild_id(::uint64_t value) {
   _internal_set_guild_id(value);
-  SetHasBit(_impl_._has_bits_[0], 0x00000010U);
+  SetHasBit(_impl_._has_bits_[0], 0x00000020U);
   // @@protoc_insertion_point(field_set:guildpb.GuildInfo.guild_id)
 }
 inline ::uint64_t GuildInfo::_internal_guild_id() const {
@@ -30819,7 +30854,7 @@ inline void GuildInfo::_internal_set_guild_id(::uint64_t value) {
 inline void GuildInfo::clear_name() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.name_.ClearToEmpty();
-  ClearHasBit(_impl_._has_bits_[0], 0x00000002U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00000004U);
 }
 inline const ::std::string& GuildInfo::name() const
     ABSL_ATTRIBUTE_LIFETIME_BOUND {
@@ -30829,13 +30864,13 @@ inline const ::std::string& GuildInfo::name() const
 template <typename Arg_, typename... Args_>
 PROTOBUF_ALWAYS_INLINE void GuildInfo::set_name(Arg_&& arg, Args_... args) {
   ::google::protobuf::internal::TSanWrite(&_impl_);
-  SetHasBit(_impl_._has_bits_[0], 0x00000002U);
+  SetHasBit(_impl_._has_bits_[0], 0x00000004U);
   _impl_.name_.Set(static_cast<Arg_&&>(arg), args..., GetArena());
   // @@protoc_insertion_point(field_set:guildpb.GuildInfo.name)
 }
 inline ::std::string* PROTOBUF_NONNULL GuildInfo::mutable_name()
     ABSL_ATTRIBUTE_LIFETIME_BOUND {
-  SetHasBit(_impl_._has_bits_[0], 0x00000002U);
+  SetHasBit(_impl_._has_bits_[0], 0x00000004U);
   ::std::string* _s = _internal_mutable_name();
   // @@protoc_insertion_point(field_mutable:guildpb.GuildInfo.name)
   return _s;
@@ -30855,10 +30890,10 @@ inline ::std::string* PROTOBUF_NONNULL GuildInfo::_internal_mutable_name() {
 inline ::std::string* PROTOBUF_NULLABLE GuildInfo::release_name() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   // @@protoc_insertion_point(field_release:guildpb.GuildInfo.name)
-  if (!CheckHasBit(_impl_._has_bits_[0], 0x00000002U)) {
+  if (!CheckHasBit(_impl_._has_bits_[0], 0x00000004U)) {
     return nullptr;
   }
-  ClearHasBit(_impl_._has_bits_[0], 0x00000002U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00000004U);
   auto* released = _impl_.name_.Release();
   if (::google::protobuf::internal::DebugHardenForceCopyDefaultString()) {
     _impl_.name_.Set("", GetArena());
@@ -30868,9 +30903,9 @@ inline ::std::string* PROTOBUF_NULLABLE GuildInfo::release_name() {
 inline void GuildInfo::set_allocated_name(::std::string* PROTOBUF_NULLABLE value) {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   if (value != nullptr) {
-    SetHasBit(_impl_._has_bits_[0], 0x00000002U);
+    SetHasBit(_impl_._has_bits_[0], 0x00000004U);
   } else {
-    ClearHasBit(_impl_._has_bits_[0], 0x00000002U);
+    ClearHasBit(_impl_._has_bits_[0], 0x00000004U);
   }
   _impl_.name_.SetAllocated(value, GetArena());
   if (::google::protobuf::internal::DebugHardenForceCopyDefaultString() && _impl_.name_.IsDefault()) {
@@ -30883,7 +30918,7 @@ inline void GuildInfo::set_allocated_name(::std::string* PROTOBUF_NULLABLE value
 inline void GuildInfo::clear_leader_id() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.leader_id_ = ::uint64_t{0u};
-  ClearHasBit(_impl_._has_bits_[0], 0x00000020U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00000040U);
 }
 inline ::uint64_t GuildInfo::leader_id() const {
   // @@protoc_insertion_point(field_get:guildpb.GuildInfo.leader_id)
@@ -30891,7 +30926,7 @@ inline ::uint64_t GuildInfo::leader_id() const {
 }
 inline void GuildInfo::set_leader_id(::uint64_t value) {
   _internal_set_leader_id(value);
-  SetHasBit(_impl_._has_bits_[0], 0x00000020U);
+  SetHasBit(_impl_._has_bits_[0], 0x00000040U);
   // @@protoc_insertion_point(field_set:guildpb.GuildInfo.leader_id)
 }
 inline ::uint64_t GuildInfo::_internal_leader_id() const {
@@ -30907,7 +30942,7 @@ inline void GuildInfo::_internal_set_leader_id(::uint64_t value) {
 inline void GuildInfo::clear_level() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.level_ = 0u;
-  ClearHasBit(_impl_._has_bits_[0], 0x00000040U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00000080U);
 }
 inline ::uint32_t GuildInfo::level() const {
   // @@protoc_insertion_point(field_get:guildpb.GuildInfo.level)
@@ -30915,7 +30950,7 @@ inline ::uint32_t GuildInfo::level() const {
 }
 inline void GuildInfo::set_level(::uint32_t value) {
   _internal_set_level(value);
-  SetHasBit(_impl_._has_bits_[0], 0x00000040U);
+  SetHasBit(_impl_._has_bits_[0], 0x00000080U);
   // @@protoc_insertion_point(field_set:guildpb.GuildInfo.level)
 }
 inline ::uint32_t GuildInfo::_internal_level() const {
@@ -30931,7 +30966,7 @@ inline void GuildInfo::_internal_set_level(::uint32_t value) {
 inline void GuildInfo::clear_announcement() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.announcement_.ClearToEmpty();
-  ClearHasBit(_impl_._has_bits_[0], 0x00000004U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00000008U);
 }
 inline const ::std::string& GuildInfo::announcement() const
     ABSL_ATTRIBUTE_LIFETIME_BOUND {
@@ -30941,13 +30976,13 @@ inline const ::std::string& GuildInfo::announcement() const
 template <typename Arg_, typename... Args_>
 PROTOBUF_ALWAYS_INLINE void GuildInfo::set_announcement(Arg_&& arg, Args_... args) {
   ::google::protobuf::internal::TSanWrite(&_impl_);
-  SetHasBit(_impl_._has_bits_[0], 0x00000004U);
+  SetHasBit(_impl_._has_bits_[0], 0x00000008U);
   _impl_.announcement_.Set(static_cast<Arg_&&>(arg), args..., GetArena());
   // @@protoc_insertion_point(field_set:guildpb.GuildInfo.announcement)
 }
 inline ::std::string* PROTOBUF_NONNULL GuildInfo::mutable_announcement()
     ABSL_ATTRIBUTE_LIFETIME_BOUND {
-  SetHasBit(_impl_._has_bits_[0], 0x00000004U);
+  SetHasBit(_impl_._has_bits_[0], 0x00000008U);
   ::std::string* _s = _internal_mutable_announcement();
   // @@protoc_insertion_point(field_mutable:guildpb.GuildInfo.announcement)
   return _s;
@@ -30967,10 +31002,10 @@ inline ::std::string* PROTOBUF_NONNULL GuildInfo::_internal_mutable_announcement
 inline ::std::string* PROTOBUF_NULLABLE GuildInfo::release_announcement() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   // @@protoc_insertion_point(field_release:guildpb.GuildInfo.announcement)
-  if (!CheckHasBit(_impl_._has_bits_[0], 0x00000004U)) {
+  if (!CheckHasBit(_impl_._has_bits_[0], 0x00000008U)) {
     return nullptr;
   }
-  ClearHasBit(_impl_._has_bits_[0], 0x00000004U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00000008U);
   auto* released = _impl_.announcement_.Release();
   if (::google::protobuf::internal::DebugHardenForceCopyDefaultString()) {
     _impl_.announcement_.Set("", GetArena());
@@ -30980,9 +31015,9 @@ inline ::std::string* PROTOBUF_NULLABLE GuildInfo::release_announcement() {
 inline void GuildInfo::set_allocated_announcement(::std::string* PROTOBUF_NULLABLE value) {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   if (value != nullptr) {
-    SetHasBit(_impl_._has_bits_[0], 0x00000004U);
+    SetHasBit(_impl_._has_bits_[0], 0x00000008U);
   } else {
-    ClearHasBit(_impl_._has_bits_[0], 0x00000004U);
+    ClearHasBit(_impl_._has_bits_[0], 0x00000008U);
   }
   _impl_.announcement_.SetAllocated(value, GetArena());
   if (::google::protobuf::internal::DebugHardenForceCopyDefaultString() && _impl_.announcement_.IsDefault()) {
@@ -30995,7 +31030,7 @@ inline void GuildInfo::set_allocated_announcement(::std::string* PROTOBUF_NULLAB
 inline void GuildInfo::clear_create_time_ms() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.create_time_ms_ = ::uint64_t{0u};
-  ClearHasBit(_impl_._has_bits_[0], 0x00000100U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00000200U);
 }
 inline ::uint64_t GuildInfo::create_time_ms() const {
   // @@protoc_insertion_point(field_get:guildpb.GuildInfo.create_time_ms)
@@ -31003,7 +31038,7 @@ inline ::uint64_t GuildInfo::create_time_ms() const {
 }
 inline void GuildInfo::set_create_time_ms(::uint64_t value) {
   _internal_set_create_time_ms(value);
-  SetHasBit(_impl_._has_bits_[0], 0x00000100U);
+  SetHasBit(_impl_._has_bits_[0], 0x00000200U);
   // @@protoc_insertion_point(field_set:guildpb.GuildInfo.create_time_ms)
 }
 inline ::uint64_t GuildInfo::_internal_create_time_ms() const {
@@ -31019,7 +31054,7 @@ inline void GuildInfo::_internal_set_create_time_ms(::uint64_t value) {
 inline void GuildInfo::clear_max_members() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.max_members_ = 0u;
-  ClearHasBit(_impl_._has_bits_[0], 0x00000080U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00000100U);
 }
 inline ::uint32_t GuildInfo::max_members() const {
   // @@protoc_insertion_point(field_get:guildpb.GuildInfo.max_members)
@@ -31027,7 +31062,7 @@ inline ::uint32_t GuildInfo::max_members() const {
 }
 inline void GuildInfo::set_max_members(::uint32_t value) {
   _internal_set_max_members(value);
-  SetHasBit(_impl_._has_bits_[0], 0x00000080U);
+  SetHasBit(_impl_._has_bits_[0], 0x00000100U);
   // @@protoc_insertion_point(field_set:guildpb.GuildInfo.max_members)
 }
 inline ::uint32_t GuildInfo::_internal_max_members() const {
@@ -31098,7 +31133,7 @@ GuildInfo::_internal_mutable_members() {
 inline void GuildInfo::clear_zone_id() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.zone_id_ = 0u;
-  ClearHasBit(_impl_._has_bits_[0], 0x00000400U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00000800U);
 }
 inline ::uint32_t GuildInfo::zone_id() const {
   // @@protoc_insertion_point(field_get:guildpb.GuildInfo.zone_id)
@@ -31106,7 +31141,7 @@ inline ::uint32_t GuildInfo::zone_id() const {
 }
 inline void GuildInfo::set_zone_id(::uint32_t value) {
   _internal_set_zone_id(value);
-  SetHasBit(_impl_._has_bits_[0], 0x00000400U);
+  SetHasBit(_impl_._has_bits_[0], 0x00000800U);
   // @@protoc_insertion_point(field_set:guildpb.GuildInfo.zone_id)
 }
 inline ::uint32_t GuildInfo::_internal_zone_id() const {
@@ -31122,7 +31157,7 @@ inline void GuildInfo::_internal_set_zone_id(::uint32_t value) {
 inline void GuildInfo::clear_funds() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.funds_ = ::uint64_t{0u};
-  ClearHasBit(_impl_._has_bits_[0], 0x00000200U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00000400U);
 }
 inline ::uint64_t GuildInfo::funds() const {
   // @@protoc_insertion_point(field_get:guildpb.GuildInfo.funds)
@@ -31130,7 +31165,7 @@ inline ::uint64_t GuildInfo::funds() const {
 }
 inline void GuildInfo::set_funds(::uint64_t value) {
   _internal_set_funds(value);
-  SetHasBit(_impl_._has_bits_[0], 0x00000200U);
+  SetHasBit(_impl_._has_bits_[0], 0x00000400U);
   // @@protoc_insertion_point(field_set:guildpb.GuildInfo.funds)
 }
 inline ::uint64_t GuildInfo::_internal_funds() const {
@@ -31146,7 +31181,7 @@ inline void GuildInfo::_internal_set_funds(::uint64_t value) {
 inline void GuildInfo::clear_max_officers() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.max_officers_ = 0u;
-  ClearHasBit(_impl_._has_bits_[0], 0x00000800U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00001000U);
 }
 inline ::uint32_t GuildInfo::max_officers() const {
   // @@protoc_insertion_point(field_get:guildpb.GuildInfo.max_officers)
@@ -31154,7 +31189,7 @@ inline ::uint32_t GuildInfo::max_officers() const {
 }
 inline void GuildInfo::set_max_officers(::uint32_t value) {
   _internal_set_max_officers(value);
-  SetHasBit(_impl_._has_bits_[0], 0x00000800U);
+  SetHasBit(_impl_._has_bits_[0], 0x00001000U);
   // @@protoc_insertion_point(field_set:guildpb.GuildInfo.max_officers)
 }
 inline ::uint32_t GuildInfo::_internal_max_officers() const {
@@ -31170,7 +31205,7 @@ inline void GuildInfo::_internal_set_max_officers(::uint32_t value) {
 inline void GuildInfo::clear_officer_count() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.officer_count_ = 0u;
-  ClearHasBit(_impl_._has_bits_[0], 0x00002000U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00004000U);
 }
 inline ::uint32_t GuildInfo::officer_count() const {
   // @@protoc_insertion_point(field_get:guildpb.GuildInfo.officer_count)
@@ -31178,7 +31213,7 @@ inline ::uint32_t GuildInfo::officer_count() const {
 }
 inline void GuildInfo::set_officer_count(::uint32_t value) {
   _internal_set_officer_count(value);
-  SetHasBit(_impl_._has_bits_[0], 0x00002000U);
+  SetHasBit(_impl_._has_bits_[0], 0x00004000U);
   // @@protoc_insertion_point(field_set:guildpb.GuildInfo.officer_count)
 }
 inline ::uint32_t GuildInfo::_internal_officer_count() const {
@@ -31194,7 +31229,7 @@ inline void GuildInfo::_internal_set_officer_count(::uint32_t value) {
 inline void GuildInfo::clear_upgrade_cost_funds() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.upgrade_cost_funds_ = ::uint64_t{0u};
-  ClearHasBit(_impl_._has_bits_[0], 0x00001000U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00002000U);
 }
 inline ::uint64_t GuildInfo::upgrade_cost_funds() const {
   // @@protoc_insertion_point(field_get:guildpb.GuildInfo.upgrade_cost_funds)
@@ -31202,7 +31237,7 @@ inline ::uint64_t GuildInfo::upgrade_cost_funds() const {
 }
 inline void GuildInfo::set_upgrade_cost_funds(::uint64_t value) {
   _internal_set_upgrade_cost_funds(value);
-  SetHasBit(_impl_._has_bits_[0], 0x00001000U);
+  SetHasBit(_impl_._has_bits_[0], 0x00002000U);
   // @@protoc_insertion_point(field_set:guildpb.GuildInfo.upgrade_cost_funds)
 }
 inline ::uint64_t GuildInfo::_internal_upgrade_cost_funds() const {
@@ -31218,7 +31253,7 @@ inline void GuildInfo::_internal_set_upgrade_cost_funds(::uint64_t value) {
 inline void GuildInfo::clear_leader_name() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.leader_name_.ClearToEmpty();
-  ClearHasBit(_impl_._has_bits_[0], 0x00000008U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00000010U);
 }
 inline const ::std::string& GuildInfo::leader_name() const
     ABSL_ATTRIBUTE_LIFETIME_BOUND {
@@ -31228,13 +31263,13 @@ inline const ::std::string& GuildInfo::leader_name() const
 template <typename Arg_, typename... Args_>
 PROTOBUF_ALWAYS_INLINE void GuildInfo::set_leader_name(Arg_&& arg, Args_... args) {
   ::google::protobuf::internal::TSanWrite(&_impl_);
-  SetHasBit(_impl_._has_bits_[0], 0x00000008U);
+  SetHasBit(_impl_._has_bits_[0], 0x00000010U);
   _impl_.leader_name_.Set(static_cast<Arg_&&>(arg), args..., GetArena());
   // @@protoc_insertion_point(field_set:guildpb.GuildInfo.leader_name)
 }
 inline ::std::string* PROTOBUF_NONNULL GuildInfo::mutable_leader_name()
     ABSL_ATTRIBUTE_LIFETIME_BOUND {
-  SetHasBit(_impl_._has_bits_[0], 0x00000008U);
+  SetHasBit(_impl_._has_bits_[0], 0x00000010U);
   ::std::string* _s = _internal_mutable_leader_name();
   // @@protoc_insertion_point(field_mutable:guildpb.GuildInfo.leader_name)
   return _s;
@@ -31254,10 +31289,10 @@ inline ::std::string* PROTOBUF_NONNULL GuildInfo::_internal_mutable_leader_name(
 inline ::std::string* PROTOBUF_NULLABLE GuildInfo::release_leader_name() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   // @@protoc_insertion_point(field_release:guildpb.GuildInfo.leader_name)
-  if (!CheckHasBit(_impl_._has_bits_[0], 0x00000008U)) {
+  if (!CheckHasBit(_impl_._has_bits_[0], 0x00000010U)) {
     return nullptr;
   }
-  ClearHasBit(_impl_._has_bits_[0], 0x00000008U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00000010U);
   auto* released = _impl_.leader_name_.Release();
   if (::google::protobuf::internal::DebugHardenForceCopyDefaultString()) {
     _impl_.leader_name_.Set("", GetArena());
@@ -31267,9 +31302,9 @@ inline ::std::string* PROTOBUF_NULLABLE GuildInfo::release_leader_name() {
 inline void GuildInfo::set_allocated_leader_name(::std::string* PROTOBUF_NULLABLE value) {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   if (value != nullptr) {
-    SetHasBit(_impl_._has_bits_[0], 0x00000008U);
+    SetHasBit(_impl_._has_bits_[0], 0x00000010U);
   } else {
-    ClearHasBit(_impl_._has_bits_[0], 0x00000008U);
+    ClearHasBit(_impl_._has_bits_[0], 0x00000010U);
   }
   _impl_.leader_name_.SetAllocated(value, GetArena());
   if (::google::protobuf::internal::DebugHardenForceCopyDefaultString() && _impl_.leader_name_.IsDefault()) {
@@ -31282,7 +31317,7 @@ inline void GuildInfo::set_allocated_leader_name(::std::string* PROTOBUF_NULLABL
 inline void GuildInfo::clear_pending_application_count() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.pending_application_count_ = 0u;
-  ClearHasBit(_impl_._has_bits_[0], 0x00004000U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00008000U);
 }
 inline ::uint32_t GuildInfo::pending_application_count() const {
   // @@protoc_insertion_point(field_get:guildpb.GuildInfo.pending_application_count)
@@ -31290,7 +31325,7 @@ inline ::uint32_t GuildInfo::pending_application_count() const {
 }
 inline void GuildInfo::set_pending_application_count(::uint32_t value) {
   _internal_set_pending_application_count(value);
-  SetHasBit(_impl_._has_bits_[0], 0x00004000U);
+  SetHasBit(_impl_._has_bits_[0], 0x00008000U);
   // @@protoc_insertion_point(field_set:guildpb.GuildInfo.pending_application_count)
 }
 inline ::uint32_t GuildInfo::_internal_pending_application_count() const {
@@ -31306,7 +31341,7 @@ inline void GuildInfo::_internal_set_pending_application_count(::uint32_t value)
 inline void GuildInfo::clear_renamed_ms() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.renamed_ms_ = ::uint64_t{0u};
-  ClearHasBit(_impl_._has_bits_[0], 0x00008000U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00010000U);
 }
 inline ::uint64_t GuildInfo::renamed_ms() const {
   // @@protoc_insertion_point(field_get:guildpb.GuildInfo.renamed_ms)
@@ -31314,7 +31349,7 @@ inline ::uint64_t GuildInfo::renamed_ms() const {
 }
 inline void GuildInfo::set_renamed_ms(::uint64_t value) {
   _internal_set_renamed_ms(value);
-  SetHasBit(_impl_._has_bits_[0], 0x00008000U);
+  SetHasBit(_impl_._has_bits_[0], 0x00010000U);
   // @@protoc_insertion_point(field_set:guildpb.GuildInfo.renamed_ms)
 }
 inline ::uint64_t GuildInfo::_internal_renamed_ms() const {
@@ -31330,7 +31365,7 @@ inline void GuildInfo::_internal_set_renamed_ms(::uint64_t value) {
 inline void GuildInfo::clear_emblem_skin_id() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.emblem_skin_id_ = 0u;
-  ClearHasBit(_impl_._has_bits_[0], 0x00020000U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00040000U);
 }
 inline ::uint32_t GuildInfo::emblem_skin_id() const {
   // @@protoc_insertion_point(field_get:guildpb.GuildInfo.emblem_skin_id)
@@ -31338,7 +31373,7 @@ inline ::uint32_t GuildInfo::emblem_skin_id() const {
 }
 inline void GuildInfo::set_emblem_skin_id(::uint32_t value) {
   _internal_set_emblem_skin_id(value);
-  SetHasBit(_impl_._has_bits_[0], 0x00020000U);
+  SetHasBit(_impl_._has_bits_[0], 0x00040000U);
   // @@protoc_insertion_point(field_set:guildpb.GuildInfo.emblem_skin_id)
 }
 inline ::uint32_t GuildInfo::_internal_emblem_skin_id() const {
@@ -31354,7 +31389,7 @@ inline void GuildInfo::_internal_set_emblem_skin_id(::uint32_t value) {
 inline void GuildInfo::clear_unlocked_emblem_bits() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.unlocked_emblem_bits_ = ::uint64_t{0u};
-  ClearHasBit(_impl_._has_bits_[0], 0x00010000U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00020000U);
 }
 inline ::uint64_t GuildInfo::unlocked_emblem_bits() const {
   // @@protoc_insertion_point(field_get:guildpb.GuildInfo.unlocked_emblem_bits)
@@ -31362,7 +31397,7 @@ inline ::uint64_t GuildInfo::unlocked_emblem_bits() const {
 }
 inline void GuildInfo::set_unlocked_emblem_bits(::uint64_t value) {
   _internal_set_unlocked_emblem_bits(value);
-  SetHasBit(_impl_._has_bits_[0], 0x00010000U);
+  SetHasBit(_impl_._has_bits_[0], 0x00020000U);
   // @@protoc_insertion_point(field_set:guildpb.GuildInfo.unlocked_emblem_bits)
 }
 inline ::uint64_t GuildInfo::_internal_unlocked_emblem_bits() const {
@@ -31372,6 +31407,57 @@ inline ::uint64_t GuildInfo::_internal_unlocked_emblem_bits() const {
 inline void GuildInfo::_internal_set_unlocked_emblem_bits(::uint64_t value) {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.unlocked_emblem_bits_ = value;
+}
+
+// repeated uint64 emblem_price_diamond = 19;
+inline int GuildInfo::_internal_emblem_price_diamond_size() const {
+  return _internal_emblem_price_diamond().size();
+}
+inline int GuildInfo::emblem_price_diamond_size() const {
+  return _internal_emblem_price_diamond_size();
+}
+inline void GuildInfo::clear_emblem_price_diamond() {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.emblem_price_diamond_.Clear();
+  ClearHasBit(_impl_._has_bits_[0], 0x00000002U);
+}
+inline ::uint64_t GuildInfo::emblem_price_diamond(int index) const {
+  // @@protoc_insertion_point(field_get:guildpb.GuildInfo.emblem_price_diamond)
+  return _internal_emblem_price_diamond().Get(index);
+}
+inline void GuildInfo::set_emblem_price_diamond(int index, ::uint64_t value) {
+  _internal_mutable_emblem_price_diamond()->Set(index, value);
+  // @@protoc_insertion_point(field_set:guildpb.GuildInfo.emblem_price_diamond)
+}
+inline void GuildInfo::add_emblem_price_diamond(::uint64_t value) {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _internal_mutable_emblem_price_diamond()
+      ->InternalAddWithArena<const ::google::protobuf::MessageLite*>(
+          internal_visibility(), this, value);
+  SetHasBit(_impl_._has_bits_[0], 0x00000002U);
+  // @@protoc_insertion_point(field_add:guildpb.GuildInfo.emblem_price_diamond)
+}
+inline const ::google::protobuf::RepeatedField<::uint64_t>& GuildInfo::emblem_price_diamond() const
+    ABSL_ATTRIBUTE_LIFETIME_BOUND {
+  // @@protoc_insertion_point(field_list:guildpb.GuildInfo.emblem_price_diamond)
+  return _internal_emblem_price_diamond();
+}
+inline ::google::protobuf::RepeatedField<::uint64_t>* PROTOBUF_NONNULL GuildInfo::mutable_emblem_price_diamond()
+    ABSL_ATTRIBUTE_LIFETIME_BOUND {
+  SetHasBit(_impl_._has_bits_[0], 0x00000002U);
+  // @@protoc_insertion_point(field_mutable_list:guildpb.GuildInfo.emblem_price_diamond)
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  return _internal_mutable_emblem_price_diamond();
+}
+inline const ::google::protobuf::RepeatedField<::uint64_t>&
+GuildInfo::_internal_emblem_price_diamond() const {
+  ::google::protobuf::internal::TSanRead(&_impl_);
+  return _impl_.emblem_price_diamond_;
+}
+inline ::google::protobuf::RepeatedField<::uint64_t>* PROTOBUF_NONNULL
+GuildInfo::_internal_mutable_emblem_price_diamond() {
+  ::google::protobuf::internal::TSanRead(&_impl_);
+  return &_impl_.emblem_price_diamond_;
 }
 
 // -------------------------------------------------------------------
@@ -35413,52 +35499,52 @@ inline void GuildDonateOptionView::_internal_set_funds_gain(::uint64_t value) {
   _impl_.funds_gain_ = value;
 }
 
-// uint32 daily_limit = 7;
-inline void GuildDonateOptionView::clear_daily_limit() {
+// uint32 weekly_limit = 7;
+inline void GuildDonateOptionView::clear_weekly_limit() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
-  _impl_.daily_limit_ = 0u;
+  _impl_.weekly_limit_ = 0u;
   ClearHasBit(_impl_._has_bits_[0], 0x00000020U);
 }
-inline ::uint32_t GuildDonateOptionView::daily_limit() const {
-  // @@protoc_insertion_point(field_get:guildpb.GuildDonateOptionView.daily_limit)
-  return _internal_daily_limit();
+inline ::uint32_t GuildDonateOptionView::weekly_limit() const {
+  // @@protoc_insertion_point(field_get:guildpb.GuildDonateOptionView.weekly_limit)
+  return _internal_weekly_limit();
 }
-inline void GuildDonateOptionView::set_daily_limit(::uint32_t value) {
-  _internal_set_daily_limit(value);
+inline void GuildDonateOptionView::set_weekly_limit(::uint32_t value) {
+  _internal_set_weekly_limit(value);
   SetHasBit(_impl_._has_bits_[0], 0x00000020U);
-  // @@protoc_insertion_point(field_set:guildpb.GuildDonateOptionView.daily_limit)
+  // @@protoc_insertion_point(field_set:guildpb.GuildDonateOptionView.weekly_limit)
 }
-inline ::uint32_t GuildDonateOptionView::_internal_daily_limit() const {
+inline ::uint32_t GuildDonateOptionView::_internal_weekly_limit() const {
   ::google::protobuf::internal::TSanRead(&_impl_);
-  return _impl_.daily_limit_;
+  return _impl_.weekly_limit_;
 }
-inline void GuildDonateOptionView::_internal_set_daily_limit(::uint32_t value) {
+inline void GuildDonateOptionView::_internal_set_weekly_limit(::uint32_t value) {
   ::google::protobuf::internal::TSanWrite(&_impl_);
-  _impl_.daily_limit_ = value;
+  _impl_.weekly_limit_ = value;
 }
 
-// uint32 used_today = 8;
-inline void GuildDonateOptionView::clear_used_today() {
+// uint32 used_this_week = 8;
+inline void GuildDonateOptionView::clear_used_this_week() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
-  _impl_.used_today_ = 0u;
+  _impl_.used_this_week_ = 0u;
   ClearHasBit(_impl_._has_bits_[0], 0x00000040U);
 }
-inline ::uint32_t GuildDonateOptionView::used_today() const {
-  // @@protoc_insertion_point(field_get:guildpb.GuildDonateOptionView.used_today)
-  return _internal_used_today();
+inline ::uint32_t GuildDonateOptionView::used_this_week() const {
+  // @@protoc_insertion_point(field_get:guildpb.GuildDonateOptionView.used_this_week)
+  return _internal_used_this_week();
 }
-inline void GuildDonateOptionView::set_used_today(::uint32_t value) {
-  _internal_set_used_today(value);
+inline void GuildDonateOptionView::set_used_this_week(::uint32_t value) {
+  _internal_set_used_this_week(value);
   SetHasBit(_impl_._has_bits_[0], 0x00000040U);
-  // @@protoc_insertion_point(field_set:guildpb.GuildDonateOptionView.used_today)
+  // @@protoc_insertion_point(field_set:guildpb.GuildDonateOptionView.used_this_week)
 }
-inline ::uint32_t GuildDonateOptionView::_internal_used_today() const {
+inline ::uint32_t GuildDonateOptionView::_internal_used_this_week() const {
   ::google::protobuf::internal::TSanRead(&_impl_);
-  return _impl_.used_today_;
+  return _impl_.used_this_week_;
 }
-inline void GuildDonateOptionView::_internal_set_used_today(::uint32_t value) {
+inline void GuildDonateOptionView::_internal_set_used_this_week(::uint32_t value) {
   ::google::protobuf::internal::TSanWrite(&_impl_);
-  _impl_.used_today_ = value;
+  _impl_.used_this_week_ = value;
 }
 
 // uint32 min_guild_level = 9;
@@ -36208,28 +36294,28 @@ inline void GetGuildDonateOptionsResponse::_internal_set_contribution_balance(::
   _impl_.contribution_balance_ = value;
 }
 
-// uint64 next_daily_reset_ms = 6;
-inline void GetGuildDonateOptionsResponse::clear_next_daily_reset_ms() {
+// uint64 next_weekly_reset_ms = 6;
+inline void GetGuildDonateOptionsResponse::clear_next_weekly_reset_ms() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
-  _impl_.next_daily_reset_ms_ = ::uint64_t{0u};
+  _impl_.next_weekly_reset_ms_ = ::uint64_t{0u};
   ClearHasBit(_impl_._has_bits_[0], 0x00000040U);
 }
-inline ::uint64_t GetGuildDonateOptionsResponse::next_daily_reset_ms() const {
-  // @@protoc_insertion_point(field_get:guildpb.GetGuildDonateOptionsResponse.next_daily_reset_ms)
-  return _internal_next_daily_reset_ms();
+inline ::uint64_t GetGuildDonateOptionsResponse::next_weekly_reset_ms() const {
+  // @@protoc_insertion_point(field_get:guildpb.GetGuildDonateOptionsResponse.next_weekly_reset_ms)
+  return _internal_next_weekly_reset_ms();
 }
-inline void GetGuildDonateOptionsResponse::set_next_daily_reset_ms(::uint64_t value) {
-  _internal_set_next_daily_reset_ms(value);
+inline void GetGuildDonateOptionsResponse::set_next_weekly_reset_ms(::uint64_t value) {
+  _internal_set_next_weekly_reset_ms(value);
   SetHasBit(_impl_._has_bits_[0], 0x00000040U);
-  // @@protoc_insertion_point(field_set:guildpb.GetGuildDonateOptionsResponse.next_daily_reset_ms)
+  // @@protoc_insertion_point(field_set:guildpb.GetGuildDonateOptionsResponse.next_weekly_reset_ms)
 }
-inline ::uint64_t GetGuildDonateOptionsResponse::_internal_next_daily_reset_ms() const {
+inline ::uint64_t GetGuildDonateOptionsResponse::_internal_next_weekly_reset_ms() const {
   ::google::protobuf::internal::TSanRead(&_impl_);
-  return _impl_.next_daily_reset_ms_;
+  return _impl_.next_weekly_reset_ms_;
 }
-inline void GetGuildDonateOptionsResponse::_internal_set_next_daily_reset_ms(::uint64_t value) {
+inline void GetGuildDonateOptionsResponse::_internal_set_next_weekly_reset_ms(::uint64_t value) {
   ::google::protobuf::internal::TSanWrite(&_impl_);
-  _impl_.next_daily_reset_ms_ = value;
+  _impl_.next_weekly_reset_ms_ = value;
 }
 
 // repeated .guildpb.GuildDonationView recent_results = 7;
@@ -49050,7 +49136,7 @@ inline void GetGuildWarBattleResultResponse::_internal_set_gold_leyline_bonus(bo
 inline void GetGuildWarBattleResultResponse::clear_rivalry_bonus() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.rivalry_bonus_ = false;
-  ClearHasBit(_impl_._has_bits_[0], 0x00800000U);
+  ClearHasBit(_impl_._has_bits_[0], 0x01000000U);
 }
 inline bool GetGuildWarBattleResultResponse::rivalry_bonus() const {
   // @@protoc_insertion_point(field_get:guildpb.GetGuildWarBattleResultResponse.rivalry_bonus)
@@ -49058,7 +49144,7 @@ inline bool GetGuildWarBattleResultResponse::rivalry_bonus() const {
 }
 inline void GetGuildWarBattleResultResponse::set_rivalry_bonus(bool value) {
   _internal_set_rivalry_bonus(value);
-  SetHasBit(_impl_._has_bits_[0], 0x00800000U);
+  SetHasBit(_impl_._has_bits_[0], 0x01000000U);
   // @@protoc_insertion_point(field_set:guildpb.GetGuildWarBattleResultResponse.rivalry_bonus)
 }
 inline bool GetGuildWarBattleResultResponse::_internal_rivalry_bonus() const {
@@ -49074,7 +49160,7 @@ inline void GetGuildWarBattleResultResponse::_internal_set_rivalry_bonus(bool va
 inline void GetGuildWarBattleResultResponse::clear_feud_bonus() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.feud_bonus_ = false;
-  ClearHasBit(_impl_._has_bits_[0], 0x01000000U);
+  ClearHasBit(_impl_._has_bits_[0], 0x02000000U);
 }
 inline bool GetGuildWarBattleResultResponse::feud_bonus() const {
   // @@protoc_insertion_point(field_get:guildpb.GetGuildWarBattleResultResponse.feud_bonus)
@@ -49082,7 +49168,7 @@ inline bool GetGuildWarBattleResultResponse::feud_bonus() const {
 }
 inline void GetGuildWarBattleResultResponse::set_feud_bonus(bool value) {
   _internal_set_feud_bonus(value);
-  SetHasBit(_impl_._has_bits_[0], 0x01000000U);
+  SetHasBit(_impl_._has_bits_[0], 0x02000000U);
   // @@protoc_insertion_point(field_set:guildpb.GetGuildWarBattleResultResponse.feud_bonus)
 }
 inline bool GetGuildWarBattleResultResponse::_internal_feud_bonus() const {
@@ -49092,6 +49178,30 @@ inline bool GetGuildWarBattleResultResponse::_internal_feud_bonus() const {
 inline void GetGuildWarBattleResultResponse::_internal_set_feud_bonus(bool value) {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.feud_bonus_ = value;
+}
+
+// uint64 silver_over_weekly_cap = 29;
+inline void GetGuildWarBattleResultResponse::clear_silver_over_weekly_cap() {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.silver_over_weekly_cap_ = ::uint64_t{0u};
+  ClearHasBit(_impl_._has_bits_[0], 0x00800000U);
+}
+inline ::uint64_t GetGuildWarBattleResultResponse::silver_over_weekly_cap() const {
+  // @@protoc_insertion_point(field_get:guildpb.GetGuildWarBattleResultResponse.silver_over_weekly_cap)
+  return _internal_silver_over_weekly_cap();
+}
+inline void GetGuildWarBattleResultResponse::set_silver_over_weekly_cap(::uint64_t value) {
+  _internal_set_silver_over_weekly_cap(value);
+  SetHasBit(_impl_._has_bits_[0], 0x00800000U);
+  // @@protoc_insertion_point(field_set:guildpb.GetGuildWarBattleResultResponse.silver_over_weekly_cap)
+}
+inline ::uint64_t GetGuildWarBattleResultResponse::_internal_silver_over_weekly_cap() const {
+  ::google::protobuf::internal::TSanRead(&_impl_);
+  return _impl_.silver_over_weekly_cap_;
+}
+inline void GetGuildWarBattleResultResponse::_internal_set_silver_over_weekly_cap(::uint64_t value) {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.silver_over_weekly_cap_ = value;
 }
 
 // -------------------------------------------------------------------

@@ -880,7 +880,7 @@
 | 9 | 快照里的赛季号、周词缀是登记那一刻的 | 引擎只在全员快照周词缀一致时启用它，一份旧词缀让整局失去周词缀；旧赛季号让守方还能用上一季的赛季技能；引擎不查赛季印是不是这一季的 | `match` 组局时把守方的赛季号、周词缀换成进攻方这一刻的；登记时的赛季印不是本局赛季就不带 |
 | 10 | `battle` 节点逐份比对快照里的配表指纹，enforce 模式下不一致就拒开 | 快照里存下的旧指纹会让配表更新之后的每一局攻旗都开不了 | 抓拍时清掉指纹，`match` 组局时再清一次 |
 | 11 | 守方从来没有剧本：`resolveTeamScripts` 只从成局成员里取，守旗快照不在其中 | 策划承诺的「本人选用的剧本或官方默认剧本」没有兑现 | 守方按槽位顺序进 1 队，置顶的那位是选用者 |
-| 12 | 帮战找玩家所在分线时写死了旧地图号 `1, 6, 3, 4`；2026-12-15～17 换图之后灵脉在 9000、34、23007 | 野外直打在灵脉上被当成普通野外：不削旗、不记灵脉；集成用例 `TestWarStartIntegrationFieldPlayerOnLeylineUsesTheTargetScene` 也会红 | 地图清单取 `war.AllLeylines` 加安全区主城（`warSceneConfigIDs`），换图时跟着走 |
+| 12 | 帮战找玩家所在分线时写死了旧地图号 `1, 6, 3, 4`；2026-12-15～17 换图之后灵脉在 9000、34、23007（2026-12-25 删图后 3 号改在图 30） | 野外直打在灵脉上被当成普通野外：不削旗、不记灵脉；集成用例 `TestWarStartIntegrationFieldPlayerOnLeylineUsesTheTargetScene` 也会红 | 地图清单取 `war.AllLeylines` 加安全区主城（`warSceneConfigIDs`），换图时跟着走 |
 | 13 | 策划文档与协议注释里的灵脉地图还写着八仙岛、碧渊水宫、月汐湾 | 读文档的人对不上代码 | 改成以 `AllLeylines` 为准，见第 8 节 |
 
 ### 3. 设计
@@ -970,7 +970,7 @@
 2. C++：重编 scene、battle 节点与 `bag_test`、`turn_battle_engine_test`；跑 `PlayerBattleSettlementTest.GarrisonSnapshotKeepsOnlyTheBuildAndChangesNothing` 与 `GuildWarBattleTest.*`。
 3. Go：`cd go/match; go build ./...; go vet ./...; go test ./internal/logic -count=1`；`cd go/guild; go build ./...; go vet ./...; go test ./... -count=1`，再设 `GUILD_TEST_MYSQL_DSN` 跑 `go test ./internal/data -run "Garrison|KickAndLeave|DisbandGuild_Releases" -count=1` 与 `go test -tags integration ./internal/logic -run TestWarStartIntegration -count=1`。
 4. 客户端（`mmorpg-client`）：`tools/gen_proto.ps1`、`tools/gen_messageids.ps1`、`tools/client_compile_check.ps1`（这次客户端可见的协议只改了注释，预期无代码变化）。
-5. 冒烟（清库后）：A 帮占一座灵脉；成员甲登记守旗 → 60 秒内再登记回冷却，下阵后立刻登记仍回冷却；成员乙登记；长老把乙置顶，列表顺序变成乙、甲；B 帮成员攻打这座灵脉：守方是甲乙的真实养成（等级、灵宠、外观与登记时一致），守方灵宠自己出手，回合不卡到超时；甲退帮后列表里没有甲；全部下阵后再攻打，守方变成灵脉守卫怪物。另验野外直打：两帮成员在 9000、34、23007 任一张图上直打，大事记记的是灵脉局（不是普通野外）。
+5. 冒烟（清库后）：A 帮占一座灵脉；成员甲登记守旗 → 60 秒内再登记回冷却，下阵后立刻登记仍回冷却；成员乙登记；长老把乙置顶，列表顺序变成乙、甲；B 帮成员攻打这座灵脉：守方是甲乙的真实养成（等级、灵宠、外观与登记时一致），守方灵宠自己出手，回合不卡到超时；甲退帮后列表里没有甲；全部下阵后再攻打，守方变成灵脉守卫怪物。另验野外直打：两帮成员在 9000、34、30 任一张图上直打，大事记记的是灵脉局（不是普通野外）。
 6. 红了：把第一条编译或单测错误报回来；冒烟哪一步不对，记下步骤、帮会号与玩家号。
 
 ### 10. Java 版与 Python 版：TODO

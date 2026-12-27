@@ -8450,6 +8450,8 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED SaveEquipLoadoutRequest final : pub
     kLinkedAttributeSchemeIdFieldNumber = 7,
     kLinkedFormationIdFieldNumber = 11,
     kLinkedPetIdFieldNumber = 10,
+    kLinkedWuxingElementFieldNumber = 12,
+    kLinkedYinyangStanceFieldNumber = 13,
   };
   // repeated .EquipLoadoutSlotBinding slots = 4;
   [[nodiscard]] int slots_size()
@@ -8582,11 +8584,31 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED SaveEquipLoadoutRequest final : pub
   void _internal_set_linked_pet_id(::uint64_t value);
 
   public:
+  // uint32 linked_wuxing_element = 12;
+  void clear_linked_wuxing_element() ;
+  [[nodiscard]] ::uint32_t linked_wuxing_element() const;
+  void set_linked_wuxing_element(::uint32_t value);
+
+  private:
+  ::uint32_t _internal_linked_wuxing_element() const;
+  void _internal_set_linked_wuxing_element(::uint32_t value);
+
+  public:
+  // uint32 linked_yinyang_stance = 13;
+  void clear_linked_yinyang_stance() ;
+  [[nodiscard]] ::uint32_t linked_yinyang_stance() const;
+  void set_linked_yinyang_stance(::uint32_t value);
+
+  private:
+  ::uint32_t _internal_linked_yinyang_stance() const;
+  void _internal_set_linked_yinyang_stance(::uint32_t value);
+
+  public:
   // @@protoc_insertion_point(class_scope:SaveEquipLoadoutRequest)
  private:
   class _Internal;
   using ParseTableT_ =
-      ::google::protobuf::internal::TcParseTable<4, 11,
+      ::google::protobuf::internal::TcParseTable<4, 13,
                           1, 54,
                           2>;
   static constexpr ParseTableT_ InternalGenerateParseTable_(
@@ -8626,6 +8648,8 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED SaveEquipLoadoutRequest final : pub
     ::uint32_t linked_attribute_scheme_id_;
     ::uint32_t linked_formation_id_;
     ::uint64_t linked_pet_id_;
+    ::uint32_t linked_wuxing_element_;
+    ::uint32_t linked_yinyang_stance_;
     PROTOBUF_TSAN_DECLARE_MEMBER
   };
   union { Impl_ _impl_; };
@@ -12267,6 +12291,8 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED BagInfo final : public ::google::pr
     kHeldItemsFieldNumber = 4,
     kLayoutFieldNumber = 2,
     kCurrencyFieldNumber = 3,
+    kNextExpandPriceDiamondFieldNumber = 5,
+    kNextExpandSlotsFieldNumber = 6,
   };
   // repeated .BagItemInfo items = 1;
   [[nodiscard]] int items_size()
@@ -12342,11 +12368,31 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED BagInfo final : public ::google::pr
   ::CurrencyComp* PROTOBUF_NONNULL _internal_mutable_currency();
 
   public:
+  // uint64 next_expand_price_diamond = 5;
+  void clear_next_expand_price_diamond() ;
+  [[nodiscard]] ::uint64_t next_expand_price_diamond() const;
+  void set_next_expand_price_diamond(::uint64_t value);
+
+  private:
+  ::uint64_t _internal_next_expand_price_diamond() const;
+  void _internal_set_next_expand_price_diamond(::uint64_t value);
+
+  public:
+  // uint32 next_expand_slots = 6;
+  void clear_next_expand_slots() ;
+  [[nodiscard]] ::uint32_t next_expand_slots() const;
+  void set_next_expand_slots(::uint32_t value);
+
+  private:
+  ::uint32_t _internal_next_expand_slots() const;
+  void _internal_set_next_expand_slots(::uint32_t value);
+
+  public:
   // @@protoc_insertion_point(class_scope:BagInfo)
  private:
   class _Internal;
   using ParseTableT_ =
-      ::google::protobuf::internal::TcParseTable<2, 4,
+      ::google::protobuf::internal::TcParseTable<3, 6,
                           4, 0,
                           2>;
   static constexpr ParseTableT_ InternalGenerateParseTable_(
@@ -12379,6 +12425,8 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED BagInfo final : public ::google::pr
     ::google::protobuf::RepeatedPtrField< ::BagHeldItemInfo > held_items_;
     ::BagLayoutInfo* PROTOBUF_NULLABLE layout_;
     ::CurrencyComp* PROTOBUF_NULLABLE currency_;
+    ::uint64_t next_expand_price_diamond_;
+    ::uint32_t next_expand_slots_;
     PROTOBUF_TSAN_DECLARE_MEMBER
   };
   union { Impl_ _impl_; };
@@ -15036,6 +15084,8 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED EquipLoadoutSchemeInfo final : publ
     kMissingCountFieldNumber = 8,
     kLinkedPetIdFieldNumber = 9,
     kLinkedFormationIdFieldNumber = 10,
+    kLinkedWuxingElementFieldNumber = 11,
+    kLinkedYinyangStanceFieldNumber = 12,
   };
   // repeated .EquipLoadoutSlotView slots = 5;
   [[nodiscard]] int slots_size()
@@ -15153,11 +15203,31 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED EquipLoadoutSchemeInfo final : publ
   void _internal_set_linked_formation_id(::uint32_t value);
 
   public:
+  // uint32 linked_wuxing_element = 11;
+  void clear_linked_wuxing_element() ;
+  [[nodiscard]] ::uint32_t linked_wuxing_element() const;
+  void set_linked_wuxing_element(::uint32_t value);
+
+  private:
+  ::uint32_t _internal_linked_wuxing_element() const;
+  void _internal_set_linked_wuxing_element(::uint32_t value);
+
+  public:
+  // uint32 linked_yinyang_stance = 12;
+  void clear_linked_yinyang_stance() ;
+  [[nodiscard]] ::uint32_t linked_yinyang_stance() const;
+  void set_linked_yinyang_stance(::uint32_t value);
+
+  private:
+  ::uint32_t _internal_linked_yinyang_stance() const;
+  void _internal_set_linked_yinyang_stance(::uint32_t value);
+
+  public:
   // @@protoc_insertion_point(class_scope:EquipLoadoutSchemeInfo)
  private:
   class _Internal;
   using ParseTableT_ =
-      ::google::protobuf::internal::TcParseTable<4, 10,
+      ::google::protobuf::internal::TcParseTable<4, 12,
                           1, 43,
                           2>;
   static constexpr ParseTableT_ InternalGenerateParseTable_(
@@ -15196,6 +15266,8 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED EquipLoadoutSchemeInfo final : publ
     ::uint32_t missing_count_;
     ::uint64_t linked_pet_id_;
     ::uint32_t linked_formation_id_;
+    ::uint32_t linked_wuxing_element_;
+    ::uint32_t linked_yinyang_stance_;
     PROTOBUF_TSAN_DECLARE_MEMBER
   };
   union { Impl_ _impl_; };
@@ -21448,6 +21520,54 @@ inline ::google::protobuf::RepeatedPtrField<::BagHeldItemInfo>* PROTOBUF_NONNULL
 BagInfo::_internal_mutable_held_items() {
   ::google::protobuf::internal::TSanRead(&_impl_);
   return &_impl_.held_items_;
+}
+
+// uint64 next_expand_price_diamond = 5;
+inline void BagInfo::clear_next_expand_price_diamond() {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.next_expand_price_diamond_ = ::uint64_t{0u};
+  ClearHasBit(_impl_._has_bits_[0], 0x00000010U);
+}
+inline ::uint64_t BagInfo::next_expand_price_diamond() const {
+  // @@protoc_insertion_point(field_get:BagInfo.next_expand_price_diamond)
+  return _internal_next_expand_price_diamond();
+}
+inline void BagInfo::set_next_expand_price_diamond(::uint64_t value) {
+  _internal_set_next_expand_price_diamond(value);
+  SetHasBit(_impl_._has_bits_[0], 0x00000010U);
+  // @@protoc_insertion_point(field_set:BagInfo.next_expand_price_diamond)
+}
+inline ::uint64_t BagInfo::_internal_next_expand_price_diamond() const {
+  ::google::protobuf::internal::TSanRead(&_impl_);
+  return _impl_.next_expand_price_diamond_;
+}
+inline void BagInfo::_internal_set_next_expand_price_diamond(::uint64_t value) {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.next_expand_price_diamond_ = value;
+}
+
+// uint32 next_expand_slots = 6;
+inline void BagInfo::clear_next_expand_slots() {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.next_expand_slots_ = 0u;
+  ClearHasBit(_impl_._has_bits_[0], 0x00000020U);
+}
+inline ::uint32_t BagInfo::next_expand_slots() const {
+  // @@protoc_insertion_point(field_get:BagInfo.next_expand_slots)
+  return _internal_next_expand_slots();
+}
+inline void BagInfo::set_next_expand_slots(::uint32_t value) {
+  _internal_set_next_expand_slots(value);
+  SetHasBit(_impl_._has_bits_[0], 0x00000020U);
+  // @@protoc_insertion_point(field_set:BagInfo.next_expand_slots)
+}
+inline ::uint32_t BagInfo::_internal_next_expand_slots() const {
+  ::google::protobuf::internal::TSanRead(&_impl_);
+  return _impl_.next_expand_slots_;
+}
+inline void BagInfo::_internal_set_next_expand_slots(::uint32_t value) {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.next_expand_slots_ = value;
 }
 
 // -------------------------------------------------------------------
@@ -30937,6 +31057,54 @@ inline void EquipLoadoutSchemeInfo::_internal_set_linked_formation_id(::uint32_t
   _impl_.linked_formation_id_ = value;
 }
 
+// uint32 linked_wuxing_element = 11;
+inline void EquipLoadoutSchemeInfo::clear_linked_wuxing_element() {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.linked_wuxing_element_ = 0u;
+  ClearHasBit(_impl_._has_bits_[0], 0x00000400U);
+}
+inline ::uint32_t EquipLoadoutSchemeInfo::linked_wuxing_element() const {
+  // @@protoc_insertion_point(field_get:EquipLoadoutSchemeInfo.linked_wuxing_element)
+  return _internal_linked_wuxing_element();
+}
+inline void EquipLoadoutSchemeInfo::set_linked_wuxing_element(::uint32_t value) {
+  _internal_set_linked_wuxing_element(value);
+  SetHasBit(_impl_._has_bits_[0], 0x00000400U);
+  // @@protoc_insertion_point(field_set:EquipLoadoutSchemeInfo.linked_wuxing_element)
+}
+inline ::uint32_t EquipLoadoutSchemeInfo::_internal_linked_wuxing_element() const {
+  ::google::protobuf::internal::TSanRead(&_impl_);
+  return _impl_.linked_wuxing_element_;
+}
+inline void EquipLoadoutSchemeInfo::_internal_set_linked_wuxing_element(::uint32_t value) {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.linked_wuxing_element_ = value;
+}
+
+// uint32 linked_yinyang_stance = 12;
+inline void EquipLoadoutSchemeInfo::clear_linked_yinyang_stance() {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.linked_yinyang_stance_ = 0u;
+  ClearHasBit(_impl_._has_bits_[0], 0x00000800U);
+}
+inline ::uint32_t EquipLoadoutSchemeInfo::linked_yinyang_stance() const {
+  // @@protoc_insertion_point(field_get:EquipLoadoutSchemeInfo.linked_yinyang_stance)
+  return _internal_linked_yinyang_stance();
+}
+inline void EquipLoadoutSchemeInfo::set_linked_yinyang_stance(::uint32_t value) {
+  _internal_set_linked_yinyang_stance(value);
+  SetHasBit(_impl_._has_bits_[0], 0x00000800U);
+  // @@protoc_insertion_point(field_set:EquipLoadoutSchemeInfo.linked_yinyang_stance)
+}
+inline ::uint32_t EquipLoadoutSchemeInfo::_internal_linked_yinyang_stance() const {
+  ::google::protobuf::internal::TSanRead(&_impl_);
+  return _impl_.linked_yinyang_stance_;
+}
+inline void EquipLoadoutSchemeInfo::_internal_set_linked_yinyang_stance(::uint32_t value) {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.linked_yinyang_stance_ = value;
+}
+
 // -------------------------------------------------------------------
 
 // EquipLoadoutLinkedOption
@@ -32475,6 +32643,54 @@ inline ::uint32_t SaveEquipLoadoutRequest::_internal_linked_formation_id() const
 inline void SaveEquipLoadoutRequest::_internal_set_linked_formation_id(::uint32_t value) {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.linked_formation_id_ = value;
+}
+
+// uint32 linked_wuxing_element = 12;
+inline void SaveEquipLoadoutRequest::clear_linked_wuxing_element() {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.linked_wuxing_element_ = 0u;
+  ClearHasBit(_impl_._has_bits_[0], 0x00000800U);
+}
+inline ::uint32_t SaveEquipLoadoutRequest::linked_wuxing_element() const {
+  // @@protoc_insertion_point(field_get:SaveEquipLoadoutRequest.linked_wuxing_element)
+  return _internal_linked_wuxing_element();
+}
+inline void SaveEquipLoadoutRequest::set_linked_wuxing_element(::uint32_t value) {
+  _internal_set_linked_wuxing_element(value);
+  SetHasBit(_impl_._has_bits_[0], 0x00000800U);
+  // @@protoc_insertion_point(field_set:SaveEquipLoadoutRequest.linked_wuxing_element)
+}
+inline ::uint32_t SaveEquipLoadoutRequest::_internal_linked_wuxing_element() const {
+  ::google::protobuf::internal::TSanRead(&_impl_);
+  return _impl_.linked_wuxing_element_;
+}
+inline void SaveEquipLoadoutRequest::_internal_set_linked_wuxing_element(::uint32_t value) {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.linked_wuxing_element_ = value;
+}
+
+// uint32 linked_yinyang_stance = 13;
+inline void SaveEquipLoadoutRequest::clear_linked_yinyang_stance() {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.linked_yinyang_stance_ = 0u;
+  ClearHasBit(_impl_._has_bits_[0], 0x00001000U);
+}
+inline ::uint32_t SaveEquipLoadoutRequest::linked_yinyang_stance() const {
+  // @@protoc_insertion_point(field_get:SaveEquipLoadoutRequest.linked_yinyang_stance)
+  return _internal_linked_yinyang_stance();
+}
+inline void SaveEquipLoadoutRequest::set_linked_yinyang_stance(::uint32_t value) {
+  _internal_set_linked_yinyang_stance(value);
+  SetHasBit(_impl_._has_bits_[0], 0x00001000U);
+  // @@protoc_insertion_point(field_set:SaveEquipLoadoutRequest.linked_yinyang_stance)
+}
+inline ::uint32_t SaveEquipLoadoutRequest::_internal_linked_yinyang_stance() const {
+  ::google::protobuf::internal::TSanRead(&_impl_);
+  return _impl_.linked_yinyang_stance_;
+}
+inline void SaveEquipLoadoutRequest::_internal_set_linked_yinyang_stance(::uint32_t value) {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.linked_yinyang_stance_ = value;
 }
 
 // -------------------------------------------------------------------

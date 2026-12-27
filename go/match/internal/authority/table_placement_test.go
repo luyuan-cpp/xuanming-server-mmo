@@ -9,6 +9,7 @@ import (
 
 	dbopts "proto/db"
 	"shared/authoritysql"
+	"shared/rolefence"
 
 	"github.com/stretchr/testify/require"
 	"google.golang.org/protobuf/proto"
@@ -82,11 +83,27 @@ func TestTiDBHotTablePlacement(t *testing.T) {
 	for range 2 { // -migrate 每次都调
 		require.NoError(t, placeHotTables(ctx, install, schema))
 	}
-	for option, want := range map[string]int{"allow": len(hashPartitionColumns), "deny": len(presplitTables)} {
-		var got int
-		require.NoError(t, install.QueryRowContext(ctx, "SELECT COUNT(*) FROM information_schema.attributes WHERE id LIKE ? AND attributes LIKE ?",
-			"schema/"+schema+"/%", "%merge_option="+option+"%").Scan(&got))
-		require.Equal(t, want, got, "merge_option=%s 的表数", option)
+	// 同库还有两张共用库自己建、自己设 deny 的表:写者登记的 writer_slot 与角色归属副本。
+	want := map[string][]string{"allow": nil, "deny": {"writer_slot", rolefence.TableName}}
+	for table := range hashPartitionColumns {
+		want["allow"] = append(want["allow"], table)
+	}
+	for _, placed := range presplitTables {
+		want["deny"] = append(want["deny"], placed.table)
+	}
+	for option, tables := range want {
+		rows, err := install.QueryContext(ctx, "SELECT id FROM information_schema.attributes WHERE id LIKE ? AND attributes LIKE ?",
+			"schema/"+schema+"/%", "%merge_option="+option+"%")
+		require.NoError(t, err)
+		var got []string
+		for rows.Next() {
+			var id string
+			require.NoError(t, rows.Scan(&id))
+			got = append(got, strings.TrimPrefix(id, "schema/"+schema+"/"))
+		}
+		require.NoError(t, rows.Err())
+		require.NoError(t, rows.Close())
+		require.ElementsMatch(t, tables, got, "merge_option=%s 的表", option)
 	}
 
 	const mine, theirs = uint64(64*9 + 2), uint64(64*9 + 3) // 片 2 与片 3

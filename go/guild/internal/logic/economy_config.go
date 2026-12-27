@@ -64,6 +64,7 @@ type economyTables struct {
 	levels  []*tablepb.GuildLevelTable
 	donates []*tablepb.GuildDonateTable
 	shops   []*tablepb.GuildShopTable
+	emblems []*tablepb.GuildEmblemTable
 	// itemMaxStack 取 Item.max_stack_size;ok=false = 物品不存在。
 	itemMaxStack func(itemID uint32) (uint32, bool)
 }
@@ -79,13 +80,14 @@ func ValidateEconomyTables() error {
 		levels:       table.GuildLevelTableManagerInstance.FindAll(),
 		donates:      table.GuildDonateTableManagerInstance.FindAll(),
 		shops:        table.GuildShopTableManagerInstance.FindAll(),
+		emblems:      table.GuildEmblemTableManagerInstance.FindAll(),
 		itemMaxStack: itemMaxStack,
 	})
 }
 
 // ValidateEconomyTablesIn 在候选 TableSet 上执行与启动期完全一致的帮会管理 + 经济表校验,不触碰全局单例。
 func ValidateEconomyTablesIn(ts *table.TableSet) error {
-	if ts == nil || ts.GuildRule == nil || ts.GuildLevel == nil || ts.GuildDonate == nil || ts.GuildShop == nil || ts.Item == nil {
+	if ts == nil || ts.GuildRule == nil || ts.GuildLevel == nil || ts.GuildDonate == nil || ts.GuildShop == nil || ts.GuildEmblem == nil || ts.Item == nil {
 		return fmt.Errorf("guild tables: TableSet missing required guild/item managers")
 	}
 	rule, _ := ts.GuildRule.FindById(guildRuleRowID)
@@ -94,6 +96,7 @@ func ValidateEconomyTablesIn(ts *table.TableSet) error {
 		levels:  ts.GuildLevel.FindAll(),
 		donates: ts.GuildDonate.FindAll(),
 		shops:   ts.GuildShop.FindAll(),
+		emblems: ts.GuildEmblem.FindAll(),
 		itemMaxStack: func(itemID uint32) (uint32, bool) {
 			row, ok := ts.Item.FindById(itemID)
 			if !ok {
@@ -131,7 +134,10 @@ func validateEconomyTables(t economyTables) error {
 	if err := validateDonateRows(t.donates, maxLevel); err != nil {
 		return err
 	}
-	return validateShopRows(t.shops, maxLevel, t.itemMaxStack)
+	if err := validateShopRows(t.shops, maxLevel, t.itemMaxStack); err != nil {
+		return err
+	}
+	return validateEmblemRows(t.emblems)
 }
 
 // validateDonateRows:05 §5.11.2 规则 3。
@@ -246,6 +252,47 @@ func validateShopRows(rows []*tablepb.GuildShopTable, maxLevel uint32, stackOf f
 		}
 	}
 	return nil
+}
+
+// validateEmblemRows 校验定制帮徽的价目。编号必须从 1 连续:GuildInfo.emblem_price_diamond 按下标给价,
+// 缺一个号,后面每一枚都会标错价。行的先后不作假设(与 validateGuildTables 同一口径)。
+func validateEmblemRows(rows []*tablepb.GuildEmblemTable) error {
+	if n := len(rows); n < 1 || n > int(constants.MaxGuildEmblemID) {
+		return fmt.Errorf("GuildEmblem has %d rows, must be in [1,%d] (one bit per emblem in guild.unlocked_emblem_bits)",
+			n, constants.MaxGuildEmblemID)
+	}
+	seen := make(map[uint32]struct{}, len(rows))
+	for i, row := range rows {
+		id := row.GetId()
+		if _, dup := seen[id]; dup || id < 1 || int(id) > len(rows) {
+			return fmt.Errorf("GuildEmblem.id must be contiguous from 1 without duplicates: row %d of %d has id=%d", i+1, len(rows), id)
+		}
+		seen[id] = struct{}{}
+		// 上限与 GuildDonate.cost_amount 同理:scene 的 Debit 按有符号 64 位校验数额。
+		if v := row.GetPriceDiamond(); v < 1 || v > math.MaxInt64 {
+			return fmt.Errorf("GuildEmblem[%d].price_diamond=%d is out of range, must be in [1,%d]", id, v, uint64(math.MaxInt64))
+		}
+	}
+	return nil
+}
+
+// guildEmblemPrice 现查一枚定制帮徽的买断价(帮主个人真实灵石)。
+// ok=false = 表里没有这一枚;0 号默认帮徽免费,也不在表里。
+func guildEmblemPrice(emblemID uint32) (uint64, bool) {
+	row, ok := table.GuildEmblemTableManagerInstance.FindById(emblemID)
+	return row.GetPriceDiamond(), ok
+}
+
+// guildEmblemPrices 是随 GuildInfo 下发的整份价目,下标 = emblem_id - 1。
+func guildEmblemPrices() []uint64 {
+	var prices []uint64
+	for id := uint32(1); ; id++ {
+		price, ok := guildEmblemPrice(id)
+		if !ok {
+			return prices
+		}
+		prices = append(prices, price)
+	}
 }
 
 func isShopCategory(c uint32) bool {

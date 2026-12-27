@@ -216,7 +216,8 @@ func (r *WarRepo) GetPlayerWarState(ctx context.Context, playerID uint64, zoneID
 	return readPlayerWarState(ctx, r.db, playerID, zoneID, weekKey)
 }
 
-// PlayerWarStances 按主键一次读一批玩家的和平免战、挂牌迎战、保护期、连胜与最后写入时刻,不带按周清零的那几列(周战功、宝箱、分红)。
+// PlayerWarStances 按主键一次读一批玩家的和平免战、挂牌迎战、保护期、连胜与最后写入时刻。按周归零的几列只带结算要用的帮战银两,
+// 连同它的周键都是行上的原值,没有按哪一周归零(PlayerStateBasisOf 会归),别的调用方不要用。
 // 没有行的玩家不在结果里:他没开过免战和挂牌、也没有保护期和连胜,对 nil 记录取值正好就是这个默认姿态。
 func (r *WarRepo) PlayerWarStances(ctx context.Context, playerIDs []uint64) (map[uint64]*pb.GuildWarPlayerStateRecord, error) {
 	stances := make(map[uint64]*pb.GuildWarPlayerStateRecord, len(playerIDs))
@@ -224,7 +225,7 @@ func (r *WarRepo) PlayerWarStances(ctx context.Context, playerIDs []uint64) (map
 		return stances, nil
 	}
 	rows, err := r.db.QueryContext(ctx,
-		"SELECT `player_id`,`peace_mode`,`open_challenge`,`protect_until_ms`,`streak_count`,`streak_distinct_count`,`streak_last_opponent_id`,`updated_ms` FROM `"+guildWarPlayerStateTable+"` WHERE `player_id` IN ("+placeholders(len(playerIDs))+")",
+		"SELECT `player_id`,`peace_mode`,`open_challenge`,`protect_until_ms`,`streak_count`,`streak_distinct_count`,`streak_last_opponent_id`,`weekly_week_key`,`weekly_silver`,`updated_ms` FROM `"+guildWarPlayerStateTable+"` WHERE `player_id` IN ("+placeholders(len(playerIDs))+")",
 		uint64Args(playerIDs)...)
 	if err != nil {
 		return nil, err
@@ -233,7 +234,7 @@ func (r *WarRepo) PlayerWarStances(ctx context.Context, playerIDs []uint64) (map
 	for rows.Next() {
 		rec := &pb.GuildWarPlayerStateRecord{}
 		if err := rows.Scan(&rec.PlayerId, &rec.PeaceMode, &rec.OpenChallenge, &rec.ProtectUntilMs,
-			&rec.StreakCount, &rec.StreakDistinctCount, &rec.StreakLastOpponentId, &rec.UpdatedMs); err != nil {
+			&rec.StreakCount, &rec.StreakDistinctCount, &rec.StreakLastOpponentId, &rec.WeeklyWeekKey, &rec.WeeklySilver, &rec.UpdatedMs); err != nil {
 			return nil, err
 		}
 		stances[rec.PlayerId] = rec
@@ -1414,10 +1415,9 @@ type PlayerSettlementCredit struct {
 	Won              bool
 	Draw             bool
 	ContributionGain uint64
-	SilverGain       uint64
+	SilverGain       uint64 // 过周额度之前的数;实际入账多少在第 3 步定(weeklySilverMeter)
 	MeritGain        uint64
-	OpID             uint64
-	CreditBundle     []byte
+	OpID             uint64 // 0 = 资产通道没装配,银两不发
 	TxType           rollbackpb.TransactionType
 	OpKind           pb.GuildAssetOpKind
 	OpponentID       uint64
@@ -1446,18 +1446,22 @@ type SettleWarBattleInput struct {
 	BannerDelta *war.BannerDelta
 	// StateBases 是事务外算本局奖励时读到的全部参战者个人态;第 6 步锁住各人的个人态逐项比对,不符回 ErrWarSettleStale(见 PlayerStateBasis)。
 	StateBases []PlayerStateBasis
+	// WeeklySilver 是每人每周从帮战拿系统新发银两的额度。SummaryWithSilverOverCap 把这一局被额度扣下的银两(玩家号 → 扣下多少)
+	// 并进 Record.SummaryPayload 重新编码,结算页据此给本人显示实得;扣了多少要到第 3 步才知道,所以由调用方给编码函数。只在有人被扣时调。
+	WeeklySilver             war.WeeklySilverRule
+	SummaryWithSilverOverCap func(silverOverCap map[uint64]uint64) ([]byte, error)
 	// FeudID 非 0:本局按两帮正在进行的宿敌约战结算(收益 +25%、前 3 场免递减)。第 9b 步锁住约战行复核仍在进行,
 	// 并在同一事务里计入比分与两方战功;已结束回 ErrWarSettleStale(重算时按非约战局结算)。
 	FeudID        uint64
 	PlayerCredits []PlayerSettlementCredit
 	// 追杀令(第 7 步,r2-gw#1 / #2)。BountyID 为 0 = 本局没有挂钩追杀令。BountyFacts 只取结算消息与开战时服务端冻结的上下文。
 	// 两枚指令号在事务前发好(领赏 / 撕单退发布者),本局用不上就丢弃,号不要求连续。
-	// BuildSilverBundle 只装银两这一条货币:退发布者的那一笔,scene 按「恰好一条货币、不带物品」校验
+	BountyID         uint64
+	BountyFacts      war.BountyFacts
+	BountyRewardOpID uint64
+	BountyRefundOpID uint64
+	// BuildSilverBundle 必填,战后奖励与追杀令转账都用它,只装银两这一条货币:退发布者的那一笔,scene 按「恰好一条货币、不带物品」校验
 	// (asset_op_system.cpp 的应用闸门),夹带别的整包判坏包、本金退不回去。
-	BountyID          uint64
-	BountyFacts       war.BountyFacts
-	BountyRewardOpID  uint64
-	BountyRefundOpID  uint64
 	BuildSilverBundle func(silver uint64) ([]byte, error)
 	LeaseUntilMs      uint64
 	LeaseToken        uint64
@@ -1491,28 +1495,62 @@ type SettleWarBattleOutput struct {
 // 同对手 / 同守旗阵递减按之后读到的近期对局、逐对逐人地数;它们都假定读的时候没有另一局涉及同一人的结算正在提交。第 6 步锁住他的个人态
 // 逐项比对:每一局结算都会改 updated_ms,不符就说明期间有别的写入先提交了,整笔重算 ——
 // 否则同一段连胜被并发的两局各终结一次、悬赏发两份,或互刷的两局并发结算谁也看不见对方、都按 100% 发。
+// 银两周额度同理:还剩多少按 WeeklySilver 算,并发的两局不能各自把同一份余额发一遍。
 type PlayerStateBasis struct {
 	PlayerID             uint64
 	UpdatedMs            uint64
 	StreakCount          uint32
 	StreakDistinctCount  uint32
 	StreakLastOpponentID uint64
+	WeeklySilver         uint64 // 本局那一周已经占掉的帮战银两额度
 }
 
-// PlayerStateBasisOf 取 st(没有个人态行时为 nil,按全 0 记)里结算会改的几列。
-func PlayerStateBasisOf(playerID uint64, st *pb.GuildWarPlayerStateRecord) PlayerStateBasis {
-	return PlayerStateBasis{
+// PlayerStateBasisOf 取 st(没有个人态行时为 nil,按全 0 记)里结算会改的几列。weekKey 是这一局打完那一周:行上还记着更早的周,
+// 帮战银两从 0 算起;行已经翻到更新的周(周日打完、周一才结算),就接着新一周的数占,不会凭空多出一份额度。
+func PlayerStateBasisOf(playerID uint64, st *pb.GuildWarPlayerStateRecord, weekKey uint32) PlayerStateBasis {
+	b := PlayerStateBasis{
 		PlayerID:             playerID,
 		UpdatedMs:            st.GetUpdatedMs(),
 		StreakCount:          st.GetStreakCount(),
 		StreakDistinctCount:  st.GetStreakDistinctCount(),
 		StreakLastOpponentID: st.GetStreakLastOpponentId(),
 	}
+	if st.GetWeeklyWeekKey() >= weekKey {
+		b.WeeklySilver = st.GetWeeklySilver()
+	}
+	return b
 }
 
 // Holds 报告锁住的个人态 st 仍是读快照时的样子。
-func (b PlayerStateBasis) Holds(st *pb.GuildWarPlayerStateRecord) bool {
-	return b == PlayerStateBasisOf(b.PlayerID, st)
+func (b PlayerStateBasis) Holds(st *pb.GuildWarPlayerStateRecord, weekKey uint32) bool {
+	return b == PlayerStateBasisOf(b.PlayerID, st, weekKey)
+}
+
+// weeklySilverMeter 让这一局系统新发的银两过一遍每人的周额度。一个人一局可能有两笔(本人奖励、领赏里的反杀赏金或公费赏金池),依次占。
+// 已用多少取事务外读到的 StateBases:指令在第 3 步就要插,个人态行的锁序却排在第 6 步,所以先按快照算、锁住之后复核,不符整笔重算。
+type weeklySilverMeter struct {
+	rule       war.WeeklySilverRule
+	usedBefore map[uint64]uint64
+	credited   map[uint64]uint64 // 这一局占掉的,第 6 步记进个人态
+	overCap    map[uint64]uint64 // 这一局被扣下的,只有被扣的人才有
+}
+
+func newWeeklySilverMeter(rule war.WeeklySilverRule, bases []PlayerStateBasis) weeklySilverMeter {
+	m := weeklySilverMeter{rule: rule, usedBefore: map[uint64]uint64{}, credited: map[uint64]uint64{}, overCap: map[uint64]uint64{}}
+	for _, b := range bases {
+		m.usedBefore[b.PlayerID] = b.WeeklySilver
+	}
+	return m
+}
+
+// credit 占额度并返回 silver 两里实际入账的数。
+func (m weeklySilverMeter) credit(playerID, silver uint64) uint64 {
+	credited := m.rule.Credit(m.usedBefore[playerID]+m.credited[playerID], silver)
+	m.credited[playerID] += credited
+	if credited < silver {
+		m.overCap[playerID] += silver - credited
+	}
+	return credited
 }
 
 // BountyHeldReason 是追杀令本局整笔不转移的原因(日志用)。
@@ -1543,7 +1581,9 @@ type warSettleOp struct {
 // 撕单退发布者本人的另一半(不占计数)。都记 ref_id = 档位,与发单时的预扣指令同口径。
 // 交易类型分开记:领赏是新增获得(TX_GUILD_BOUNTY_PAYOUT,scene 照常判获取封禁);退发布者的那一半是他本人托管的本金
 // (TX_GUILD_BOUNTY_REFUND,不判获取封禁 —— 判了的话被封禁的发布人这笔退款记成终局拒绝,本金就此消失)。
-func bountyTransferOps(plan war.BountyResolution, b *pb.GuildWarBountyRecord, in SettleWarBattleInput) ([]warSettleOp, error) {
+// payoutSilver 是领赏银两过完周额度剩下的数。被额度扣光时回一条没有指令号的占位:第 3 步按同一次序只锁他的 seq 行,
+// 第 3b 步照占当日领赏次数 —— 到了周上限的人反杀,帮贡和战功照发,每日次数不能因为没有银两就放开。
+func bountyTransferOps(plan war.BountyResolution, b *pb.GuildWarBountyRecord, payoutSilver uint64, in SettleWarBattleInput) ([]warSettleOp, error) {
 	var ops []warSettleOp
 	add := func(playerID, guildID, opID, silver uint64, periodKey uint32, txType rollbackpb.TransactionType) error {
 		if silver == 0 {
@@ -1565,7 +1605,10 @@ func bountyTransferOps(plan war.BountyResolution, b *pb.GuildWarBountyRecord, in
 		return nil
 	}
 	// 托管份额与反杀赏金合成一条领赏指令,记领赏人这一局所在的帮(与同局战后奖励同口径,只作审计)。
-	if err := add(plan.RewardRecipientID, bountyRecipientGuild(plan, in), in.BountyRewardOpID, plan.PayoutSilver(), in.DayKey,
+	if payoutSilver == 0 && plan.PayoutSilver() > 0 {
+		ops = append(ops, warSettleOp{playerID: plan.RewardRecipientID})
+	}
+	if err := add(plan.RewardRecipientID, bountyRecipientGuild(plan, in), in.BountyRewardOpID, payoutSilver, in.DayKey,
 		rollbackpb.TransactionType_TX_GUILD_BOUNTY_PAYOUT); err != nil {
 		return nil, err
 	}
@@ -1612,6 +1655,9 @@ func addBountyBonusToCredit(credits []PlayerSettlementCredit, plan war.BountyRes
 //   - 追杀令(r2-gw#1 / #2):第 0 步普通读追杀令与领赏人当日计数定出去向,第 1 / 2 / 3 步据此加退款资金与追杀 / 反杀奖励的
 //     帮会资金、锁成员行并加奖励帮贡、插转账指令,第 3b 步占领赏计数(被并发占满即冲突),第 5 / 6 步加奖励战功,第 7 步点锁追杀令
 //     重算一遍,与计划不同即冲突。转账、奖励与状态变更因此同事务提交,不会出现「追杀令已结、赏金没发」或「赏金发了、追杀令没结」。
+//
+// 帮战银两的周额度(war.WeeklySilverRule)是第三类同样写法的基准:第 3 步按 StateBases 里的已用数定每人实发,第 6 步锁住个人态复核,
+// 并把这一局占掉的记回去。
 //
 // 入账按人分流(r2-gw#5 / #6,war_credit_owed.go):第 F 步锁全部入账目标的护栏副本;某人收不了(护栏冻结中、本流未决已满)
 // 只把他那一笔记进待入账表,已删除的人这一局什么都不写 —— 一个人的状态挡不住同局其他人的结算。
@@ -1766,11 +1812,21 @@ func (r *WarRepo) SettleWarBattle(ctx context.Context, in SettleWarBattleInput) 
 		}
 
 		// 3. 按 player_id 升序建 seq 并插 GUILD_CREDIT 资产指令（锁序位置 5 -> 6）:战后奖励与追杀令转账并成一个序列,全程单调。
+		//    系统新发的银两先过每人的周额度,实发 0 的不插指令。
 		sort.Slice(credits, func(i, j int) bool { return credits[i].PlayerID < credits[j].PlayerID })
+		silverMeter := newWeeklySilverMeter(in.WeeklySilver, in.StateBases)
 		ops := make([]warSettleOp, 0, len(credits)+2)
 		for _, c := range credits {
-			if c.PlayerID == 0 || c.OpID == 0 || len(c.CreditBundle) == 0 {
+			if c.PlayerID == 0 || c.OpID == 0 {
 				continue
+			}
+			silver := silverMeter.credit(c.PlayerID, c.SilverGain)
+			if silver == 0 {
+				continue
+			}
+			payload, err := in.BuildSilverBundle(silver)
+			if err != nil {
+				return fmt.Errorf("war settle: build battle %d reward bundle: %w", rec.BattleId, err)
 			}
 			kind := c.OpKind
 			if kind == 0 {
@@ -1780,11 +1836,13 @@ func (r *WarRepo) SettleWarBattle(ctx context.Context, in SettleWarBattleInput) 
 			if txType == 0 {
 				txType = rollbackpb.TransactionType_TX_GUILD_WAR_REWARD
 			}
-			ops = append(ops, warSettleOp{playerID: c.PlayerID, guildID: c.GuildID, opID: c.OpID, payload: c.CreditBundle,
+			ops = append(ops, warSettleOp{playerID: c.PlayerID, guildID: c.GuildID, opID: c.OpID, payload: payload,
 				kind: kind, txType: txType, refID: rec.LeylineId, periodKey: in.WeekKey})
 		}
 		if plan.Touch {
-			transfers, err := bountyTransferOps(plan, bounty, in)
+			minted := plan.MintedSilver(bounty.GetTier())
+			payoutSilver := plan.PayoutSilver() - minted + silverMeter.credit(plan.RewardRecipientID, minted)
+			transfers, err := bountyTransferOps(plan, bounty, payoutSilver, in)
 			if err != nil {
 				return err
 			}
@@ -1797,6 +1855,12 @@ func (r *WarRepo) SettleWarBattle(ctx context.Context, in SettleWarBattleInput) 
 		for _, o := range ops {
 			verdict := verdicts[o.playerID]
 			if verdict == creditFenceRemoved {
+				continue
+			}
+			if o.opID == 0 { // 领赏银两被周额度扣光(见 bountyTransferOps):只锁 seq 行
+				if err := lockCreditSeqTx(ctx, tx, o.playerID, in.NowMs); err != nil {
+					return err
+				}
 				continue
 			}
 			credit := WarCreditOwed{PlayerID: o.playerID, OpID: o.opID, GuildID: o.guildID, Kind: o.kind, TxType: o.txType,
@@ -1812,7 +1876,7 @@ func (r *WarRepo) SettleWarBattle(ctx context.Context, in SettleWarBattleInput) 
 			out.CreatedOps = append(out.CreatedOps, *created)
 		}
 
-		// 3b. 占领赏人当日领赏次数(锁序 C;上一步已经锁住他的 GUILD_CREDIT seq 行 —— 领赏记进待入账行时也照锁 ——
+		// 3b. 占领赏人当日领赏次数(锁序 C;上一步已经锁住他的 GUILD_CREDIT seq 行 —— 领赏记进待入账行、银两被周额度扣光时也照锁 ——
 		//     满足计数写者的守卫前提)。领赏记进待入账行也占次数:钱只是晚到,不是没领。
 		//     第 0 步普通读时还没满、此刻被并发领赏占满:整笔重读重算,下一次会走「整笔不转移」。
 		if plan.PayoutSilver() > 0 && in.DailyPayoutLimit > 0 {
@@ -1934,10 +1998,11 @@ func (r *WarRepo) SettleWarBattle(ctx context.Context, in SettleWarBattleInput) 
 			}
 			// 本局奖励按事务外读到的个人态算(PlayerStateBasis):锁住之后不一样,说明期间另一局涉及他的结算先提交了,整笔重算。
 			for _, b := range in.StateBases {
-				if b.PlayerID == c.PlayerID && !b.Holds(st) {
+				if b.PlayerID == c.PlayerID && !b.Holds(st, in.WeekKey) {
 					return ErrWarSettleStale
 				}
 			}
+			st.WeeklySilver += silverMeter.credited[c.PlayerID]
 			// 先打完的一局可能后结算:只往后延,不把后一局给的保护和冷却拨回去。
 			st.ProtectUntilMs = max(st.ProtectUntilMs, in.NowMs+uint64(in.ProtectSec)*1000)
 			st.PeaceReadyAtMs = max(st.PeaceReadyAtMs, in.NowMs+uint64(in.PeaceCooldownSec)*1000)
@@ -2009,7 +2074,12 @@ func (r *WarRepo) SettleWarBattle(ctx context.Context, in SettleWarBattleInput) 
 			}
 		}
 
-		// 8. 写入终局幂等记录（锁序 18: guild_war_battle）。
+		// 8. 写入终局幂等记录（锁序 18: guild_war_battle）。对局行上的银两各列记的是过周额度之前的数,谁被扣了多少并进大事记快照。
+		if len(silverMeter.overCap) > 0 {
+			if rec.SummaryPayload, err = in.SummaryWithSilverOverCap(silverMeter.overCap); err != nil {
+				return fmt.Errorf("war settle: encode battle %d summary: %w", rec.BattleId, err)
+			}
+		}
 		if _, err := tx.ExecContext(ctx,
 			"INSERT INTO `"+guildWarBattleTable+"` (`battle_id`,`zone_id`,`war_battle_kind`,`leyline_id`,`bounty_id`,`attacker_guild_id`,`defender_guild_id`,`outcome`,`total_rounds`,`banner_hp_before`,`banner_hp_after`,`banner_shielded`,`bounty_outcome_tag`,`jackpot_contribution`,`jackpot_silver`,`jackpot_merit`,`diminish_percent`,`attacker_contribution`,`attacker_silver`,`attacker_funds`,`attacker_merit`,`defender_contribution`,`defender_silver`,`defender_funds`,`defender_merit`,`summary_payload`,`finished_at_ms`,`"+workShardColumn+"`) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
 			rec.BattleId, rec.ZoneId, rec.WarBattleKind, rec.LeylineId, rec.BountyId,
@@ -2206,9 +2276,9 @@ func readGarrisonSlots(ctx context.Context, q queryer, guildID uint64) ([]*pb.Gu
 }
 
 // guildWarPlayerStateColumns 是个人态除主键外的全部列,次序与 scanPlayerWarState 一致。
-const guildWarPlayerStateColumns = "`zone_id`,`peace_mode`,`peace_ready_at_ms`,`open_challenge`,`protect_until_ms`,`streak_count`,`streak_distinct_count`,`streak_last_opponent_id`,`weekly_week_key`,`weekly_merit`,`milestone_claimed_mask`,`dividend_claimed_count`,`bounty_protect_until_ms`,`last_garrison_refresh_ms`,`last_track_ms`,`updated_ms`"
+const guildWarPlayerStateColumns = "`zone_id`,`peace_mode`,`peace_ready_at_ms`,`open_challenge`,`protect_until_ms`,`streak_count`,`streak_distinct_count`,`streak_last_opponent_id`,`weekly_week_key`,`weekly_merit`,`milestone_claimed_mask`,`dividend_claimed_count`,`bounty_protect_until_ms`,`last_garrison_refresh_ms`,`last_track_ms`,`updated_ms`,`weekly_silver`"
 
-// scanPlayerWarState 读出一行个人态。行上记的还是往周,周战功、宝箱位、已领分红从 0 算起,随下一次写回落库。
+// scanPlayerWarState 读出一行个人态。行上记的还是往周,周战功、宝箱位、已领分红、帮战银两从 0 算起,随下一次写回落库。
 // 行上可能已经比 weekKey 新:周日打完、周一才结算的那一局拿的是上周的周键,而他这周已经打过别的。那几列是本周的进度,原样返回,
 // 不清也不改周键;要动它们的调用方先比 weekly_week_key。(2026-12-25 之前是周键不同就清零,晚到的一局会把人家本周刚攒的战功和领取记录抹掉。)
 func scanPlayerWarState(row *sql.Row, playerID uint64, weekKey uint32) (*pb.GuildWarPlayerStateRecord, error) {
@@ -2216,11 +2286,11 @@ func scanPlayerWarState(row *sql.Row, playerID uint64, weekKey uint32) (*pb.Guil
 	if err := row.Scan(&rec.ZoneId, &rec.PeaceMode, &rec.PeaceReadyAtMs, &rec.OpenChallenge, &rec.ProtectUntilMs,
 		&rec.StreakCount, &rec.StreakDistinctCount, &rec.StreakLastOpponentId, &rec.WeeklyWeekKey, &rec.WeeklyMerit,
 		&rec.MilestoneClaimedMask, &rec.DividendClaimedCount, &rec.BountyProtectUntilMs, &rec.LastGarrisonRefreshMs,
-		&rec.LastTrackMs, &rec.UpdatedMs); err != nil {
+		&rec.LastTrackMs, &rec.UpdatedMs, &rec.WeeklySilver); err != nil {
 		return nil, err
 	}
 	if rec.WeeklyWeekKey < weekKey {
-		rec.WeeklyWeekKey, rec.WeeklyMerit, rec.MilestoneClaimedMask, rec.DividendClaimedCount = weekKey, 0, 0, 0
+		rec.WeeklyWeekKey, rec.WeeklyMerit, rec.MilestoneClaimedMask, rec.DividendClaimedCount, rec.WeeklySilver = weekKey, 0, 0, 0, 0
 	}
 	return rec, nil
 }
@@ -2238,7 +2308,7 @@ func readPlayerWarState(ctx context.Context, q queryer, playerID uint64, zoneID,
 // lockPlayerWarStateTx 锁住一行个人态(锁序 16),没有行先建。刚建的行 updated_ms 是 0,和「没有行」读出来一样(PlayerStateBasis 靠它比对)。
 func lockPlayerWarStateTx(ctx context.Context, tx *sql.Tx, playerID uint64, zoneID, weekKey uint32) (*pb.GuildWarPlayerStateRecord, error) {
 	if _, err := tx.ExecContext(ctx,
-		"INSERT IGNORE INTO `"+guildWarPlayerStateTable+"` (`player_id`,`zone_id`,`peace_mode`,`peace_ready_at_ms`,`open_challenge`,`protect_until_ms`,`streak_count`,`streak_distinct_count`,`streak_last_opponent_id`,`weekly_week_key`,`weekly_merit`,`milestone_claimed_mask`,`dividend_claimed_count`,`bounty_protect_until_ms`,`last_garrison_refresh_ms`,`last_track_ms`,`updated_ms`) VALUES (?,?,0,0,0,0,0,0,0,?,0,0,0,0,0,0,0)",
+		"INSERT IGNORE INTO `"+guildWarPlayerStateTable+"` (`player_id`,`zone_id`,`peace_mode`,`peace_ready_at_ms`,`open_challenge`,`protect_until_ms`,`streak_count`,`streak_distinct_count`,`streak_last_opponent_id`,`weekly_week_key`,`weekly_merit`,`milestone_claimed_mask`,`dividend_claimed_count`,`bounty_protect_until_ms`,`last_garrison_refresh_ms`,`last_track_ms`,`updated_ms`,`weekly_silver`) VALUES (?,?,0,0,0,0,0,0,0,?,0,0,0,0,0,0,0,0)",
 		playerID, zoneID, weekKey); err != nil {
 		return nil, err
 	}
@@ -2248,11 +2318,11 @@ func lockPlayerWarStateTx(ctx context.Context, tx *sql.Tx, playerID uint64, zone
 
 func savePlayerWarStateTx(ctx context.Context, tx *sql.Tx, rec *pb.GuildWarPlayerStateRecord) error {
 	_, err := tx.ExecContext(ctx,
-		"UPDATE `"+guildWarPlayerStateTable+"` SET `zone_id`=?,`peace_mode`=?,`peace_ready_at_ms`=?,`open_challenge`=?,`protect_until_ms`=?,`streak_count`=?,`streak_distinct_count`=?,`streak_last_opponent_id`=?,`weekly_week_key`=?,`weekly_merit`=?,`milestone_claimed_mask`=?,`dividend_claimed_count`=?,`bounty_protect_until_ms`=?,`last_garrison_refresh_ms`=?,`last_track_ms`=?,`updated_ms`=? WHERE `player_id`=?",
+		"UPDATE `"+guildWarPlayerStateTable+"` SET `zone_id`=?,`peace_mode`=?,`peace_ready_at_ms`=?,`open_challenge`=?,`protect_until_ms`=?,`streak_count`=?,`streak_distinct_count`=?,`streak_last_opponent_id`=?,`weekly_week_key`=?,`weekly_merit`=?,`milestone_claimed_mask`=?,`dividend_claimed_count`=?,`bounty_protect_until_ms`=?,`last_garrison_refresh_ms`=?,`last_track_ms`=?,`updated_ms`=?,`weekly_silver`=? WHERE `player_id`=?",
 		rec.ZoneId, rec.PeaceMode, rec.PeaceReadyAtMs, rec.OpenChallenge, rec.ProtectUntilMs,
 		rec.StreakCount, rec.StreakDistinctCount, rec.StreakLastOpponentId, rec.WeeklyWeekKey, rec.WeeklyMerit,
 		rec.MilestoneClaimedMask, rec.DividendClaimedCount, rec.BountyProtectUntilMs, rec.LastGarrisonRefreshMs,
-		rec.LastTrackMs, rec.UpdatedMs, rec.PlayerId)
+		rec.LastTrackMs, rec.UpdatedMs, rec.WeeklySilver, rec.PlayerId)
 	return err
 }
 

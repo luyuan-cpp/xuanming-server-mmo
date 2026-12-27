@@ -1,6 +1,6 @@
 {
   "seed": 20261210,
-  "total_simulated_battles": 305620,
+  "total_simulated_battles": 166644,
   "pve": {
     "total_pve_battles": 11304,
     "scenarios": [
@@ -819,534 +819,569 @@
     ]
   },
   "pvp": {
-    "total_pvp_battles": 294316,
+    "total_pvp_battles": 155340,
     "ranked_preset_1v1_lv30": {
-      "battles": 5196,
-      "mean_rounds": 3.82,
+      "battles": 2592,
+      "mean_rounds": 3.81,
       "matrix": {
         "101破阵+201破甲": {
           "101破阵+201破甲": 0.5,
-          "101破阵+202灵咒": 0.4527,
-          "102控场+201破甲": 0.5115,
-          "102控场+202灵咒": 0.5381
+          "101破阵+202灵咒": 0.4398,
+          "102控场+201破甲": 0.5139,
+          "102控场+202灵咒": 0.5509
         },
         "101破阵+202灵咒": {
           "101破阵+202灵咒": 0.5,
-          "101破阵+201破甲": 0.5751,
-          "102控场+201破甲": 0.5693,
-          "102控场+202灵咒": 0.5231
+          "101破阵+201破甲": 0.5509,
+          "102控场+201破甲": 0.5532,
+          "102控场+202灵咒": 0.5116
         },
         "102控场+201破甲": {
           "102控场+201破甲": 0.5,
-          "101破阵+201破甲": 0.5289,
-          "101破阵+202灵咒": 0.44,
-          "102控场+202灵咒": 0.5531
+          "101破阵+201破甲": 0.5347,
+          "101破阵+202灵咒": 0.4398,
+          "102控场+202灵咒": 0.5255
         },
         "102控场+202灵咒": {
           "102控场+202灵咒": 0.5,
-          "101破阵+201破甲": 0.5,
-          "101破阵+202灵咒": 0.3868,
-          "102控场+201破甲": 0.463
+          "101破阵+201破甲": 0.4815,
+          "101破阵+202灵咒": 0.3912,
+          "102控场+201破甲": 0.4769
         }
       },
       "overall_win_rate": {
-        "101破阵+201破甲": 0.4831,
-        "101破阵+202灵咒": 0.5647,
-        "102控场+201破甲": 0.4963,
-        "102控场+202灵咒": 0.4559
+        "101破阵+201破甲": 0.4896,
+        "101破阵+202灵咒": 0.5575,
+        "102控场+201破甲": 0.4927,
+        "102控场+202灵咒": 0.4603
       },
-      "games_per_entry": 2598,
-      "overall_stderr": 0.0098,
-      "win_rate_spread": 0.1088,
+      "games_per_entry": 1296,
+      "overall_stderr": 0.0139,
+      "win_rate_spread": 0.0972,
       "exceeds_8pct_gate": false,
       "school_win_rate": {
         "人物预设": {
-          "101破阵": 0.5239,
-          "102控场": 0.4761
+          "101破阵": 0.5235,
+          "102控场": 0.4765
         },
         "宝宝预设": {
-          "201破甲": 0.4897,
-          "202灵咒": 0.5103
+          "201破甲": 0.4911,
+          "202灵咒": 0.5089
         }
       },
       "school_spread": {
-        "人物预设": 0.0478,
-        "宝宝预设": 0.0206
+        "人物预设": 0.047,
+        "宝宝预设": 0.0178
       },
       "school_stderr": {
-        "人物预设": 0.0069,
-        "宝宝预设": 0.0069
+        "人物预设": 0.0098,
+        "宝宝预设": 0.0098
       }
     },
     "ranked_preset_3v3_lv30": {
-      "battles": 10400,
-      "mean_rounds": 8.12,
+      "battles": 5200,
+      "mean_rounds": 8.13,
       "sampling": "each of 3 players per side draws presets independently; mirrored pairs",
       "school_win_rate": {
         "人物预设": {
-          "101破阵": 0.5141,
-          "102控场": 0.5062,
-          "103守心": 0.4797
+          "101破阵": 0.5089,
+          "102控场": 0.5017,
+          "103守心": 0.4892
         },
         "宝宝预设": {
-          "201破甲": 0.4882,
-          "202灵咒": 0.4938,
-          "203护主": 0.5182
+          "201破甲": 0.4894,
+          "202灵咒": 0.4973,
+          "203护主": 0.5133
         }
       },
       "school_spread": {
-        "人物预设": 0.0344,
-        "宝宝预设": 0.03
+        "人物预设": 0.0197,
+        "宝宝预设": 0.0239
       },
       "school_stderr": {
-        "人物预设": 0.0041,
-        "宝宝预设": 0.0042
+        "人物预设": 0.0059,
+        "宝宝预设": 0.0058
       },
-      "win_rate_spread": 0.0344,
+      "win_rate_spread": 0.0239,
       "exceeds_8pct_gate": false
     },
     "polarity_preset_5v5_lv30": {
-      "battles": 5200,
-      "mean_rounds": 7.51,
+      "battles": 2600,
+      "mean_rounds": 7.52,
       "sampling": "each of 5 players per side draws presets independently; mirrored pairs",
       "school_win_rate": {
         "人物预设": {
-          "101破阵": 0.5163,
-          "102控场": 0.5009,
-          "103守心": 0.4827
+          "101破阵": 0.5161,
+          "102控场": 0.5004,
+          "103守心": 0.4836
         },
         "宝宝预设": {
-          "201破甲": 0.5136,
-          "202灵咒": 0.5144,
-          "203护主": 0.4724
+          "201破甲": 0.513,
+          "202灵咒": 0.5082,
+          "203护主": 0.4791
         }
       },
       "school_spread": {
-        "人物预设": 0.0336,
-        "宝宝预设": 0.042
+        "人物预设": 0.0325,
+        "宝宝预设": 0.0339
       },
       "school_stderr": {
-        "人物预设": 0.0053,
-        "宝宝预设": 0.0053
+        "人物预设": 0.0075,
+        "宝宝预设": 0.0075
       },
-      "win_rate_spread": 0.042,
+      "win_rate_spread": 0.0339,
       "exceeds_8pct_gate": false
     },
     "class_arena_1v1_lv60": {
-      "battles": 27696,
+      "battles": 13824,
       "mean_rounds": 5.08,
       "matrix": {
         "破军(物理/金)": {
           "破军(物理/金)": 0.5,
-          "玄霄(法群/火)": 0.4242,
-          "逐风(高速/风)": 0.6105
+          "玄霄(法群/火)": 0.4353,
+          "逐风(高速/风)": 0.6202
         },
         "玄霄(法群/火)": {
           "玄霄(法群/火)": 0.5,
-          "破军(物理/金)": 0.5828,
-          "逐风(高速/风)": 0.4261
+          "破军(物理/金)": 0.5877,
+          "逐风(高速/风)": 0.4293
         },
         "逐风(高速/风)": {
           "逐风(高速/风)": 0.5,
-          "破军(物理/金)": 0.3928,
-          "玄霄(法群/火)": 0.5641
+          "破军(物理/金)": 0.3889,
+          "玄霄(法群/火)": 0.5703
         }
       },
       "overall_win_rate": {
-        "破军(物理/金)": 0.5148,
-        "玄霄(法群/火)": 0.5051,
-        "逐风(高速/风)": 0.4801
+        "破军(物理/金)": 0.5197,
+        "玄霄(法群/火)": 0.5028,
+        "逐风(高速/风)": 0.4774
       },
-      "games_per_entry": 18464,
-      "overall_stderr": 0.0037,
-      "win_rate_spread": 0.0347,
+      "games_per_entry": 9216,
+      "overall_stderr": 0.0052,
+      "win_rate_spread": 0.0423,
       "exceeds_8pct_gate": false,
       "school_win_rate": {
         "门派": {
-          "玄霄(法群/火)": 0.5051,
-          "破军(物理/金)": 0.5148,
-          "逐风(高速/风)": 0.4801
+          "玄霄(法群/火)": 0.5028,
+          "破军(物理/金)": 0.5197,
+          "逐风(高速/风)": 0.4774
         }
       },
       "school_spread": {
-        "门派": 0.0347
+        "门派": 0.0423
       },
       "school_stderr": {
-        "门派": 0.0037
+        "门派": 0.0052
       }
     },
     "class_squad_3v3_lv60": {
-      "battles": 48384,
+      "battles": 24192,
       "mean_rounds": 6.68,
       "matrix": {
         "双破军+丹心": {
           "双破军+丹心": 0.5,
-          "双玄霄+丹心": 0.4288,
-          "双逐风+丹心": 0.5078,
-          "破军+玄霄+丹心": 0.385,
-          "破军+逐风+丹心": 0.5087,
-          "玄霄+逐风+丹心": 0.4497,
-          "破军+玄霄+逐风": 0.3546
+          "双玄霄+丹心": 0.4167,
+          "双逐风+丹心": 0.5243,
+          "破军+玄霄+丹心": 0.3915,
+          "破军+逐风+丹心": 0.5321,
+          "玄霄+逐风+丹心": 0.4609,
+          "破军+玄霄+逐风": 0.355
         },
         "双玄霄+丹心": {
           "双玄霄+丹心": 0.5,
-          "双破军+丹心": 0.5868,
-          "双逐风+丹心": 0.4193,
-          "破军+玄霄+丹心": 0.5764,
+          "双破军+丹心": 0.579,
+          "双逐风+丹心": 0.3958,
+          "破军+玄霄+丹心": 0.5625,
           "破军+逐风+丹心": 0.6441,
-          "玄霄+逐风+丹心": 0.5334,
-          "破军+玄霄+逐风": 0.5794
+          "玄霄+逐风+丹心": 0.5165,
+          "破军+玄霄+逐风": 0.5825
         },
         "双逐风+丹心": {
           "双逐风+丹心": 0.5,
-          "双破军+丹心": 0.5095,
-          "双玄霄+丹心": 0.6224,
-          "破军+玄霄+丹心": 0.451,
-          "破军+逐风+丹心": 0.5312,
-          "玄霄+逐风+丹心": 0.4848,
-          "破军+玄霄+逐风": 0.3967
+          "双破军+丹心": 0.4974,
+          "双玄霄+丹心": 0.625,
+          "破军+玄霄+丹心": 0.4462,
+          "破军+逐风+丹心": 0.4913,
+          "玄霄+逐风+丹心": 0.4913,
+          "破军+玄霄+逐风": 0.3958
         },
         "破军+玄霄+丹心": {
           "破军+玄霄+丹心": 0.5,
-          "双破军+丹心": 0.6341,
-          "双玄霄+丹心": 0.4045,
-          "双逐风+丹心": 0.5486,
-          "破军+逐风+丹心": 0.6037,
-          "玄霄+逐风+丹心": 0.566,
-          "破军+玄霄+逐风": 0.5373
+          "双破军+丹心": 0.6137,
+          "双玄霄+丹心": 0.375,
+          "双逐风+丹心": 0.5339,
+          "破军+逐风+丹心": 0.5981,
+          "玄霄+逐风+丹心": 0.5486,
+          "破军+玄霄+逐风": 0.5425
         },
         "破军+逐风+丹心": {
           "破军+逐风+丹心": 0.5,
-          "双破军+丹心": 0.4961,
-          "双玄霄+丹心": 0.378,
-          "双逐风+丹心": 0.4731,
-          "破军+玄霄+丹心": 0.3785,
+          "双破军+丹心": 0.4913,
+          "双玄霄+丹心": 0.3741,
+          "双逐风+丹心": 0.4557,
+          "破军+玄霄+丹心": 0.362,
           "玄霄+逐风+丹心": 0.4123,
-          "破军+玄霄+逐风": 0.3785
+          "破军+玄霄+逐风": 0.375
         },
         "玄霄+逐风+丹心": {
           "玄霄+逐风+丹心": 0.5,
-          "双破军+丹心": 0.5247,
-          "双玄霄+丹心": 0.4327,
-          "双逐风+丹心": 0.5069,
-          "破军+玄霄+丹心": 0.4197,
-          "破军+逐风+丹心": 0.6111,
-          "破军+玄霄+逐风": 0.4987
+          "双破军+丹心": 0.5469,
+          "双玄霄+丹心": 0.4358,
+          "双逐风+丹心": 0.4905,
+          "破军+玄霄+丹心": 0.4089,
+          "破军+逐风+丹心": 0.5972,
+          "破军+玄霄+逐风": 0.513
         },
         "破军+玄霄+逐风": {
           "破军+玄霄+逐风": 0.5,
           "双破军+丹心": 0.6528,
-          "双玄霄+丹心": 0.4097,
-          "双逐风+丹心": 0.6003,
-          "破军+玄霄+丹心": 0.4748,
-          "破军+逐风+丹心": 0.6636,
-          "玄霄+逐风+丹心": 0.5017
+          "双玄霄+丹心": 0.4401,
+          "双逐风+丹心": 0.625,
+          "破军+玄霄+丹心": 0.4887,
+          "破军+逐风+丹心": 0.6354,
+          "玄霄+逐风+丹心": 0.4679
         }
       },
       "overall_win_rate": {
-        "双破军+丹心": 0.4359,
-        "双玄霄+丹心": 0.5553,
-        "双逐风+丹心": 0.495,
-        "破军+玄霄+丹心": 0.5507,
-        "破军+逐风+丹心": 0.4128,
-        "玄霄+逐风+丹心": 0.5038,
-        "破军+玄霄+逐风": 0.5465
+        "双破军+丹心": 0.4416,
+        "双玄霄+丹心": 0.5511,
+        "双逐风+丹心": 0.4935,
+        "破军+玄霄+丹心": 0.546,
+        "破军+逐风+丹心": 0.4144,
+        "玄霄+逐风+丹心": 0.5079,
+        "破军+玄霄+逐风": 0.5455
       },
-      "games_per_entry": 13824,
-      "overall_stderr": 0.0043,
-      "win_rate_spread": 0.1425,
+      "games_per_entry": 6912,
+      "overall_stderr": 0.006,
+      "win_rate_spread": 0.1367,
       "exceeds_8pct_gate": false,
       "school_win_rate": {
         "门派": {
-          "丹心": 0.4923,
-          "玄霄": 0.5391,
-          "破军": 0.4865,
-          "逐风": 0.4895
+          "丹心": 0.4924,
+          "玄霄": 0.5376,
+          "破军": 0.4869,
+          "逐风": 0.4903
         }
       },
       "school_spread": {
-        "门派": 0.0526
+        "门派": 0.0507
       },
       "school_stderr": {
-        "门派": 0.0021
+        "门派": 0.003
       }
     },
     "scroll_meta_3v3_lv85": {
-      "battles": 55440,
-      "mean_rounds": 6.83,
+      "battles": 27600,
+      "mean_rounds": 6.81,
       "matrix": {
         "物理爆发核(天崩+断盾+愈战)": {
           "物理爆发核(天崩+断盾+愈战)": 0.5,
-          "法术群爆核(归墟+紫霄+深谋)": 0.4838,
-          "极致蓄力核(蓄锋+寻隙+断盾)": 0.5379,
-          "全封控场队(混乱+封灵+冰封)": 0.3864,
-          "毒火引爆队(蚀骨+焚心+毒火)": 0.5027,
-          "守心净阵队(净心+青莲+生生+映法)": 0.5601
+          "法术群爆核(归墟+紫霄+深谋)": 0.5011,
+          "极致蓄力核(蓄锋+寻隙+断盾)": 0.5283,
+          "全封控场队(混乱+封灵+冰封)": 0.4022,
+          "毒火引爆队(蚀骨+焚心+毒火)": 0.4957,
+          "守心净阵队(净心+青莲+生生+映法)": 0.5674
         },
         "法术群爆核(归墟+紫霄+深谋)": {
           "法术群爆核(归墟+紫霄+深谋)": 0.5,
-          "物理爆发核(天崩+断盾+愈战)": 0.5054,
-          "极致蓄力核(蓄锋+寻隙+断盾)": 0.5522,
-          "全封控场队(混乱+封灵+冰封)": 0.4215,
-          "毒火引爆队(蚀骨+焚心+毒火)": 0.49,
-          "守心净阵队(净心+青莲+生生+映法)": 0.5795
+          "物理爆发核(天崩+断盾+愈战)": 0.5207,
+          "极致蓄力核(蓄锋+寻隙+断盾)": 0.5728,
+          "全封控场队(混乱+封灵+冰封)": 0.4109,
+          "毒火引爆队(蚀骨+焚心+毒火)": 0.4946,
+          "守心净阵队(净心+青莲+生生+映法)": 0.5533
         },
         "极致蓄力核(蓄锋+寻隙+断盾)": {
           "极致蓄力核(蓄锋+寻隙+断盾)": 0.5,
-          "物理爆发核(天崩+断盾+愈战)": 0.4627,
-          "法术群爆核(归墟+紫霄+深谋)": 0.4659,
-          "全封控场队(混乱+封灵+冰封)": 0.4578,
-          "毒火引爆队(蚀骨+焚心+毒火)": 0.464,
-          "守心净阵队(净心+青莲+生生+映法)": 0.5322
+          "物理爆发核(天崩+断盾+愈战)": 0.462,
+          "法术群爆核(归墟+紫霄+深谋)": 0.4554,
+          "全封控场队(混乱+封灵+冰封)": 0.4315,
+          "毒火引爆队(蚀骨+焚心+毒火)": 0.475,
+          "守心净阵队(净心+青莲+生生+映法)": 0.537
         },
         "全封控场队(混乱+封灵+冰封)": {
           "全封控场队(混乱+封灵+冰封)": 0.5,
-          "物理爆发核(天崩+断盾+愈战)": 0.5901,
-          "法术群爆核(归墟+紫霄+深谋)": 0.5579,
-          "极致蓄力核(蓄锋+寻隙+断盾)": 0.5517,
-          "毒火引爆队(蚀骨+焚心+毒火)": 0.5384,
-          "守心净阵队(净心+青莲+生生+映法)": 0.2984
+          "物理爆发核(天崩+断盾+愈战)": 0.5924,
+          "法术群爆核(归墟+紫霄+深谋)": 0.5793,
+          "极致蓄力核(蓄锋+寻隙+断盾)": 0.5457,
+          "毒火引爆队(蚀骨+焚心+毒火)": 0.5641,
+          "守心净阵队(净心+青莲+生生+映法)": 0.3043
         },
         "毒火引爆队(蚀骨+焚心+毒火)": {
           "毒火引爆队(蚀骨+焚心+毒火)": 0.5,
-          "物理爆发核(天崩+断盾+愈战)": 0.5179,
-          "法术群爆核(归墟+紫霄+深谋)": 0.5011,
-          "极致蓄力核(蓄锋+寻隙+断盾)": 0.5354,
-          "全封控场队(混乱+封灵+冰封)": 0.4529,
-          "守心净阵队(净心+青莲+生生+映法)": 0.5774
+          "物理爆发核(天崩+断盾+愈战)": 0.5315,
+          "法术群爆核(归墟+紫霄+深谋)": 0.5071,
+          "极致蓄力核(蓄锋+寻隙+断盾)": 0.5467,
+          "全封控场队(混乱+封灵+冰封)": 0.4728,
+          "守心净阵队(净心+青莲+生生+映法)": 0.5511
         },
         "守心净阵队(净心+青莲+生生+映法)": {
           "守心净阵队(净心+青莲+生生+映法)": 0.5,
-          "物理爆发核(天崩+断盾+愈战)": 0.4332,
-          "法术群爆核(归墟+紫霄+深谋)": 0.4269,
-          "极致蓄力核(蓄锋+寻隙+断盾)": 0.4762,
-          "全封控场队(混乱+封灵+冰封)": 0.7043,
-          "毒火引爆队(蚀骨+焚心+毒火)": 0.4627
+          "物理爆发核(天崩+断盾+愈战)": 0.4174,
+          "法术群爆核(归墟+紫霄+深谋)": 0.438,
+          "极致蓄力核(蓄锋+寻隙+断盾)": 0.4957,
+          "全封控场队(混乱+封灵+冰封)": 0.7065,
+          "毒火引爆队(蚀骨+焚心+毒火)": 0.4261
         }
       },
       "overall_win_rate": {
-        "物理爆发核(天崩+断盾+愈战)": 0.4962,
-        "法术群爆核(归墟+紫霄+深谋)": 0.5113,
-        "极致蓄力核(蓄锋+寻隙+断盾)": 0.4729,
-        "全封控场队(混乱+封灵+冰封)": 0.5114,
-        "毒火引爆队(蚀骨+焚心+毒火)": 0.5127,
-        "守心净阵队(净心+青莲+生生+映法)": 0.4956
+        "物理爆发核(天崩+断盾+愈战)": 0.4971,
+        "法术群爆核(归墟+紫霄+深谋)": 0.5071,
+        "极致蓄力核(蓄锋+寻隙+断盾)": 0.4672,
+        "全封控场队(混乱+封灵+冰封)": 0.5162,
+        "毒火引爆队(蚀骨+焚心+毒火)": 0.5154,
+        "守心净阵队(净心+青莲+生生+映法)": 0.4971
       },
-      "games_per_entry": 18480,
-      "overall_stderr": 0.0037,
-      "win_rate_spread": 0.0398,
+      "games_per_entry": 9200,
+      "overall_stderr": 0.0052,
+      "win_rate_spread": 0.049,
       "exceeds_8pct_gate": false,
       "school_win_rate": {
         "流派": {
-          "全封控场队(混乱+封灵+冰封)": 0.5114,
-          "守心净阵队(净心+青莲+生生+映法)": 0.4956,
-          "极致蓄力核(蓄锋+寻隙+断盾)": 0.4729,
-          "毒火引爆队(蚀骨+焚心+毒火)": 0.5127,
-          "法术群爆核(归墟+紫霄+深谋)": 0.5113,
-          "物理爆发核(天崩+断盾+愈战)": 0.4962
+          "全封控场队(混乱+封灵+冰封)": 0.5162,
+          "守心净阵队(净心+青莲+生生+映法)": 0.4971,
+          "极致蓄力核(蓄锋+寻隙+断盾)": 0.4672,
+          "毒火引爆队(蚀骨+焚心+毒火)": 0.5154,
+          "法术群爆核(归墟+紫霄+深谋)": 0.5071,
+          "物理爆发核(天崩+断盾+愈战)": 0.4971
         },
         "阵法": {
-          "天覆阵": 0.5059,
-          "地载阵": 0.5139,
-          "风扬阵": 0.4816,
-          "云垂阵": 0.4977,
-          "虎翼阵": 0.5012
+          "天覆阵": 0.5018,
+          "地载阵": 0.5244,
+          "风扬阵": 0.4823,
+          "云垂阵": 0.494,
+          "虎翼阵": 0.4977
         }
       },
       "school_spread": {
-        "流派": 0.0398,
-        "阵法": 0.0323
+        "流派": 0.049,
+        "阵法": 0.0421
       },
       "school_stderr": {
-        "流派": 0.0037,
-        "阵法": 0.0038
+        "流派": 0.0052,
+        "阵法": 0.0053
       },
       "by_loadout": {
         "只带招牌技": {
           "school_win_rate": {
             "流派": {
-              "全封控场队(混乱+封灵+冰封)": 0.5026,
-              "守心净阵队(净心+青莲+生生+映法)": 0.509,
-              "极致蓄力核(蓄锋+寻隙+断盾)": 0.46,
-              "毒火引爆队(蚀骨+焚心+毒火)": 0.5122,
-              "法术群爆核(归墟+紫霄+深谋)": 0.5193,
-              "物理爆发核(天崩+断盾+愈战)": 0.497
+              "全封控场队(混乱+封灵+冰封)": 0.5064,
+              "守心净阵队(净心+青莲+生生+映法)": 0.5176,
+              "极致蓄力核(蓄锋+寻隙+断盾)": 0.4686,
+              "毒火引爆队(蚀骨+焚心+毒火)": 0.506,
+              "法术群爆核(归墟+紫霄+深谋)": 0.504,
+              "物理爆发核(天崩+断盾+愈战)": 0.4974
             }
           },
           "school_spread": {
-            "流派": 0.0593
+            "流派": 0.049
           },
           "school_stderr": {
-            "流派": 0.0052
+            "流派": 0.0074
           }
         },
         "三开场齐备": {
           "school_win_rate": {
             "流派": {
-              "全封控场队(混乱+封灵+冰封)": 0.5201,
-              "守心净阵队(净心+青莲+生生+映法)": 0.4821,
-              "极致蓄力核(蓄锋+寻隙+断盾)": 0.4859,
-              "毒火引爆队(蚀骨+焚心+毒火)": 0.5132,
-              "法术群爆核(归墟+紫霄+深谋)": 0.5034,
-              "物理爆发核(天崩+断盾+愈战)": 0.4953
+              "全封控场队(混乱+封灵+冰封)": 0.526,
+              "守心净阵队(净心+青莲+生生+映法)": 0.4765,
+              "极致蓄力核(蓄锋+寻隙+断盾)": 0.4658,
+              "毒火引爆队(蚀骨+焚心+毒火)": 0.5248,
+              "法术群爆核(归墟+紫霄+深谋)": 0.5102,
+              "物理爆发核(天崩+断盾+愈战)": 0.4967
             }
           },
           "school_spread": {
-            "流派": 0.038
+            "流派": 0.0602
           },
           "school_stderr": {
-            "流派": 0.0052
+            "流派": 0.0074
           }
         }
       }
     },
     "season_environment_3v3_lv85": {
-      "battles": 138600,
+      "battles": 69000,
       "by_season": {
         "第1季": {
-          "battles": 13860,
-          "mean_rounds": 6.52,
+          "battles": 6900,
+          "mean_rounds": 6.57,
           "school_win_rate": {
-            "全封控场队(混乱+封灵+冰封)": 0.5124,
-            "守心净阵队(净心+青莲+生生+映法)": 0.5157,
-            "极致蓄力核(蓄锋+寻隙+断盾)": 0.519,
-            "毒火引爆队(蚀骨+焚心+毒火)": 0.4871,
-            "法术群爆核(归墟+紫霄+深谋)": 0.4889,
-            "物理爆发核(天崩+断盾+愈战)": 0.4768
+            "全封控场队(混乱+封灵+冰封)": 0.5093,
+            "守心净阵队(净心+青莲+生生+映法)": 0.5167,
+            "极致蓄力核(蓄锋+寻隙+断盾)": 0.5148,
+            "毒火引爆队(蚀骨+焚心+毒火)": 0.4939,
+            "法术群爆核(归墟+紫霄+深谋)": 0.4865,
+            "物理爆发核(天崩+断盾+愈战)": 0.4787
           },
-          "spread": 0.0422,
-          "stderr": 0.0074
+          "spread": 0.038,
+          "stderr": 0.0104
         },
         "第2季": {
-          "battles": 13860,
-          "mean_rounds": 6.65,
+          "battles": 6900,
+          "mean_rounds": 6.64,
           "school_win_rate": {
-            "全封控场队(混乱+封灵+冰封)": 0.5234,
-            "守心净阵队(净心+青莲+生生+映法)": 0.4835,
-            "极致蓄力核(蓄锋+寻隙+断盾)": 0.5043,
-            "毒火引爆队(蚀骨+焚心+毒火)": 0.5062,
-            "法术群爆核(归墟+紫霄+深谋)": 0.5031,
-            "物理爆发核(天崩+断盾+愈战)": 0.4794
+            "全封控场队(混乱+封灵+冰封)": 0.5004,
+            "守心净阵队(净心+青莲+生生+映法)": 0.5028,
+            "极致蓄力核(蓄锋+寻隙+断盾)": 0.5261,
+            "毒火引爆队(蚀骨+焚心+毒火)": 0.4817,
+            "法术群爆核(归墟+紫霄+深谋)": 0.4952,
+            "物理爆发核(天崩+断盾+愈战)": 0.4937
           },
-          "spread": 0.044,
-          "stderr": 0.0074
+          "spread": 0.0444,
+          "stderr": 0.0104
         },
         "第3季": {
-          "battles": 13860,
-          "mean_rounds": 6.58,
+          "battles": 6900,
+          "mean_rounds": 6.5,
           "school_win_rate": {
-            "全封控场队(混乱+封灵+冰封)": 0.5156,
-            "守心净阵队(净心+青莲+生生+映法)": 0.4808,
-            "极致蓄力核(蓄锋+寻隙+断盾)": 0.5184,
-            "毒火引爆队(蚀骨+焚心+毒火)": 0.5002,
-            "法术群爆核(归墟+紫霄+深谋)": 0.4948,
-            "物理爆发核(天崩+断盾+愈战)": 0.4902
+            "全封控场队(混乱+封灵+冰封)": 0.5202,
+            "守心净阵队(净心+青莲+生生+映法)": 0.493,
+            "极致蓄力核(蓄锋+寻隙+断盾)": 0.5157,
+            "毒火引爆队(蚀骨+焚心+毒火)": 0.4867,
+            "法术群爆核(归墟+紫霄+深谋)": 0.4883,
+            "物理爆发核(天崩+断盾+愈战)": 0.4961
           },
-          "spread": 0.0376,
-          "stderr": 0.0074
+          "spread": 0.0335,
+          "stderr": 0.0104
         },
         "第4季": {
-          "battles": 13860,
-          "mean_rounds": 6.53,
+          "battles": 6900,
+          "mean_rounds": 6.57,
           "school_win_rate": {
-            "全封控场队(混乱+封灵+冰封)": 0.4988,
-            "守心净阵队(净心+青莲+生生+映法)": 0.4898,
-            "极致蓄力核(蓄锋+寻隙+断盾)": 0.5201,
-            "毒火引爆队(蚀骨+焚心+毒火)": 0.5003,
-            "法术群爆核(归墟+紫霄+深谋)": 0.4946,
-            "物理爆发核(天崩+断盾+愈战)": 0.4963
-          },
-          "spread": 0.0303,
-          "stderr": 0.0074
-        },
-        "第5季": {
-          "battles": 13860,
-          "mean_rounds": 6.66,
-          "school_win_rate": {
-            "全封控场队(混乱+封灵+冰封)": 0.5147,
-            "守心净阵队(净心+青莲+生生+映法)": 0.4803,
-            "极致蓄力核(蓄锋+寻隙+断盾)": 0.5251,
-            "毒火引爆队(蚀骨+焚心+毒火)": 0.5129,
-            "法术群爆核(归墟+紫霄+深谋)": 0.4983,
-            "物理爆发核(天崩+断盾+愈战)": 0.4687
-          },
-          "spread": 0.0564,
-          "stderr": 0.0074
-        },
-        "第6季": {
-          "battles": 13860,
-          "mean_rounds": 6.52,
-          "school_win_rate": {
-            "全封控场队(混乱+封灵+冰封)": 0.5193,
-            "守心净阵队(净心+青莲+生生+映法)": 0.4673,
-            "极致蓄力核(蓄锋+寻隙+断盾)": 0.5106,
-            "毒火引爆队(蚀骨+焚心+毒火)": 0.5063,
-            "法术群爆核(归墟+紫霄+深谋)": 0.5152,
-            "物理爆发核(天崩+断盾+愈战)": 0.4814
-          },
-          "spread": 0.052,
-          "stderr": 0.0074
-        },
-        "第7季": {
-          "battles": 13860,
-          "mean_rounds": 6.59,
-          "school_win_rate": {
-            "全封控场队(混乱+封灵+冰封)": 0.5184,
-            "守心净阵队(净心+青莲+生生+映法)": 0.5022,
-            "极致蓄力核(蓄锋+寻隙+断盾)": 0.526,
-            "毒火引爆队(蚀骨+焚心+毒火)": 0.4884,
-            "法术群爆核(归墟+紫霄+深谋)": 0.4859,
-            "物理爆发核(天崩+断盾+愈战)": 0.4791
-          },
-          "spread": 0.0469,
-          "stderr": 0.0074
-        },
-        "第8季": {
-          "battles": 13860,
-          "mean_rounds": 6.63,
-          "school_win_rate": {
-            "全封控场队(混乱+封灵+冰封)": 0.5245,
-            "守心净阵队(净心+青莲+生生+映法)": 0.4666,
-            "极致蓄力核(蓄锋+寻隙+断盾)": 0.5255,
-            "毒火引爆队(蚀骨+焚心+毒火)": 0.4925,
-            "法术群爆核(归墟+紫霄+深谋)": 0.5022,
+            "全封控场队(混乱+封灵+冰封)": 0.5211,
+            "守心净阵队(净心+青莲+生生+映法)": 0.5135,
+            "极致蓄力核(蓄锋+寻隙+断盾)": 0.5043,
+            "毒火引爆队(蚀骨+焚心+毒火)": 0.4826,
+            "法术群爆核(归墟+紫霄+深谋)": 0.4898,
             "物理爆发核(天崩+断盾+愈战)": 0.4887
           },
-          "spread": 0.0589,
-          "stderr": 0.0074
+          "spread": 0.0385,
+          "stderr": 0.0104
         },
-        "第9季": {
-          "battles": 13860,
+        "第5季": {
+          "battles": 6900,
           "mean_rounds": 6.66,
           "school_win_rate": {
-            "全封控场队(混乱+封灵+冰封)": 0.5028,
-            "守心净阵队(净心+青莲+生生+映法)": 0.5225,
-            "极致蓄力核(蓄锋+寻隙+断盾)": 0.5207,
-            "毒火引爆队(蚀骨+焚心+毒火)": 0.4893,
-            "法术群爆核(归墟+紫霄+深谋)": 0.4803,
-            "物理爆发核(天崩+断盾+愈战)": 0.4844
+            "全封控场队(混乱+封灵+冰封)": 0.5296,
+            "守心净阵队(净心+青莲+生生+映法)": 0.4896,
+            "极致蓄力核(蓄锋+寻隙+断盾)": 0.5117,
+            "毒火引爆队(蚀骨+焚心+毒火)": 0.4972,
+            "法术群爆核(归墟+紫霄+深谋)": 0.4996,
+            "物理爆发核(天崩+断盾+愈战)": 0.4724
           },
-          "spread": 0.0422,
-          "stderr": 0.0074
+          "spread": 0.0572,
+          "stderr": 0.0104
+        },
+        "第6季": {
+          "battles": 6900,
+          "mean_rounds": 6.5,
+          "school_win_rate": {
+            "全封控场队(混乱+封灵+冰封)": 0.5107,
+            "守心净阵队(净心+青莲+生生+映法)": 0.478,
+            "极致蓄力核(蓄锋+寻隙+断盾)": 0.5326,
+            "毒火引爆队(蚀骨+焚心+毒火)": 0.4987,
+            "法术群爆核(归墟+紫霄+深谋)": 0.4946,
+            "物理爆发核(天崩+断盾+愈战)": 0.4854
+          },
+          "spread": 0.0546,
+          "stderr": 0.0104
+        },
+        "第7季": {
+          "battles": 6900,
+          "mean_rounds": 6.59,
+          "school_win_rate": {
+            "全封控场队(混乱+封灵+冰封)": 0.5191,
+            "守心净阵队(净心+青莲+生生+映法)": 0.4887,
+            "极致蓄力核(蓄锋+寻隙+断盾)": 0.523,
+            "毒火引爆队(蚀骨+焚心+毒火)": 0.4948,
+            "法术群爆核(归墟+紫霄+深谋)": 0.5104,
+            "物理爆发核(天崩+断盾+愈战)": 0.4639
+          },
+          "spread": 0.0591,
+          "stderr": 0.0104
+        },
+        "第8季": {
+          "battles": 6900,
+          "mean_rounds": 6.65,
+          "school_win_rate": {
+            "全封控场队(混乱+封灵+冰封)": 0.5241,
+            "守心净阵队(净心+青莲+生生+映法)": 0.4554,
+            "极致蓄力核(蓄锋+寻隙+断盾)": 0.5309,
+            "毒火引爆队(蚀骨+焚心+毒火)": 0.4978,
+            "法术群爆核(归墟+紫霄+深谋)": 0.5013,
+            "物理爆发核(天崩+断盾+愈战)": 0.4904
+          },
+          "spread": 0.0755,
+          "stderr": 0.0104
+        },
+        "第9季": {
+          "battles": 6900,
+          "mean_rounds": 6.66,
+          "school_win_rate": {
+            "全封控场队(混乱+封灵+冰封)": 0.5098,
+            "守心净阵队(净心+青莲+生生+映法)": 0.5226,
+            "极致蓄力核(蓄锋+寻隙+断盾)": 0.5143,
+            "毒火引爆队(蚀骨+焚心+毒火)": 0.4957,
+            "法术群爆核(归墟+紫霄+深谋)": 0.4804,
+            "物理爆发核(天崩+断盾+愈战)": 0.4772
+          },
+          "spread": 0.0454,
+          "stderr": 0.0104
         },
         "第10季": {
-          "battles": 13860,
-          "mean_rounds": 6.52,
+          "battles": 6900,
+          "mean_rounds": 6.49,
           "school_win_rate": {
-            "全封控场队(混乱+封灵+冰封)": 0.5141,
-            "守心净阵队(净心+青莲+生生+映法)": 0.5019,
-            "极致蓄力核(蓄锋+寻隙+断盾)": 0.4948,
-            "毒火引爆队(蚀骨+焚心+毒火)": 0.515,
-            "法术群爆核(归墟+紫霄+深谋)": 0.4931,
-            "物理爆发核(天崩+断盾+愈战)": 0.4811
+            "全封控场队(混乱+封灵+冰封)": 0.498,
+            "守心净阵队(净心+青莲+生生+映法)": 0.5111,
+            "极致蓄力核(蓄锋+寻隙+断盾)": 0.4983,
+            "毒火引爆队(蚀骨+焚心+毒火)": 0.4924,
+            "法术群爆核(归墟+紫霄+深谋)": 0.4943,
+            "物理爆发核(天崩+断盾+愈战)": 0.5059
           },
-          "spread": 0.0339,
-          "stderr": 0.0074
+          "spread": 0.0187,
+          "stderr": 0.0104
         }
       },
       "school_spread": {
-        "各季流派": 0.0589
+        "各季流派": 0.0755
       }
+    },
+    "wuxing_affinity_3v3_lv85": {
+      "battles": 6932,
+      "mean_rounds": 7.51,
+      "school_win_rate": {
+        "本命五行": {
+          "1金": 0.5013,
+          "2木": 0.5001,
+          "3水": 0.493,
+          "4火": 0.5091,
+          "5土": 0.4964
+        },
+        "阴阳十态": {
+          "阳土·裂岳": 0.4957,
+          "阳木·蔓生": 0.4901,
+          "阳水·寒潮": 0.4893,
+          "阳火·燎原": 0.5054,
+          "阳金·破障": 0.4911,
+          "阴土·镇岳": 0.497,
+          "阴木·盘根": 0.5105,
+          "阴水·澄心": 0.4966,
+          "阴火·余烬": 0.5126,
+          "阴金·敛锋": 0.5117
+        }
+      },
+      "school_spread": {
+        "本命五行": 0.0161,
+        "阴阳十态": 0.0233
+      },
+      "school_stderr": {
+        "本命五行": 0.0062,
+        "阴阳十态": 0.0083
+      },
+      "win_rate_spread": 0.0233,
+      "exceeds_8pct_gate": false
     },
     "fairness_plus15_vs_plus10_lv85": {
       "trials": 2000,
@@ -2122,217 +2157,115 @@
     }
   },
   "economy": {
-    "days": 30,
-    "trials_per_persona": 400,
+    "days": 182,
+    "trials_per_persona": 200,
     "silver_soft_cap_weekly": 30000,
     "silver_hard_cap_weekly": 45000,
-    "avg_class_skills_rank10_silver": 321780,
+    "guild_donate_cost_silver": 10000,
+    "avg_class_skills_rank10_silver": 323980,
     "first_v1_set_craft_3001": 180,
     "first_v1_set_plus10_3002": 300,
     "personas": [
       {
         "persona": "Casual_Weekend(有空就玩零氪)",
-        "rmb_spent_30d_cny": 0.0,
-        "silver_in_30d_mean": 54663.0,
-        "silver_out_30d_mean": 53281.5,
-        "silver_net_30d_mean": 1381.5,
-        "silver_sink_to_faucet_ratio": 0.975,
-        "equip_4pc_plus10_rate_30d": 0.9225,
-        "equip_total_enhance_levels_mean": 39.8,
-        "class_skills_rank10_rate_30d": 0.0,
-        "reforge_sand_3403_earned": 6.0,
-        "enlightenment_pages_3406_earned": 25.0,
+        "rmb_spent_cny": 0.0,
+        "silver_in_mean": 329398.5,
+        "silver_out_mean": 324230.0,
+        "silver_net_mean": 5168.5,
+        "silver_sink_to_faucet_ratio": 0.984,
+        "class_skills_maxed_rate": 0.875,
+        "class_skills_maxed_week_mean": 24.5,
+        "donations_per_week_mean": 0.01,
+        "weekly_silver_in_after_skills": 3933,
+        "weekly_silver_kept_after_skills": 2787,
+        "equip_4pc_plus10_rate": 1.0,
+        "equip_total_enhance_levels_mean": 40.0,
+        "reforge_sand_3403_earned": 36.0,
+        "enlightenment_pages_3406_earned": 150.0,
         "rare_scrolls_3407_earned": 0.0,
-        "scroll_random_crafts_possible": 1.25
+        "scroll_random_crafts_possible": 7.5
       },
       {
         "persona": "Moderate_Regular(正常零氪主力)",
-        "rmb_spent_30d_cny": 0.0,
-        "silver_in_30d_mean": 155781.5,
-        "silver_out_30d_mean": 142717.8,
-        "silver_net_30d_mean": 13063.8,
-        "silver_sink_to_faucet_ratio": 0.916,
-        "equip_4pc_plus10_rate_30d": 1.0,
-        "equip_total_enhance_levels_mean": 41.6,
-        "class_skills_rank10_rate_30d": 0.0,
-        "reforge_sand_3403_earned": 36.0,
-        "enlightenment_pages_3406_earned": 45.2,
+        "rmb_spent_cny": 0.0,
+        "silver_in_mean": 1365157.5,
+        "silver_out_mean": 1139740.0,
+        "silver_net_mean": 225417.5,
+        "silver_sink_to_faucet_ratio": 0.835,
+        "class_skills_maxed_rate": 1.0,
+        "class_skills_maxed_week_mean": 4.0,
+        "donations_per_week_mean": 2.62,
+        "weekly_silver_in_after_skills": 46390,
+        "weekly_silver_kept_after_skills": 9437,
+        "equip_4pc_plus10_rate": 1.0,
+        "equip_total_enhance_levels_mean": 49.6,
+        "reforge_sand_3403_earned": 307.5,
+        "enlightenment_pages_3406_earned": 294.9,
         "rare_scrolls_3407_earned": 0.0,
-        "scroll_random_crafts_possible": 2.26
+        "scroll_random_crafts_possible": 14.74
       },
       {
         "persona": "Heavy_Committed(活跃肝帝零氪)",
-        "rmb_spent_30d_cny": 0.0,
-        "silver_in_30d_mean": 363756.4,
-        "silver_out_30d_mean": 342607.2,
-        "silver_net_30d_mean": 21149.2,
-        "silver_sink_to_faucet_ratio": 0.942,
-        "equip_4pc_plus10_rate_30d": 1.0,
-        "equip_total_enhance_levels_mean": 42.6,
-        "class_skills_rank10_rate_30d": 0.1475,
-        "reforge_sand_3403_earned": 52.0,
-        "enlightenment_pages_3406_earned": 106.0,
-        "rare_scrolls_3407_earned": 5.0,
-        "scroll_random_crafts_possible": 5.3
+        "rmb_spent_cny": 0.0,
+        "silver_in_mean": 3073569.1,
+        "silver_out_mean": 1223980.0,
+        "silver_net_mean": 1849589.1,
+        "silver_sink_to_faucet_ratio": 0.398,
+        "class_skills_maxed_rate": 1.0,
+        "class_skills_maxed_week_mean": 1.8,
+        "donations_per_week_mean": 2.88,
+        "weekly_silver_in_after_skills": 113136,
+        "weekly_silver_kept_after_skills": 75914,
+        "equip_4pc_plus10_rate": 1.0,
+        "equip_total_enhance_levels_mean": 49.7,
+        "reforge_sand_3403_earned": 314.0,
+        "enlightenment_pages_3406_earned": 792.0,
+        "rare_scrolls_3407_earned": 29.0,
+        "scroll_random_crafts_possible": 39.6
       },
       {
         "persona": "Light_Spender(微氪通行证+轻享卡)",
-        "rmb_spent_30d_cny": 78.0,
-        "silver_in_30d_mean": 165993.5,
-        "silver_out_30d_mean": 152907.8,
-        "silver_net_30d_mean": 13085.8,
-        "silver_sink_to_faucet_ratio": 0.921,
-        "equip_4pc_plus10_rate_30d": 1.0,
-        "equip_total_enhance_levels_mean": 41.7,
-        "class_skills_rank10_rate_30d": 0.0,
-        "reforge_sand_3403_earned": 43.0,
-        "enlightenment_pages_3406_earned": 45.2,
+        "rmb_spent_cny": 78.0,
+        "silver_in_mean": 1374084.5,
+        "silver_out_mean": 1145910.0,
+        "silver_net_mean": 228174.5,
+        "silver_sink_to_faucet_ratio": 0.834,
+        "class_skills_maxed_rate": 1.0,
+        "class_skills_maxed_week_mean": 3.9,
+        "donations_per_week_mean": 2.63,
+        "weekly_silver_in_after_skills": 46558,
+        "weekly_silver_kept_after_skills": 9469,
+        "equip_4pc_plus10_rate": 1.0,
+        "equip_total_enhance_levels_mean": 49.5,
+        "reforge_sand_3403_earned": 314.5,
+        "enlightenment_pages_3406_earned": 294.9,
         "rare_scrolls_3407_earned": 1.0,
-        "scroll_random_crafts_possible": 2.26
-      }
-    ],
-    "economic_findings": [
-      {
-        "id": "ECON_GUILD_DONATE_VS_BATTLE_CAP",
-        "severity": "HIGH",
-        "detail": "3次/周随缘银两添香耗费 30,000 银两，已占满周战斗银两软上限 30,000 的 100%！零氪主力玩家前30天将陷入【技能升级(321,780) vs 帮会捐献】抢银两僵局。"
-      },
-      {
-        "id": "ECON_PLUS15_STAGE2_WALL",
-        "severity": "CRITICAL",
-        "detail": "EquipEnhance 1011..1015 (10%概率/20保底) 每级期望需 8.784 次尝试：单件+10→+15期望耗材 3,479 份（4件共 13,914 份，最差保底 31,680 份），而阶段二每周仅产出 150 份绑定材料，零氪需 92.8 周（约1.8年）才满4件+15，且+11~+15与商城205/206/207直购存在巨大时间落差。"
-      },
-      {
-        "id": "ECON_TOURNAMENT_SILVER_INJECTION",
-        "severity": "MEDIUM",
-        "detail": "TournamentReward 第1~4名一次性注入 50,000~120,000 银两，相当于常规 1.7~4 周战斗软上限；配合 30 天后技能升满、精炼石/银两集市缺少高耗散消耗口，老区易产生头部银两淤积。"
+        "scroll_random_crafts_possible": 14.74
       }
     ]
   },
   "compliance": {
     "verdict_counts": {
-      "total_tables": 84,
-      "pass": 75,
-      "warn": 7,
-      "action_required": 2
+      "total_tables": 87,
+      "pass": 86,
+      "warn": 1,
+      "action_required": 0
     },
     "findings": [
       {
-        "table": "GuildDonate",
-        "row_id": 1,
-        "category": "ANTI_CHORE_NAMING",
-        "severity": "MEDIUM",
-        "field": "column:daily_limit",
-        "current": "daily_limit=3 (实际服务端按每周3次解释)",
-        "suggestion": "列名建议重命名为 weekly_limit（同步三服/schema），防止后续误改回每日限次或引起客户端显示歧义"
-      },
-      {
-        "table": "GuildActivity",
-        "row_id": 1,
-        "category": "ANTI_CHORE_DORMANT",
-        "severity": "LOW",
-        "field": "daily_limit / reward_id",
-        "current": "enabled=False, daily_limit=1, reward_id=0",
-        "suggestion": "虽然 enabled=false，仍保留 daily_limit>0 且 reward_id 指向占位 Reward 表，建议清零 daily_limit=0 或改为 weekly_pool_limit，并修复 reward_id"
-      },
-      {
-        "table": "GuildActivity",
-        "row_id": 2,
-        "category": "ANTI_CHORE_DORMANT",
-        "severity": "LOW",
-        "field": "daily_limit / reward_id",
-        "current": "enabled=False, daily_limit=1, reward_id=1",
-        "suggestion": "虽然 enabled=false，仍保留 daily_limit>0 且 reward_id 指向占位 Reward 表，建议清零 daily_limit=0 或改为 weekly_pool_limit，并修复 reward_id"
-      },
-      {
-        "table": "GuildActivity",
-        "row_id": 3,
-        "category": "ANTI_CHORE_DORMANT",
-        "severity": "LOW",
-        "field": "daily_limit / reward_id",
-        "current": "enabled=False, daily_limit=2, reward_id=2",
-        "suggestion": "虽然 enabled=false，仍保留 daily_limit>0 且 reward_id 指向占位 Reward 表，建议清零 daily_limit=0 或改为 weekly_pool_limit，并修复 reward_id"
-      },
-      {
-        "table": "RewardedAdSlot",
-        "row_id": 2,
-        "category": "DATA_HYGIENE_AD",
-        "severity": "LOW",
-        "field": "reward_amount / daily_limit",
-        "current": "reward_amount=0, daily_limit=7, reward_kind=2",
-        "suggestion": "槽位 2/3/4 reward_amount=0 且列名仍叫 daily_limit；建议补实额或清理冗余行并将列名语义对齐周池 weekly_limit"
-      },
-      {
-        "table": "RewardedAdSlot",
-        "row_id": 3,
-        "category": "DATA_HYGIENE_AD",
-        "severity": "LOW",
-        "field": "reward_amount / daily_limit",
-        "current": "reward_amount=0, daily_limit=7, reward_kind=3",
-        "suggestion": "槽位 2/3/4 reward_amount=0 且列名仍叫 daily_limit；建议补实额或清理冗余行并将列名语义对齐周池 weekly_limit"
-      },
-      {
-        "table": "RewardedAdSlot",
-        "row_id": 4,
-        "category": "DATA_HYGIENE_AD",
-        "severity": "LOW",
-        "field": "reward_amount / daily_limit",
-        "current": "reward_amount=0, daily_limit=5, reward_kind=4",
-        "suggestion": "槽位 2/3/4 reward_amount=0 且列名仍叫 daily_limit；建议补实额或清理冗余行并将列名语义对齐周池 weekly_limit"
-      },
-      {
-        "table": "SpiritShopGoods",
-        "row_id": 401,
-        "category": "ZERO_P2W_LIMIT_BYPASS",
-        "severity": "HIGH",
-        "field": "limit_group_id / limit_group_weight",
-        "current": "limit_group_id=0, 含 3001×60 + 3002×60 = 120 份",
-        "suggestion": "新春四喜大礼盒含 120 份打造/百炼材料但未纳入 limit_group_id=1（首套300份共享限额），可使微氪绕过首套限额多买 120 份（建议纳入 limit_group_id=1, weight=120 或将材料换为定星保底符/纯外观）"
-      },
-      {
-        "table": "Reward",
-        "row_id": "1..7",
-        "category": "PLACEHOLDER_DATA",
-        "severity": "HIGH",
-        "field": "reward",
-        "current": "全7行均指向 test item id=1 (equip_kind=1) x2",
-        "suggestion": "Mission(1..17) 与 GuildActivity(2..3) 仍引用 Reward 1..7，需替换为真实绑定银两/经验/悟道残页等正式掉落条目"
-      },
-      {
-        "table": "EquipEnhance",
-        "row_id": "1..12",
-        "category": "LEGACY_DATA",
-        "severity": "MEDIUM",
-        "field": "profile_id=0 / material_id=2001",
-        "current": "存在 12 条旧版高额耗银(1,000~100,000)强化行与 V1 行(1001..1015)混表",
-        "suggestion": "建议标注废弃或校验运行时不会向玩家掉落/开放 equip_profile=0 装备强化入口"
-      },
-      {
-        "table": "Test",
-        "row_id": "1..6",
-        "category": "TEST_TABLE_IN_PROD",
-        "severity": "LOW",
-        "field": "all",
-        "current": "6 rows",
-        "suggestion": "自动化测试夹具表与正式配表混放于 data/ 目录，建议打包发布管线排除或移至 test_data/"
-      },
-      {
-        "table": "TestMultiKey",
-        "row_id": "1..6",
-        "category": "TEST_TABLE_IN_PROD",
-        "severity": "LOW",
-        "field": "all",
-        "current": "6 rows",
-        "suggestion": "自动化测试夹具表与正式配表混放于 data/ 目录，建议打包发布管线排除或移至 test_data/"
-      },
-      {
         "table": "GlobalVariable",
-        "row_id": "header/2..16",
+        "row_id": "schema",
         "category": "SCHEMA_WARNING",
         "severity": "MEDIUM",
-        "field": "owner_row",
-        "current": "5 value columns have empty owner & rows 2..16 all None",
-        "suggestion": "GlobalVariable.xlsx 第3行 owner 留空导致导出时整列数值被丢弃并刷出 5 条告警，应按规则补齐 `server`/`all` 并清理空行 2..16"
+        "field": "cfg_owner",
+        "current": [
+          "to_uint32",
+          "to_int32",
+          "to_string",
+          "to_float",
+          "to_double"
+        ],
+        "suggestion": "在 globalvariable_table.proto 里给这些列填 owner,没人读的列或表就删掉"
       }
     ],
     "keyword_hits": [],
@@ -2341,7 +2274,7 @@
         "table": "ActivitySchedule",
         "file": "ActivitySchedule.xlsx",
         "category": "ACTIVITY_&_COMPLIANCE",
-        "data_rows": 3,
+        "data_rows": 0,
         "columns": 11,
         "verdict": "PASS",
         "finding_count": 0
@@ -2458,7 +2391,7 @@
         "table": "BaseScene",
         "file": "BaseScene.xlsx",
         "category": "WORLD_/_COSMETIC",
-        "data_rows": 14,
+        "data_rows": 12,
         "columns": 5,
         "verdict": "PASS",
         "finding_count": 0
@@ -2467,7 +2400,7 @@
         "table": "BattleProgressionReward",
         "file": "BattleProgressionReward.xlsx",
         "category": "ECONOMY_&_SHOP",
-        "data_rows": 20,
+        "data_rows": 22,
         "columns": 6,
         "verdict": "PASS",
         "finding_count": 0
@@ -2512,8 +2445,8 @@
         "table": "Condition",
         "file": "Condition.xlsx",
         "category": "COMBAT",
-        "data_rows": 29,
-        "columns": 20,
+        "data_rows": 15,
+        "columns": 21,
         "verdict": "PASS",
         "finding_count": 0
       },
@@ -2604,8 +2537,8 @@
         "category": "ECONOMY_&_SHOP",
         "data_rows": 27,
         "columns": 12,
-        "verdict": "WARN",
-        "finding_count": 1
+        "verdict": "PASS",
+        "finding_count": 0
       },
       {
         "table": "EquipGem",
@@ -2664,7 +2597,7 @@
       {
         "table": "GlobalVariable",
         "file": "GlobalVariable.xlsx",
-        "category": "SYSTEM_/_LEGACY",
+        "category": "WORLD_/_COSMETIC",
         "data_rows": 16,
         "columns": 8,
         "verdict": "WARN",
@@ -2676,8 +2609,8 @@
         "category": "ACTIVITY_&_COMPLIANCE",
         "data_rows": 3,
         "columns": 15,
-        "verdict": "WARN",
-        "finding_count": 3
+        "verdict": "PASS",
+        "finding_count": 0
       },
       {
         "table": "GuildDonate",
@@ -2685,8 +2618,17 @@
         "category": "ACTIVITY_&_COMPLIANCE",
         "data_rows": 1,
         "columns": 8,
-        "verdict": "WARN",
-        "finding_count": 1
+        "verdict": "PASS",
+        "finding_count": 0
+      },
+      {
+        "table": "GuildEmblem",
+        "file": "GuildEmblem.xlsx",
+        "category": "ACTIVITY_&_COMPLIANCE",
+        "data_rows": 6,
+        "columns": 2,
+        "verdict": "PASS",
+        "finding_count": 0
       },
       {
         "table": "GuildLevel",
@@ -2773,8 +2715,8 @@
         "table": "Mission",
         "file": "Mission.xlsx",
         "category": "ACTIVITY_&_COMPLIANCE",
-        "data_rows": 17,
-        "columns": 15,
+        "data_rows": 8,
+        "columns": 17,
         "verdict": "PASS",
         "finding_count": 0
       },
@@ -2899,10 +2841,10 @@
         "table": "Reward",
         "file": "Reward.xlsx",
         "category": "ECONOMY_&_SHOP",
-        "data_rows": 7,
+        "data_rows": 8,
         "columns": 5,
-        "verdict": "FAIL_OR_ACTION_REQUIRED",
-        "finding_count": 1
+        "verdict": "PASS",
+        "finding_count": 0
       },
       {
         "table": "RewardedAdSlot",
@@ -2910,8 +2852,8 @@
         "category": "ACTIVITY_&_COMPLIANCE",
         "data_rows": 4,
         "columns": 12,
-        "verdict": "WARN",
-        "finding_count": 3
+        "verdict": "PASS",
+        "finding_count": 0
       },
       {
         "table": "RoleNameRule",
@@ -2982,8 +2924,8 @@
         "category": "ECONOMY_&_SHOP",
         "data_rows": 25,
         "columns": 33,
-        "verdict": "FAIL_OR_ACTION_REQUIRED",
-        "finding_count": 1
+        "verdict": "PASS",
+        "finding_count": 0
       },
       {
         "table": "SpiritShopLimitGroup",
@@ -3000,8 +2942,8 @@
         "category": "SYSTEM_/_LEGACY",
         "data_rows": 6,
         "columns": 24,
-        "verdict": "WARN",
-        "finding_count": 1
+        "verdict": "PASS",
+        "finding_count": 0
       },
       {
         "table": "TestMultiKey",
@@ -3009,8 +2951,8 @@
         "category": "SYSTEM_/_LEGACY",
         "data_rows": 6,
         "columns": 33,
-        "verdict": "WARN",
-        "finding_count": 1
+        "verdict": "PASS",
+        "finding_count": 0
       },
       {
         "table": "TournamentReward",
@@ -3076,11 +3018,29 @@
         "finding_count": 0
       },
       {
+        "table": "UtilityExpandRule",
+        "file": "UtilityExpandRule.xlsx",
+        "category": "ECONOMY_&_SHOP",
+        "data_rows": 1,
+        "columns": 6,
+        "verdict": "PASS",
+        "finding_count": 0
+      },
+      {
         "table": "World",
         "file": "World.xlsx",
         "category": "WORLD_/_COSMETIC",
-        "data_rows": 9,
+        "data_rows": 7,
         "columns": 2,
+        "verdict": "PASS",
+        "finding_count": 0
+      },
+      {
+        "table": "WorldTideRule",
+        "file": "WorldTideRule.xlsx",
+        "category": "WORLD_/_COSMETIC",
+        "data_rows": 1,
+        "columns": 9,
         "verdict": "PASS",
         "finding_count": 0
       },

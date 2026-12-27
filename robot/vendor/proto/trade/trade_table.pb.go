@@ -2423,11 +2423,10 @@ func (x *TradeSellerCreditRecord) GetClearedCreditJson() string {
 	return ""
 }
 
-// 一单一条评价,订单号就是主键,写入前不用另外取号。第 1 条索引给「同一买家近期评过没有」用(只看最近的若干条);
+// 一张合同最多一条评价,合同号就是主键,写入前不用另外取号。第 1 条索引给「同一买家近期评过没有」用(只看最近的若干条);
 // 第 2 条给角色过户、删除时按买家抹掉账号、IP、设备与评语用(ForgetBuyer)。
 type TradeSellerReviewRecord struct {
 	state               protoimpl.MessageState `protogen:"open.v1"`
-	OrderId             string                 `protobuf:"bytes,2,opt,name=order_id,json=orderId,proto3" json:"order_id,omitempty"`
 	SellerPlayerId      uint64                 `protobuf:"varint,3,opt,name=seller_player_id,json=sellerPlayerId,proto3" json:"seller_player_id,omitempty"`
 	SellerOwnerRevision uint64                 `protobuf:"varint,4,opt,name=seller_owner_revision,json=sellerOwnerRevision,proto3" json:"seller_owner_revision,omitempty"`
 	BuyerPlayerId       uint64                 `protobuf:"varint,5,opt,name=buyer_player_id,json=buyerPlayerId,proto3" json:"buyer_player_id,omitempty"`
@@ -2438,6 +2437,7 @@ type TradeSellerReviewRecord struct {
 	CountedForScore     bool                   `protobuf:"varint,10,opt,name=counted_for_score,json=countedForScore,proto3" json:"counted_for_score,omitempty"`
 	Comment             string                 `protobuf:"bytes,11,opt,name=comment,proto3" json:"comment,omitempty"`
 	CreatedMs           uint64                 `protobuf:"varint,12,opt,name=created_ms,json=createdMs,proto3" json:"created_ms,omitempty"`
+	CommerceId          uint64                 `protobuf:"varint,13,opt,name=commerce_id,json=commerceId,proto3" json:"commerce_id,omitempty"`
 	unknownFields       protoimpl.UnknownFields
 	sizeCache           protoimpl.SizeCache
 }
@@ -2470,13 +2470,6 @@ func (x *TradeSellerReviewRecord) ProtoReflect() protoreflect.Message {
 // Deprecated: Use TradeSellerReviewRecord.ProtoReflect.Descriptor instead.
 func (*TradeSellerReviewRecord) Descriptor() ([]byte, []int) {
 	return file_proto_trade_trade_table_proto_rawDescGZIP(), []int{15}
-}
-
-func (x *TradeSellerReviewRecord) GetOrderId() string {
-	if x != nil {
-		return x.OrderId
-	}
-	return ""
 }
 
 func (x *TradeSellerReviewRecord) GetSellerPlayerId() uint64 {
@@ -2545,6 +2538,13 @@ func (x *TradeSellerReviewRecord) GetComment() string {
 func (x *TradeSellerReviewRecord) GetCreatedMs() uint64 {
 	if x != nil {
 		return x.CreatedMs
+	}
+	return 0
+}
+
+func (x *TradeSellerReviewRecord) GetCommerceId() uint64 {
+	if x != nil {
+		return x.CommerceId
 	}
 	return 0
 }
@@ -2957,9 +2957,8 @@ const file_proto_trade_trade_table_proto_rawDesc = "" +
 	"\n" +
 	"updated_ms\x18\x16 \x01(\x04R\tupdatedMs\x12.\n" +
 	"\x13known_networks_json\x18\x17 \x01(\tR\x11knownNetworksJson\x12.\n" +
-	"\x13cleared_credit_json\x18\x18 \x01(\tR\x11clearedCreditJson:-\x8a\x92\xf4\x01\x13trade_seller_credit\x92\x92\xf4\x01\x10seller_player_idJ\x04\b\x10\x10\x11R\x0elast_device_id\"\x9d\x04\n" +
-	"\x17TradeSellerReviewRecord\x12\x19\n" +
-	"\border_id\x18\x02 \x01(\tR\aorderId\x12(\n" +
+	"\x13cleared_credit_json\x18\x18 \x01(\tR\x11clearedCreditJson:-\x8a\x92\xf4\x01\x13trade_seller_credit\x92\x92\xf4\x01\x10seller_player_idJ\x04\b\x10\x10\x11R\x0elast_device_id\"\xb6\x04\n" +
+	"\x17TradeSellerReviewRecord\x12(\n" +
 	"\x10seller_player_id\x18\x03 \x01(\x04R\x0esellerPlayerId\x122\n" +
 	"\x15seller_owner_revision\x18\x04 \x01(\x04R\x13sellerOwnerRevision\x12&\n" +
 	"\x0fbuyer_player_id\x18\x05 \x01(\x04R\rbuyerPlayerId\x12#\n" +
@@ -2971,7 +2970,9 @@ const file_proto_trade_trade_table_proto_rawDesc = "" +
 	" \x01(\bR\x0fcountedForScore\x12\x18\n" +
 	"\acomment\x18\v \x01(\tR\acomment\x12\x1d\n" +
 	"\n" +
-	"created_ms\x18\f \x01(\x04R\tcreatedMs:k\x8a\x92\xf4\x01\x13trade_seller_review\x92\x92\xf4\x01\border_idڒ\xf4\x01Aseller_player_id,seller_owner_revision,created_ms;buyer_player_idJ\x04\b\x01\x10\x02R\treview_id\"\xf8\x04\n" +
+	"created_ms\x18\f \x01(\x04R\tcreatedMs\x12\x1f\n" +
+	"\vcommerce_id\x18\r \x01(\x04R\n" +
+	"commerceId:n\x8a\x92\xf4\x01\x13trade_seller_review\x92\x92\xf4\x01\vcommerce_idڒ\xf4\x01Aseller_player_id,seller_owner_revision,created_ms;buyer_player_idJ\x04\b\x01\x10\x02J\x04\b\x02\x10\x03R\treview_idR\border_id\"\xf8\x04\n" +
 	"\x1aTradeSellerViolationRecord\x12(\n" +
 	"\x10seller_player_id\x18\x04 \x01(\x04R\x0esellerPlayerId\x122\n" +
 	"\x15seller_owner_revision\x18\x05 \x01(\x04R\x13sellerOwnerRevision\x12%\n" +

@@ -1027,14 +1027,14 @@ constexpr RewardedAdLedger::ParseTableT_ RewardedAdLedger::InternalGenerateParse
       #endif  // PROTOBUF_PREFETCH_PARSE_TABLE
     }, {{
       {::_pbi::TcParser::MiniParse, {}},
-      // uint64 day_starts_at_ms = 1;
-      {::_pbi::TcParser::SingularVarintNoZag1<::uint64_t, offsetof(RewardedAdLedger, _impl_.day_starts_at_ms_), 0>(),
+      // uint64 week_starts_at_ms = 1;
+      {::_pbi::TcParser::SingularVarintNoZag1<::uint64_t, offsetof(RewardedAdLedger, _impl_.week_starts_at_ms_), 0>(),
        {8, 0, 0,
-        PROTOBUF_FIELD_OFFSET(RewardedAdLedger, _impl_.day_starts_at_ms_)}},
-      // uint32 claimed_today = 2;
-      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(RewardedAdLedger, _impl_.claimed_today_), 3>(),
+        PROTOBUF_FIELD_OFFSET(RewardedAdLedger, _impl_.week_starts_at_ms_)}},
+      // uint32 claimed_this_week = 2;
+      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(RewardedAdLedger, _impl_.claimed_this_week_), 3>(),
        {16, 3, 0,
-        PROTOBUF_FIELD_OFFSET(RewardedAdLedger, _impl_.claimed_today_)}},
+        PROTOBUF_FIELD_OFFSET(RewardedAdLedger, _impl_.claimed_this_week_)}},
       // uint64 last_claim_at_ms = 3;
       {::_pbi::TcParser::SingularVarintNoZag1<::uint64_t, offsetof(RewardedAdLedger, _impl_.last_claim_at_ms_), 1>(),
        {24, 1, 0,
@@ -1072,10 +1072,10 @@ constexpr RewardedAdLedger::ParseTableT_ RewardedAdLedger::InternalGenerateParse
     }}, {{
       65535, 65535
     }}, {{
-      // uint64 day_starts_at_ms = 1;
-      {PROTOBUF_FIELD_OFFSET(RewardedAdLedger, _impl_.day_starts_at_ms_), _Internal::kHasBitsOffset + 0, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt64)},
-      // uint32 claimed_today = 2;
-      {PROTOBUF_FIELD_OFFSET(RewardedAdLedger, _impl_.claimed_today_), _Internal::kHasBitsOffset + 3, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
+      // uint64 week_starts_at_ms = 1;
+      {PROTOBUF_FIELD_OFFSET(RewardedAdLedger, _impl_.week_starts_at_ms_), _Internal::kHasBitsOffset + 0, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt64)},
+      // uint32 claimed_this_week = 2;
+      {PROTOBUF_FIELD_OFFSET(RewardedAdLedger, _impl_.claimed_this_week_), _Internal::kHasBitsOffset + 3, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
       // uint64 last_claim_at_ms = 3;
       {PROTOBUF_FIELD_OFFSET(RewardedAdLedger, _impl_.last_claim_at_ms_), _Internal::kHasBitsOffset + 1, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt64)},
       // uint64 total_claimed_lifetime = 4;
@@ -1107,10 +1107,10 @@ inline constexpr RewardedAdLedger::Impl_::Impl_(
     [[maybe_unused]] ::google::protobuf::internal::InternalVisibility visibility,
     ::_pbi::ConstantInitialized) noexcept
       : _cached_size_{0},
-        day_starts_at_ms_{::uint64_t{0u}},
+        week_starts_at_ms_{::uint64_t{0u}},
         last_claim_at_ms_{::uint64_t{0u}},
         total_claimed_lifetime_{::uint64_t{0u}},
-        claimed_today_{0u},
+        claimed_this_week_{0u},
         active_session_slot_id_{0u},
         active_session_id_{::uint64_t{0u}},
         active_session_issued_ms_{::uint64_t{0u}},
@@ -1587,8 +1587,8 @@ const ::uint32_t
         0x081, // bitmap
         PROTOBUF_FIELD_OFFSET(::RewardedAdLedger, _impl_._has_bits_),
         13, // hasbit index offset
-        PROTOBUF_FIELD_OFFSET(::RewardedAdLedger, _impl_.day_starts_at_ms_),
-        PROTOBUF_FIELD_OFFSET(::RewardedAdLedger, _impl_.claimed_today_),
+        PROTOBUF_FIELD_OFFSET(::RewardedAdLedger, _impl_.week_starts_at_ms_),
+        PROTOBUF_FIELD_OFFSET(::RewardedAdLedger, _impl_.claimed_this_week_),
         PROTOBUF_FIELD_OFFSET(::RewardedAdLedger, _impl_.last_claim_at_ms_),
         PROTOBUF_FIELD_OFFSET(::RewardedAdLedger, _impl_.total_claimed_lifetime_),
         PROTOBUF_FIELD_OFFSET(::RewardedAdLedger, _impl_.active_session_id_),
@@ -1704,30 +1704,30 @@ const char descriptor_table_protodef_proto_2fcommon_2fcomponent_2fclient_5freque
     " \001(\004\022\037\n\027battle_silver_this_week\030\002 \001(\004\022\034\n"
     "\024battle_exp_this_week\030\003 \001(\004\022 \n\030silver_ro"
     "llover_soft_cap\030\004 \001(\004\022 \n\030silver_rollover"
-    "_hard_cap\030\005 \001(\004\"\241\003\n\020RewardedAdLedger\022\030\n\020"
-    "day_starts_at_ms\030\001 \001(\004\022\025\n\rclaimed_today\030"
-    "\002 \001(\r\022\030\n\020last_claim_at_ms\030\003 \001(\004\022\036\n\026total"
-    "_claimed_lifetime\030\004 \001(\004\022\031\n\021active_sessio"
-    "n_id\030\005 \001(\004\022 \n\030active_session_issued_ms\030\006"
-    " \001(\004\022\036\n\026active_session_slot_id\030\007 \001(\r\022J\n\026"
-    "slot_claimed_this_week\030\010 \003(\0132*.RewardedA"
-    "dLedger.SlotClaimedThisWeekEntry\022 \n\030merc"
-    "hant_reroll_round_id\030\t \001(\004\022\033\n\023merchant_r"
-    "eroll_seq\030\n \001(\r\032:\n\030SlotClaimedThisWeekEn"
-    "try\022\013\n\003key\030\001 \001(\r\022\r\n\005value\030\002 \001(\r:\0028\001\"\371\001\n\027"
-    "ClientRequestLedgerComp\022%\n\007records\030\001 \003(\013"
-    "2\024.ClientRequestRecord\022\020\n\010next_seq\030\002 \001(\004"
-    "\022\026\n\016forge_revision\030\003 \001(\004\0227\n\017material_rew"
-    "ard\030\004 \001(\0132\036.EquipmentMaterialRewardLedge"
-    "r\022,\n\016battle_economy\030\005 \001(\0132\024.BattleEconom"
-    "yLedger\022&\n\013rewarded_ad\030\006 \001(\0132\021.RewardedA"
-    "dLedgerB\022Z\020common/componentb\006proto3"
+    "_hard_cap\030\005 \001(\004\"\246\003\n\020RewardedAdLedger\022\031\n\021"
+    "week_starts_at_ms\030\001 \001(\004\022\031\n\021claimed_this_"
+    "week\030\002 \001(\r\022\030\n\020last_claim_at_ms\030\003 \001(\004\022\036\n\026"
+    "total_claimed_lifetime\030\004 \001(\004\022\031\n\021active_s"
+    "ession_id\030\005 \001(\004\022 \n\030active_session_issued"
+    "_ms\030\006 \001(\004\022\036\n\026active_session_slot_id\030\007 \001("
+    "\r\022J\n\026slot_claimed_this_week\030\010 \003(\0132*.Rewa"
+    "rdedAdLedger.SlotClaimedThisWeekEntry\022 \n"
+    "\030merchant_reroll_round_id\030\t \001(\004\022\033\n\023merch"
+    "ant_reroll_seq\030\n \001(\r\032:\n\030SlotClaimedThisW"
+    "eekEntry\022\013\n\003key\030\001 \001(\r\022\r\n\005value\030\002 \001(\r:\0028\001"
+    "\"\371\001\n\027ClientRequestLedgerComp\022%\n\007records\030"
+    "\001 \003(\0132\024.ClientRequestRecord\022\020\n\010next_seq\030"
+    "\002 \001(\004\022\026\n\016forge_revision\030\003 \001(\004\0227\n\017materia"
+    "l_reward\030\004 \001(\0132\036.EquipmentMaterialReward"
+    "Ledger\022,\n\016battle_economy\030\005 \001(\0132\024.BattleE"
+    "conomyLedger\022&\n\013rewarded_ad\030\006 \001(\0132\021.Rewa"
+    "rdedAdLedgerB\022Z\020common/componentb\006proto3"
 };
 static ::absl::once_flag descriptor_table_proto_2fcommon_2fcomponent_2fclient_5frequest_5fledger_5fcomp_2eproto_once;
 PROTOBUF_CONSTINIT const ::_pbi::DescriptorTable descriptor_table_proto_2fcommon_2fcomponent_2fclient_5frequest_5fledger_5fcomp_2eproto = {
     false,
     false,
-    3115,
+    3120,
     descriptor_table_protodef_proto_2fcommon_2fcomponent_2fclient_5frequest_5fledger_5fcomp_2eproto,
     "proto/common/component/client_request_ledger_comp.proto",
     &descriptor_table_proto_2fcommon_2fcomponent_2fclient_5frequest_5fledger_5fcomp_2eproto_once,
@@ -3987,11 +3987,11 @@ RewardedAdLedger::RewardedAdLedger(
       from._internal_metadata_);
   new (&_impl_) Impl_(internal_visibility(), arena, from._impl_, from);
   ::memcpy(reinterpret_cast<char*>(&_impl_) +
-               offsetof(Impl_, day_starts_at_ms_),
+               offsetof(Impl_, week_starts_at_ms_),
            reinterpret_cast<const char*>(&from._impl_) +
-               offsetof(Impl_, day_starts_at_ms_),
+               offsetof(Impl_, week_starts_at_ms_),
            offsetof(Impl_, merchant_reroll_seq_) -
-               offsetof(Impl_, day_starts_at_ms_) +
+               offsetof(Impl_, week_starts_at_ms_) +
                sizeof(Impl_::merchant_reroll_seq_));
 
   // @@protoc_insertion_point(copy_constructor:RewardedAdLedger)
@@ -4009,10 +4009,10 @@ PROTOBUF_NDEBUG_INLINE RewardedAdLedger::Impl_::Impl_(
 inline void RewardedAdLedger::SharedCtor(::_pb::Arena* PROTOBUF_NULLABLE arena) {
   new (&_impl_) Impl_(internal_visibility(), arena);
   ::memset(reinterpret_cast<char*>(&_impl_) +
-               offsetof(Impl_, day_starts_at_ms_),
+               offsetof(Impl_, week_starts_at_ms_),
            0,
            offsetof(Impl_, merchant_reroll_seq_) -
-               offsetof(Impl_, day_starts_at_ms_) +
+               offsetof(Impl_, week_starts_at_ms_) +
                sizeof(Impl_::merchant_reroll_seq_));
 }
 RewardedAdLedger::~RewardedAdLedger() {
@@ -4064,9 +4064,9 @@ PROTOBUF_NOINLINE void RewardedAdLedger::Clear() {
 
   cached_has_bits = _impl_._has_bits_[0];
   if (BatchCheckHasBit(cached_has_bits, 0x000000ffU)) {
-    ::memset(&_impl_.day_starts_at_ms_, 0, static_cast<::size_t>(
+    ::memset(&_impl_.week_starts_at_ms_, 0, static_cast<::size_t>(
         reinterpret_cast<char*>(&_impl_.merchant_reroll_round_id_) -
-        reinterpret_cast<char*>(&_impl_.day_starts_at_ms_)) + sizeof(_impl_.merchant_reroll_round_id_));
+        reinterpret_cast<char*>(&_impl_.week_starts_at_ms_)) + sizeof(_impl_.merchant_reroll_round_id_));
   }
   if (BatchCheckHasBit(cached_has_bits, 0x00000300U)) {
     _impl_.merchant_reroll_seq_ = 0u;
@@ -4097,21 +4097,21 @@ PROTOBUF_NOINLINE void RewardedAdLedger::Clear() {
   (void)cached_has_bits;
 
   cached_has_bits = this_._impl_._has_bits_[0];
-  // uint64 day_starts_at_ms = 1;
+  // uint64 week_starts_at_ms = 1;
   if (CheckHasBit(cached_has_bits, 0x00000001U)) {
-    if (this_._internal_day_starts_at_ms() != 0) {
+    if (this_._internal_week_starts_at_ms() != 0) {
       target = stream->EnsureSpace(target);
       target = ::_pbi::WireFormatLite::WriteUInt64ToArray(
-          1, this_._internal_day_starts_at_ms(), target);
+          1, this_._internal_week_starts_at_ms(), target);
     }
   }
 
-  // uint32 claimed_today = 2;
+  // uint32 claimed_this_week = 2;
   if (CheckHasBit(cached_has_bits, 0x00000008U)) {
-    if (this_._internal_claimed_today() != 0) {
+    if (this_._internal_claimed_this_week() != 0) {
       target = stream->EnsureSpace(target);
       target = ::_pbi::WireFormatLite::WriteUInt32ToArray(
-          2, this_._internal_claimed_today(), target);
+          2, this_._internal_claimed_this_week(), target);
     }
   }
 
@@ -4227,11 +4227,11 @@ PROTOBUF_NOINLINE void RewardedAdLedger::Clear() {
   ::_pbi::Prefetch5LinesFrom7Lines(&this_);
   cached_has_bits = this_._impl_._has_bits_[0];
   if (BatchCheckHasBit(cached_has_bits, 0x000000ffU)) {
-    // uint64 day_starts_at_ms = 1;
+    // uint64 week_starts_at_ms = 1;
     if (CheckHasBit(cached_has_bits, 0x00000001U)) {
-      if (this_._internal_day_starts_at_ms() != 0) {
+      if (this_._internal_week_starts_at_ms() != 0) {
         total_size += ::_pbi::WireFormatLite::UInt64SizePlusOne(
-            this_._internal_day_starts_at_ms());
+            this_._internal_week_starts_at_ms());
       }
     }
     // uint64 last_claim_at_ms = 3;
@@ -4248,11 +4248,11 @@ PROTOBUF_NOINLINE void RewardedAdLedger::Clear() {
             this_._internal_total_claimed_lifetime());
       }
     }
-    // uint32 claimed_today = 2;
+    // uint32 claimed_this_week = 2;
     if (CheckHasBit(cached_has_bits, 0x00000008U)) {
-      if (this_._internal_claimed_today() != 0) {
+      if (this_._internal_claimed_this_week() != 0) {
         total_size += ::_pbi::WireFormatLite::UInt32SizePlusOne(
-            this_._internal_claimed_today());
+            this_._internal_claimed_this_week());
       }
     }
     // uint32 active_session_slot_id = 7;
@@ -4322,8 +4322,8 @@ void RewardedAdLedger::MergeImpl(::google::protobuf::MessageLite& to_msg,
   cached_has_bits = from._impl_._has_bits_[0];
   if (BatchCheckHasBit(cached_has_bits, 0x000000ffU)) {
     if (CheckHasBit(cached_has_bits, 0x00000001U)) {
-      if (from._internal_day_starts_at_ms() != 0) {
-        _this->_impl_.day_starts_at_ms_ = from._impl_.day_starts_at_ms_;
+      if (from._internal_week_starts_at_ms() != 0) {
+        _this->_impl_.week_starts_at_ms_ = from._impl_.week_starts_at_ms_;
       }
     }
     if (CheckHasBit(cached_has_bits, 0x00000002U)) {
@@ -4337,8 +4337,8 @@ void RewardedAdLedger::MergeImpl(::google::protobuf::MessageLite& to_msg,
       }
     }
     if (CheckHasBit(cached_has_bits, 0x00000008U)) {
-      if (from._internal_claimed_today() != 0) {
-        _this->_impl_.claimed_today_ = from._impl_.claimed_today_;
+      if (from._internal_claimed_this_week() != 0) {
+        _this->_impl_.claimed_this_week_ = from._impl_.claimed_this_week_;
       }
     }
     if (CheckHasBit(cached_has_bits, 0x00000010U)) {
@@ -4392,9 +4392,9 @@ void RewardedAdLedger::InternalSwap(RewardedAdLedger* PROTOBUF_RESTRICT PROTOBUF
   ::google::protobuf::internal::memswap<
       PROTOBUF_FIELD_OFFSET(RewardedAdLedger, _impl_.merchant_reroll_seq_)
       + sizeof(RewardedAdLedger::_impl_.merchant_reroll_seq_)
-      - PROTOBUF_FIELD_OFFSET(RewardedAdLedger, _impl_.day_starts_at_ms_)>(
-          reinterpret_cast<char*>(&_impl_.day_starts_at_ms_),
-          reinterpret_cast<char*>(&other->_impl_.day_starts_at_ms_));
+      - PROTOBUF_FIELD_OFFSET(RewardedAdLedger, _impl_.week_starts_at_ms_)>(
+          reinterpret_cast<char*>(&_impl_.week_starts_at_ms_),
+          reinterpret_cast<char*>(&other->_impl_.week_starts_at_ms_));
   _impl_.slot_claimed_this_week_.InternalSwap(&other->_impl_.slot_claimed_this_week_);
 }
 

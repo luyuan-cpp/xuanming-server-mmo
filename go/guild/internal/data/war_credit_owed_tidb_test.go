@@ -76,10 +76,11 @@ func TestTiDBWarSettleOwesFencedAndSkipsRemovedParticipants(t *testing.T) {
 		WeekKey: warTestWeekKey, DayKey: econDayKey, NowMs: testNowMs,
 		ProtectSec: 10, PeaceCooldownSec: 60, BountyProtectSec: 1800, DailyPayoutLimit: 5,
 		PlayerCredits: []PlayerSettlementCredit{
-			{PlayerID: openPlayer, GuildID: attackGuild, Won: true, ContributionGain: 80, OpID: openOp, CreditBundle: bundle},
-			{PlayerID: fenced, GuildID: attackGuild, Won: true, ContributionGain: 80, OpID: fencedOp, CreditBundle: bundle},
-			{PlayerID: removed, GuildID: defendGuild, TeamIndex: 1, ContributionGain: 35, OpID: removedOp, CreditBundle: bundle},
+			{PlayerID: openPlayer, GuildID: attackGuild, Won: true, ContributionGain: 80, OpID: openOp, SilverGain: 3000},
+			{PlayerID: fenced, GuildID: attackGuild, Won: true, ContributionGain: 80, OpID: fencedOp, SilverGain: 3000},
+			{PlayerID: removed, GuildID: defendGuild, TeamIndex: 1, ContributionGain: 35, OpID: removedOp, SilverGain: 3000},
 		},
+		WeeklySilver: warTestWeeklySilver, BuildSilverBundle: warSilverBundle,
 		LeaseUntilMs: testNowMs + econLeaseMs, LeaseToken: battleID,
 	}
 	out, err := wr.SettleWarBattle(ctx, in)

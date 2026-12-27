@@ -7,7 +7,7 @@ REPO = Path(__file__).resolve().parents[2]
 XLSX = REPO / "data" / "RewardedAdSlot.xlsx"
 
 ROWS = [
-    # id, enabled, min_level, daily_limit(weekly), cooldown_sec, min_watch_sec, session_ttl_sec, currency_type, reward_amount, require_ssv, platform_mask, reward_kind
+    # id, enabled, min_level, weekly_limit, cooldown_sec, min_watch_sec, session_ttl_sec, currency_type, reward_amount, require_ssv, platform_mask, reward_kind
     (1, 0, 10, 14, 60, 15, 300, 3, 300, 0, 3, 1),  # 观影绑定银两小礼（300绑银，14次/周，默认关闭）
     (2, 0, 20, 7, 60, 15, 300, 3, 0, 0, 3, 2),     # 幻境奇策重随（7次/周且单局限1次，0资产产出，默认关闭）
     (3, 0, 10, 7, 60, 15, 300, 3, 0, 0, 3, 3),     # 衣柜续时1小时试穿（7次/周，绝不授永久权，默认关闭）

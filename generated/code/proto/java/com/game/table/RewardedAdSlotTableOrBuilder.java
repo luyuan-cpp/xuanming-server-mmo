@@ -29,10 +29,10 @@ public interface RewardedAdSlotTableOrBuilder extends
   int getMinLevel();
 
   /**
-   * <code>uint32 daily_limit = 4;</code>
-   * @return The dailyLimit.
+   * <code>uint32 weekly_limit = 4;</code>
+   * @return The weeklyLimit.
    */
-  int getDailyLimit();
+  int getWeeklyLimit();
 
   /**
    * <code>uint32 cooldown_sec = 5;</code>

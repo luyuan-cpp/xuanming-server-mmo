@@ -22,19 +22,19 @@ public static partial class ConditionTableReflection {
   static ConditionTableReflection() {
     byte[] descriptorData = global::System.Convert.FromBase64String(
         string.Concat(
-          "ChVjb25kaXRpb25fdGFibGUucHJvdG8i5AEKDkNvbmRpdGlvblRhYmxlEgoK",
+          "ChVjb25kaXRpb25fdGFibGUucHJvdG8i+QEKDkNvbmRpdGlvblRhYmxlEgoK",
           "AmlkGAEgASgNEhoKEmNvbmRpdGlvbl9jYXRlZ29yeRgCIAEoDRISCgpjb25k",
           "aXRpb24xGAMgAygNEhIKCmNvbmRpdGlvbjIYBCADKA0SEgoKY29uZGl0aW9u",
           "MxgFIAMoDRISCgpjb25kaXRpb240GAYgAygNEhYKDnZhbGlkX2R1cmF0aW9u",
           "GAcgASgEEhUKDXF1YW50aXR5X3R5cGUYCCABKA0SFAoMdGFyZ2V0X2NvdW50",
-          "GAkgASgNEhUKDWNvbXBhcmlzb25fb3AYCiABKA0iMwoSQ29uZGl0aW9uVGFi",
-          "bGVEYXRhEh0KBGRhdGEYASADKAsyDy5Db25kaXRpb25UYWJsZUJACg5jb20u",
-          "Z2FtZS50YWJsZUIYQ29uZGl0aW9uVGFibGVPdXRlckNsYXNzUAFaEmdlbmVy",
-          "YXRlZC9wYi90YWJsZWIGcHJvdG8z"));
+          "GAkgASgNEhUKDWNvbXBhcmlzb25fb3AYCiABKA0SEwoLZGVzY3JpcHRpb24Y",
+          "CyABKAkiMwoSQ29uZGl0aW9uVGFibGVEYXRhEh0KBGRhdGEYASADKAsyDy5D",
+          "b25kaXRpb25UYWJsZUJACg5jb20uZ2FtZS50YWJsZUIYQ29uZGl0aW9uVGFi",
+          "bGVPdXRlckNsYXNzUAFaEmdlbmVyYXRlZC9wYi90YWJsZWIGcHJvdG8z"));
     descriptor = pbr::FileDescriptor.FromGeneratedCode(descriptorData,
         new pbr::FileDescriptor[] { },
         new pbr::GeneratedClrTypeInfo(null, null, new pbr::GeneratedClrTypeInfo[] {
-          new pbr::GeneratedClrTypeInfo(typeof(global::ConditionTable), global::ConditionTable.Parser, new[]{ "Id", "ConditionCategory", "Condition1", "Condition2", "Condition3", "Condition4", "ValidDuration", "QuantityType", "TargetCount", "ComparisonOp" }, null, null, null, null),
+          new pbr::GeneratedClrTypeInfo(typeof(global::ConditionTable), global::ConditionTable.Parser, new[]{ "Id", "ConditionCategory", "Condition1", "Condition2", "Condition3", "Condition4", "ValidDuration", "QuantityType", "TargetCount", "ComparisonOp", "Description" }, null, null, null, null),
           new pbr::GeneratedClrTypeInfo(typeof(global::ConditionTableData), global::ConditionTableData.Parser, new[]{ "Data" }, null, null, null, null)
         }));
   }
@@ -87,6 +87,7 @@ public sealed partial class ConditionTable : pb::IMessage<ConditionTable>
     quantityType_ = other.quantityType_;
     targetCount_ = other.targetCount_;
     comparisonOp_ = other.comparisonOp_;
+    description_ = other.description_;
     _unknownFields = pb::UnknownFieldSet.Clone(other._unknownFields);
   }
 
@@ -212,6 +213,18 @@ public sealed partial class ConditionTable : pb::IMessage<ConditionTable>
     }
   }
 
+  /// <summary>Field number for the "description" field.</summary>
+  public const int DescriptionFieldNumber = 11;
+  private string description_ = "";
+  [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+  [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+  public string Description {
+    get { return description_; }
+    set {
+      description_ = pb::ProtoPreconditions.CheckNotNull(value, "value");
+    }
+  }
+
   [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
   [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
   public override bool Equals(object other) {
@@ -237,6 +250,7 @@ public sealed partial class ConditionTable : pb::IMessage<ConditionTable>
     if (QuantityType != other.QuantityType) return false;
     if (TargetCount != other.TargetCount) return false;
     if (ComparisonOp != other.ComparisonOp) return false;
+    if (Description != other.Description) return false;
     return Equals(_unknownFields, other._unknownFields);
   }
 
@@ -254,6 +268,7 @@ public sealed partial class ConditionTable : pb::IMessage<ConditionTable>
     if (QuantityType != 0) hash ^= QuantityType.GetHashCode();
     if (TargetCount != 0) hash ^= TargetCount.GetHashCode();
     if (ComparisonOp != 0) hash ^= ComparisonOp.GetHashCode();
+    if (Description.Length != 0) hash ^= Description.GetHashCode();
     if (_unknownFields != null) {
       hash ^= _unknownFields.GetHashCode();
     }
@@ -300,6 +315,10 @@ public sealed partial class ConditionTable : pb::IMessage<ConditionTable>
       output.WriteRawTag(80);
       output.WriteUInt32(ComparisonOp);
     }
+    if (Description.Length != 0) {
+      output.WriteRawTag(90);
+      output.WriteString(Description);
+    }
     if (_unknownFields != null) {
       _unknownFields.WriteTo(output);
     }
@@ -338,6 +357,10 @@ public sealed partial class ConditionTable : pb::IMessage<ConditionTable>
       output.WriteRawTag(80);
       output.WriteUInt32(ComparisonOp);
     }
+    if (Description.Length != 0) {
+      output.WriteRawTag(90);
+      output.WriteString(Description);
+    }
     if (_unknownFields != null) {
       _unknownFields.WriteTo(ref output);
     }
@@ -369,6 +392,9 @@ public sealed partial class ConditionTable : pb::IMessage<ConditionTable>
     }
     if (ComparisonOp != 0) {
       size += 1 + pb::CodedOutputStream.ComputeUInt32Size(ComparisonOp);
+    }
+    if (Description.Length != 0) {
+      size += 1 + pb::CodedOutputStream.ComputeStringSize(Description);
     }
     if (_unknownFields != null) {
       size += _unknownFields.CalculateSize();
@@ -403,6 +429,9 @@ public sealed partial class ConditionTable : pb::IMessage<ConditionTable>
     }
     if (other.ComparisonOp != 0) {
       ComparisonOp = other.ComparisonOp;
+    }
+    if (other.Description.Length != 0) {
+      Description = other.Description;
     }
     _unknownFields = pb::UnknownFieldSet.MergeFrom(_unknownFields, other._unknownFields);
   }
@@ -467,6 +496,10 @@ public sealed partial class ConditionTable : pb::IMessage<ConditionTable>
           ComparisonOp = input.ReadUInt32();
           break;
         }
+        case 90: {
+          Description = input.ReadString();
+          break;
+        }
       }
     }
   #endif
@@ -528,6 +561,10 @@ public sealed partial class ConditionTable : pb::IMessage<ConditionTable>
         }
         case 80: {
           ComparisonOp = input.ReadUInt32();
+          break;
+        }
+        case 90: {
+          Description = input.ReadString();
           break;
         }
       }

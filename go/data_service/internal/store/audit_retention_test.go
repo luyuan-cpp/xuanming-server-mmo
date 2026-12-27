@@ -7,6 +7,8 @@ import (
 	"strings"
 	"testing"
 	"time"
+
+	"shared/authoritysql"
 )
 
 // 审计表按桶清理(audit_retention.go)的纯逻辑单测:用假的桶锁与删除替身,不连库。真库上的桶锁互斥与按桶删除见
@@ -296,7 +298,7 @@ func TestRunAuditRetention_PausedSkipsAndCancelReturns(t *testing.T) {
 	}
 }
 
-// 锁名在整台服务器上共享:带表、桶与库名;超过 GET_LOCK 的 64 字符上限时截断而不是报错。
+// 锁名在整台服务器上共享:带表、桶与库名;超过 GET_LOCK 的上限时仍看得出表与桶,只有末尾不同的两个库仍是两把锁。
 func TestAuditRetentionLockName(t *testing.T) {
 	if got, want := auditRetentionLockName("mmorpg_global_ledger", "txlog", 7), "ds_audit_retention.txlog.07.mmorpg_global_ledger"; got != want {
 		t.Fatalf("lock name = %q, want %q", got, want)
@@ -305,8 +307,12 @@ func TestAuditRetentionLockName(t *testing.T) {
 		auditRetentionLockName("db", "txlog", 1) == auditRetentionLockName("db", "txlog", 2) {
 		t.Fatal("不同表、不同桶的锁名必须不同")
 	}
-	long := auditRetentionLockName(strings.Repeat("x", 100), "snap", 15)
-	if len(long) != maxMigrateLockNameLen || !strings.HasPrefix(long, "ds_audit_retention.snap.15.") {
-		t.Fatalf("超长库名要截断到 %d 字符且保留表与桶: %q", maxMigrateLockNameLen, long)
+	overlong := strings.Repeat("x", 100)
+	long := auditRetentionLockName(overlong+"_1", "snap", 15)
+	if len(long) != authoritysql.MaxLockNameBytes || !strings.HasPrefix(long, "ds_audit_retention.snap.15.") {
+		t.Fatalf("超长库名要收到 %d 字节且保留表与桶: %q", authoritysql.MaxLockNameBytes, long)
+	}
+	if long == auditRetentionLockName(overlong+"_2", "snap", 15) {
+		t.Fatalf("只有末尾不同的两个库共用了一把清理锁: %q", long)
 	}
 }

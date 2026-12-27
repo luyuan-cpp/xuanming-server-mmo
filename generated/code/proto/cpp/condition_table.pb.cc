@@ -48,11 +48,11 @@ constexpr ConditionTable::ParseTableT_ ConditionTable::InternalGenerateParseTabl
     {
       PROTOBUF_FIELD_OFFSET(ConditionTable, _impl_._has_bits_),
       0, // no _extensions_
-      10, 120,  // max_field_number, fast_idx_mask
+      11, 120,  // max_field_number, fast_idx_mask
       offsetof(ParseTableT_, field_lookup_table),
-      4294966272,  // skipmap
+      4294965248,  // skipmap
       offsetof(ParseTableT_, field_entries),
-      10,  // num_field_entries
+      11,  // num_field_entries
       0,  // num_aux_entries
       offsetof(ParseTableT_, field_names),  // no aux_entries
       class_data,
@@ -64,12 +64,12 @@ constexpr ConditionTable::ParseTableT_ ConditionTable::InternalGenerateParseTabl
     }, {{
       {::_pbi::TcParser::MiniParse, {}},
       // uint32 id = 1;
-      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(ConditionTable, _impl_.id_), 4>(),
-       {8, 4, 0,
+      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(ConditionTable, _impl_.id_), 5>(),
+       {8, 5, 0,
         PROTOBUF_FIELD_OFFSET(ConditionTable, _impl_.id_)}},
       // uint32 condition_category = 2;
-      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(ConditionTable, _impl_.condition_category_), 5>(),
-       {16, 5, 0,
+      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(ConditionTable, _impl_.condition_category_), 6>(),
+       {16, 6, 0,
         PROTOBUF_FIELD_OFFSET(ConditionTable, _impl_.condition_category_)}},
       // repeated uint32 condition1 = 3;
       {::_pbi::TcParser::FastV32P1,
@@ -88,22 +88,25 @@ constexpr ConditionTable::ParseTableT_ ConditionTable::InternalGenerateParseTabl
        {50, 3, 0,
         PROTOBUF_FIELD_OFFSET(ConditionTable, _impl_.condition4_)}},
       // uint64 valid_duration = 7;
-      {::_pbi::TcParser::SingularVarintNoZag1<::uint64_t, offsetof(ConditionTable, _impl_.valid_duration_), 6>(),
-       {56, 6, 0,
+      {::_pbi::TcParser::SingularVarintNoZag1<::uint64_t, offsetof(ConditionTable, _impl_.valid_duration_), 7>(),
+       {56, 7, 0,
         PROTOBUF_FIELD_OFFSET(ConditionTable, _impl_.valid_duration_)}},
       // uint32 quantity_type = 8;
-      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(ConditionTable, _impl_.quantity_type_), 7>(),
-       {64, 7, 0,
+      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(ConditionTable, _impl_.quantity_type_), 8>(),
+       {64, 8, 0,
         PROTOBUF_FIELD_OFFSET(ConditionTable, _impl_.quantity_type_)}},
       // uint32 target_count = 9;
-      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(ConditionTable, _impl_.target_count_), 8>(),
-       {72, 8, 0,
+      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(ConditionTable, _impl_.target_count_), 9>(),
+       {72, 9, 0,
         PROTOBUF_FIELD_OFFSET(ConditionTable, _impl_.target_count_)}},
       // uint32 comparison_op = 10;
-      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(ConditionTable, _impl_.comparison_op_), 9>(),
-       {80, 9, 0,
+      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(ConditionTable, _impl_.comparison_op_), 10>(),
+       {80, 10, 0,
         PROTOBUF_FIELD_OFFSET(ConditionTable, _impl_.comparison_op_)}},
-      {::_pbi::TcParser::MiniParse, {}},
+      // string description = 11;
+      {::_pbi::TcParser::FastUS1,
+       {90, 4, 0,
+        PROTOBUF_FIELD_OFFSET(ConditionTable, _impl_.description_)}},
       {::_pbi::TcParser::MiniParse, {}},
       {::_pbi::TcParser::MiniParse, {}},
       {::_pbi::TcParser::MiniParse, {}},
@@ -112,9 +115,9 @@ constexpr ConditionTable::ParseTableT_ ConditionTable::InternalGenerateParseTabl
       65535, 65535
     }}, {{
       // uint32 id = 1;
-      {PROTOBUF_FIELD_OFFSET(ConditionTable, _impl_.id_), _Internal::kHasBitsOffset + 4, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
+      {PROTOBUF_FIELD_OFFSET(ConditionTable, _impl_.id_), _Internal::kHasBitsOffset + 5, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
       // uint32 condition_category = 2;
-      {PROTOBUF_FIELD_OFFSET(ConditionTable, _impl_.condition_category_), _Internal::kHasBitsOffset + 5, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
+      {PROTOBUF_FIELD_OFFSET(ConditionTable, _impl_.condition_category_), _Internal::kHasBitsOffset + 6, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
       // repeated uint32 condition1 = 3;
       {PROTOBUF_FIELD_OFFSET(ConditionTable, _impl_.condition1_), _Internal::kHasBitsOffset + 0, 0, (0 | ::_fl::kFcRepeated | ::_fl::kPackedUInt32)},
       // repeated uint32 condition2 = 4;
@@ -124,16 +127,21 @@ constexpr ConditionTable::ParseTableT_ ConditionTable::InternalGenerateParseTabl
       // repeated uint32 condition4 = 6;
       {PROTOBUF_FIELD_OFFSET(ConditionTable, _impl_.condition4_), _Internal::kHasBitsOffset + 3, 0, (0 | ::_fl::kFcRepeated | ::_fl::kPackedUInt32)},
       // uint64 valid_duration = 7;
-      {PROTOBUF_FIELD_OFFSET(ConditionTable, _impl_.valid_duration_), _Internal::kHasBitsOffset + 6, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt64)},
+      {PROTOBUF_FIELD_OFFSET(ConditionTable, _impl_.valid_duration_), _Internal::kHasBitsOffset + 7, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt64)},
       // uint32 quantity_type = 8;
-      {PROTOBUF_FIELD_OFFSET(ConditionTable, _impl_.quantity_type_), _Internal::kHasBitsOffset + 7, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
+      {PROTOBUF_FIELD_OFFSET(ConditionTable, _impl_.quantity_type_), _Internal::kHasBitsOffset + 8, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
       // uint32 target_count = 9;
-      {PROTOBUF_FIELD_OFFSET(ConditionTable, _impl_.target_count_), _Internal::kHasBitsOffset + 8, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
+      {PROTOBUF_FIELD_OFFSET(ConditionTable, _impl_.target_count_), _Internal::kHasBitsOffset + 9, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
       // uint32 comparison_op = 10;
-      {PROTOBUF_FIELD_OFFSET(ConditionTable, _impl_.comparison_op_), _Internal::kHasBitsOffset + 9, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
+      {PROTOBUF_FIELD_OFFSET(ConditionTable, _impl_.comparison_op_), _Internal::kHasBitsOffset + 10, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
+      // string description = 11;
+      {PROTOBUF_FIELD_OFFSET(ConditionTable, _impl_.description_), _Internal::kHasBitsOffset + 4, 0, (0 | ::_fl::kFcOptional | ::_fl::kUtf8String | ::_fl::kRepAString)},
     }},
     // no aux_entries
     {{
+      "\16\0\0\0\0\0\0\0\0\0\0\13\0\0\0\0"
+      "ConditionTable"
+      "description"
     }},
   };
 }
@@ -167,6 +175,9 @@ inline constexpr ConditionTable::Impl_::Impl_(
          }
         ,
         _condition4_cached_byte_size_{0},
+        description_(
+            &::google::protobuf::internal::fixed_address_empty_string,
+            ::_pbi::ConstantInitialized()),
         id_{0u},
         condition_category_{0u},
         valid_duration_{::uint64_t{0u}},
@@ -426,7 +437,7 @@ const ::uint32_t
         protodesc_cold) = {
         0x081, // bitmap
         PROTOBUF_FIELD_OFFSET(::ConditionTable, _impl_._has_bits_),
-        13, // hasbit index offset
+        14, // hasbit index offset
         PROTOBUF_FIELD_OFFSET(::ConditionTable, _impl_.id_),
         PROTOBUF_FIELD_OFFSET(::ConditionTable, _impl_.condition_category_),
         PROTOBUF_FIELD_OFFSET(::ConditionTable, _impl_.condition1_),
@@ -437,16 +448,18 @@ const ::uint32_t
         PROTOBUF_FIELD_OFFSET(::ConditionTable, _impl_.quantity_type_),
         PROTOBUF_FIELD_OFFSET(::ConditionTable, _impl_.target_count_),
         PROTOBUF_FIELD_OFFSET(::ConditionTable, _impl_.comparison_op_),
-        4,
+        PROTOBUF_FIELD_OFFSET(::ConditionTable, _impl_.description_),
         5,
+        6,
         0,
         1,
         2,
         3,
-        6,
         7,
         8,
         9,
+        10,
+        4,
         0x081, // bitmap
         PROTOBUF_FIELD_OFFSET(::ConditionTableData, _impl_._has_bits_),
         4, // hasbit index offset
@@ -457,7 +470,7 @@ const ::uint32_t
 static const ::_pbi::MigrationSchema
     schemas[] ABSL_ATTRIBUTE_SECTION_VARIABLE(protodesc_cold) = {
         {0, sizeof(::ConditionTable)},
-        {23, sizeof(::ConditionTableData)},
+        {25, sizeof(::ConditionTableData)},
 };
 static const ::_pbi::MessageGlobalsBase* PROTOBUF_NONNULL const
     file_message_globals[] = {
@@ -466,22 +479,23 @@ static const ::_pbi::MessageGlobalsBase* PROTOBUF_NONNULL const
 };
 const char descriptor_table_protodef_condition_5ftable_2eproto[] ABSL_ATTRIBUTE_SECTION_VARIABLE(
     protodesc_cold) = {
-    "\n\025condition_table.proto\"\344\001\n\016ConditionTab"
+    "\n\025condition_table.proto\"\371\001\n\016ConditionTab"
     "le\022\n\n\002id\030\001 \001(\r\022\032\n\022condition_category\030\002 \001"
     "(\r\022\022\n\ncondition1\030\003 \003(\r\022\022\n\ncondition2\030\004 \003"
     "(\r\022\022\n\ncondition3\030\005 \003(\r\022\022\n\ncondition4\030\006 \003"
     "(\r\022\026\n\016valid_duration\030\007 \001(\004\022\025\n\rquantity_t"
     "ype\030\010 \001(\r\022\024\n\014target_count\030\t \001(\r\022\025\n\rcompa"
-    "rison_op\030\n \001(\r\"3\n\022ConditionTableData\022\035\n\004"
-    "data\030\001 \003(\0132\017.ConditionTableB@\n\016com.game."
-    "tableB\030ConditionTableOuterClassP\001Z\022gener"
-    "ated/pb/tableb\006proto3"
+    "rison_op\030\n \001(\r\022\023\n\013description\030\013 \001(\t\"3\n\022C"
+    "onditionTableData\022\035\n\004data\030\001 \003(\0132\017.Condit"
+    "ionTableB@\n\016com.game.tableB\030ConditionTab"
+    "leOuterClassP\001Z\022generated/pb/tableb\006prot"
+    "o3"
 };
 static ::absl::once_flag descriptor_table_condition_5ftable_2eproto_once;
 PROTOBUF_CONSTINIT const ::_pbi::DescriptorTable descriptor_table_condition_5ftable_2eproto = {
     false,
     false,
-    381,
+    402,
     descriptor_table_protodef_condition_5ftable_2eproto,
     "condition_table.proto",
     &descriptor_table_condition_5ftable_2eproto_once,
@@ -542,7 +556,8 @@ PROTOBUF_NDEBUG_INLINE ConditionTable::Impl_::Impl_(
           , from.condition4_
         }
         ,
-        _condition4_cached_byte_size_{0} {}
+        _condition4_cached_byte_size_{0},
+        description_(arena, from.description_) {}
 
 ConditionTable::ConditionTable(
     ::google::protobuf::Arena* PROTOBUF_NULLABLE arena,
@@ -595,7 +610,8 @@ PROTOBUF_NDEBUG_INLINE ConditionTable::Impl_::Impl_(
             PROTOBUF_FIELD_OFFSET(::ConditionTable, _impl_.condition4_)>()
          }
         ,
-        _condition4_cached_byte_size_{0} {}
+        _condition4_cached_byte_size_{0},
+        description_(arena) {}
 
 inline void ConditionTable::SharedCtor(::_pb::Arena* PROTOBUF_NULLABLE arena) {
   new (&_impl_) Impl_(internal_visibility(), arena);
@@ -617,6 +633,7 @@ inline void ConditionTable::SharedDtor(MessageLite& self) {
   }
   this_._internal_metadata_.Delete<::google::protobuf::UnknownFieldSet>();
   ABSL_DCHECK(this_.GetArena() == nullptr);
+  this_._impl_.description_.Destroy();
   this_._impl_.~Impl_();
 }
 
@@ -654,7 +671,7 @@ PROTOBUF_NOINLINE void ConditionTable::Clear() {
   (void) cached_has_bits;
 
   cached_has_bits = _impl_._has_bits_[0];
-  if (BatchCheckHasBit(cached_has_bits, 0x0000000fU)) {
+  if (BatchCheckHasBit(cached_has_bits, 0x0000001fU)) {
     if (CheckHasBit(cached_has_bits, 0x00000001U)) {
       _impl_.condition1_.Clear();
     }
@@ -667,16 +684,19 @@ PROTOBUF_NOINLINE void ConditionTable::Clear() {
     if (CheckHasBit(cached_has_bits, 0x00000008U)) {
       _impl_.condition4_.Clear();
     }
+    if (CheckHasBit(cached_has_bits, 0x00000010U)) {
+      _impl_.description_.ClearNonDefaultToEmpty();
+    }
   }
-  if (BatchCheckHasBit(cached_has_bits, 0x000000f0U)) {
+  if (BatchCheckHasBit(cached_has_bits, 0x000000e0U)) {
     ::memset(&_impl_.id_, 0, static_cast<::size_t>(
-        reinterpret_cast<char*>(&_impl_.quantity_type_) -
-        reinterpret_cast<char*>(&_impl_.id_)) + sizeof(_impl_.quantity_type_));
+        reinterpret_cast<char*>(&_impl_.valid_duration_) -
+        reinterpret_cast<char*>(&_impl_.id_)) + sizeof(_impl_.valid_duration_));
   }
-  if (BatchCheckHasBit(cached_has_bits, 0x00000300U)) {
-    ::memset(&_impl_.target_count_, 0, static_cast<::size_t>(
+  if (BatchCheckHasBit(cached_has_bits, 0x00000700U)) {
+    ::memset(&_impl_.quantity_type_, 0, static_cast<::size_t>(
         reinterpret_cast<char*>(&_impl_.comparison_op_) -
-        reinterpret_cast<char*>(&_impl_.target_count_)) + sizeof(_impl_.comparison_op_));
+        reinterpret_cast<char*>(&_impl_.quantity_type_)) + sizeof(_impl_.comparison_op_));
   }
   _impl_._has_bits_.Clear();
   _internal_metadata_.Clear<::google::protobuf::UnknownFieldSet>();
@@ -702,7 +722,7 @@ PROTOBUF_NOINLINE void ConditionTable::Clear() {
 
   cached_has_bits = this_._impl_._has_bits_[0];
   // uint32 id = 1;
-  if (CheckHasBit(cached_has_bits, 0x00000010U)) {
+  if (CheckHasBit(cached_has_bits, 0x00000020U)) {
     if (this_._internal_id() != 0) {
       target = stream->EnsureSpace(target);
       target = ::_pbi::WireFormatLite::WriteUInt32ToArray(
@@ -711,7 +731,7 @@ PROTOBUF_NOINLINE void ConditionTable::Clear() {
   }
 
   // uint32 condition_category = 2;
-  if (CheckHasBit(cached_has_bits, 0x00000020U)) {
+  if (CheckHasBit(cached_has_bits, 0x00000040U)) {
     if (this_._internal_condition_category() != 0) {
       target = stream->EnsureSpace(target);
       target = ::_pbi::WireFormatLite::WriteUInt32ToArray(
@@ -764,7 +784,7 @@ PROTOBUF_NOINLINE void ConditionTable::Clear() {
   }
 
   // uint64 valid_duration = 7;
-  if (CheckHasBit(cached_has_bits, 0x00000040U)) {
+  if (CheckHasBit(cached_has_bits, 0x00000080U)) {
     if (this_._internal_valid_duration() != 0) {
       target = stream->EnsureSpace(target);
       target = ::_pbi::WireFormatLite::WriteUInt64ToArray(
@@ -773,7 +793,7 @@ PROTOBUF_NOINLINE void ConditionTable::Clear() {
   }
 
   // uint32 quantity_type = 8;
-  if (CheckHasBit(cached_has_bits, 0x00000080U)) {
+  if (CheckHasBit(cached_has_bits, 0x00000100U)) {
     if (this_._internal_quantity_type() != 0) {
       target = stream->EnsureSpace(target);
       target = ::_pbi::WireFormatLite::WriteUInt32ToArray(
@@ -782,7 +802,7 @@ PROTOBUF_NOINLINE void ConditionTable::Clear() {
   }
 
   // uint32 target_count = 9;
-  if (CheckHasBit(cached_has_bits, 0x00000100U)) {
+  if (CheckHasBit(cached_has_bits, 0x00000200U)) {
     if (this_._internal_target_count() != 0) {
       target = stream->EnsureSpace(target);
       target = ::_pbi::WireFormatLite::WriteUInt32ToArray(
@@ -791,11 +811,21 @@ PROTOBUF_NOINLINE void ConditionTable::Clear() {
   }
 
   // uint32 comparison_op = 10;
-  if (CheckHasBit(cached_has_bits, 0x00000200U)) {
+  if (CheckHasBit(cached_has_bits, 0x00000400U)) {
     if (this_._internal_comparison_op() != 0) {
       target = stream->EnsureSpace(target);
       target = ::_pbi::WireFormatLite::WriteUInt32ToArray(
           10, this_._internal_comparison_op(), target);
+    }
+  }
+
+  // string description = 11;
+  if (CheckHasBit(cached_has_bits, 0x00000010U)) {
+    if (!this_._internal_description().empty()) {
+      const ::std::string& _s = this_._internal_description();
+      ::google::protobuf::internal::WireFormatLite::VerifyUtf8String(
+          _s.data(), static_cast<int>(_s.length()), ::google::protobuf::internal::WireFormatLite::SERIALIZE, "ConditionTable.description");
+      target = stream->WriteStringMaybeAliased(11, _s, target);
     }
   }
 
@@ -853,45 +883,52 @@ PROTOBUF_NOINLINE void ConditionTable::Clear() {
               this_._internal_condition4(), 1,
               this_._impl_._condition4_cached_byte_size_);
     }
-    // uint32 id = 1;
+    // string description = 11;
     if (CheckHasBit(cached_has_bits, 0x00000010U)) {
+      if (!this_._internal_description().empty()) {
+        total_size += 1 + ::google::protobuf::internal::WireFormatLite::StringSize(
+                                        this_._internal_description());
+      }
+    }
+    // uint32 id = 1;
+    if (CheckHasBit(cached_has_bits, 0x00000020U)) {
       if (this_._internal_id() != 0) {
         total_size += ::_pbi::WireFormatLite::UInt32SizePlusOne(
             this_._internal_id());
       }
     }
     // uint32 condition_category = 2;
-    if (CheckHasBit(cached_has_bits, 0x00000020U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000040U)) {
       if (this_._internal_condition_category() != 0) {
         total_size += ::_pbi::WireFormatLite::UInt32SizePlusOne(
             this_._internal_condition_category());
       }
     }
     // uint64 valid_duration = 7;
-    if (CheckHasBit(cached_has_bits, 0x00000040U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000080U)) {
       if (this_._internal_valid_duration() != 0) {
         total_size += ::_pbi::WireFormatLite::UInt64SizePlusOne(
             this_._internal_valid_duration());
       }
     }
+  }
+  if (BatchCheckHasBit(cached_has_bits, 0x00000700U)) {
     // uint32 quantity_type = 8;
-    if (CheckHasBit(cached_has_bits, 0x00000080U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000100U)) {
       if (this_._internal_quantity_type() != 0) {
         total_size += ::_pbi::WireFormatLite::UInt32SizePlusOne(
             this_._internal_quantity_type());
       }
     }
-  }
-  if (BatchCheckHasBit(cached_has_bits, 0x00000300U)) {
     // uint32 target_count = 9;
-    if (CheckHasBit(cached_has_bits, 0x00000100U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000200U)) {
       if (this_._internal_target_count() != 0) {
         total_size += ::_pbi::WireFormatLite::UInt32SizePlusOne(
             this_._internal_target_count());
       }
     }
     // uint32 comparison_op = 10;
-    if (CheckHasBit(cached_has_bits, 0x00000200U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000400U)) {
       if (this_._internal_comparison_op() != 0) {
         total_size += ::_pbi::WireFormatLite::UInt32SizePlusOne(
             this_._internal_comparison_op());
@@ -929,33 +966,42 @@ void ConditionTable::MergeImpl(::google::protobuf::MessageLite& to_msg,
       _this->_internal_mutable_condition4()->MergeFrom(from._internal_condition4());
     }
     if (CheckHasBit(cached_has_bits, 0x00000010U)) {
+      if (!from._internal_description().empty()) {
+        _this->_internal_set_description(from._internal_description());
+      } else {
+        if (_this->_impl_.description_.IsDefault()) {
+          _this->_internal_set_description("");
+        }
+      }
+    }
+    if (CheckHasBit(cached_has_bits, 0x00000020U)) {
       if (from._internal_id() != 0) {
         _this->_impl_.id_ = from._impl_.id_;
       }
     }
-    if (CheckHasBit(cached_has_bits, 0x00000020U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000040U)) {
       if (from._internal_condition_category() != 0) {
         _this->_impl_.condition_category_ = from._impl_.condition_category_;
       }
     }
-    if (CheckHasBit(cached_has_bits, 0x00000040U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000080U)) {
       if (from._internal_valid_duration() != 0) {
         _this->_impl_.valid_duration_ = from._impl_.valid_duration_;
       }
     }
-    if (CheckHasBit(cached_has_bits, 0x00000080U)) {
+  }
+  if (BatchCheckHasBit(cached_has_bits, 0x00000700U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000100U)) {
       if (from._internal_quantity_type() != 0) {
         _this->_impl_.quantity_type_ = from._impl_.quantity_type_;
       }
     }
-  }
-  if (BatchCheckHasBit(cached_has_bits, 0x00000300U)) {
-    if (CheckHasBit(cached_has_bits, 0x00000100U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000200U)) {
       if (from._internal_target_count() != 0) {
         _this->_impl_.target_count_ = from._impl_.target_count_;
       }
     }
-    if (CheckHasBit(cached_has_bits, 0x00000200U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000400U)) {
       if (from._internal_comparison_op() != 0) {
         _this->_impl_.comparison_op_ = from._impl_.comparison_op_;
       }
@@ -976,12 +1022,15 @@ void ConditionTable::CopyFrom(const ConditionTable& from) {
 
 void ConditionTable::InternalSwap(ConditionTable* PROTOBUF_RESTRICT PROTOBUF_NONNULL other) {
   using ::std::swap;
+  auto* arena = GetArena();
+  ABSL_DCHECK_EQ(arena, other->GetArena());
   _internal_metadata_.InternalSwap(&other->_internal_metadata_);
   swap(_impl_._has_bits_[0], other->_impl_._has_bits_[0]);
   _impl_.condition1_.InternalSwap(&other->_impl_.condition1_);
   _impl_.condition2_.InternalSwap(&other->_impl_.condition2_);
   _impl_.condition3_.InternalSwap(&other->_impl_.condition3_);
   _impl_.condition4_.InternalSwap(&other->_impl_.condition4_);
+  ::_pbi::ArenaStringPtr::InternalSwap(&_impl_.description_, &other->_impl_.description_, arena);
   ::google::protobuf::internal::memswap<
       PROTOBUF_FIELD_OFFSET(ConditionTable, _impl_.comparison_op_)
       + sizeof(ConditionTable::_impl_.comparison_op_)

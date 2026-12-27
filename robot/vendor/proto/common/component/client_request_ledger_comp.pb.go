@@ -724,8 +724,8 @@ func (x *BattleEconomyLedger) GetSilverRolloverHardCap() uint64 {
 // 与 CurrencyComp 同在 WALLET 存盘组原子提交，抗 30 秒全屏视频暂停心跳引发的断线重连丢会话。
 type RewardedAdLedger struct {
 	state                 protoimpl.MessageState `protogen:"open.v1"`
-	DayStartsAtMs         uint64                 `protobuf:"varint,1,opt,name=day_starts_at_ms,json=dayStartsAtMs,proto3" json:"day_starts_at_ms,omitempty"`                                                                                              // 当前配额周期起点（UTC+8 周一 05:00，抗时钟回拨；沿用旧字段名保线兼容）
-	ClaimedToday          uint32                 `protobuf:"varint,2,opt,name=claimed_today,json=claimedToday,proto3" json:"claimed_today,omitempty"`                                                                                                     // 当前周期内已成功领取次数（周池上限 14）
+	WeekStartsAtMs        uint64                 `protobuf:"varint,1,opt,name=week_starts_at_ms,json=weekStartsAtMs,proto3" json:"week_starts_at_ms,omitempty"`                                                                                           // 当前配额周期起点（UTC+8 周一 05:00，抗时钟回拨）
+	ClaimedThisWeek       uint32                 `protobuf:"varint,2,opt,name=claimed_this_week,json=claimedThisWeek,proto3" json:"claimed_this_week,omitempty"`                                                                                          // 1 号槽位本周已成功领取次数（周池上限 14）
 	LastClaimAtMs         uint64                 `protobuf:"varint,3,opt,name=last_claim_at_ms,json=lastClaimAtMs,proto3" json:"last_claim_at_ms,omitempty"`                                                                                              // 最近一次成功领取时间（UTC 毫秒）
 	TotalClaimedLifetime  uint64                 `protobuf:"varint,4,opt,name=total_claimed_lifetime,json=totalClaimedLifetime,proto3" json:"total_claimed_lifetime,omitempty"`                                                                           // 终身累计成功次数（仅监控统计）
 	ActiveSessionId       uint64                 `protobuf:"varint,5,opt,name=active_session_id,json=activeSessionId,proto3" json:"active_session_id,omitempty"`                                                                                          // 当前待核销的短效会话号（0 = 无）
@@ -768,16 +768,16 @@ func (*RewardedAdLedger) Descriptor() ([]byte, []int) {
 	return file_proto_common_component_client_request_ledger_comp_proto_rawDescGZIP(), []int{3}
 }
 
-func (x *RewardedAdLedger) GetDayStartsAtMs() uint64 {
+func (x *RewardedAdLedger) GetWeekStartsAtMs() uint64 {
 	if x != nil {
-		return x.DayStartsAtMs
+		return x.WeekStartsAtMs
 	}
 	return 0
 }
 
-func (x *RewardedAdLedger) GetClaimedToday() uint32 {
+func (x *RewardedAdLedger) GetClaimedThisWeek() uint32 {
 	if x != nil {
-		return x.ClaimedToday
+		return x.ClaimedThisWeek
 	}
 	return 0
 }
@@ -1007,10 +1007,10 @@ const file_proto_common_component_client_request_ledger_comp_proto_rawDesc = "" 
 	"\x17battle_silver_this_week\x18\x02 \x01(\x04R\x14battleSilverThisWeek\x12/\n" +
 	"\x14battle_exp_this_week\x18\x03 \x01(\x04R\x11battleExpThisWeek\x127\n" +
 	"\x18silver_rollover_soft_cap\x18\x04 \x01(\x04R\x15silverRolloverSoftCap\x127\n" +
-	"\x18silver_rollover_hard_cap\x18\x05 \x01(\x04R\x15silverRolloverHardCap\"\xeb\x04\n" +
-	"\x10RewardedAdLedger\x12'\n" +
-	"\x10day_starts_at_ms\x18\x01 \x01(\x04R\rdayStartsAtMs\x12#\n" +
-	"\rclaimed_today\x18\x02 \x01(\rR\fclaimedToday\x12'\n" +
+	"\x18silver_rollover_hard_cap\x18\x05 \x01(\x04R\x15silverRolloverHardCap\"\xf4\x04\n" +
+	"\x10RewardedAdLedger\x12)\n" +
+	"\x11week_starts_at_ms\x18\x01 \x01(\x04R\x0eweekStartsAtMs\x12*\n" +
+	"\x11claimed_this_week\x18\x02 \x01(\rR\x0fclaimedThisWeek\x12'\n" +
 	"\x10last_claim_at_ms\x18\x03 \x01(\x04R\rlastClaimAtMs\x124\n" +
 	"\x16total_claimed_lifetime\x18\x04 \x01(\x04R\x14totalClaimedLifetime\x12*\n" +
 	"\x11active_session_id\x18\x05 \x01(\x04R\x0factiveSessionId\x127\n" +

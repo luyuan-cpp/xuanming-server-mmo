@@ -2853,7 +2853,7 @@ type GuildWarPlayerStateRecord struct {
 	StreakCount           uint32                 `protobuf:"varint,7,opt,name=streak_count,json=streakCount,proto3" json:"streak_count,omitempty"`                                    // 当前连胜层数
 	StreakDistinctCount   uint32                 `protobuf:"varint,8,opt,name=streak_distinct_count,json=streakDistinctCount,proto3" json:"streak_distinct_count,omitempty"`          // 连胜期内击败的不同对手数(悬赏需 >=2)
 	StreakLastOpponentId  uint64                 `protobuf:"varint,9,opt,name=streak_last_opponent_id,json=streakLastOpponentId,proto3" json:"streak_last_opponent_id,omitempty"`     // 防同一人刷连胜
-	WeeklyWeekKey         uint32                 `protobuf:"varint,10,opt,name=weekly_week_key,json=weeklyWeekKey,proto3" json:"weekly_week_key,omitempty"`                           // 下面三列对应的 ISO 周键
+	WeeklyWeekKey         uint32                 `protobuf:"varint,10,opt,name=weekly_week_key,json=weeklyWeekKey,proto3" json:"weekly_week_key,omitempty"`                           // 按周归零的几列(11 / 12 / 13 / 18)对应的 ISO 周键
 	WeeklyMerit           uint64                 `protobuf:"varint,11,opt,name=weekly_merit,json=weeklyMerit,proto3" json:"weekly_merit,omitempty"`                                   // 本人本周战功(到 GuildWarRule.dividend_min_personal_merit 才能领周箱与分红)
 	MilestoneClaimedMask  uint32                 `protobuf:"varint,12,opt,name=milestone_claimed_mask,json=milestoneClaimedMask,proto3" json:"milestone_claimed_mask,omitempty"`      // 本周已领里程碑位图(bit 0..3 对应档位 1..4,换帮不重置)
 	DividendClaimedCount  uint32                 `protobuf:"varint,13,opt,name=dividend_claimed_count,json=dividendClaimedCount,proto3" json:"dividend_claimed_count,omitempty"`      // 本周已领灵脉分红份数(上限 12,换帮不重置)
@@ -2861,8 +2861,11 @@ type GuildWarPlayerStateRecord struct {
 	LastGarrisonRefreshMs uint64                 `protobuf:"varint,15,opt,name=last_garrison_refresh_ms,json=lastGarrisonRefreshMs,proto3" json:"last_garrison_refresh_ms,omitempty"` // 守旗刷新 60s 冷却基准
 	LastTrackMs           uint64                 `protobuf:"varint,16,opt,name=last_track_ms,json=lastTrackMs,proto3" json:"last_track_ms,omitempty"`                                 // 追杀追踪 15s 冷却基准
 	UpdatedMs             uint64                 `protobuf:"varint,17,opt,name=updated_ms,json=updatedMs,proto3" json:"updated_ms,omitempty"`
-	unknownFields         protoimpl.UnknownFields
-	sizeCache             protoimpl.SizeCache
+	// 本人本周已入账、占帮战银两周额度的银两(换帮不重置):每场基础奖励、终结连胜、破旗首功、反杀赏金、公费追杀令的赏金池。
+	// 玩家自己掏钱的追杀令赏金与退款、里程碑和灵脉分红不占。额度数值取 BattleProgressionRule 第 1 行(war.WeeklySilverRule)。
+	WeeklySilver  uint64 `protobuf:"varint,18,opt,name=weekly_silver,json=weeklySilver,proto3" json:"weekly_silver,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
 }
 
 func (x *GuildWarPlayerStateRecord) Reset() {
@@ -3010,6 +3013,13 @@ func (x *GuildWarPlayerStateRecord) GetLastTrackMs() uint64 {
 func (x *GuildWarPlayerStateRecord) GetUpdatedMs() uint64 {
 	if x != nil {
 		return x.UpdatedMs
+	}
+	return 0
+}
+
+func (x *GuildWarPlayerStateRecord) GetWeeklySilver() uint64 {
+	if x != nil {
+		return x.WeeklySilver
 	}
 	return 0
 }
@@ -4539,7 +4549,7 @@ const file_proto_guild_guild_db_proto_rawDesc = "" +
 	" \x01(\x04R\x11firstWinPlayer2Id\x12%\n" +
 	"\x0ffirst_win_at_ms\x18\v \x01(\x04R\ffirstWinAtMs\x12\x1d\n" +
 	"\n" +
-	"updated_ms\x18\f \x01(\x04R\tupdatedMs:4\x8a\x92\xf4\x01\x19guild_war_weekly_progress\x92\x92\xf4\x01\x11guild_id,week_key\"\xd5\x06\n" +
+	"updated_ms\x18\f \x01(\x04R\tupdatedMs:4\x8a\x92\xf4\x01\x19guild_war_weekly_progress\x92\x92\xf4\x01\x11guild_id,week_key\"\xfa\x06\n" +
 	"\x19GuildWarPlayerStateRecord\x12\x1b\n" +
 	"\tplayer_id\x18\x01 \x01(\x04R\bplayerId\x12\x17\n" +
 	"\azone_id\x18\x02 \x01(\rR\x06zoneId\x12\x1d\n" +
@@ -4560,7 +4570,8 @@ const file_proto_guild_guild_db_proto_rawDesc = "" +
 	"\x18last_garrison_refresh_ms\x18\x0f \x01(\x04R\x15lastGarrisonRefreshMs\x12\"\n" +
 	"\rlast_track_ms\x18\x10 \x01(\x04R\vlastTrackMs\x12\x1d\n" +
 	"\n" +
-	"updated_ms\x18\x11 \x01(\x04R\tupdatedMs:o\x8a\x92\xf4\x01\x16guild_war_player_state\x92\x92\xf4\x01\tplayer_idڒ\xf4\x01Azone_id,open_challenge,updated_ms;zone_id,streak_count,updated_ms\"\xec\x06\n" +
+	"updated_ms\x18\x11 \x01(\x04R\tupdatedMs\x12#\n" +
+	"\rweekly_silver\x18\x12 \x01(\x04R\fweeklySilver:o\x8a\x92\xf4\x01\x16guild_war_player_state\x92\x92\xf4\x01\tplayer_idڒ\xf4\x01Azone_id,open_challenge,updated_ms;zone_id,streak_count,updated_ms\"\xec\x06\n" +
 	"\x14GuildWarBountyRecord\x12\x1b\n" +
 	"\tbounty_id\x18\x01 \x01(\x04R\bbountyId\x12\x17\n" +
 	"\azone_id\x18\x02 \x01(\rR\x06zoneId\x12(\n" +

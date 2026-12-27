@@ -124,9 +124,8 @@ constexpr uint32_t kAoiListCapacityMin     = 20;
 constexpr uint32_t kAoiListCapacityMax     = 200;
 
 // ---------------------------------------------------------------------------
-// 服务器压力(AoiLoadMonitor,spatial/system/aoi_load.h):模拟步耗时 / 步长 = 利用率,
-// 指数平均后映射成压力因子,写进 ScenePressureComp 调容量。
-// 默认值没有压测数据支撑,上线前随 AOI 压测校准(AGENTS.md §6)。
+// 服务器压力(AoiLoadMonitor,spatial/system/aoi_load.h):逻辑线程的利用率映射成压力因子,写进 ScenePressureComp 调容量。
+// 取值已定(2026-12-25,三版同一组数),依据见 docs/design/aoi-directed-interest.md「服务器压力」;还没有压测数据验证。
 // ---------------------------------------------------------------------------
 constexpr double kAoiLoadSmoothing = 0.05;              // 每步的指数平均权重:20 FPS 下时间常数约 1 秒
 constexpr double kAoiLoadDecisionIntervalSeconds = 1.0; // 压力档位最多每秒变一次
@@ -134,5 +133,6 @@ constexpr double kAoiPressureLowUtilization = 0.5;      // 平滑利用率到这
 constexpr double kAoiPressureHighUtilization = 0.9;     // 到这里压力为 1,容量降到 kAoiListCapacityMin
 constexpr int kAoiPressureLevels = 10;                  // 压力量化成 10 档
 constexpr double kAoiPressureHysteresisLevels = 0.75;   // 偏离当前档位超过 3/4 档才换档,边界附近的抖动不改容量
+constexpr int kAoiPressureReleaseDecisions = 5;         // 松压最多每 5 次决定(约 5 秒)一档;加压不受限,一步到位
 
 static_assert(kAoiPressureLowUtilization < kAoiPressureHighUtilization, "AOI pressure thresholds must be ordered");

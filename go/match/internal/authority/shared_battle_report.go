@@ -136,9 +136,10 @@ func (s *Store) createBattleShareCardTx(
 		liveCards = append(liveCards, c)
 	}
 
-	// 3. 确认录像正文真实存在并加锁，无录像正文不允许签发回放分享卡。
+	// 3. 确认录像正文真实存在，无录像正文不允许签发回放分享卡。不用锁：他的列表行占着一份引用，删那一行要先锁他的护栏行，
+	// 所以正文在本事务里不会没；在这里先锁它，末尾按 battle_id 升序改引用数的次序就乱了。
 	var reportMarker int
-	if err = tx.QueryRowContext(ctx, "SELECT 1 FROM match_battle_report WHERE battle_id=? FOR UPDATE", battleID).Scan(&reportMarker); errors.Is(err, sql.ErrNoRows) {
+	if err = tx.QueryRowContext(ctx, "SELECT 1 FROM match_battle_report WHERE battle_id=?", battleID).Scan(&reportMarker); errors.Is(err, sql.ErrNoRows) {
 		return nil, ErrBattleShareNotEligible
 	} else if err != nil {
 		return nil, err

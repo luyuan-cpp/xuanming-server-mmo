@@ -299,6 +299,46 @@ func TestPurgeTiDBRemovedRoleWorksInBatches(t *testing.T) {
 	require.Equal(t, 1, countRows(t, s, "SELECT COUNT(*) FROM match_tactical_puzzle_clear WHERE puzzle_id=72 AND player_id=?", other), "别的残局上别人的记录不动")
 }
 
+// 「以弱胜强」的两张榜和战报分享帖:解法录是单人局,他的名次整行删,录像没人再要就删掉;论剑神局是双方共有的,只清名字,行和录像留到换季;
+// 他签发的分享帖整删。试炼志有多少关就要清多少关。别人的名次、分享帖和共有的录像不动。
+func TestPurgeTiDBRemovedRoleLeavesUnderdogBoards(t *testing.T) {
+	ctx, s := pendingStore(t)
+	const removed, other, entries, ranked = uint64(61), uint64(62), 42, uint64(97000)
+	for player, name := range map[uint64]string{removed: "注销角色", other: "在役名家"} {
+		// 他们的列表早被后来的局挤掉了,录像只剩榜在引用。
+		fencetest.InsertRows(t, ctx, s.DB, "match_battle_report", "battle_id,ref_count", entries, func(i uint64) []any { return []any{player*1000 + i, 1} })
+		fencetest.InsertRows(t, ctx, s.DB, "match_trial_underdog_solution", "journal_entry_id,player_id,player_name,battle_id", entries, func(i uint64) []any { return []any{1 + i, player, name, player*1000 + i} })
+		card, err := proto.Marshal(&pb.BattleShareCardView{BattleId: ranked, OwnerName: name, HasReplay: true})
+		require.NoError(t, err)
+		insertPendingFixture(t, s, "match_shared_battle_report", &pb.MatchSharedBattleReportRecord{ShareId: 800 + player, OwnerPlayerId: player, BattleId: ranked, ExpiresMs: 1, CardView: card})
+		insertPendingFixture(t, s, "match_ranked_underdog_battle", &pb.MatchRankedUnderdogBattleRecord{SeasonId: 1, BattleId: ranked + player, WinnerPlayerId: player, WinnerPlayerName: name})
+	}
+	insertPendingFixture(t, s, "match_battle_report", &pb.MatchBattleReportRecord{BattleId: ranked, RefCount: 2})           // 两张分享帖
+	insertPendingFixture(t, s, "match_battle_report", &pb.MatchBattleReportRecord{BattleId: ranked + removed, RefCount: 1}) // 神局榜
+	fencetest.Seed(t, ctx, s.DB, removed, "seller", 7)
+
+	tx, err := s.DB.BeginTx(ctx, nil)
+	require.NoError(t, err)
+	defer tx.Rollback()
+	more, err := RoleFencePurge(ctx, tx, removed)
+	require.NoError(t, err)
+	require.True(t, more, "放掉录像引用就先提交,不锁着正文行再去等别的表")
+	require.NoError(t, tx.Commit())
+
+	participant, err := rolefence.NewParticipantServer(s.DB, RoleFencePending, RoleFencePurge, matchPurgeSecret)
+	require.NoError(t, err)
+	for round := 0; round < 2; round++ { // 再收一次没有可清的,照样成功
+		matchPurge(t, ctx, participant, &rfpb.RoleFenceState{PlayerId: removed, OwnerRevision: 8, Version: 2, HomeZone: 1})
+		for player, left := range map[uint64]int{removed: 0, other: 1} {
+			require.Equal(t, left*entries, countRows(t, s, "SELECT COUNT(*) FROM match_trial_underdog_solution WHERE player_id=?", player), "player %d", player)
+			require.Equal(t, left*entries, countRows(t, s, "SELECT COUNT(*) FROM match_battle_report WHERE battle_id>=? AND battle_id<?", player*1000, player*1000+entries), "player %d", player)
+			require.Equal(t, left, countRows(t, s, "SELECT COUNT(*) FROM match_shared_battle_report WHERE owner_player_id=?", player), "player %d", player)
+			require.Equal(t, 1, countRows(t, s, "SELECT COUNT(*) FROM match_ranked_underdog_battle WHERE winner_player_id=? AND (winner_player_name<>'')=?", player, left), "player %d", player)
+		}
+		requireReportRefs(t, s, map[uint64]int{ranked: 1, ranked + removed: 1})
+	}
+}
+
 // 每季都参加问道赛的角色,在队的赛季超过一批:从旧到新分批清名字,第二批里夺冠的那一季,冠军名册也去掉他。
 // 当前这一季入队时没查到他的名字,按名字挑不中,已报名的队照样要把队长交出去。
 // 助威、竞猜、竞猜榜一条语句删全部赛季的;一条清不完的(竞猜、对局 MVP)提交之后接着清。别人的行不动。

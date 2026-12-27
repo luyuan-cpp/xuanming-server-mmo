@@ -38,7 +38,7 @@ struct GuildDonateFunds_gainComp {
     uint64_t value;
 };
 
-struct GuildDonateDaily_limitComp {
+struct GuildDonateWeekly_limitComp {
     uint32_t value;
 };
 
@@ -69,8 +69,8 @@ inline GuildDonateContribution_gainComp MakeGuildDonateContribution_gainComp(con
 inline GuildDonateFunds_gainComp MakeGuildDonateFunds_gainComp(const GuildDonateTable& row) {
     return { row.funds_gain() };
 }
-inline GuildDonateDaily_limitComp MakeGuildDonateDaily_limitComp(const GuildDonateTable& row) {
-    return { row.daily_limit() };
+inline GuildDonateWeekly_limitComp MakeGuildDonateWeekly_limitComp(const GuildDonateTable& row) {
+    return { row.weekly_limit() };
 }
 inline GuildDonateMin_guild_levelComp MakeGuildDonateMin_guild_levelComp(const GuildDonateTable& row) {
     return { row.min_guild_level() };

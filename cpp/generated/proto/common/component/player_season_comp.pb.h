@@ -538,6 +538,8 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED SavedBattleBuildBookmark final : pu
     kActivePetTableIdFieldNumber = 9,
     kSavedAtMsFieldNumber = 13,
     kPinReplayFieldNumber = 14,
+    kWuxingElementFieldNumber = 15,
+    kYinyangStanceFieldNumber = 16,
   };
   // repeated uint32 skill_table_ids = 11;
   [[nodiscard]] int skill_table_ids_size()
@@ -714,12 +716,32 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED SavedBattleBuildBookmark final : pu
   void _internal_set_pin_replay(bool value);
 
   public:
+  // uint32 wuxing_element = 15;
+  void clear_wuxing_element() ;
+  [[nodiscard]] ::uint32_t wuxing_element() const;
+  void set_wuxing_element(::uint32_t value);
+
+  private:
+  ::uint32_t _internal_wuxing_element() const;
+  void _internal_set_wuxing_element(::uint32_t value);
+
+  public:
+  // uint32 yinyang_stance = 16;
+  void clear_yinyang_stance() ;
+  [[nodiscard]] ::uint32_t yinyang_stance() const;
+  void set_yinyang_stance(::uint32_t value);
+
+  private:
+  ::uint32_t _internal_yinyang_stance() const;
+  void _internal_set_yinyang_stance(::uint32_t value);
+
+  public:
   // @@protoc_insertion_point(class_scope:SavedBattleBuildBookmark)
  private:
   class _Internal;
   using ParseTableT_ =
-      ::google::protobuf::internal::TcParseTable<4, 14,
-                          0, 79,
+      ::google::protobuf::internal::TcParseTable<4, 16,
+                          0, 87,
                           2>;
   static constexpr ParseTableT_ InternalGenerateParseTable_(
       const ::google::protobuf::internal::ClassData* PROTOBUF_NONNULL class_data);
@@ -763,6 +785,8 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED SavedBattleBuildBookmark final : pu
     ::uint32_t active_pet_table_id_;
     ::uint64_t saved_at_ms_;
     bool pin_replay_;
+    ::uint32_t wuxing_element_;
+    ::uint32_t yinyang_stance_;
     PROTOBUF_TSAN_DECLARE_MEMBER
   };
   union { Impl_ _impl_; };
@@ -1758,6 +1782,9 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED PlayerSeasonComp final : public ::g
     kEquippedFormationIdFieldNumber = 2,
     kRetroHonorTargetSeasonIdFieldNumber = 6,
     kExtraSavedBuildSlotsFieldNumber = 8,
+    kWuxingElementFieldNumber = 9,
+    kYinyangStanceFieldNumber = 10,
+    kUnlockedWuxingMaskFieldNumber = 11,
     kRetroHonorProgressFieldNumber = 7,
   };
   // repeated .PlayerSeasonSealRecord records = 1;
@@ -1868,6 +1895,36 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED PlayerSeasonComp final : public ::g
   void _internal_set_extra_saved_build_slots(::uint32_t value);
 
   public:
+  // uint32 wuxing_element = 9;
+  void clear_wuxing_element() ;
+  [[nodiscard]] ::uint32_t wuxing_element() const;
+  void set_wuxing_element(::uint32_t value);
+
+  private:
+  ::uint32_t _internal_wuxing_element() const;
+  void _internal_set_wuxing_element(::uint32_t value);
+
+  public:
+  // uint32 yinyang_stance = 10;
+  void clear_yinyang_stance() ;
+  [[nodiscard]] ::uint32_t yinyang_stance() const;
+  void set_yinyang_stance(::uint32_t value);
+
+  private:
+  ::uint32_t _internal_yinyang_stance() const;
+  void _internal_set_yinyang_stance(::uint32_t value);
+
+  public:
+  // uint32 unlocked_wuxing_mask = 11;
+  void clear_unlocked_wuxing_mask() ;
+  [[nodiscard]] ::uint32_t unlocked_wuxing_mask() const;
+  void set_unlocked_wuxing_mask(::uint32_t value);
+
+  private:
+  ::uint32_t _internal_unlocked_wuxing_mask() const;
+  void _internal_set_unlocked_wuxing_mask(::uint32_t value);
+
+  public:
   // map<uint32, uint32> retro_honor_progress = 7;
   [[nodiscard]] int retro_honor_progress_size()
       const;
@@ -1888,7 +1945,7 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED PlayerSeasonComp final : public ::g
  private:
   class _Internal;
   using ParseTableT_ =
-      ::google::protobuf::internal::TcParseTable<3, 8,
+      ::google::protobuf::internal::TcParseTable<4, 11,
                           4, 0,
                           2>;
   static constexpr ParseTableT_ InternalGenerateParseTable_(
@@ -1925,6 +1982,9 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED PlayerSeasonComp final : public ::g
     ::uint32_t equipped_formation_id_;
     ::uint32_t retro_honor_target_season_id_;
     ::uint32_t extra_saved_build_slots_;
+    ::uint32_t wuxing_element_;
+    ::uint32_t yinyang_stance_;
+    ::uint32_t unlocked_wuxing_mask_;
     ::google::protobuf::internal::MapField<PlayerSeasonComp_RetroHonorProgressEntry_DoNotUse, ::uint32_t, ::uint32_t> retro_honor_progress_;
     PROTOBUF_TSAN_DECLARE_MEMBER
   };
@@ -3563,6 +3623,54 @@ inline void SavedBattleBuildBookmark::_internal_set_pin_replay(bool value) {
   _impl_.pin_replay_ = value;
 }
 
+// uint32 wuxing_element = 15;
+inline void SavedBattleBuildBookmark::clear_wuxing_element() {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.wuxing_element_ = 0u;
+  ClearHasBit(_impl_._has_bits_[0], 0x00004000U);
+}
+inline ::uint32_t SavedBattleBuildBookmark::wuxing_element() const {
+  // @@protoc_insertion_point(field_get:SavedBattleBuildBookmark.wuxing_element)
+  return _internal_wuxing_element();
+}
+inline void SavedBattleBuildBookmark::set_wuxing_element(::uint32_t value) {
+  _internal_set_wuxing_element(value);
+  SetHasBit(_impl_._has_bits_[0], 0x00004000U);
+  // @@protoc_insertion_point(field_set:SavedBattleBuildBookmark.wuxing_element)
+}
+inline ::uint32_t SavedBattleBuildBookmark::_internal_wuxing_element() const {
+  ::google::protobuf::internal::TSanRead(&_impl_);
+  return _impl_.wuxing_element_;
+}
+inline void SavedBattleBuildBookmark::_internal_set_wuxing_element(::uint32_t value) {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.wuxing_element_ = value;
+}
+
+// uint32 yinyang_stance = 16;
+inline void SavedBattleBuildBookmark::clear_yinyang_stance() {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.yinyang_stance_ = 0u;
+  ClearHasBit(_impl_._has_bits_[0], 0x00008000U);
+}
+inline ::uint32_t SavedBattleBuildBookmark::yinyang_stance() const {
+  // @@protoc_insertion_point(field_get:SavedBattleBuildBookmark.yinyang_stance)
+  return _internal_yinyang_stance();
+}
+inline void SavedBattleBuildBookmark::set_yinyang_stance(::uint32_t value) {
+  _internal_set_yinyang_stance(value);
+  SetHasBit(_impl_._has_bits_[0], 0x00008000U);
+  // @@protoc_insertion_point(field_set:SavedBattleBuildBookmark.yinyang_stance)
+}
+inline ::uint32_t SavedBattleBuildBookmark::_internal_yinyang_stance() const {
+  ::google::protobuf::internal::TSanRead(&_impl_);
+  return _impl_.yinyang_stance_;
+}
+inline void SavedBattleBuildBookmark::_internal_set_yinyang_stance(::uint32_t value) {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.yinyang_stance_ = value;
+}
+
 // -------------------------------------------------------------------
 
 // -------------------------------------------------------------------
@@ -3886,7 +3994,7 @@ inline int PlayerSeasonComp::retro_honor_progress_size() const {
 inline void PlayerSeasonComp::clear_retro_honor_progress() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.retro_honor_progress_.Clear();
-  ClearHasBit(_impl_._has_bits_[0], 0x00000080U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00000400U);
 }
 inline const ::google::protobuf::Map<::uint32_t, ::uint32_t>& PlayerSeasonComp::_internal_retro_honor_progress() const {
   ::google::protobuf::internal::TSanRead(&_impl_);
@@ -3902,7 +4010,7 @@ inline ::google::protobuf::Map<::uint32_t, ::uint32_t>* PROTOBUF_NONNULL PlayerS
 }
 inline ::google::protobuf::Map<::uint32_t, ::uint32_t>* PROTOBUF_NONNULL PlayerSeasonComp::mutable_retro_honor_progress()
     ABSL_ATTRIBUTE_LIFETIME_BOUND {
-  SetHasBit(_impl_._has_bits_[0], 0x00000080U);
+  SetHasBit(_impl_._has_bits_[0], 0x00000400U);
   // @@protoc_insertion_point(field_mutable_map:PlayerSeasonComp.retro_honor_progress)
   return _internal_mutable_retro_honor_progress();
 }
@@ -3929,6 +4037,78 @@ inline ::uint32_t PlayerSeasonComp::_internal_extra_saved_build_slots() const {
 inline void PlayerSeasonComp::_internal_set_extra_saved_build_slots(::uint32_t value) {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.extra_saved_build_slots_ = value;
+}
+
+// uint32 wuxing_element = 9;
+inline void PlayerSeasonComp::clear_wuxing_element() {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.wuxing_element_ = 0u;
+  ClearHasBit(_impl_._has_bits_[0], 0x00000080U);
+}
+inline ::uint32_t PlayerSeasonComp::wuxing_element() const {
+  // @@protoc_insertion_point(field_get:PlayerSeasonComp.wuxing_element)
+  return _internal_wuxing_element();
+}
+inline void PlayerSeasonComp::set_wuxing_element(::uint32_t value) {
+  _internal_set_wuxing_element(value);
+  SetHasBit(_impl_._has_bits_[0], 0x00000080U);
+  // @@protoc_insertion_point(field_set:PlayerSeasonComp.wuxing_element)
+}
+inline ::uint32_t PlayerSeasonComp::_internal_wuxing_element() const {
+  ::google::protobuf::internal::TSanRead(&_impl_);
+  return _impl_.wuxing_element_;
+}
+inline void PlayerSeasonComp::_internal_set_wuxing_element(::uint32_t value) {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.wuxing_element_ = value;
+}
+
+// uint32 yinyang_stance = 10;
+inline void PlayerSeasonComp::clear_yinyang_stance() {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.yinyang_stance_ = 0u;
+  ClearHasBit(_impl_._has_bits_[0], 0x00000100U);
+}
+inline ::uint32_t PlayerSeasonComp::yinyang_stance() const {
+  // @@protoc_insertion_point(field_get:PlayerSeasonComp.yinyang_stance)
+  return _internal_yinyang_stance();
+}
+inline void PlayerSeasonComp::set_yinyang_stance(::uint32_t value) {
+  _internal_set_yinyang_stance(value);
+  SetHasBit(_impl_._has_bits_[0], 0x00000100U);
+  // @@protoc_insertion_point(field_set:PlayerSeasonComp.yinyang_stance)
+}
+inline ::uint32_t PlayerSeasonComp::_internal_yinyang_stance() const {
+  ::google::protobuf::internal::TSanRead(&_impl_);
+  return _impl_.yinyang_stance_;
+}
+inline void PlayerSeasonComp::_internal_set_yinyang_stance(::uint32_t value) {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.yinyang_stance_ = value;
+}
+
+// uint32 unlocked_wuxing_mask = 11;
+inline void PlayerSeasonComp::clear_unlocked_wuxing_mask() {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.unlocked_wuxing_mask_ = 0u;
+  ClearHasBit(_impl_._has_bits_[0], 0x00000200U);
+}
+inline ::uint32_t PlayerSeasonComp::unlocked_wuxing_mask() const {
+  // @@protoc_insertion_point(field_get:PlayerSeasonComp.unlocked_wuxing_mask)
+  return _internal_unlocked_wuxing_mask();
+}
+inline void PlayerSeasonComp::set_unlocked_wuxing_mask(::uint32_t value) {
+  _internal_set_unlocked_wuxing_mask(value);
+  SetHasBit(_impl_._has_bits_[0], 0x00000200U);
+  // @@protoc_insertion_point(field_set:PlayerSeasonComp.unlocked_wuxing_mask)
+}
+inline ::uint32_t PlayerSeasonComp::_internal_unlocked_wuxing_mask() const {
+  ::google::protobuf::internal::TSanRead(&_impl_);
+  return _impl_.unlocked_wuxing_mask_;
+}
+inline void PlayerSeasonComp::_internal_set_unlocked_wuxing_mask(::uint32_t value) {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.unlocked_wuxing_mask_ = value;
 }
 
 #ifdef __GNUC__

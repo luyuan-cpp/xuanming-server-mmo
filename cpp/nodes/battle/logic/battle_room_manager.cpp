@@ -720,7 +720,16 @@ void BattleRoomManager::HandleCreateBattle(const ::CreateBattleRequest &request,
         summary.set_class_id(snapshot.class_id());
         summary.set_level(snapshot.level());
         summary.set_formation_id(snapshot.formation_id());
-        summary.set_wuxing_element(turnbattle::wuxing::ElementOfClass(snapshot.class_id()));
+        const bool usedFreePreset =
+            (request.has_ranked_context() && request.ranked_context().use_free_preset()) ||
+            snapshot.tower_context().use_free_preset(); // 五行幻境公平试炼
+        const uint32_t summaryElem = (!usedFreePreset && turnbattle::wuxing::IsValidWuxingElement(snapshot.wuxing_element()))
+            ? snapshot.wuxing_element()
+            : turnbattle::wuxing::DefaultElementOfClass(snapshot.class_id());
+        summary.set_wuxing_element(summaryElem);
+        summary.set_yinyang_stance(!usedFreePreset && turnbattle::wuxing::IsValidWuxingElement(snapshot.wuxing_element())
+            ? turnbattle::wuxing::NormalizeYinYangStance(snapshot.yinyang_stance())
+            : 0u);
         if (snapshot.has_tower_context())
         {
             for (const uint32_t sigilId : snapshot.tower_context().active_sigil_ids())
@@ -728,8 +737,7 @@ void BattleRoomManager::HandleCreateBattle(const ::CreateBattleRequest &request,
                 summary.add_wuxing_sigil_ids(sigilId);
             }
         }
-        summary.set_used_free_preset((request.has_ranked_context() && request.ranked_context().use_free_preset()) ||
-                                     snapshot.tower_context().use_free_preset()); // 五行幻境公平试炼
+        summary.set_used_free_preset(usedFreePreset);
         room->replayActorBuilds.emplace_back(std::move(summary));
     }
 

@@ -8343,14 +8343,14 @@ constexpr GuildDonateOptionView::ParseTableT_ GuildDonateOptionView::InternalGen
       {::_pbi::TcParser::SingularVarintNoZag1<::uint64_t, offsetof(GuildDonateOptionView, _impl_.funds_gain_), 4>(),
        {48, 4, 0,
         PROTOBUF_FIELD_OFFSET(GuildDonateOptionView, _impl_.funds_gain_)}},
-      // uint32 daily_limit = 7;
-      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(GuildDonateOptionView, _impl_.daily_limit_), 5>(),
+      // uint32 weekly_limit = 7;
+      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(GuildDonateOptionView, _impl_.weekly_limit_), 5>(),
        {56, 5, 0,
-        PROTOBUF_FIELD_OFFSET(GuildDonateOptionView, _impl_.daily_limit_)}},
-      // uint32 used_today = 8;
-      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(GuildDonateOptionView, _impl_.used_today_), 6>(),
+        PROTOBUF_FIELD_OFFSET(GuildDonateOptionView, _impl_.weekly_limit_)}},
+      // uint32 used_this_week = 8;
+      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(GuildDonateOptionView, _impl_.used_this_week_), 6>(),
        {64, 6, 0,
-        PROTOBUF_FIELD_OFFSET(GuildDonateOptionView, _impl_.used_today_)}},
+        PROTOBUF_FIELD_OFFSET(GuildDonateOptionView, _impl_.used_this_week_)}},
       // uint32 min_guild_level = 9;
       {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(GuildDonateOptionView, _impl_.min_guild_level_), 7>(),
        {72, 7, 0,
@@ -8377,10 +8377,10 @@ constexpr GuildDonateOptionView::ParseTableT_ GuildDonateOptionView::InternalGen
       {PROTOBUF_FIELD_OFFSET(GuildDonateOptionView, _impl_.contribution_gain_), _Internal::kHasBitsOffset + 3, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt64)},
       // uint64 funds_gain = 6;
       {PROTOBUF_FIELD_OFFSET(GuildDonateOptionView, _impl_.funds_gain_), _Internal::kHasBitsOffset + 4, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt64)},
-      // uint32 daily_limit = 7;
-      {PROTOBUF_FIELD_OFFSET(GuildDonateOptionView, _impl_.daily_limit_), _Internal::kHasBitsOffset + 5, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
-      // uint32 used_today = 8;
-      {PROTOBUF_FIELD_OFFSET(GuildDonateOptionView, _impl_.used_today_), _Internal::kHasBitsOffset + 6, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
+      // uint32 weekly_limit = 7;
+      {PROTOBUF_FIELD_OFFSET(GuildDonateOptionView, _impl_.weekly_limit_), _Internal::kHasBitsOffset + 5, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
+      // uint32 used_this_week = 8;
+      {PROTOBUF_FIELD_OFFSET(GuildDonateOptionView, _impl_.used_this_week_), _Internal::kHasBitsOffset + 6, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
       // uint32 min_guild_level = 9;
       {PROTOBUF_FIELD_OFFSET(GuildDonateOptionView, _impl_.min_guild_level_), _Internal::kHasBitsOffset + 7, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
       // bool unlocked = 10;
@@ -8402,8 +8402,8 @@ inline constexpr GuildDonateOptionView::Impl_::Impl_(
         cost_amount_{::uint64_t{0u}},
         contribution_gain_{::uint64_t{0u}},
         funds_gain_{::uint64_t{0u}},
-        daily_limit_{0u},
-        used_today_{0u},
+        weekly_limit_{0u},
+        used_this_week_{0u},
         min_guild_level_{0u},
         unlocked_{false} {}
 
@@ -14252,11 +14252,11 @@ constexpr GuildInfo::ParseTableT_ GuildInfo::InternalGenerateParseTable_(const :
     {
       PROTOBUF_FIELD_OFFSET(GuildInfo, _impl_._has_bits_),
       0, // no _extensions_
-      18, 248,  // max_field_number, fast_idx_mask
+      19, 248,  // max_field_number, fast_idx_mask
       offsetof(ParseTableT_, field_lookup_table),
-      4294705152,  // skipmap
+      4294443008,  // skipmap
       offsetof(ParseTableT_, field_entries),
-      18,  // num_field_entries
+      19,  // num_field_entries
       1,  // num_aux_entries
       offsetof(ParseTableT_, aux_entries),
       class_data,
@@ -14268,78 +14268,81 @@ constexpr GuildInfo::ParseTableT_ GuildInfo::InternalGenerateParseTable_(const :
     }, {{
       {::_pbi::TcParser::MiniParse, {}},
       // uint64 guild_id = 1;
-      {::_pbi::TcParser::SingularVarintNoZag1<::uint64_t, offsetof(GuildInfo, _impl_.guild_id_), 4>(),
-       {8, 4, 0,
+      {::_pbi::TcParser::SingularVarintNoZag1<::uint64_t, offsetof(GuildInfo, _impl_.guild_id_), 5>(),
+       {8, 5, 0,
         PROTOBUF_FIELD_OFFSET(GuildInfo, _impl_.guild_id_)}},
       // string name = 2;
       {::_pbi::TcParser::FastUS1,
-       {18, 1, 0,
+       {18, 2, 0,
         PROTOBUF_FIELD_OFFSET(GuildInfo, _impl_.name_)}},
       // uint64 leader_id = 3;
-      {::_pbi::TcParser::SingularVarintNoZag1<::uint64_t, offsetof(GuildInfo, _impl_.leader_id_), 5>(),
-       {24, 5, 0,
+      {::_pbi::TcParser::SingularVarintNoZag1<::uint64_t, offsetof(GuildInfo, _impl_.leader_id_), 6>(),
+       {24, 6, 0,
         PROTOBUF_FIELD_OFFSET(GuildInfo, _impl_.leader_id_)}},
       // uint32 level = 4;
-      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(GuildInfo, _impl_.level_), 6>(),
-       {32, 6, 0,
+      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(GuildInfo, _impl_.level_), 7>(),
+       {32, 7, 0,
         PROTOBUF_FIELD_OFFSET(GuildInfo, _impl_.level_)}},
       // string announcement = 5;
       {::_pbi::TcParser::FastUS1,
-       {42, 2, 0,
+       {42, 3, 0,
         PROTOBUF_FIELD_OFFSET(GuildInfo, _impl_.announcement_)}},
       // uint64 create_time_ms = 6;
-      {::_pbi::TcParser::SingularVarintNoZag1<::uint64_t, offsetof(GuildInfo, _impl_.create_time_ms_), 8>(),
-       {48, 8, 0,
+      {::_pbi::TcParser::SingularVarintNoZag1<::uint64_t, offsetof(GuildInfo, _impl_.create_time_ms_), 9>(),
+       {48, 9, 0,
         PROTOBUF_FIELD_OFFSET(GuildInfo, _impl_.create_time_ms_)}},
       // uint32 max_members = 7;
-      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(GuildInfo, _impl_.max_members_), 7>(),
-       {56, 7, 0,
+      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(GuildInfo, _impl_.max_members_), 8>(),
+       {56, 8, 0,
         PROTOBUF_FIELD_OFFSET(GuildInfo, _impl_.max_members_)}},
       // repeated .guildpb.GuildMember members = 8;
       {::_pbi::TcParser::FastMtR1,
        {66, 0, 0,
         PROTOBUF_FIELD_OFFSET(GuildInfo, _impl_.members_)}},
       // uint32 zone_id = 9;
-      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(GuildInfo, _impl_.zone_id_), 10>(),
-       {72, 10, 0,
+      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(GuildInfo, _impl_.zone_id_), 11>(),
+       {72, 11, 0,
         PROTOBUF_FIELD_OFFSET(GuildInfo, _impl_.zone_id_)}},
       // uint64 funds = 10;
-      {::_pbi::TcParser::SingularVarintNoZag1<::uint64_t, offsetof(GuildInfo, _impl_.funds_), 9>(),
-       {80, 9, 0,
+      {::_pbi::TcParser::SingularVarintNoZag1<::uint64_t, offsetof(GuildInfo, _impl_.funds_), 10>(),
+       {80, 10, 0,
         PROTOBUF_FIELD_OFFSET(GuildInfo, _impl_.funds_)}},
       // uint32 max_officers = 11;
-      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(GuildInfo, _impl_.max_officers_), 11>(),
-       {88, 11, 0,
+      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(GuildInfo, _impl_.max_officers_), 12>(),
+       {88, 12, 0,
         PROTOBUF_FIELD_OFFSET(GuildInfo, _impl_.max_officers_)}},
       // uint32 officer_count = 12;
-      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(GuildInfo, _impl_.officer_count_), 13>(),
-       {96, 13, 0,
+      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(GuildInfo, _impl_.officer_count_), 14>(),
+       {96, 14, 0,
         PROTOBUF_FIELD_OFFSET(GuildInfo, _impl_.officer_count_)}},
       // uint64 upgrade_cost_funds = 13;
-      {::_pbi::TcParser::SingularVarintNoZag1<::uint64_t, offsetof(GuildInfo, _impl_.upgrade_cost_funds_), 12>(),
-       {104, 12, 0,
+      {::_pbi::TcParser::SingularVarintNoZag1<::uint64_t, offsetof(GuildInfo, _impl_.upgrade_cost_funds_), 13>(),
+       {104, 13, 0,
         PROTOBUF_FIELD_OFFSET(GuildInfo, _impl_.upgrade_cost_funds_)}},
       // string leader_name = 14;
       {::_pbi::TcParser::FastUS1,
-       {114, 3, 0,
+       {114, 4, 0,
         PROTOBUF_FIELD_OFFSET(GuildInfo, _impl_.leader_name_)}},
       // uint32 pending_application_count = 15;
-      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(GuildInfo, _impl_.pending_application_count_), 14>(),
-       {120, 14, 0,
+      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(GuildInfo, _impl_.pending_application_count_), 15>(),
+       {120, 15, 0,
         PROTOBUF_FIELD_OFFSET(GuildInfo, _impl_.pending_application_count_)}},
       // uint64 renamed_ms = 16;
       {::_pbi::TcParser::FastV64S2,
-       {384, 15, 0,
+       {384, 16, 0,
         PROTOBUF_FIELD_OFFSET(GuildInfo, _impl_.renamed_ms_)}},
       // uint32 emblem_skin_id = 17;
       {::_pbi::TcParser::FastV32S2,
-       {392, 17, 0,
+       {392, 18, 0,
         PROTOBUF_FIELD_OFFSET(GuildInfo, _impl_.emblem_skin_id_)}},
       // uint64 unlocked_emblem_bits = 18;
       {::_pbi::TcParser::FastV64S2,
-       {400, 16, 0,
+       {400, 17, 0,
         PROTOBUF_FIELD_OFFSET(GuildInfo, _impl_.unlocked_emblem_bits_)}},
-      {::_pbi::TcParser::MiniParse, {}},
+      // repeated uint64 emblem_price_diamond = 19;
+      {::_pbi::TcParser::FastV64P2,
+       {410, 1, 0,
+        PROTOBUF_FIELD_OFFSET(GuildInfo, _impl_.emblem_price_diamond_)}},
       {::_pbi::TcParser::MiniParse, {}},
       {::_pbi::TcParser::MiniParse, {}},
       {::_pbi::TcParser::MiniParse, {}},
@@ -14356,41 +14359,43 @@ constexpr GuildInfo::ParseTableT_ GuildInfo::InternalGenerateParseTable_(const :
       65535, 65535
     }}, {{
       // uint64 guild_id = 1;
-      {PROTOBUF_FIELD_OFFSET(GuildInfo, _impl_.guild_id_), _Internal::kHasBitsOffset + 4, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt64)},
+      {PROTOBUF_FIELD_OFFSET(GuildInfo, _impl_.guild_id_), _Internal::kHasBitsOffset + 5, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt64)},
       // string name = 2;
-      {PROTOBUF_FIELD_OFFSET(GuildInfo, _impl_.name_), _Internal::kHasBitsOffset + 1, 0, (0 | ::_fl::kFcOptional | ::_fl::kUtf8String | ::_fl::kRepAString)},
+      {PROTOBUF_FIELD_OFFSET(GuildInfo, _impl_.name_), _Internal::kHasBitsOffset + 2, 0, (0 | ::_fl::kFcOptional | ::_fl::kUtf8String | ::_fl::kRepAString)},
       // uint64 leader_id = 3;
-      {PROTOBUF_FIELD_OFFSET(GuildInfo, _impl_.leader_id_), _Internal::kHasBitsOffset + 5, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt64)},
+      {PROTOBUF_FIELD_OFFSET(GuildInfo, _impl_.leader_id_), _Internal::kHasBitsOffset + 6, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt64)},
       // uint32 level = 4;
-      {PROTOBUF_FIELD_OFFSET(GuildInfo, _impl_.level_), _Internal::kHasBitsOffset + 6, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
+      {PROTOBUF_FIELD_OFFSET(GuildInfo, _impl_.level_), _Internal::kHasBitsOffset + 7, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
       // string announcement = 5;
-      {PROTOBUF_FIELD_OFFSET(GuildInfo, _impl_.announcement_), _Internal::kHasBitsOffset + 2, 0, (0 | ::_fl::kFcOptional | ::_fl::kUtf8String | ::_fl::kRepAString)},
+      {PROTOBUF_FIELD_OFFSET(GuildInfo, _impl_.announcement_), _Internal::kHasBitsOffset + 3, 0, (0 | ::_fl::kFcOptional | ::_fl::kUtf8String | ::_fl::kRepAString)},
       // uint64 create_time_ms = 6;
-      {PROTOBUF_FIELD_OFFSET(GuildInfo, _impl_.create_time_ms_), _Internal::kHasBitsOffset + 8, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt64)},
+      {PROTOBUF_FIELD_OFFSET(GuildInfo, _impl_.create_time_ms_), _Internal::kHasBitsOffset + 9, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt64)},
       // uint32 max_members = 7;
-      {PROTOBUF_FIELD_OFFSET(GuildInfo, _impl_.max_members_), _Internal::kHasBitsOffset + 7, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
+      {PROTOBUF_FIELD_OFFSET(GuildInfo, _impl_.max_members_), _Internal::kHasBitsOffset + 8, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
       // repeated .guildpb.GuildMember members = 8;
       {PROTOBUF_FIELD_OFFSET(GuildInfo, _impl_.members_), _Internal::kHasBitsOffset + 0, 0, (0 | ::_fl::kFcRepeated | ::_fl::kMessage | ::_fl::kTvTable)},
       // uint32 zone_id = 9;
-      {PROTOBUF_FIELD_OFFSET(GuildInfo, _impl_.zone_id_), _Internal::kHasBitsOffset + 10, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
+      {PROTOBUF_FIELD_OFFSET(GuildInfo, _impl_.zone_id_), _Internal::kHasBitsOffset + 11, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
       // uint64 funds = 10;
-      {PROTOBUF_FIELD_OFFSET(GuildInfo, _impl_.funds_), _Internal::kHasBitsOffset + 9, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt64)},
+      {PROTOBUF_FIELD_OFFSET(GuildInfo, _impl_.funds_), _Internal::kHasBitsOffset + 10, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt64)},
       // uint32 max_officers = 11;
-      {PROTOBUF_FIELD_OFFSET(GuildInfo, _impl_.max_officers_), _Internal::kHasBitsOffset + 11, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
+      {PROTOBUF_FIELD_OFFSET(GuildInfo, _impl_.max_officers_), _Internal::kHasBitsOffset + 12, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
       // uint32 officer_count = 12;
-      {PROTOBUF_FIELD_OFFSET(GuildInfo, _impl_.officer_count_), _Internal::kHasBitsOffset + 13, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
+      {PROTOBUF_FIELD_OFFSET(GuildInfo, _impl_.officer_count_), _Internal::kHasBitsOffset + 14, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
       // uint64 upgrade_cost_funds = 13;
-      {PROTOBUF_FIELD_OFFSET(GuildInfo, _impl_.upgrade_cost_funds_), _Internal::kHasBitsOffset + 12, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt64)},
+      {PROTOBUF_FIELD_OFFSET(GuildInfo, _impl_.upgrade_cost_funds_), _Internal::kHasBitsOffset + 13, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt64)},
       // string leader_name = 14;
-      {PROTOBUF_FIELD_OFFSET(GuildInfo, _impl_.leader_name_), _Internal::kHasBitsOffset + 3, 0, (0 | ::_fl::kFcOptional | ::_fl::kUtf8String | ::_fl::kRepAString)},
+      {PROTOBUF_FIELD_OFFSET(GuildInfo, _impl_.leader_name_), _Internal::kHasBitsOffset + 4, 0, (0 | ::_fl::kFcOptional | ::_fl::kUtf8String | ::_fl::kRepAString)},
       // uint32 pending_application_count = 15;
-      {PROTOBUF_FIELD_OFFSET(GuildInfo, _impl_.pending_application_count_), _Internal::kHasBitsOffset + 14, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
+      {PROTOBUF_FIELD_OFFSET(GuildInfo, _impl_.pending_application_count_), _Internal::kHasBitsOffset + 15, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
       // uint64 renamed_ms = 16;
-      {PROTOBUF_FIELD_OFFSET(GuildInfo, _impl_.renamed_ms_), _Internal::kHasBitsOffset + 15, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt64)},
+      {PROTOBUF_FIELD_OFFSET(GuildInfo, _impl_.renamed_ms_), _Internal::kHasBitsOffset + 16, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt64)},
       // uint32 emblem_skin_id = 17;
-      {PROTOBUF_FIELD_OFFSET(GuildInfo, _impl_.emblem_skin_id_), _Internal::kHasBitsOffset + 17, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
+      {PROTOBUF_FIELD_OFFSET(GuildInfo, _impl_.emblem_skin_id_), _Internal::kHasBitsOffset + 18, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
       // uint64 unlocked_emblem_bits = 18;
-      {PROTOBUF_FIELD_OFFSET(GuildInfo, _impl_.unlocked_emblem_bits_), _Internal::kHasBitsOffset + 16, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt64)},
+      {PROTOBUF_FIELD_OFFSET(GuildInfo, _impl_.unlocked_emblem_bits_), _Internal::kHasBitsOffset + 17, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt64)},
+      // repeated uint64 emblem_price_diamond = 19;
+      {PROTOBUF_FIELD_OFFSET(GuildInfo, _impl_.emblem_price_diamond_), _Internal::kHasBitsOffset + 1, 0, (0 | ::_fl::kFcRepeated | ::_fl::kPackedUInt64)},
     }},
     {{
         #ifndef PROTOBUF_MESSAGE_GLOBALS
@@ -14419,6 +14424,12 @@ inline constexpr GuildInfo::Impl_::Impl_(
             PROTOBUF_FIELD_OFFSET(::guildpb::GuildInfo, _impl_.members_)>()
          }
         ,
+        emblem_price_diamond_ { visibility, ::_pbi::InternalMetadataOffset::Build<
+            ::guildpb::GuildInfo,
+            PROTOBUF_FIELD_OFFSET(::guildpb::GuildInfo, _impl_.emblem_price_diamond_)>()
+         }
+        ,
+        _emblem_price_diamond_cached_byte_size_{0},
         name_(
             &::google::protobuf::internal::fixed_address_empty_string,
             ::_pbi::ConstantInitialized()),
@@ -14902,11 +14913,11 @@ constexpr GetGuildWarBattleResultResponse::ParseTableT_ GetGuildWarBattleResultR
     {
       PROTOBUF_FIELD_OFFSET(GetGuildWarBattleResultResponse, _impl_._has_bits_),
       0, // no _extensions_
-      28, 248,  // max_field_number, fast_idx_mask
+      29, 248,  // max_field_number, fast_idx_mask
       offsetof(ParseTableT_, field_lookup_table),
-      4026532288,  // skipmap
+      3758096832,  // skipmap
       offsetof(ParseTableT_, field_entries),
-      25,  // num_field_entries
+      26,  // num_field_entries
       1,  // num_aux_entries
       offsetof(ParseTableT_, aux_entries),
       class_data,
@@ -15014,13 +15025,16 @@ constexpr GetGuildWarBattleResultResponse::ParseTableT_ GetGuildWarBattleResultR
         PROTOBUF_FIELD_OFFSET(GetGuildWarBattleResultResponse, _impl_.gold_leyline_bonus_)}},
       // bool rivalry_bonus = 27;
       {::_pbi::TcParser::FastV8S2,
-       {472, 23, 0,
+       {472, 24, 0,
         PROTOBUF_FIELD_OFFSET(GetGuildWarBattleResultResponse, _impl_.rivalry_bonus_)}},
       // bool feud_bonus = 28;
       {::_pbi::TcParser::FastV8S2,
-       {480, 24, 0,
+       {480, 25, 0,
         PROTOBUF_FIELD_OFFSET(GetGuildWarBattleResultResponse, _impl_.feud_bonus_)}},
-      {::_pbi::TcParser::MiniParse, {}},
+      // uint64 silver_over_weekly_cap = 29;
+      {::_pbi::TcParser::FastV64S2,
+       {488, 23, 0,
+        PROTOBUF_FIELD_OFFSET(GetGuildWarBattleResultResponse, _impl_.silver_over_weekly_cap_)}},
       {::_pbi::TcParser::MiniParse, {}},
       {::_pbi::TcParser::MiniParse, {}},
     }}, {{
@@ -15073,9 +15087,11 @@ constexpr GetGuildWarBattleResultResponse::ParseTableT_ GetGuildWarBattleResultR
       // bool gold_leyline_bonus = 26;
       {PROTOBUF_FIELD_OFFSET(GetGuildWarBattleResultResponse, _impl_.gold_leyline_bonus_), _Internal::kHasBitsOffset + 18, 0, (0 | ::_fl::kFcOptional | ::_fl::kBool)},
       // bool rivalry_bonus = 27;
-      {PROTOBUF_FIELD_OFFSET(GetGuildWarBattleResultResponse, _impl_.rivalry_bonus_), _Internal::kHasBitsOffset + 23, 0, (0 | ::_fl::kFcOptional | ::_fl::kBool)},
+      {PROTOBUF_FIELD_OFFSET(GetGuildWarBattleResultResponse, _impl_.rivalry_bonus_), _Internal::kHasBitsOffset + 24, 0, (0 | ::_fl::kFcOptional | ::_fl::kBool)},
       // bool feud_bonus = 28;
-      {PROTOBUF_FIELD_OFFSET(GetGuildWarBattleResultResponse, _impl_.feud_bonus_), _Internal::kHasBitsOffset + 24, 0, (0 | ::_fl::kFcOptional | ::_fl::kBool)},
+      {PROTOBUF_FIELD_OFFSET(GetGuildWarBattleResultResponse, _impl_.feud_bonus_), _Internal::kHasBitsOffset + 25, 0, (0 | ::_fl::kFcOptional | ::_fl::kBool)},
+      // uint64 silver_over_weekly_cap = 29;
+      {PROTOBUF_FIELD_OFFSET(GetGuildWarBattleResultResponse, _impl_.silver_over_weekly_cap_), _Internal::kHasBitsOffset + 23, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt64)},
     }},
     {{
         #ifndef PROTOBUF_MESSAGE_GLOBALS
@@ -15122,6 +15138,7 @@ inline constexpr GetGuildWarBattleResultResponse::Impl_::Impl_(
         banner_hp_before_{0u},
         banner_hp_after_{0u},
         bounty_candidate_player_id_{::uint64_t{0u}},
+        silver_over_weekly_cap_{::uint64_t{0u}},
         rivalry_bonus_{false},
         feud_bonus_{false} {}
 
@@ -16013,10 +16030,10 @@ constexpr GetGuildDonateOptionsResponse::ParseTableT_ GetGuildDonateOptionsRespo
       {::_pbi::TcParser::SingularVarintNoZag1<::uint64_t, offsetof(GetGuildDonateOptionsResponse, _impl_.contribution_balance_), 5>(),
        {40, 5, 0,
         PROTOBUF_FIELD_OFFSET(GetGuildDonateOptionsResponse, _impl_.contribution_balance_)}},
-      // uint64 next_daily_reset_ms = 6;
-      {::_pbi::TcParser::SingularVarintNoZag1<::uint64_t, offsetof(GetGuildDonateOptionsResponse, _impl_.next_daily_reset_ms_), 6>(),
+      // uint64 next_weekly_reset_ms = 6;
+      {::_pbi::TcParser::SingularVarintNoZag1<::uint64_t, offsetof(GetGuildDonateOptionsResponse, _impl_.next_weekly_reset_ms_), 6>(),
        {48, 6, 0,
-        PROTOBUF_FIELD_OFFSET(GetGuildDonateOptionsResponse, _impl_.next_daily_reset_ms_)}},
+        PROTOBUF_FIELD_OFFSET(GetGuildDonateOptionsResponse, _impl_.next_weekly_reset_ms_)}},
       // repeated .guildpb.GuildDonationView recent_results = 7;
       {::_pbi::TcParser::FastMtR1,
        {58, 2, 3,
@@ -16034,8 +16051,8 @@ constexpr GetGuildDonateOptionsResponse::ParseTableT_ GetGuildDonateOptionsRespo
       {PROTOBUF_FIELD_OFFSET(GetGuildDonateOptionsResponse, _impl_.contribution_total_), _Internal::kHasBitsOffset + 4, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt64)},
       // uint64 contribution_balance = 5;
       {PROTOBUF_FIELD_OFFSET(GetGuildDonateOptionsResponse, _impl_.contribution_balance_), _Internal::kHasBitsOffset + 5, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt64)},
-      // uint64 next_daily_reset_ms = 6;
-      {PROTOBUF_FIELD_OFFSET(GetGuildDonateOptionsResponse, _impl_.next_daily_reset_ms_), _Internal::kHasBitsOffset + 6, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt64)},
+      // uint64 next_weekly_reset_ms = 6;
+      {PROTOBUF_FIELD_OFFSET(GetGuildDonateOptionsResponse, _impl_.next_weekly_reset_ms_), _Internal::kHasBitsOffset + 6, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt64)},
       // repeated .guildpb.GuildDonationView recent_results = 7;
       {PROTOBUF_FIELD_OFFSET(GetGuildDonateOptionsResponse, _impl_.recent_results_), _Internal::kHasBitsOffset + 2, 3, (0 | ::_fl::kFcRepeated | ::_fl::kMessage | ::_fl::kTvTable)},
     }},
@@ -16089,7 +16106,7 @@ inline constexpr GetGuildDonateOptionsResponse::Impl_::Impl_(
         error_message_{nullptr},
         contribution_total_{::uint64_t{0u}},
         contribution_balance_{::uint64_t{0u}},
-        next_daily_reset_ms_{::uint64_t{0u}} {}
+        next_weekly_reset_ms_{::uint64_t{0u}} {}
 
 template <typename>
 constexpr GetGuildDonateOptionsResponse::GetGuildDonateOptionsResponse(::_pbi::ConstantInitialized,
@@ -20502,7 +20519,7 @@ const ::uint32_t
         7,
         0x081, // bitmap
         PROTOBUF_FIELD_OFFSET(::guildpb::GuildInfo, _impl_._has_bits_),
-        21, // hasbit index offset
+        22, // hasbit index offset
         PROTOBUF_FIELD_OFFSET(::guildpb::GuildInfo, _impl_.guild_id_),
         PROTOBUF_FIELD_OFFSET(::guildpb::GuildInfo, _impl_.name_),
         PROTOBUF_FIELD_OFFSET(::guildpb::GuildInfo, _impl_.leader_id_),
@@ -20521,24 +20538,26 @@ const ::uint32_t
         PROTOBUF_FIELD_OFFSET(::guildpb::GuildInfo, _impl_.renamed_ms_),
         PROTOBUF_FIELD_OFFSET(::guildpb::GuildInfo, _impl_.emblem_skin_id_),
         PROTOBUF_FIELD_OFFSET(::guildpb::GuildInfo, _impl_.unlocked_emblem_bits_),
-        4,
-        1,
+        PROTOBUF_FIELD_OFFSET(::guildpb::GuildInfo, _impl_.emblem_price_diamond_),
         5,
-        6,
         2,
-        8,
+        6,
         7,
-        0,
-        10,
-        9,
-        11,
-        13,
-        12,
         3,
+        9,
+        8,
+        0,
+        11,
+        10,
+        12,
         14,
+        13,
+        4,
         15,
-        17,
         16,
+        18,
+        17,
+        1,
         0x081, // bitmap
         PROTOBUF_FIELD_OFFSET(::guildpb::CreateGuildRequest, _impl_._has_bits_),
         4, // hasbit index offset
@@ -20793,8 +20812,8 @@ const ::uint32_t
         PROTOBUF_FIELD_OFFSET(::guildpb::GuildDonateOptionView, _impl_.cost_amount_),
         PROTOBUF_FIELD_OFFSET(::guildpb::GuildDonateOptionView, _impl_.contribution_gain_),
         PROTOBUF_FIELD_OFFSET(::guildpb::GuildDonateOptionView, _impl_.funds_gain_),
-        PROTOBUF_FIELD_OFFSET(::guildpb::GuildDonateOptionView, _impl_.daily_limit_),
-        PROTOBUF_FIELD_OFFSET(::guildpb::GuildDonateOptionView, _impl_.used_today_),
+        PROTOBUF_FIELD_OFFSET(::guildpb::GuildDonateOptionView, _impl_.weekly_limit_),
+        PROTOBUF_FIELD_OFFSET(::guildpb::GuildDonateOptionView, _impl_.used_this_week_),
         PROTOBUF_FIELD_OFFSET(::guildpb::GuildDonateOptionView, _impl_.min_guild_level_),
         PROTOBUF_FIELD_OFFSET(::guildpb::GuildDonateOptionView, _impl_.unlocked_),
         0,
@@ -20857,7 +20876,7 @@ const ::uint32_t
         PROTOBUF_FIELD_OFFSET(::guildpb::GetGuildDonateOptionsResponse, _impl_.pending_donations_),
         PROTOBUF_FIELD_OFFSET(::guildpb::GetGuildDonateOptionsResponse, _impl_.contribution_total_),
         PROTOBUF_FIELD_OFFSET(::guildpb::GetGuildDonateOptionsResponse, _impl_.contribution_balance_),
-        PROTOBUF_FIELD_OFFSET(::guildpb::GetGuildDonateOptionsResponse, _impl_.next_daily_reset_ms_),
+        PROTOBUF_FIELD_OFFSET(::guildpb::GetGuildDonateOptionsResponse, _impl_.next_weekly_reset_ms_),
         PROTOBUF_FIELD_OFFSET(::guildpb::GetGuildDonateOptionsResponse, _impl_.recent_results_),
         3,
         0,
@@ -21637,7 +21656,7 @@ const ::uint32_t
         0,
         0x081, // bitmap
         PROTOBUF_FIELD_OFFSET(::guildpb::GetGuildWarBattleResultResponse, _impl_._has_bits_),
-        28, // hasbit index offset
+        29, // hasbit index offset
         PROTOBUF_FIELD_OFFSET(::guildpb::GetGuildWarBattleResultResponse, _impl_.error_message_),
         PROTOBUF_FIELD_OFFSET(::guildpb::GetGuildWarBattleResultResponse, _impl_.settled_),
         PROTOBUF_FIELD_OFFSET(::guildpb::GetGuildWarBattleResultResponse, _impl_.battle_id_),
@@ -21663,6 +21682,7 @@ const ::uint32_t
         PROTOBUF_FIELD_OFFSET(::guildpb::GetGuildWarBattleResultResponse, _impl_.gold_leyline_bonus_),
         PROTOBUF_FIELD_OFFSET(::guildpb::GetGuildWarBattleResultResponse, _impl_.rivalry_bonus_),
         PROTOBUF_FIELD_OFFSET(::guildpb::GetGuildWarBattleResultResponse, _impl_.feud_bonus_),
+        PROTOBUF_FIELD_OFFSET(::guildpb::GetGuildWarBattleResultResponse, _impl_.silver_over_weekly_cap_),
         1,
         15,
         2,
@@ -21686,8 +21706,9 @@ const ::uint32_t
         22,
         0,
         18,
-        23,
         24,
+        25,
+        23,
         0x081, // bitmap
         PROTOBUF_FIELD_OFFSET(::guildpb::GuildWarAlertS2C, _impl_._has_bits_),
         26, // hasbit index offset
@@ -21904,119 +21925,119 @@ static const ::_pbi::MigrationSchema
     schemas[] ABSL_ATTRIBUTE_SECTION_VARIABLE(protodesc_cold) = {
         {0, sizeof(::guildpb::GuildMember)},
         {19, sizeof(::guildpb::GuildInfo)},
-        {58, sizeof(::guildpb::CreateGuildRequest)},
-        {63, sizeof(::guildpb::CreateGuildResponse)},
-        {70, sizeof(::guildpb::GetGuildRequest)},
-        {75, sizeof(::guildpb::GetGuildResponse)},
-        {82, sizeof(::guildpb::GetPlayerGuildRequest)},
-        {87, sizeof(::guildpb::GetPlayerGuildResponse)},
-        {94, sizeof(::guildpb::LeaveGuildRequest)},
-        {99, sizeof(::guildpb::LeaveGuildResponse)},
-        {104, sizeof(::guildpb::DisbandGuildRequest)},
-        {109, sizeof(::guildpb::DisbandGuildResponse)},
-        {114, sizeof(::guildpb::SetAnnouncementRequest)},
-        {121, sizeof(::guildpb::SetAnnouncementResponse)},
-        {128, sizeof(::guildpb::RenameGuildRequest)},
-        {135, sizeof(::guildpb::RenameGuildResponse)},
-        {144, sizeof(::guildpb::SetGuildMemberRoleRequest)},
-        {153, sizeof(::guildpb::SetGuildMemberRoleResponse)},
-        {160, sizeof(::guildpb::KickGuildMemberRequest)},
-        {167, sizeof(::guildpb::KickGuildMemberResponse)},
-        {174, sizeof(::guildpb::TransferGuildLeaderRequest)},
-        {181, sizeof(::guildpb::TransferGuildLeaderResponse)},
-        {188, sizeof(::guildpb::ApplyJoinGuildRequest)},
-        {193, sizeof(::guildpb::ApplyJoinGuildResponse)},
-        {198, sizeof(::guildpb::CancelGuildApplicationRequest)},
-        {203, sizeof(::guildpb::CancelGuildApplicationResponse)},
-        {208, sizeof(::guildpb::GuildApplicationView)},
-        {229, sizeof(::guildpb::ListMyGuildApplicationsRequest)},
-        {230, sizeof(::guildpb::ListMyGuildApplicationsResponse)},
-        {237, sizeof(::guildpb::GuildApplicantView)},
-        {250, sizeof(::guildpb::ListGuildApplicationsRequest)},
-        {251, sizeof(::guildpb::ListGuildApplicationsResponse)},
-        {258, sizeof(::guildpb::ReviewGuildApplicationRequest)},
-        {265, sizeof(::guildpb::ReviewGuildApplicationResponse)},
-        {272, sizeof(::guildpb::GuildChangedS2C)},
-        {283, sizeof(::guildpb::GuildDonationView)},
-        {304, sizeof(::guildpb::GuildDonateOptionView)},
-        {325, sizeof(::guildpb::GuildShopGoodsView)},
-        {350, sizeof(::guildpb::GuildShopOrderView)},
-        {367, sizeof(::guildpb::GetGuildDonateOptionsRequest)},
-        {368, sizeof(::guildpb::GetGuildDonateOptionsResponse)},
-        {385, sizeof(::guildpb::DonateToGuildRequest)},
-        {394, sizeof(::guildpb::DonateToGuildResponse)},
-        {403, sizeof(::guildpb::UpgradeGuildRequest)},
-        {408, sizeof(::guildpb::UpgradeGuildResponse)},
-        {415, sizeof(::guildpb::GetGuildShopRequest)},
-        {416, sizeof(::guildpb::GetGuildShopResponse)},
-        {433, sizeof(::guildpb::BuyGuildShopGoodsRequest)},
-        {444, sizeof(::guildpb::BuyGuildShopGoodsResponse)},
-        {453, sizeof(::guildpb::GuildRewardItem)},
-        {460, sizeof(::guildpb::GuildTrialLobbyView)},
-        {481, sizeof(::guildpb::GuildActivityView)},
-        {542, sizeof(::guildpb::GetGuildActivitiesRequest)},
-        {543, sizeof(::guildpb::GetGuildActivitiesResponse)},
-        {550, sizeof(::guildpb::LightGuildLanternRequest)},
-        {555, sizeof(::guildpb::LightGuildLanternResponse)},
-        {562, sizeof(::guildpb::ClaimGuildReunionRequest)},
-        {567, sizeof(::guildpb::ClaimGuildReunionResponse)},
-        {574, sizeof(::guildpb::StartGuildTrialRequest)},
-        {581, sizeof(::guildpb::StartGuildTrialResponse)},
-        {588, sizeof(::guildpb::RespondGuildTrialInviteRequest)},
-        {595, sizeof(::guildpb::RespondGuildTrialInviteResponse)},
-        {602, sizeof(::guildpb::GuildRankEntry)},
-        {621, sizeof(::guildpb::UpdateGuildScoreRequest)},
-        {630, sizeof(::guildpb::UpdateGuildScoreResponse)},
-        {635, sizeof(::guildpb::GetGuildRankRequest)},
-        {642, sizeof(::guildpb::GetGuildRankResponse)},
-        {655, sizeof(::guildpb::GetGuildRankByGuildRequest)},
-        {660, sizeof(::guildpb::GetGuildRankByGuildResponse)},
-        {667, sizeof(::guildpb::GuildWarFeudView)},
-        {700, sizeof(::guildpb::GuildWarStanceView)},
-        {725, sizeof(::guildpb::GuildWarBannerHonorView)},
-        {744, sizeof(::guildpb::GuildWarLeylineView)},
-        {775, sizeof(::guildpb::GuildWarMilestoneView)},
-        {794, sizeof(::guildpb::GuildWarDividendView)},
-        {809, sizeof(::guildpb::GuildWarStreakBountyView)},
-        {830, sizeof(::guildpb::GuildWarLiveTargetView)},
-        {855, sizeof(::guildpb::GuildWarGarrisonSlotView)},
-        {874, sizeof(::guildpb::GuildWarEnemyView)},
-        {897, sizeof(::guildpb::GuildWarBountyView)},
-        {940, sizeof(::guildpb::GuildWarRecentLogView)},
-        {977, sizeof(::guildpb::GetGuildWarOverviewRequest)},
-        {978, sizeof(::guildpb::GetGuildWarOverviewResponse)},
-        {1029, sizeof(::guildpb::SetGuildWarStanceRequest)},
-        {1036, sizeof(::guildpb::SetGuildWarStanceResponse)},
-        {1045, sizeof(::guildpb::RegisterGuildWarGarrisonRequest)},
-        {1052, sizeof(::guildpb::RegisterGuildWarGarrisonResponse)},
-        {1061, sizeof(::guildpb::StartGuildWarBattleRequest)},
-        {1072, sizeof(::guildpb::StartGuildWarBattleResponse)},
-        {1085, sizeof(::guildpb::ClaimGuildWarMilestoneRequest)},
-        {1090, sizeof(::guildpb::ClaimGuildWarMilestoneResponse)},
-        {1099, sizeof(::guildpb::ClaimGuildWarDividendRequest)},
-        {1100, sizeof(::guildpb::ClaimGuildWarDividendResponse)},
-        {1111, sizeof(::guildpb::PostGuildWarBountyRequest)},
-        {1120, sizeof(::guildpb::PostGuildWarBountyResponse)},
-        {1127, sizeof(::guildpb::TrackGuildWarBountyRequest)},
-        {1132, sizeof(::guildpb::TrackGuildWarBountyResponse)},
-        {1149, sizeof(::guildpb::GetGuildWarBattleResultRequest)},
-        {1154, sizeof(::guildpb::GetGuildWarBattleResultResponse)},
-        {1207, sizeof(::guildpb::GuildWarAlertS2C)},
-        {1256, sizeof(::guildpb::IssueGuildWarFeudRequest)},
-        {1261, sizeof(::guildpb::IssueGuildWarFeudResponse)},
-        {1270, sizeof(::guildpb::RespondGuildWarFeudRequest)},
-        {1277, sizeof(::guildpb::RespondGuildWarFeudResponse)},
-        {1284, sizeof(::guildpb::FieldWarTargetBrief)},
-        {1315, sizeof(::guildpb::InspectFieldWarTargetsRequest)},
-        {1320, sizeof(::guildpb::InspectFieldWarTargetsResponse)},
-        {1327, sizeof(::guildpb::GuildJianghuRivalSummaryView)},
-        {1342, sizeof(::guildpb::GuildJianghuGrudgeRecordView)},
-        {1365, sizeof(::guildpb::GetGuildJianghuGrudgeWallRequest)},
-        {1366, sizeof(::guildpb::GetGuildJianghuGrudgeWallResponse)},
-        {1377, sizeof(::guildpb::UnlockGuildEmblemRequest)},
-        {1386, sizeof(::guildpb::UnlockGuildEmblemResponse)},
-        {1405, sizeof(::guildpb::EquipGuildEmblemRequest)},
-        {1410, sizeof(::guildpb::EquipGuildEmblemResponse)},
+        {60, sizeof(::guildpb::CreateGuildRequest)},
+        {65, sizeof(::guildpb::CreateGuildResponse)},
+        {72, sizeof(::guildpb::GetGuildRequest)},
+        {77, sizeof(::guildpb::GetGuildResponse)},
+        {84, sizeof(::guildpb::GetPlayerGuildRequest)},
+        {89, sizeof(::guildpb::GetPlayerGuildResponse)},
+        {96, sizeof(::guildpb::LeaveGuildRequest)},
+        {101, sizeof(::guildpb::LeaveGuildResponse)},
+        {106, sizeof(::guildpb::DisbandGuildRequest)},
+        {111, sizeof(::guildpb::DisbandGuildResponse)},
+        {116, sizeof(::guildpb::SetAnnouncementRequest)},
+        {123, sizeof(::guildpb::SetAnnouncementResponse)},
+        {130, sizeof(::guildpb::RenameGuildRequest)},
+        {137, sizeof(::guildpb::RenameGuildResponse)},
+        {146, sizeof(::guildpb::SetGuildMemberRoleRequest)},
+        {155, sizeof(::guildpb::SetGuildMemberRoleResponse)},
+        {162, sizeof(::guildpb::KickGuildMemberRequest)},
+        {169, sizeof(::guildpb::KickGuildMemberResponse)},
+        {176, sizeof(::guildpb::TransferGuildLeaderRequest)},
+        {183, sizeof(::guildpb::TransferGuildLeaderResponse)},
+        {190, sizeof(::guildpb::ApplyJoinGuildRequest)},
+        {195, sizeof(::guildpb::ApplyJoinGuildResponse)},
+        {200, sizeof(::guildpb::CancelGuildApplicationRequest)},
+        {205, sizeof(::guildpb::CancelGuildApplicationResponse)},
+        {210, sizeof(::guildpb::GuildApplicationView)},
+        {231, sizeof(::guildpb::ListMyGuildApplicationsRequest)},
+        {232, sizeof(::guildpb::ListMyGuildApplicationsResponse)},
+        {239, sizeof(::guildpb::GuildApplicantView)},
+        {252, sizeof(::guildpb::ListGuildApplicationsRequest)},
+        {253, sizeof(::guildpb::ListGuildApplicationsResponse)},
+        {260, sizeof(::guildpb::ReviewGuildApplicationRequest)},
+        {267, sizeof(::guildpb::ReviewGuildApplicationResponse)},
+        {274, sizeof(::guildpb::GuildChangedS2C)},
+        {285, sizeof(::guildpb::GuildDonationView)},
+        {306, sizeof(::guildpb::GuildDonateOptionView)},
+        {327, sizeof(::guildpb::GuildShopGoodsView)},
+        {352, sizeof(::guildpb::GuildShopOrderView)},
+        {369, sizeof(::guildpb::GetGuildDonateOptionsRequest)},
+        {370, sizeof(::guildpb::GetGuildDonateOptionsResponse)},
+        {387, sizeof(::guildpb::DonateToGuildRequest)},
+        {396, sizeof(::guildpb::DonateToGuildResponse)},
+        {405, sizeof(::guildpb::UpgradeGuildRequest)},
+        {410, sizeof(::guildpb::UpgradeGuildResponse)},
+        {417, sizeof(::guildpb::GetGuildShopRequest)},
+        {418, sizeof(::guildpb::GetGuildShopResponse)},
+        {435, sizeof(::guildpb::BuyGuildShopGoodsRequest)},
+        {446, sizeof(::guildpb::BuyGuildShopGoodsResponse)},
+        {455, sizeof(::guildpb::GuildRewardItem)},
+        {462, sizeof(::guildpb::GuildTrialLobbyView)},
+        {483, sizeof(::guildpb::GuildActivityView)},
+        {544, sizeof(::guildpb::GetGuildActivitiesRequest)},
+        {545, sizeof(::guildpb::GetGuildActivitiesResponse)},
+        {552, sizeof(::guildpb::LightGuildLanternRequest)},
+        {557, sizeof(::guildpb::LightGuildLanternResponse)},
+        {564, sizeof(::guildpb::ClaimGuildReunionRequest)},
+        {569, sizeof(::guildpb::ClaimGuildReunionResponse)},
+        {576, sizeof(::guildpb::StartGuildTrialRequest)},
+        {583, sizeof(::guildpb::StartGuildTrialResponse)},
+        {590, sizeof(::guildpb::RespondGuildTrialInviteRequest)},
+        {597, sizeof(::guildpb::RespondGuildTrialInviteResponse)},
+        {604, sizeof(::guildpb::GuildRankEntry)},
+        {623, sizeof(::guildpb::UpdateGuildScoreRequest)},
+        {632, sizeof(::guildpb::UpdateGuildScoreResponse)},
+        {637, sizeof(::guildpb::GetGuildRankRequest)},
+        {644, sizeof(::guildpb::GetGuildRankResponse)},
+        {657, sizeof(::guildpb::GetGuildRankByGuildRequest)},
+        {662, sizeof(::guildpb::GetGuildRankByGuildResponse)},
+        {669, sizeof(::guildpb::GuildWarFeudView)},
+        {702, sizeof(::guildpb::GuildWarStanceView)},
+        {727, sizeof(::guildpb::GuildWarBannerHonorView)},
+        {746, sizeof(::guildpb::GuildWarLeylineView)},
+        {777, sizeof(::guildpb::GuildWarMilestoneView)},
+        {796, sizeof(::guildpb::GuildWarDividendView)},
+        {811, sizeof(::guildpb::GuildWarStreakBountyView)},
+        {832, sizeof(::guildpb::GuildWarLiveTargetView)},
+        {857, sizeof(::guildpb::GuildWarGarrisonSlotView)},
+        {876, sizeof(::guildpb::GuildWarEnemyView)},
+        {899, sizeof(::guildpb::GuildWarBountyView)},
+        {942, sizeof(::guildpb::GuildWarRecentLogView)},
+        {979, sizeof(::guildpb::GetGuildWarOverviewRequest)},
+        {980, sizeof(::guildpb::GetGuildWarOverviewResponse)},
+        {1031, sizeof(::guildpb::SetGuildWarStanceRequest)},
+        {1038, sizeof(::guildpb::SetGuildWarStanceResponse)},
+        {1047, sizeof(::guildpb::RegisterGuildWarGarrisonRequest)},
+        {1054, sizeof(::guildpb::RegisterGuildWarGarrisonResponse)},
+        {1063, sizeof(::guildpb::StartGuildWarBattleRequest)},
+        {1074, sizeof(::guildpb::StartGuildWarBattleResponse)},
+        {1087, sizeof(::guildpb::ClaimGuildWarMilestoneRequest)},
+        {1092, sizeof(::guildpb::ClaimGuildWarMilestoneResponse)},
+        {1101, sizeof(::guildpb::ClaimGuildWarDividendRequest)},
+        {1102, sizeof(::guildpb::ClaimGuildWarDividendResponse)},
+        {1113, sizeof(::guildpb::PostGuildWarBountyRequest)},
+        {1122, sizeof(::guildpb::PostGuildWarBountyResponse)},
+        {1129, sizeof(::guildpb::TrackGuildWarBountyRequest)},
+        {1134, sizeof(::guildpb::TrackGuildWarBountyResponse)},
+        {1151, sizeof(::guildpb::GetGuildWarBattleResultRequest)},
+        {1156, sizeof(::guildpb::GetGuildWarBattleResultResponse)},
+        {1211, sizeof(::guildpb::GuildWarAlertS2C)},
+        {1260, sizeof(::guildpb::IssueGuildWarFeudRequest)},
+        {1265, sizeof(::guildpb::IssueGuildWarFeudResponse)},
+        {1274, sizeof(::guildpb::RespondGuildWarFeudRequest)},
+        {1281, sizeof(::guildpb::RespondGuildWarFeudResponse)},
+        {1288, sizeof(::guildpb::FieldWarTargetBrief)},
+        {1319, sizeof(::guildpb::InspectFieldWarTargetsRequest)},
+        {1324, sizeof(::guildpb::InspectFieldWarTargetsResponse)},
+        {1331, sizeof(::guildpb::GuildJianghuRivalSummaryView)},
+        {1346, sizeof(::guildpb::GuildJianghuGrudgeRecordView)},
+        {1369, sizeof(::guildpb::GetGuildJianghuGrudgeWallRequest)},
+        {1370, sizeof(::guildpb::GetGuildJianghuGrudgeWallResponse)},
+        {1381, sizeof(::guildpb::UnlockGuildEmblemRequest)},
+        {1390, sizeof(::guildpb::UnlockGuildEmblemResponse)},
+        {1409, sizeof(::guildpb::EquipGuildEmblemRequest)},
+        {1414, sizeof(::guildpb::EquipGuildEmblemResponse)},
 };
 static const ::_pbi::MessageGlobalsBase* PROTOBUF_NONNULL const
     file_message_globals[] = {
@@ -22145,7 +22166,7 @@ const char descriptor_table_protodef_proto_2fguild_2fguild_2eproto[] ABSL_ATTRIB
     "\n\004role\030\002 \001(\r\022\024\n\014join_time_ms\030\003 \001(\004\022\026\n\016la"
     "st_active_ms\030\004 \001(\004\022\016\n\006online\030\006 \001(\010\022\014\n\004na"
     "me\030\007 \001(\t\022\032\n\022contribution_total\030\010 \001(\004\022\034\n\024"
-    "contribution_balance\030\t \001(\004J\004\010\005\020\006\"\242\003\n\tGui"
+    "contribution_balance\030\t \001(\004J\004\010\005\020\006\"\300\003\n\tGui"
     "ldInfo\022\020\n\010guild_id\030\001 \001(\004\022\014\n\004name\030\002 \001(\t\022\021"
     "\n\tleader_id\030\003 \001(\004\022\r\n\005level\030\004 \001(\r\022\024\n\014anno"
     "uncement\030\005 \001(\t\022\026\n\016create_time_ms\030\006 \001(\004\022\023"
@@ -22156,651 +22177,653 @@ const char descriptor_table_protodef_proto_2fguild_2fguild_2eproto[] ABSL_ATTRIB
     "\001(\004\022\023\n\013leader_name\030\016 \001(\t\022!\n\031pending_appl"
     "ication_count\030\017 \001(\r\022\022\n\nrenamed_ms\030\020 \001(\004\022"
     "\026\n\016emblem_skin_id\030\021 \001(\r\022\034\n\024unlocked_embl"
-    "em_bits\030\022 \001(\004\".\n\022CreateGuildRequest\022\014\n\004n"
-    "ame\030\002 \001(\tJ\004\010\001\020\002J\004\010\003\020\004\"`\n\023CreateGuildResp"
-    "onse\022&\n\rerror_message\030\001 \001(\0132\017.TipInfoMes"
-    "sage\022!\n\005guild\030\002 \001(\0132\022.guildpb.GuildInfo\""
-    "#\n\017GetGuildRequest\022\020\n\010guild_id\030\001 \001(\004\"]\n\020"
-    "GetGuildResponse\022&\n\rerror_message\030\001 \001(\0132"
-    "\017.TipInfoMessage\022!\n\005guild\030\002 \001(\0132\022.guildp"
-    "b.GuildInfo\"*\n\025GetPlayerGuildRequest\022\021\n\t"
-    "player_id\030\001 \001(\004\"c\n\026GetPlayerGuildRespons"
-    "e\022&\n\rerror_message\030\001 \001(\0132\017.TipInfoMessag"
-    "e\022!\n\005guild\030\002 \001(\0132\022.guildpb.GuildInfo\"4\n\021"
-    "LeaveGuildRequest\022\031\n\021expected_guild_id\030\002"
-    " \001(\004J\004\010\001\020\002\"<\n\022LeaveGuildResponse\022&\n\rerro"
-    "r_message\030\001 \001(\0132\017.TipInfoMessage\"6\n\023Disb"
-    "andGuildRequest\022\031\n\021expected_guild_id\030\002 \001"
-    "(\004J\004\010\001\020\002\">\n\024DisbandGuildResponse\022&\n\rerro"
-    "r_message\030\001 \001(\0132\017.TipInfoMessage\"F\n\026SetA"
-    "nnouncementRequest\022\020\n\010guild_id\030\001 \001(\004\022\024\n\014"
-    "announcement\030\003 \001(\tJ\004\010\002\020\003\"d\n\027SetAnnouncem"
-    "entResponse\022&\n\rerror_message\030\001 \001(\0132\017.Tip"
-    "InfoMessage\022!\n\005guild\030\002 \001(\0132\022.guildpb.Gui"
-    "ldInfo\"4\n\022RenameGuildRequest\022\020\n\010guild_id"
-    "\030\001 \001(\004\022\014\n\004name\030\002 \001(\t\"z\n\023RenameGuildRespo"
-    "nse\022&\n\rerror_message\030\001 \001(\0132\017.TipInfoMess"
-    "age\022!\n\005guild\030\002 \001(\0132\022.guildpb.GuildInfo\022\030"
-    "\n\020next_rename_time\030\003 \001(\004\"^\n\031SetGuildMemb"
-    "erRoleRequest\022\030\n\020target_player_id\030\001 \001(\004\022"
-    "\014\n\004role\030\002 \001(\r\022\031\n\021expected_guild_id\030\003 \001(\004"
-    "\"g\n\032SetGuildMemberRoleResponse\022&\n\rerror_"
-    "message\030\001 \001(\0132\017.TipInfoMessage\022!\n\005guild\030"
-    "\002 \001(\0132\022.guildpb.GuildInfo\"M\n\026KickGuildMe"
-    "mberRequest\022\030\n\020target_player_id\030\001 \001(\004\022\031\n"
-    "\021expected_guild_id\030\002 \001(\004\"d\n\027KickGuildMem"
-    "berResponse\022&\n\rerror_message\030\001 \001(\0132\017.Tip"
-    "InfoMessage\022!\n\005guild\030\002 \001(\0132\022.guildpb.Gui"
-    "ldInfo\"Q\n\032TransferGuildLeaderRequest\022\030\n\020"
-    "target_player_id\030\001 \001(\004\022\031\n\021expected_guild"
-    "_id\030\002 \001(\004\"h\n\033TransferGuildLeaderResponse"
-    "\022&\n\rerror_message\030\001 \001(\0132\017.TipInfoMessage"
-    "\022!\n\005guild\030\002 \001(\0132\022.guildpb.GuildInfo\")\n\025A"
-    "pplyJoinGuildRequest\022\020\n\010guild_id\030\001 \001(\004\"@"
-    "\n\026ApplyJoinGuildResponse\022&\n\rerror_messag"
-    "e\030\001 \001(\0132\017.TipInfoMessage\"1\n\035CancelGuildA"
-    "pplicationRequest\022\020\n\010guild_id\030\001 \001(\004\"H\n\036C"
-    "ancelGuildApplicationResponse\022&\n\rerror_m"
-    "essage\030\001 \001(\0132\017.TipInfoMessage\"\303\001\n\024GuildA"
-    "pplicationView\022\020\n\010guild_id\030\001 \001(\004\022\022\n\nguil"
-    "d_name\030\002 \001(\t\022\r\n\005level\030\003 \001(\r\022\024\n\014member_co"
-    "unt\030\004 \001(\r\022\023\n\013max_members\030\005 \001(\r\022\021\n\tleader"
-    "_id\030\006 \001(\004\022\023\n\013leader_name\030\007 \001(\t\022\020\n\010apply_"
-    "ms\030\010 \001(\004\022\021\n\texpire_ms\030\t \001(\004\" \n\036ListMyGui"
-    "ldApplicationsRequest\"~\n\037ListMyGuildAppl"
-    "icationsResponse\022&\n\rerror_message\030\001 \001(\0132"
-    "\017.TipInfoMessage\0223\n\014applications\030\002 \003(\0132\035"
-    ".guildpb.GuildApplicationView\"j\n\022GuildAp"
-    "plicantView\022\021\n\tplayer_id\030\001 \001(\004\022\014\n\004name\030\002"
-    " \001(\t\022\016\n\006online\030\003 \001(\010\022\020\n\010apply_ms\030\004 \001(\004\022\021"
-    "\n\texpire_ms\030\005 \001(\004\"\036\n\034ListGuildApplicatio"
-    "nsRequest\"x\n\035ListGuildApplicationsRespon"
-    "se\022&\n\rerror_message\030\001 \001(\0132\017.TipInfoMessa"
-    "ge\022/\n\napplicants\030\002 \003(\0132\033.guildpb.GuildAp"
-    "plicantView\"M\n\035ReviewGuildApplicationReq"
-    "uest\022\033\n\023applicant_player_id\030\001 \001(\004\022\017\n\007app"
-    "rove\030\002 \001(\010\"k\n\036ReviewGuildApplicationResp"
-    "onse\022&\n\rerror_message\030\001 \001(\0132\017.TipInfoMes"
-    "sage\022!\n\005guild\030\002 \001(\0132\022.guildpb.GuildInfo\""
-    "~\n\017GuildChangedS2C\022&\n\004kind\030\001 \001(\0162\030.guild"
-    "pb.GuildChangeKind\022\020\n\010guild_id\030\002 \001(\004\022\027\n\017"
-    "actor_player_id\030\003 \001(\004\022\030\n\020target_player_i"
-    "d\030\004 \001(\004\"\353\001\n\021GuildDonationView\022\r\n\005op_id\030\001"
-    " \001(\004\022\021\n\tdonate_id\030\002 \001(\r\022.\n\006status\030\003 \001(\0162"
-    "\036.guildpb.GuildAssetOrderStatus\022\025\n\rcurre"
-    "ncy_type\030\004 \001(\r\022\023\n\013cost_amount\030\005 \001(\004\022\031\n\021c"
-    "ontribution_gain\030\006 \001(\004\022\022\n\nfunds_gain\030\007 \001"
-    "(\004\022\025\n\rreason_tip_id\030\010 \001(\r\022\022\n\ncreated_ms\030"
-    "\t \001(\004\"\345\001\n\025GuildDonateOptionView\022\021\n\tdonat"
-    "e_id\030\001 \001(\r\022\025\n\rcurrency_type\030\003 \001(\r\022\023\n\013cos"
-    "t_amount\030\004 \001(\004\022\031\n\021contribution_gain\030\005 \001("
-    "\004\022\022\n\nfunds_gain\030\006 \001(\004\022\023\n\013daily_limit\030\007 \001"
-    "(\r\022\022\n\nused_today\030\010 \001(\r\022\027\n\017min_guild_leve"
-    "l\030\t \001(\r\022\020\n\010unlocked\030\n \001(\010J\004\010\002\020\003R\004name\"\212\002"
-    "\n\022GuildShopGoodsView\022\020\n\010goods_id\030\001 \001(\r\022\020"
-    "\n\010category\030\003 \001(\r\022\017\n\007item_id\030\004 \001(\r\022\022\n\nite"
-    "m_count\030\005 \001(\r\022\031\n\021cost_contribution\030\006 \001(\004"
-    "\022\034\n\024required_guild_level\030\007 \001(\r\022\020\n\010unlock"
-    "ed\030\010 \001(\010\022\024\n\014limit_period\030\t \001(\r\022\023\n\013limit_"
-    "count\030\n \001(\r\022\022\n\nused_count\030\013 \001(\r\022\025\n\rmax_b"
-    "uy_count\030\014 \001(\rJ\004\010\002\020\003R\004name\"\272\001\n\022GuildShop"
-    "OrderView\022\r\n\005op_id\030\001 \001(\004\022\020\n\010goods_id\030\002 \001"
-    "(\r\022\r\n\005count\030\003 \001(\r\022.\n\006status\030\004 \001(\0162\036.guil"
-    "dpb.GuildAssetOrderStatus\022\031\n\021cost_contri"
-    "bution\030\005 \001(\004\022\025\n\rreason_tip_id\030\006 \001(\r\022\022\n\nc"
-    "reated_ms\030\007 \001(\004\"\036\n\034GetGuildDonateOptions"
-    "Request\"\272\002\n\035GetGuildDonateOptionsRespons"
-    "e\022&\n\rerror_message\030\001 \001(\0132\017.TipInfoMessag"
-    "e\022/\n\007options\030\002 \003(\0132\036.guildpb.GuildDonate"
-    "OptionView\0225\n\021pending_donations\030\003 \003(\0132\032."
-    "guildpb.GuildDonationView\022\032\n\022contributio"
-    "n_total\030\004 \001(\004\022\034\n\024contribution_balance\030\005 "
-    "\001(\004\022\033\n\023next_daily_reset_ms\030\006 \001(\004\0222\n\016rece"
-    "nt_results\030\007 \003(\0132\032.guildpb.GuildDonation"
-    "View\"_\n\024DonateToGuildRequest\022\021\n\tdonate_i"
-    "d\030\001 \001(\r\022\031\n\021client_request_id\030\002 \001(\004\022\031\n\021ex"
-    "pected_guild_id\030\003 \001(\004\"\220\001\n\025DonateToGuildR"
-    "esponse\022&\n\rerror_message\030\001 \001(\0132\017.TipInfo"
-    "Message\022,\n\010donation\030\002 \001(\0132\032.guildpb.Guil"
-    "dDonationView\022!\n\005guild\030\003 \001(\0132\022.guildpb.G"
-    "uildInfo\"-\n\023UpgradeGuildRequest\022\026\n\016expec"
-    "ted_level\030\001 \001(\r\"a\n\024UpgradeGuildResponse\022"
-    "&\n\rerror_message\030\001 \001(\0132\017.TipInfoMessage\022"
-    "!\n\005guild\030\002 \001(\0132\022.guildpb.GuildInfo\"\025\n\023Ge"
-    "tGuildShopRequest\"\254\002\n\024GetGuildShopRespon"
-    "se\022&\n\rerror_message\030\001 \001(\0132\017.TipInfoMessa"
-    "ge\022*\n\005goods\030\002 \003(\0132\033.guildpb.GuildShopGoo"
-    "dsView\022\034\n\024contribution_balance\030\003 \001(\004\0223\n\016"
-    "pending_orders\030\004 \003(\0132\033.guildpb.GuildShop"
-    "OrderView\022\033\n\023next_daily_reset_ms\030\005 \001(\004\022\034"
-    "\n\024next_weekly_reset_ms\030\006 \001(\004\0222\n\rrecent_o"
-    "rders\030\007 \003(\0132\033.guildpb.GuildShopOrderView"
-    "\"q\n\030BuyGuildShopGoodsRequest\022\020\n\010goods_id"
-    "\030\001 \001(\r\022\r\n\005count\030\002 \001(\r\022\031\n\021client_request_"
-    "id\030\003 \001(\004\022\031\n\021expected_guild_id\030\004 \001(\004\"\215\001\n\031"
-    "BuyGuildShopGoodsResponse\022&\n\rerror_messa"
-    "ge\030\001 \001(\0132\017.TipInfoMessage\022*\n\005order\030\002 \001(\013"
-    "2\033.guildpb.GuildShopOrderView\022\034\n\024contrib"
-    "ution_balance\030\003 \001(\004\"1\n\017GuildRewardItem\022\017"
-    "\n\007item_id\030\001 \001(\r\022\r\n\005count\030\002 \001(\r\"\377\001\n\023Guild"
-    "TrialLobbyView\022\020\n\010lobby_id\030\001 \001(\004\022\033\n\023init"
-    "iator_player_id\030\002 \001(\004\022\031\n\021member_player_i"
-    "ds\030\003 \003(\004\022\033\n\023accepted_player_ids\030\004 \003(\004\022,\n"
-    "\005state\030\005 \001(\0162\035.guildpb.GuildTrialLobbySt"
-    "ate\022\024\n\014expire_at_ms\030\006 \001(\004\022\021\n\tbattle_id\030\007"
-    " \001(\004\022\022\n\nend_tip_id\030\010 \001(\r\022\026\n\016end_paramete"
-    "rs\030\t \003(\t\"\277\006\n\021GuildActivityView\022\023\n\013activi"
-    "ty_id\030\001 \001(\r\022(\n\004type\030\002 \001(\0162\032.guildpb.Guil"
-    "dActivityType\022*\n\005state\030\004 \001(\0162\033.guildpb.G"
-    "uildActivityState\022\023\n\013start_at_ms\030\005 \001(\004\022\021"
-    "\n\tend_at_ms\030\006 \001(\004\022\027\n\017min_guild_level\030\007 \001"
-    "(\r\022\022\n\nperiod_key\030\010 \001(\r\022\025\n\rnext_reset_ms\030"
-    "\t \001(\004\022\026\n\016server_time_ms\030\n \001(\004\022\035\n\025persona"
-    "l_contribution\030\013 \001(\004\022\023\n\013guild_funds\030\014 \001("
-    "\004\022\027\n\017guild_threshold\030\r \001(\r\022.\n\014reward_ite"
-    "ms\030\016 \003(\0132\030.guildpb.GuildRewardItem\022\023\n\013da"
-    "ily_limit\030\017 \001(\r\022\025\n\rmy_used_count\030\020 \001(\r\022\020"
-    "\n\010progress\030\021 \001(\r\022\031\n\021threshold_reached\030\022 "
-    "\001(\010\022\025\n\rfunds_granted\030\023 \001(\010\022\026\n\016blocked_ti"
-    "p_id\030\024 \001(\r\022\022\n\ndungeon_id\030\025 \001(\r\022\025\n\rteam_s"
-    "ize_min\030\026 \001(\r\022\025\n\rteam_size_max\030\027 \001(\r\022\032\n\022"
-    "my_trial_battle_id\030\030 \001(\004\022\037\n\027my_pending_r"
-    "eward_count\030\031 \001(\r\022 \n\030my_pending_reason_t"
-    "ip_id\030\032 \001(\r\022$\n\034my_last_reward_reject_tip"
-    "_id\030\033 \001(\r\022\026\n\016join_min_hours\030\034 \001(\r\022\030\n\020gui"
-    "ld_period_key\030\035 \001(\r\0221\n\013trial_lobby\030\036 \001(\013"
-    "2\034.guildpb.GuildTrialLobbyViewJ\004\010\003\020\004R\004na"
-    "me\"\033\n\031GetGuildActivitiesRequest\"t\n\032GetGu"
-    "ildActivitiesResponse\022&\n\rerror_message\030\001"
-    " \001(\0132\017.TipInfoMessage\022.\n\nactivities\030\002 \003("
-    "\0132\032.guildpb.GuildActivityView\"/\n\030LightGu"
-    "ildLanternRequest\022\023\n\013activity_id\030\001 \001(\r\"q"
-    "\n\031LightGuildLanternResponse\022&\n\rerror_mes"
-    "sage\030\001 \001(\0132\017.TipInfoMessage\022,\n\010activity\030"
-    "\002 \001(\0132\032.guildpb.GuildActivityView\"/\n\030Cla"
-    "imGuildReunionRequest\022\023\n\013activity_id\030\001 \001"
-    "(\r\"q\n\031ClaimGuildReunionResponse\022&\n\rerror"
-    "_message\030\001 \001(\0132\017.TipInfoMessage\022,\n\010activ"
-    "ity\030\002 \001(\0132\032.guildpb.GuildActivityView\"H\n"
-    "\026StartGuildTrialRequest\022\023\n\013activity_id\030\001"
-    " \001(\r\022\031\n\021member_player_ids\030\002 \003(\004\"o\n\027Start"
-    "GuildTrialResponse\022&\n\rerror_message\030\001 \001("
-    "\0132\017.TipInfoMessage\022,\n\010activity\030\002 \001(\0132\032.g"
-    "uildpb.GuildActivityView\"B\n\036RespondGuild"
-    "TrialInviteRequest\022\020\n\010lobby_id\030\001 \001(\004\022\016\n\006"
-    "accept\030\002 \001(\010\"w\n\037RespondGuildTrialInviteR"
-    "esponse\022&\n\rerror_message\030\001 \001(\0132\017.TipInfo"
-    "Message\022,\n\010activity\030\002 \001(\0132\032.guildpb.Guil"
-    "dActivityView\"\232\001\n\016GuildRankEntry\022\020\n\010guil"
-    "d_id\030\001 \001(\004\022\014\n\004name\030\002 \001(\t\022\021\n\tleader_id\030\003 "
-    "\001(\004\022\r\n\005level\030\004 \001(\r\022\024\n\014member_count\030\005 \001(\r"
-    "\022\r\n\005score\030\006 \001(\003\022\014\n\004rank\030\007 \001(\r\022\023\n\013leader_"
-    "name\030\010 \001(\t\"K\n\027UpdateGuildScoreRequest\022\020\n"
-    "\010guild_id\030\001 \001(\004\022\r\n\005score\030\002 \001(\003\022\017\n\007zone_i"
-    "d\030\003 \001(\r\"B\n\030UpdateGuildScoreResponse\022&\n\re"
-    "rror_message\030\001 \001(\0132\017.TipInfoMessage\"<\n\023G"
-    "etGuildRankRequest\022\014\n\004page\030\001 \001(\r\022\021\n\tpage"
-    "_size\030\002 \001(\rJ\004\010\003\020\004\"\236\001\n\024GetGuildRankRespon"
-    "se\022&\n\rerror_message\030\001 \001(\0132\017.TipInfoMessa"
-    "ge\022(\n\007entries\030\002 \003(\0132\027.guildpb.GuildRankE"
-    "ntry\022\023\n\013total_count\030\003 \001(\r\022\014\n\004page\030\004 \001(\r\022"
-    "\021\n\tpage_size\030\005 \001(\r\"4\n\032GetGuildRankByGuil"
-    "dRequest\022\020\n\010guild_id\030\001 \001(\004J\004\010\002\020\003\"m\n\033GetG"
-    "uildRankByGuildResponse\022&\n\rerror_message"
-    "\030\001 \001(\0132\017.TipInfoMessage\022&\n\005entry\030\002 \001(\0132\027"
-    ".guildpb.GuildRankEntry\"\205\003\n\020GuildWarFeud"
-    "View\022\017\n\007feud_id\030\001 \001(\004\022\027\n\017issuer_guild_id"
-    "\030\002 \001(\004\022\031\n\021issuer_guild_name\030\003 \001(\t\022\027\n\017tar"
-    "get_guild_id\030\004 \001(\004\022\031\n\021target_guild_name\030"
-    "\005 \001(\t\022+\n\006status\030\006 \001(\0162\033.guildpb.GuildWar"
-    "FeudStatus\022\023\n\013issuer_wins\030\007 \001(\r\022\023\n\013targe"
-    "t_wins\030\010 \001(\r\022\024\n\014issuer_merit\030\t \001(\004\022\024\n\014ta"
-    "rget_merit\030\n \001(\004\022\025\n\rcreated_at_ms\030\013 \001(\004\022"
-    "\032\n\022accept_deadline_ms\030\014 \001(\004\022\025\n\rstarted_a"
-    "t_ms\030\r \001(\004\022\022\n\nends_at_ms\030\016 \001(\004\022\027\n\017winner"
-    "_guild_id\030\017 \001(\004\"\277\002\n\022GuildWarStanceView\022\022"
-    "\n\npeace_mode\030\001 \001(\010\022\031\n\021peace_ready_at_ms\030"
-    "\002 \001(\004\022\026\n\016open_challenge\030\003 \001(\010\022\030\n\020protect"
-    "_until_ms\030\004 \001(\004\022\021\n\tmy_streak\030\005 \001(\r\022\027\n\017my"
-    "_weekly_merit\030\006 \001(\004\022\037\n\027my_bounty_payouts"
-    "_today\030\007 \001(\r\022\036\n\026my_bounty_payout_limit\030\010"
-    " \001(\r\022\037\n\027bounty_protect_until_ms\030\t \001(\004\022 \n"
-    "\030next_garrison_refresh_ms\030\n \001(\004\022\030\n\020next_"
-    "track_at_ms\030\013 \001(\004\"\356\001\n\027GuildWarBannerHono"
-    "rView\022\033\n\023occupied_leyline_id\030\001 \001(\r\022\023\n\013we"
-    "ekly_mvps\030\002 \003(\t\022\027\n\017first_win_names\030\003 \003(\t"
-    "\022\027\n\017first_win_at_ms\030\004 \001(\004\022\027\n\017rival_guild"
-    "_ids\030\005 \003(\004\022\031\n\021rival_guild_names\030\006 \003(\t\022\035\n"
-    "\025weekly_mvp_player_ids\030\007 \003(\004\022\034\n\024first_wi"
-    "n_player_ids\030\010 \003(\004\"\206\003\n\023GuildWarLeylineVi"
-    "ew\022\022\n\nleyline_id\030\001 \001(\r\022\027\n\017scene_config_i"
-    "d\030\003 \001(\r\022\026\n\016owner_guild_id\030\004 \001(\004\022\030\n\020owner"
-    "_guild_name\030\005 \001(\t\022\021\n\tbanner_hp\030\006 \001(\r\022\025\n\r"
-    "banner_max_hp\030\007 \001(\r\022\027\n\017shield_until_ms\030\010"
-    " \001(\004\022\033\n\023active_battle_count\030\t \001(\r\022\023\n\013und"
-    "er_siege\030\n \001(\010\022 \n\030featured_watch_battle_"
-    "id\030\013 \001(\004\022\027\n\017is_gold_leyline\030\014 \001(\010\022\026\n\016gar"
-    "rison_count\030\r \001(\r\022\034\n\024recommended_scene_i"
-    "d\030\016 \001(\004\022\036\n\026recommended_channel_no\030\017 \001(\rJ"
-    "\004\010\002\020\003R\004name\"\370\001\n\025GuildWarMilestoneView\022\024\n"
-    "\014milestone_id\030\001 \001(\r\022\026\n\016required_merit\030\002 "
-    "\001(\004\022\023\n\013guild_merit\030\003 \001(\004\022\017\n\007claimed\030\004 \001("
-    "\010\022\021\n\tclaimable\030\005 \001(\010\022.\n\014reward_items\030\007 \003"
-    "(\0132\030.guildpb.GuildRewardItem\022\025\n\rreward_s"
-    "ilver\030\010 \001(\004\022\033\n\023reward_contribution\030\t \001(\004"
-    "J\004\010\006\020\007R\016reward_preview\"\266\001\n\024GuildWarDivid"
-    "endView\022\027\n\017claimable_count\030\001 \001(\r\022\031\n\021clai"
-    "med_this_week\030\002 \001(\r\022\022\n\nweekly_cap\030\003 \001(\r\022"
-    " \n\030guild_produced_this_week\030\004 \001(\r\022\030\n\020gui"
-    "ld_weekly_cap\030\005 \001(\r\022\032\n\022min_personal_meri"
-    "t\030\006 \001(\004\"\320\001\n\030GuildWarStreakBountyView\022\021\n\t"
-    "player_id\030\001 \001(\004\022\023\n\013player_name\030\002 \001(\t\022\020\n\010"
-    "guild_id\030\003 \001(\004\022\022\n\nguild_name\030\004 \001(\t\022\016\n\006st"
-    "reak\030\005 \001(\r\022\032\n\022bonus_contribution\030\006 \001(\004\022\024"
-    "\n\014bonus_silver\030\007 \001(\004\022\021\n\tin_battle\030\010 \001(\010\022"
-    "\021\n\tbattle_id\030\t \001(\004\"\223\002\n\026GuildWarLiveTarge"
-    "tView\022\021\n\tplayer_id\030\001 \001(\004\022\023\n\013player_name\030"
-    "\002 \001(\t\022\020\n\010guild_id\030\003 \001(\004\022\022\n\nguild_name\030\004 "
-    "\001(\t\022\022\n\nparty_size\030\007 \001(\r\022\016\n\006streak\030\010 \001(\r\022"
-    "\021\n\tin_battle\030\t \001(\010\022\021\n\tbattle_id\030\n \001(\004\022\022\n"
-    "\nleyline_id\030\013 \001(\r\022\026\n\016is_rival_guild\030\014 \001("
-    "\010\022\030\n\020active_bounty_id\030\r \001(\004J\004\010\005\020\006J\004\010\006\020\007R"
-    "\005levelR\010pet_name\"\270\001\n\030GuildWarGarrisonSlo"
-    "tView\022\022\n\nslot_index\030\001 \001(\r\022\021\n\tplayer_id\030\002"
-    " \001(\004\022\023\n\013player_name\030\003 \001(\t\022\r\n\005level\030\004 \001(\r"
-    "\022\025\n\rappearance_id\030\005 \001(\t\022\020\n\010pet_name\030\006 \001("
-    "\t\022\024\n\014pet_table_id\030\007 \001(\r\022\022\n\nupdated_ms\030\010 "
-    "\001(\004\"\213\002\n\021GuildWarEnemyView\022\021\n\tplayer_id\030\001"
-    " \001(\004\022\023\n\013player_name\030\002 \001(\t\022\020\n\010guild_id\030\003 "
-    "\001(\004\022\022\n\nguild_name\030\004 \001(\t\022\023\n\013victim_name\030\005"
-    " \001(\t\0220\n\013battle_kind\030\006 \001(\0162\033.guildpb.Guil"
-    "dWarBattleKind\022\026\n\016occurred_at_ms\030\007 \001(\004\022\027"
-    "\n\017can_post_bounty\030\010 \001(\010\022\026\n\016blocked_tip_i"
-    "d\030\t \001(\r\022\030\n\020victim_player_id\030\n \001(\004\"\262\004\n\022Gu"
-    "ildWarBountyView\022\021\n\tbounty_id\030\001 \001(\004\022\030\n\020t"
-    "arget_player_id\030\002 \001(\004\022\023\n\013target_name\030\003 \001"
-    "(\t\022\027\n\017target_guild_id\030\004 \001(\004\022\031\n\021target_gu"
-    "ild_name\030\005 \001(\t\022\027\n\017issuer_guild_id\030\006 \001(\004\022"
-    "\031\n\021issuer_guild_name\030\007 \001(\t\022)\n\004tier\030\010 \001(\016"
-    "2\033.guildpb.GuildWarBountyTier\022\025\n\rreward_"
-    "silver\030\t \001(\004\022\024\n\014public_board\030\n \001(\010\022-\n\006st"
-    "atus\030\013 \001(\0162\035.guildpb.GuildWarBountyStatu"
-    "s\022\025\n\rcounter_kills\030\014 \001(\r\022\035\n\025counter_kill"
-    "s_to_tear\030\r \001(\r\022\025\n\rexpires_at_ms\030\016 \001(\004\022\034"
-    "\n\024last_scene_config_id\030\017 \001(\r\022\027\n\017last_cha"
-    "nnel_no\030\020 \001(\r\022\033\n\023target_in_safe_zone\030\021 \001"
-    "(\010\022\025\n\rtarget_online\030\022 \001(\010\022\030\n\020next_track_"
-    "at_ms\030\023 \001(\004\022\031\n\021can_direct_attack\030\024 \001(\010\"\207"
-    "\004\n\025GuildWarRecentLogView\022\021\n\tbattle_id\030\001 "
-    "\001(\004\0224\n\017war_battle_kind\030\002 \001(\0162\033.guildpb.G"
-    "uildWarBattleKind\022\022\n\nleyline_id\030\003 \001(\r\022\033\n"
-    "\023attacker_guild_name\030\004 \001(\t\022\033\n\023defender_g"
-    "uild_name\030\005 \001(\t\022\017\n\007outcome\030\010 \001(\r\022\016\n\006roun"
-    "ds\030\t \001(\r\022\027\n\017banner_hp_delta\030\n \001(\005\022\032\n\022bou"
-    "nty_outcome_tag\030\013 \001(\r\022\031\n\021self_participat"
-    "ed\030\014 \001(\010\022\026\n\016finished_at_ms\030\r \001(\004\022\031\n\021atta"
-    "cker_guild_id\030\016 \001(\004\022\031\n\021defender_guild_id"
-    "\030\017 \001(\004\022\033\n\023attacker_player_ids\030\020 \003(\004\022\026\n\016a"
-    "ttacker_names\030\021 \003(\t\022\033\n\023defender_player_i"
-    "ds\030\022 \003(\004\022\026\n\016defender_names\030\023 \003(\tJ\004\010\006\020\007J\004"
-    "\010\007\020\010R\020attacker_summaryR\020defender_summary"
-    "\"\034\n\032GetGuildWarOverviewRequest\"\237\010\n\033GetGu"
-    "ildWarOverviewResponse\022&\n\rerror_message\030"
-    "\001 \001(\0132\017.TipInfoMessage\022\026\n\016server_time_ms"
-    "\030\002 \001(\004\022\020\n\010week_key\030\003 \001(\r\022\034\n\024next_weekly_"
-    "reset_ms\030\004 \001(\004\022\027\n\017gold_leyline_id\030\005 \001(\r\022"
-    "\037\n\027gold_leyline_ends_at_ms\030\006 \001(\004\022.\n\tmy_s"
-    "tance\030\007 \001(\0132\033.guildpb.GuildWarStanceView"
-    "\0226\n\014banner_honor\030\010 \001(\0132 .guildpb.GuildWa"
-    "rBannerHonorView\022.\n\010leylines\030\t \003(\0132\034.gui"
-    "ldpb.GuildWarLeylineView\0222\n\nmilestones\030\n"
-    " \003(\0132\036.guildpb.GuildWarMilestoneView\022/\n\010"
-    "dividend\030\013 \001(\0132\035.guildpb.GuildWarDividen"
-    "dView\022:\n\017streak_bounties\030\014 \003(\0132!.guildpb"
-    ".GuildWarStreakBountyView\0225\n\014live_target"
-    "s\030\r \003(\0132\037.guildpb.GuildWarLiveTargetView"
-    "\0229\n\016garrison_slots\030\016 \003(\0132!.guildpb.Guild"
-    "WarGarrisonSlotView\022+\n\007enemies\030\017 \003(\0132\032.g"
-    "uildpb.GuildWarEnemyView\022-\n\010bounties\030\020 \003"
-    "(\0132\033.guildpb.GuildWarBountyView\0223\n\013recen"
-    "t_logs\030\021 \003(\0132\036.guildpb.GuildWarRecentLog"
-    "View\022\030\n\020active_battle_id\030\022 \001(\004\022\034\n\024contri"
-    "bution_balance\030\023 \001(\004\022 \n\030public_bounty_us"
-    "ed_today\030\024 \001(\r\022!\n\031public_bounty_daily_li"
-    "mit\030\025 \001(\r\022.\n\013active_feud\030\026 \001(\0132\031.guildpb"
-    ".GuildWarFeudView\022\035\n\025next_feud_issue_at_"
-    "ms\030\030 \001(\004\0225\n\022last_finished_feud\030\031 \001(\0132\031.g"
-    "uildpb.GuildWarFeudViewJ\004\010\027\020\030R\021last_feud"
-    "_summary\"\202\001\n\030SetGuildWarStanceRequest\022\033\n"
-    "\016set_peace_mode\030\001 \001(\010H\000\210\001\001\022\037\n\022set_open_c"
-    "hallenge\030\002 \001(\010H\001\210\001\001B\021\n\017_set_peace_modeB\025"
-    "\n\023_set_open_challenge\"\213\001\n\031SetGuildWarSta"
-    "nceResponse\022&\n\rerror_message\030\001 \001(\0132\017.Tip"
-    "InfoMessage\022.\n\tmy_stance\030\002 \001(\0132\033.guildpb"
-    ".GuildWarStanceView\022\026\n\016server_time_ms\030\003 "
-    "\001(\004\"K\n\037RegisterGuildWarGarrisonRequest\022\016"
-    "\n\006action\030\001 \001(\r\022\030\n\020target_player_id\030\002 \001(\004"
-    "\"\241\001\n RegisterGuildWarGarrisonResponse\022&\n"
-    "\rerror_message\030\001 \001(\0132\017.TipInfoMessage\0229\n"
-    "\016garrison_slots\030\002 \003(\0132!.guildpb.GuildWar"
-    "GarrisonSlotView\022\032\n\022next_refresh_at_ms\030\003"
-    " \001(\004\"\250\001\n\032StartGuildWarBattleRequest\0220\n\013t"
-    "arget_kind\030\001 \001(\0162\033.guildpb.GuildWarTarge"
-    "tKind\022\022\n\nleyline_id\030\002 \001(\r\022\030\n\020target_play"
-    "er_id\030\003 \001(\004\022\021\n\tbounty_id\030\004 \001(\004J\004\010\005\020\006R\021cl"
-    "ient_request_id\"\306\001\n\033StartGuildWarBattleR"
-    "esponse\022&\n\rerror_message\030\001 \001(\0132\017.TipInfo"
-    "Message\022\021\n\tbattle_id\030\002 \001(\004\0224\n\017war_battle"
-    "_kind\030\003 \001(\0162\033.guildpb.GuildWarBattleKind"
-    "\022\032\n\022offender_player_id\030\004 \001(\004\022\032\n\022offender"
-    "_battle_id\030\005 \001(\004\"N\n\035ClaimGuildWarMilesto"
-    "neRequest\022\024\n\014milestone_id\030\001 \001(\rJ\004\010\002\020\003R\021c"
-    "lient_request_id\"\267\001\n\036ClaimGuildWarMilest"
-    "oneResponse\022&\n\rerror_message\030\001 \001(\0132\017.Tip"
-    "InfoMessage\0221\n\tmilestone\030\002 \001(\0132\036.guildpb"
-    ".GuildWarMilestoneView\022:\n\022asset_order_st"
-    "atus\030\003 \001(\0162\036.guildpb.GuildAssetOrderStat"
-    "us\"7\n\034ClaimGuildWarDividendRequestJ\004\010\001\020\002"
-    "R\021client_request_id\"\313\001\n\035ClaimGuildWarDiv"
-    "idendResponse\022&\n\rerror_message\030\001 \001(\0132\017.T"
-    "ipInfoMessage\022\025\n\rclaimed_count\030\002 \001(\r\022/\n\010"
-    "dividend\030\003 \001(\0132\035.guildpb.GuildWarDividen"
-    "dView\022:\n\022asset_order_status\030\004 \001(\0162\036.guil"
-    "dpb.GuildAssetOrderStatus\"\217\001\n\031PostGuildW"
-    "arBountyRequest\022\030\n\020target_player_id\030\001 \001("
-    "\004\022)\n\004tier\030\002 \001(\0162\033.guildpb.GuildWarBounty"
-    "Tier\022\024\n\014public_board\030\003 \001(\010J\004\010\004\020\005R\021client"
-    "_request_id\"q\n\032PostGuildWarBountyRespons"
-    "e\022&\n\rerror_message\030\001 \001(\0132\017.TipInfoMessag"
-    "e\022+\n\006bounty\030\002 \001(\0132\033.guildpb.GuildWarBoun"
-    "tyView\"/\n\032TrackGuildWarBountyRequest\022\021\n\t"
-    "bounty_id\030\001 \001(\004\"\313\001\n\033TrackGuildWarBountyR"
-    "esponse\022&\n\rerror_message\030\001 \001(\0132\017.TipInfo"
-    "Message\022\025\n\rtarget_online\030\002 \001(\010\022\024\n\014in_saf"
-    "e_zone\030\003 \001(\010\022\027\n\017scene_config_id\030\004 \001(\r\022\022\n"
-    "\nchannel_no\030\005 \001(\r\022\030\n\020next_track_at_ms\030\006 "
-    "\001(\004\022\020\n\010scene_id\030\007 \001(\004\"3\n\036GetGuildWarBatt"
-    "leResultRequest\022\021\n\tbattle_id\030\001 \001(\004\"\224\006\n\037G"
-    "etGuildWarBattleResultResponse\022&\n\rerror_"
-    "message\030\001 \001(\0132\017.TipInfoMessage\022\017\n\007settle"
-    "d\030\002 \001(\010\022\021\n\tbattle_id\030\003 \001(\004\0224\n\017war_battle"
-    "_kind\030\004 \001(\0162\033.guildpb.GuildWarBattleKind"
-    "\022\017\n\007outcome\030\005 \001(\r\022\016\n\006rounds\030\006 \001(\r\022\031\n\021con"
-    "tribution_gain\030\n \001(\004\022\023\n\013silver_gain\030\013 \001("
-    "\004\022\030\n\020guild_funds_gain\030\014 \001(\004\022\022\n\nmerit_gai"
-    "n\030\r \001(\004\022\024\n\014streak_after\030\016 \001(\r\022#\n\033bounty_"
-    "jackpot_contribution\030\017 \001(\004\022\035\n\025bounty_jac"
-    "kpot_silver\030\020 \001(\004\022\032\n\022bounty_outcome_tag\030"
-    "\021 \001(\r\022\030\n\020diminish_percent\030\022 \001(\r\022\022\n\nleyli"
-    "ne_id\030\023 \001(\r\022\030\n\020banner_hp_before\030\024 \001(\r\022\027\n"
-    "\017banner_hp_after\030\025 \001(\r\022\027\n\017banner_shielde"
-    "d\030\026 \001(\010\022\027\n\017can_post_bounty\030\027 \001(\010\022\"\n\032boun"
-    "ty_candidate_player_id\030\030 \001(\004\022\035\n\025bounty_c"
-    "andidate_name\030\031 \001(\t\022\032\n\022gold_leyline_bonu"
-    "s\030\032 \001(\010\022\025\n\rrivalry_bonus\030\033 \001(\010\022\022\n\nfeud_b"
-    "onus\030\034 \001(\010J\004\010\007\020\010J\004\010\010\020\tJ\004\010\t\020\nR\024material_u"
-    "nits_addedR\027material_tradable_addedR\034mat"
-    "erial_pvp_loss_ineligible\"\332\004\n\020GuildWarAl"
-    "ertS2C\022(\n\004kind\030\001 \001(\0162\032.guildpb.GuildWarA"
-    "lertKind\022\022\n\nleyline_id\030\002 \001(\r\022\027\n\017scene_co"
-    "nfig_id\030\003 \001(\r\022\022\n\nchannel_no\030\004 \001(\r\022\033\n\023att"
-    "acker_guild_name\030\005 \001(\t\022\033\n\023defender_guild"
-    "_name\030\006 \001(\t\022\022\n\nactor_name\030\007 \001(\t\022\023\n\013targe"
-    "t_name\030\010 \001(\t\022\031\n\021banner_hp_percent\030\t \001(\r\022"
-    "\021\n\tbounty_id\030\n \001(\004\022\021\n\tbattle_id\030\013 \001(\004\022\025\n"
-    "\rreward_silver\030\014 \001(\004\022\024\n\014streak_count\030\r \001"
-    "(\r\022\017\n\007feud_id\030\016 \001(\004\022\023\n\013issuer_wins\030\017 \001(\r"
-    "\022\023\n\013target_wins\030\020 \001(\r\0224\n\rbounty_status\030\021"
-    " \001(\0162\035.guildpb.GuildWarBountyStatus\022\025\n\rc"
-    "ounter_kills\030\022 \001(\r\022\031\n\021counter_kill_tear\030"
-    "\023 \001(\r\022\031\n\021attacker_guild_id\030\024 \001(\004\022\031\n\021defe"
-    "nder_guild_id\030\025 \001(\004\022\027\n\017actor_player_id\030\026"
-    " \001(\004\022\030\n\020target_player_id\030\027 \001(\004\"L\n\030IssueG"
-    "uildWarFeudRequest\022\027\n\017target_guild_id\030\001 "
-    "\001(\004J\004\010\002\020\003R\021client_request_id\"\206\001\n\031IssueGu"
-    "ildWarFeudResponse\022&\n\rerror_message\030\001 \001("
-    "\0132\017.TipInfoMessage\022\'\n\004feud\030\002 \001(\0132\031.guild"
-    "pb.GuildWarFeudView\022\030\n\020next_issue_at_ms\030"
-    "\003 \001(\004\"=\n\032RespondGuildWarFeudRequest\022\017\n\007f"
-    "eud_id\030\001 \001(\004\022\016\n\006accept\030\002 \001(\010\"n\n\033RespondG"
-    "uildWarFeudResponse\022&\n\rerror_message\030\001 \001"
-    "(\0132\017.TipInfoMessage\022\'\n\004feud\030\002 \001(\0132\031.guil"
-    "dpb.GuildWarFeudView\"\357\002\n\023FieldWarTargetB"
-    "rief\022\021\n\tplayer_id\030\001 \001(\004\022\023\n\013player_name\030\002"
-    " \001(\t\022\020\n\010guild_id\030\003 \001(\004\022\022\n\nguild_name\030\004 \001"
-    "(\t\022\022\n\npeace_mode\030\005 \001(\010\022\030\n\020protect_until_"
-    "ms\030\006 \001(\004\022\016\n\006streak\030\007 \001(\r\022\021\n\tin_battle\030\010 "
-    "\001(\010\022\021\n\tbattle_id\030\t \001(\004\022\026\n\016is_rival_guild"
-    "\030\n \001(\010\022\030\n\020active_bounty_id\030\013 \001(\004\022#\n\033acti"
-    "ve_bounty_reward_silver\030\014 \001(\004\0227\n\022active_"
-    "bounty_tier\030\r \001(\0162\033.guildpb.GuildWarBoun"
-    "tyTier\022\026\n\016can_attack_now\030\016 \001(\010\"3\n\035Inspec"
-    "tFieldWarTargetsRequest\022\022\n\nplayer_ids\030\001 "
-    "\003(\004\"w\n\036InspectFieldWarTargetsResponse\022&\n"
-    "\rerror_message\030\001 \001(\0132\017.TipInfoMessage\022-\n"
-    "\007targets\030\002 \003(\0132\034.guildpb.FieldWarTargetB"
-    "rief\"\225\001\n\034GuildJianghuRivalSummaryView\022\026\n"
-    "\016rival_guild_id\030\001 \001(\004\022\030\n\020rival_guild_nam"
-    "e\030\002 \001(\t\022\014\n\004wins\030\003 \001(\r\022\016\n\006losses\030\004 \001(\r\022\r\n"
-    "\005draws\030\005 \001(\r\022\026\n\016last_battle_ms\030\006 \001(\004\"\205\002\n"
-    "\034GuildJianghuGrudgeRecordView\022\021\n\tbattle_"
-    "id\030\001 \001(\004\022\026\n\016rival_guild_id\030\002 \001(\004\022\030\n\020riva"
-    "l_guild_name\030\003 \001(\t\022\031\n\021outcome_for_guild\030"
-    "\004 \001(\r\022\021\n\twrit_tier\030\005 \001(\r\022\021\n\tteam_size\030\006 "
-    "\001(\r\022\024\n\014total_rounds\030\007 \001(\r\022\030\n\020our_captain"
-    "_name\030\010 \001(\t\022\032\n\022rival_captain_name\030\t \001(\t\022"
-    "\023\n\013finished_ms\030\n \001(\004\"\"\n GetGuildJianghuG"
-    "rudgeWallRequest\"\323\001\n!GetGuildJianghuGrud"
-    "geWallResponse\022&\n\rerror_message\030\001 \001(\0132\017."
-    "TipInfoMessage\022\020\n\010guild_id\030\002 \001(\004\0225\n\006riva"
-    "ls\030\003 \003(\0132%.guildpb.GuildJianghuRivalSumm"
-    "aryView\022=\n\016recent_records\030\004 \003(\0132%.guildp"
-    "b.GuildJianghuGrudgeRecordView\"h\n\030Unlock"
-    "GuildEmblemRequest\022\031\n\021client_request_id\030"
-    "\001 \001(\004\022\021\n\temblem_id\030\002 \001(\r\022\036\n\026expected_pri"
-    "ce_diamond\030\003 \001(\004\"\367\001\n\031UnlockGuildEmblemRe"
+    "em_bits\030\022 \001(\004\022\034\n\024emblem_price_diamond\030\023 "
+    "\003(\004\".\n\022CreateGuildRequest\022\014\n\004name\030\002 \001(\tJ"
+    "\004\010\001\020\002J\004\010\003\020\004\"`\n\023CreateGuildResponse\022&\n\rer"
+    "ror_message\030\001 \001(\0132\017.TipInfoMessage\022!\n\005gu"
+    "ild\030\002 \001(\0132\022.guildpb.GuildInfo\"#\n\017GetGuil"
+    "dRequest\022\020\n\010guild_id\030\001 \001(\004\"]\n\020GetGuildRe"
     "sponse\022&\n\rerror_message\030\001 \001(\0132\017.TipInfoM"
-    "essage\022\020\n\010replayed\030\002 \001(\010\022\r\n\005op_id\030\003 \001(\004\022"
-    ".\n\006status\030\004 \001(\0162\036.guildpb.GuildAssetOrde"
-    "rStatus\022\025\n\rreason_tip_id\030\005 \001(\r\022\021\n\temblem"
-    "_id\030\006 \001(\r\022\024\n\014cost_diamond\030\007 \001(\004\022!\n\005guild"
-    "\030\010 \001(\0132\022.guildpb.GuildInfo\",\n\027EquipGuild"
-    "EmblemRequest\022\021\n\temblem_id\030\001 \001(\r\"e\n\030Equi"
-    "pGuildEmblemResponse\022&\n\rerror_message\030\001 "
+    "essage\022!\n\005guild\030\002 \001(\0132\022.guildpb.GuildInf"
+    "o\"*\n\025GetPlayerGuildRequest\022\021\n\tplayer_id\030"
+    "\001 \001(\004\"c\n\026GetPlayerGuildResponse\022&\n\rerror"
+    "_message\030\001 \001(\0132\017.TipInfoMessage\022!\n\005guild"
+    "\030\002 \001(\0132\022.guildpb.GuildInfo\"4\n\021LeaveGuild"
+    "Request\022\031\n\021expected_guild_id\030\002 \001(\004J\004\010\001\020\002"
+    "\"<\n\022LeaveGuildResponse\022&\n\rerror_message\030"
+    "\001 \001(\0132\017.TipInfoMessage\"6\n\023DisbandGuildRe"
+    "quest\022\031\n\021expected_guild_id\030\002 \001(\004J\004\010\001\020\002\">"
+    "\n\024DisbandGuildResponse\022&\n\rerror_message\030"
+    "\001 \001(\0132\017.TipInfoMessage\"F\n\026SetAnnouncemen"
+    "tRequest\022\020\n\010guild_id\030\001 \001(\004\022\024\n\014announceme"
+    "nt\030\003 \001(\tJ\004\010\002\020\003\"d\n\027SetAnnouncementRespons"
+    "e\022&\n\rerror_message\030\001 \001(\0132\017.TipInfoMessag"
+    "e\022!\n\005guild\030\002 \001(\0132\022.guildpb.GuildInfo\"4\n\022"
+    "RenameGuildRequest\022\020\n\010guild_id\030\001 \001(\004\022\014\n\004"
+    "name\030\002 \001(\t\"z\n\023RenameGuildResponse\022&\n\rerr"
+    "or_message\030\001 \001(\0132\017.TipInfoMessage\022!\n\005gui"
+    "ld\030\002 \001(\0132\022.guildpb.GuildInfo\022\030\n\020next_ren"
+    "ame_time\030\003 \001(\004\"^\n\031SetGuildMemberRoleRequ"
+    "est\022\030\n\020target_player_id\030\001 \001(\004\022\014\n\004role\030\002 "
+    "\001(\r\022\031\n\021expected_guild_id\030\003 \001(\004\"g\n\032SetGui"
+    "ldMemberRoleResponse\022&\n\rerror_message\030\001 "
     "\001(\0132\017.TipInfoMessage\022!\n\005guild\030\002 \001(\0132\022.gu"
-    "ildpb.GuildInfo*\372\006\n\017GuildChangeKind\022!\n\035G"
-    "UILD_CHANGE_KIND_UNSPECIFIED\020\000\022#\n\037GUILD_"
-    "CHANGE_KIND_MEMBER_JOINED\020\001\022!\n\035GUILD_CHA"
-    "NGE_KIND_MEMBER_LEFT\020\002\022#\n\037GUILD_CHANGE_K"
-    "IND_MEMBER_KICKED\020\003\022\"\n\036GUILD_CHANGE_KIND"
-    "_ROLE_CHANGED\020\004\022(\n$GUILD_CHANGE_KIND_LEA"
-    "DER_TRANSFERRED\020\005\022\037\n\033GUILD_CHANGE_KIND_D"
-    "ISBANDED\020\006\022*\n&GUILD_CHANGE_KIND_APPLICAT"
-    "ION_RECEIVED\020\007\022*\n&GUILD_CHANGE_KIND_APPL"
-    "ICATION_REJECTED\020\010\022#\n\037GUILD_CHANGE_KIND_"
-    "FUNDS_CHANGED\020\t\022\036\n\032GUILD_CHANGE_KIND_LEV"
-    "EL_UP\020\n\022*\n&GUILD_CHANGE_KIND_ANNOUNCEMEN"
-    "T_CHANGED\020\013\022&\n\"GUILD_CHANGE_KIND_ACTIVIT"
-    "Y_CHANGED\020\014\022#\n\037GUILD_CHANGE_KIND_DELIVER"
-    "Y_DONE\020\r\022\035\n\031GUILD_CHANGE_KIND_RENAMED\020\016\022"
-    "!\n\035GUILD_CHANGE_KIND_WAR_UPDATED\020\017\022$\n GU"
-    "ILD_CHANGE_KIND_EMBLEM_CHANGED\020\020\022/\n+GUIL"
-    "D_CHANGE_KIND_EMBLEM_UNLOCK_NOT_CHARGED\020"
-    "\021\022*\n&GUILD_CHANGE_KIND_WAR_BOUNTY_ACTIVA"
-    "TED\020\022\022.\n*GUILD_CHANGE_KIND_WAR_BOUNTY_ES"
-    "CROW_FAILED\020\023\022.\n*GUILD_CHANGE_KIND_WAR_C"
-    "REDIT_NOT_DELIVERED\020\024\022-\n)GUILD_CHANGE_KI"
-    "ND_EMBLEM_UNLOCK_REFUNDING\020\025*\210\002\n\025GuildAs"
-    "setOrderStatus\022(\n$GUILD_ASSET_ORDER_STAT"
-    "US_UNSPECIFIED\020\000\022$\n GUILD_ASSET_ORDER_ST"
-    "ATUS_PENDING\020\001\022$\n GUILD_ASSET_ORDER_STAT"
-    "US_APPLIED\020\002\022%\n!GUILD_ASSET_ORDER_STATUS"
-    "_REJECTED\020\003\022$\n GUILD_ASSET_ORDER_STATUS_"
-    "ABORTED\020\004\022,\n(GUILD_ASSET_ORDER_STATUS_AP"
-    "PLIED_PARTIAL\020\005*\231\001\n\021GuildActivityType\022#\n"
-    "\037GUILD_ACTIVITY_TYPE_UNSPECIFIED\020\000\022\037\n\033GU"
-    "ILD_ACTIVITY_TYPE_LANTERN\020\001\022\037\n\033GUILD_ACT"
-    "IVITY_TYPE_REUNION\020\002\022\035\n\031GUILD_ACTIVITY_T"
-    "YPE_TRIAL\020\003*\277\001\n\022GuildActivityState\022$\n GU"
-    "ILD_ACTIVITY_STATE_UNSPECIFIED\020\000\022!\n\035GUIL"
-    "D_ACTIVITY_STATE_DISABLED\020\001\022!\n\035GUILD_ACT"
-    "IVITY_STATE_UPCOMING\020\002\022\035\n\031GUILD_ACTIVITY"
-    "_STATE_OPEN\020\003\022\036\n\032GUILD_ACTIVITY_STATE_EN"
-    "DED\020\004*\324\001\n\024GuildTrialLobbyState\022\'\n#GUILD_"
-    "TRIAL_LOBBY_STATE_UNSPECIFIED\020\000\022#\n\037GUILD"
-    "_TRIAL_LOBBY_STATE_PENDING\020\001\022%\n!GUILD_TR"
-    "IAL_LOBBY_STATE_LAUNCHING\020\002\022$\n GUILD_TRI"
-    "AL_LOBBY_STATE_LAUNCHED\020\003\022!\n\035GUILD_TRIAL"
-    "_LOBBY_STATE_ENDED\020\004*\247\002\n\022GuildWarTargetK"
-    "ind\022%\n!GUILD_WAR_TARGET_KIND_UNSPECIFIED"
-    "\020\000\022$\n GUILD_WAR_TARGET_KIND_QUICK_AUTO\020\001"
-    "\022%\n!GUILD_WAR_TARGET_KIND_LIVE_PLAYER\020\002\022"
-    "*\n&GUILD_WAR_TARGET_KIND_LEYLINE_GARRISO"
-    "N\020\003\022 \n\034GUILD_WAR_TARGET_KIND_BOUNTY\020\004\022&\n"
-    "\"GUILD_WAR_TARGET_KIND_FIELD_PLAYER\020\005\022\'\n"
-    "#GUILD_WAR_TARGET_KIND_FEUD_OPPONENT\020\006*\376"
-    "\001\n\022GuildWarBattleKind\022%\n!GUILD_WAR_BATTL"
-    "E_KIND_UNSPECIFIED\020\000\022#\n\037GUILD_WAR_BATTLE"
-    "_KIND_PANEL_PVP\020\001\022(\n$GUILD_WAR_BATTLE_KI"
-    "ND_GARRISON_SIEGE\020\002\022$\n GUILD_WAR_BATTLE_"
-    "KIND_FIELD_ROAD\020\003\022%\n!GUILD_WAR_BATTLE_KI"
-    "ND_LEYLINE_PVP\020\004\022%\n!GUILD_WAR_BATTLE_KIN"
-    "D_BOUNTY_HUNT\020\005*\264\001\n\022GuildWarBountyTier\022%"
-    "\n!GUILD_WAR_BOUNTY_TIER_UNSPECIFIED\020\000\022\'\n"
-    "#GUILD_WAR_BOUNTY_TIER_NORMAL_SILVER\020\001\022&"
-    "\n\"GUILD_WAR_BOUNTY_TIER_HEAVY_SILVER\020\002\022&"
-    "\n\"GUILD_WAR_BOUNTY_TIER_GUILD_PUBLIC\020\003*\262"
-    "\002\n\024GuildWarBountyStatus\022\'\n#GUILD_WAR_BOU"
-    "NTY_STATUS_UNSPECIFIED\020\000\022*\n&GUILD_WAR_BO"
-    "UNTY_STATUS_ESCROW_PENDING\020\001\022\"\n\036GUILD_WA"
-    "R_BOUNTY_STATUS_ACTIVE\020\002\022%\n!GUILD_WAR_BO"
-    "UNTY_STATUS_COMPLETED\020\003\022*\n&GUILD_WAR_BOU"
-    "NTY_STATUS_TORN_BY_TARGET\020\004\022#\n\037GUILD_WAR"
-    "_BOUNTY_STATUS_EXPIRED\020\005\022)\n%GUILD_WAR_BO"
-    "UNTY_STATUS_ESCROW_FAILED\020\006*\350\003\n\021GuildWar"
-    "AlertKind\022$\n GUILD_WAR_ALERT_KIND_UNSPEC"
-    "IFIED\020\000\022,\n(GUILD_WAR_ALERT_KIND_LEYLINE_"
-    "UNDER_SIEGE\020\001\022)\n%GUILD_WAR_ALERT_KIND_LE"
-    "YLINE_CAPTURED\020\002\022,\n(GUILD_WAR_ALERT_KIND"
-    "_PURSUER_ENTERED_MAP\020\003\022(\n$GUILD_WAR_ALER"
-    "T_KIND_BOUNTY_RESOLVED\020\004\022&\n\"GUILD_WAR_AL"
-    "ERT_KIND_STREAK_BOUNTY\020\005\022\'\n#GUILD_WAR_AL"
-    "ERT_KIND_FEUD_CHALLENGE\020\006\022%\n!GUILD_WAR_A"
-    "LERT_KIND_FEUD_STARTED\020\007\022#\n\037GUILD_WAR_AL"
-    "ERT_KIND_FEUD_ENDED\020\010\0221\n-GUILD_WAR_ALERT"
-    "_KIND_LEYLINE_RETURNED_UNOWNED\020\t\022,\n(GUIL"
-    "D_WAR_ALERT_KIND_BOUNTY_COUNTER_KILL\020\n*\353"
-    "\001\n\022GuildWarFeudStatus\022%\n!GUILD_WAR_FEUD_"
-    "STATUS_UNSPECIFIED\020\000\022!\n\035GUILD_WAR_FEUD_S"
-    "TATUS_PENDING\020\001\022 \n\034GUILD_WAR_FEUD_STATUS"
-    "_ACTIVE\020\002\022\"\n\036GUILD_WAR_FEUD_STATUS_FINIS"
-    "HED\020\003\022\"\n\036GUILD_WAR_FEUD_STATUS_DECLINED\020"
-    "\004\022!\n\035GUILD_WAR_FEUD_STATUS_EXPIRED\020\0052\272 \n"
-    "\014GuildService\022H\n\013CreateGuild\022\033.guildpb.C"
-    "reateGuildRequest\032\034.guildpb.CreateGuildR"
-    "esponse\022\?\n\010GetGuild\022\030.guildpb.GetGuildRe"
-    "quest\032\031.guildpb.GetGuildResponse\022Q\n\016GetP"
-    "layerGuild\022\036.guildpb.GetPlayerGuildReque"
-    "st\032\037.guildpb.GetPlayerGuildResponse\022E\n\nL"
-    "eaveGuild\022\032.guildpb.LeaveGuildRequest\032\033."
-    "guildpb.LeaveGuildResponse\022K\n\014DisbandGui"
-    "ld\022\034.guildpb.DisbandGuildRequest\032\035.guild"
-    "pb.DisbandGuildResponse\022T\n\017SetAnnounceme"
-    "nt\022\037.guildpb.SetAnnouncementRequest\032 .gu"
-    "ildpb.SetAnnouncementResponse\022H\n\013RenameG"
-    "uild\022\033.guildpb.RenameGuildRequest\032\034.guil"
-    "dpb.RenameGuildResponse\022]\n\022SetGuildMembe"
-    "rRole\022\".guildpb.SetGuildMemberRoleReques"
-    "t\032#.guildpb.SetGuildMemberRoleResponse\022T"
-    "\n\017KickGuildMember\022\037.guildpb.KickGuildMem"
-    "berRequest\032 .guildpb.KickGuildMemberResp"
-    "onse\022`\n\023TransferGuildLeader\022#.guildpb.Tr"
-    "ansferGuildLeaderRequest\032$.guildpb.Trans"
-    "ferGuildLeaderResponse\022Q\n\016ApplyJoinGuild"
-    "\022\036.guildpb.ApplyJoinGuildRequest\032\037.guild"
-    "pb.ApplyJoinGuildResponse\022i\n\026CancelGuild"
-    "Application\022&.guildpb.CancelGuildApplica"
-    "tionRequest\032\'.guildpb.CancelGuildApplica"
-    "tionResponse\022l\n\027ListMyGuildApplications\022"
-    "\'.guildpb.ListMyGuildApplicationsRequest"
-    "\032(.guildpb.ListMyGuildApplicationsRespon"
-    "se\022f\n\025ListGuildApplications\022%.guildpb.Li"
-    "stGuildApplicationsRequest\032&.guildpb.Lis"
-    "tGuildApplicationsResponse\022i\n\026ReviewGuil"
-    "dApplication\022&.guildpb.ReviewGuildApplic"
-    "ationRequest\032\'.guildpb.ReviewGuildApplic"
-    "ationResponse\022=\n\022NotifyGuildChanged\022\030.gu"
-    "ildpb.GuildChangedS2C\032\006.Empty\"\005\210\231\310\001\002\022^\n\020"
-    "UpdateGuildScore\022 .guildpb.UpdateGuildSc"
-    "oreRequest\032!.guildpb.UpdateGuildScoreRes"
-    "ponse\"\005\210\231\310\001\003\022K\n\014GetGuildRank\022\034.guildpb.G"
-    "etGuildRankRequest\032\035.guildpb.GetGuildRan"
-    "kResponse\022`\n\023GetGuildRankByGuild\022#.guild"
-    "pb.GetGuildRankByGuildRequest\032$.guildpb."
-    "GetGuildRankByGuildResponse\022f\n\025GetGuildD"
-    "onateOptions\022%.guildpb.GetGuildDonateOpt"
-    "ionsRequest\032&.guildpb.GetGuildDonateOpti"
-    "onsResponse\022N\n\rDonateToGuild\022\035.guildpb.D"
-    "onateToGuildRequest\032\036.guildpb.DonateToGu"
-    "ildResponse\022K\n\014UpgradeGuild\022\034.guildpb.Up"
-    "gradeGuildRequest\032\035.guildpb.UpgradeGuild"
-    "Response\022K\n\014GetGuildShop\022\034.guildpb.GetGu"
-    "ildShopRequest\032\035.guildpb.GetGuildShopRes"
-    "ponse\022Z\n\021BuyGuildShopGoods\022!.guildpb.Buy"
-    "GuildShopGoodsRequest\032\".guildpb.BuyGuild"
-    "ShopGoodsResponse\022]\n\022GetGuildActivities\022"
-    "\".guildpb.GetGuildActivitiesRequest\032#.gu"
-    "ildpb.GetGuildActivitiesResponse\022Z\n\021Ligh"
-    "tGuildLantern\022!.guildpb.LightGuildLanter"
-    "nRequest\032\".guildpb.LightGuildLanternResp"
-    "onse\022Z\n\021ClaimGuildReunion\022!.guildpb.Clai"
-    "mGuildReunionRequest\032\".guildpb.ClaimGuil"
-    "dReunionResponse\022T\n\017StartGuildTrial\022\037.gu"
-    "ildpb.StartGuildTrialRequest\032 .guildpb.S"
-    "tartGuildTrialResponse\022l\n\027RespondGuildTr"
-    "ialInvite\022\'.guildpb.RespondGuildTrialInv"
-    "iteRequest\032(.guildpb.RespondGuildTrialIn"
-    "viteResponse\022`\n\023GetGuildWarOverview\022#.gu"
-    "ildpb.GetGuildWarOverviewRequest\032$.guild"
-    "pb.GetGuildWarOverviewResponse\022Z\n\021SetGui"
-    "ldWarStance\022!.guildpb.SetGuildWarStanceR"
-    "equest\032\".guildpb.SetGuildWarStanceRespon"
-    "se\022o\n\030RegisterGuildWarGarrison\022(.guildpb"
-    ".RegisterGuildWarGarrisonRequest\032).guild"
-    "pb.RegisterGuildWarGarrisonResponse\022`\n\023S"
-    "tartGuildWarBattle\022#.guildpb.StartGuildW"
-    "arBattleRequest\032$.guildpb.StartGuildWarB"
-    "attleResponse\022i\n\026ClaimGuildWarMilestone\022"
-    "&.guildpb.ClaimGuildWarMilestoneRequest\032"
-    "\'.guildpb.ClaimGuildWarMilestoneResponse"
-    "\022f\n\025ClaimGuildWarDividend\022%.guildpb.Clai"
-    "mGuildWarDividendRequest\032&.guildpb.Claim"
-    "GuildWarDividendResponse\022]\n\022PostGuildWar"
-    "Bounty\022\".guildpb.PostGuildWarBountyReque"
-    "st\032#.guildpb.PostGuildWarBountyResponse\022"
-    "`\n\023TrackGuildWarBounty\022#.guildpb.TrackGu"
-    "ildWarBountyRequest\032$.guildpb.TrackGuild"
-    "WarBountyResponse\022l\n\027GetGuildWarBattleRe"
-    "sult\022\'.guildpb.GetGuildWarBattleResultRe"
-    "quest\032(.guildpb.GetGuildWarBattleResultR"
-    "esponse\022\?\n\023NotifyGuildWarAlert\022\031.guildpb"
-    ".GuildWarAlertS2C\032\006.Empty\"\005\210\231\310\001\002\022i\n\026Insp"
-    "ectFieldWarTargets\022&.guildpb.InspectFiel"
-    "dWarTargetsRequest\032\'.guildpb.InspectFiel"
-    "dWarTargetsResponse\022Z\n\021IssueGuildWarFeud"
-    "\022!.guildpb.IssueGuildWarFeudRequest\032\".gu"
-    "ildpb.IssueGuildWarFeudResponse\022`\n\023Respo"
-    "ndGuildWarFeud\022#.guildpb.RespondGuildWar"
-    "FeudRequest\032$.guildpb.RespondGuildWarFeu"
-    "dResponse\022r\n\031GetGuildJianghuGrudgeWall\022)"
-    ".guildpb.GetGuildJianghuGrudgeWallReques"
-    "t\032*.guildpb.GetGuildJianghuGrudgeWallRes"
-    "ponse\022Z\n\021UnlockGuildEmblem\022!.guildpb.Unl"
-    "ockGuildEmblemRequest\032\".guildpb.UnlockGu"
-    "ildEmblemResponse\022W\n\020EquipGuildEmblem\022 ."
-    "guildpb.EquipGuildEmblemRequest\032!.guildp"
-    "b.EquipGuildEmblemResponse\032\005\210\250\303\001\001B\023Z\021gui"
-    "ld/proto/guildb\006proto3"
+    "ildpb.GuildInfo\"M\n\026KickGuildMemberReques"
+    "t\022\030\n\020target_player_id\030\001 \001(\004\022\031\n\021expected_"
+    "guild_id\030\002 \001(\004\"d\n\027KickGuildMemberRespons"
+    "e\022&\n\rerror_message\030\001 \001(\0132\017.TipInfoMessag"
+    "e\022!\n\005guild\030\002 \001(\0132\022.guildpb.GuildInfo\"Q\n\032"
+    "TransferGuildLeaderRequest\022\030\n\020target_pla"
+    "yer_id\030\001 \001(\004\022\031\n\021expected_guild_id\030\002 \001(\004\""
+    "h\n\033TransferGuildLeaderResponse\022&\n\rerror_"
+    "message\030\001 \001(\0132\017.TipInfoMessage\022!\n\005guild\030"
+    "\002 \001(\0132\022.guildpb.GuildInfo\")\n\025ApplyJoinGu"
+    "ildRequest\022\020\n\010guild_id\030\001 \001(\004\"@\n\026ApplyJoi"
+    "nGuildResponse\022&\n\rerror_message\030\001 \001(\0132\017."
+    "TipInfoMessage\"1\n\035CancelGuildApplication"
+    "Request\022\020\n\010guild_id\030\001 \001(\004\"H\n\036CancelGuild"
+    "ApplicationResponse\022&\n\rerror_message\030\001 \001"
+    "(\0132\017.TipInfoMessage\"\303\001\n\024GuildApplication"
+    "View\022\020\n\010guild_id\030\001 \001(\004\022\022\n\nguild_name\030\002 \001"
+    "(\t\022\r\n\005level\030\003 \001(\r\022\024\n\014member_count\030\004 \001(\r\022"
+    "\023\n\013max_members\030\005 \001(\r\022\021\n\tleader_id\030\006 \001(\004\022"
+    "\023\n\013leader_name\030\007 \001(\t\022\020\n\010apply_ms\030\010 \001(\004\022\021"
+    "\n\texpire_ms\030\t \001(\004\" \n\036ListMyGuildApplicat"
+    "ionsRequest\"~\n\037ListMyGuildApplicationsRe"
+    "sponse\022&\n\rerror_message\030\001 \001(\0132\017.TipInfoM"
+    "essage\0223\n\014applications\030\002 \003(\0132\035.guildpb.G"
+    "uildApplicationView\"j\n\022GuildApplicantVie"
+    "w\022\021\n\tplayer_id\030\001 \001(\004\022\014\n\004name\030\002 \001(\t\022\016\n\006on"
+    "line\030\003 \001(\010\022\020\n\010apply_ms\030\004 \001(\004\022\021\n\texpire_m"
+    "s\030\005 \001(\004\"\036\n\034ListGuildApplicationsRequest\""
+    "x\n\035ListGuildApplicationsResponse\022&\n\rerro"
+    "r_message\030\001 \001(\0132\017.TipInfoMessage\022/\n\nappl"
+    "icants\030\002 \003(\0132\033.guildpb.GuildApplicantVie"
+    "w\"M\n\035ReviewGuildApplicationRequest\022\033\n\023ap"
+    "plicant_player_id\030\001 \001(\004\022\017\n\007approve\030\002 \001(\010"
+    "\"k\n\036ReviewGuildApplicationResponse\022&\n\rer"
+    "ror_message\030\001 \001(\0132\017.TipInfoMessage\022!\n\005gu"
+    "ild\030\002 \001(\0132\022.guildpb.GuildInfo\"~\n\017GuildCh"
+    "angedS2C\022&\n\004kind\030\001 \001(\0162\030.guildpb.GuildCh"
+    "angeKind\022\020\n\010guild_id\030\002 \001(\004\022\027\n\017actor_play"
+    "er_id\030\003 \001(\004\022\030\n\020target_player_id\030\004 \001(\004\"\353\001"
+    "\n\021GuildDonationView\022\r\n\005op_id\030\001 \001(\004\022\021\n\tdo"
+    "nate_id\030\002 \001(\r\022.\n\006status\030\003 \001(\0162\036.guildpb."
+    "GuildAssetOrderStatus\022\025\n\rcurrency_type\030\004"
+    " \001(\r\022\023\n\013cost_amount\030\005 \001(\004\022\031\n\021contributio"
+    "n_gain\030\006 \001(\004\022\022\n\nfunds_gain\030\007 \001(\004\022\025\n\rreas"
+    "on_tip_id\030\010 \001(\r\022\022\n\ncreated_ms\030\t \001(\004\"\352\001\n\025"
+    "GuildDonateOptionView\022\021\n\tdonate_id\030\001 \001(\r"
+    "\022\025\n\rcurrency_type\030\003 \001(\r\022\023\n\013cost_amount\030\004"
+    " \001(\004\022\031\n\021contribution_gain\030\005 \001(\004\022\022\n\nfunds"
+    "_gain\030\006 \001(\004\022\024\n\014weekly_limit\030\007 \001(\r\022\026\n\016use"
+    "d_this_week\030\010 \001(\r\022\027\n\017min_guild_level\030\t \001"
+    "(\r\022\020\n\010unlocked\030\n \001(\010J\004\010\002\020\003R\004name\"\212\002\n\022Gui"
+    "ldShopGoodsView\022\020\n\010goods_id\030\001 \001(\r\022\020\n\010cat"
+    "egory\030\003 \001(\r\022\017\n\007item_id\030\004 \001(\r\022\022\n\nitem_cou"
+    "nt\030\005 \001(\r\022\031\n\021cost_contribution\030\006 \001(\004\022\034\n\024r"
+    "equired_guild_level\030\007 \001(\r\022\020\n\010unlocked\030\010 "
+    "\001(\010\022\024\n\014limit_period\030\t \001(\r\022\023\n\013limit_count"
+    "\030\n \001(\r\022\022\n\nused_count\030\013 \001(\r\022\025\n\rmax_buy_co"
+    "unt\030\014 \001(\rJ\004\010\002\020\003R\004name\"\272\001\n\022GuildShopOrder"
+    "View\022\r\n\005op_id\030\001 \001(\004\022\020\n\010goods_id\030\002 \001(\r\022\r\n"
+    "\005count\030\003 \001(\r\022.\n\006status\030\004 \001(\0162\036.guildpb.G"
+    "uildAssetOrderStatus\022\031\n\021cost_contributio"
+    "n\030\005 \001(\004\022\025\n\rreason_tip_id\030\006 \001(\r\022\022\n\ncreate"
+    "d_ms\030\007 \001(\004\"\036\n\034GetGuildDonateOptionsReque"
+    "st\"\273\002\n\035GetGuildDonateOptionsResponse\022&\n\r"
+    "error_message\030\001 \001(\0132\017.TipInfoMessage\022/\n\007"
+    "options\030\002 \003(\0132\036.guildpb.GuildDonateOptio"
+    "nView\0225\n\021pending_donations\030\003 \003(\0132\032.guild"
+    "pb.GuildDonationView\022\032\n\022contribution_tot"
+    "al\030\004 \001(\004\022\034\n\024contribution_balance\030\005 \001(\004\022\034"
+    "\n\024next_weekly_reset_ms\030\006 \001(\004\0222\n\016recent_r"
+    "esults\030\007 \003(\0132\032.guildpb.GuildDonationView"
+    "\"_\n\024DonateToGuildRequest\022\021\n\tdonate_id\030\001 "
+    "\001(\r\022\031\n\021client_request_id\030\002 \001(\004\022\031\n\021expect"
+    "ed_guild_id\030\003 \001(\004\"\220\001\n\025DonateToGuildRespo"
+    "nse\022&\n\rerror_message\030\001 \001(\0132\017.TipInfoMess"
+    "age\022,\n\010donation\030\002 \001(\0132\032.guildpb.GuildDon"
+    "ationView\022!\n\005guild\030\003 \001(\0132\022.guildpb.Guild"
+    "Info\"-\n\023UpgradeGuildRequest\022\026\n\016expected_"
+    "level\030\001 \001(\r\"a\n\024UpgradeGuildResponse\022&\n\re"
+    "rror_message\030\001 \001(\0132\017.TipInfoMessage\022!\n\005g"
+    "uild\030\002 \001(\0132\022.guildpb.GuildInfo\"\025\n\023GetGui"
+    "ldShopRequest\"\254\002\n\024GetGuildShopResponse\022&"
+    "\n\rerror_message\030\001 \001(\0132\017.TipInfoMessage\022*"
+    "\n\005goods\030\002 \003(\0132\033.guildpb.GuildShopGoodsVi"
+    "ew\022\034\n\024contribution_balance\030\003 \001(\004\0223\n\016pend"
+    "ing_orders\030\004 \003(\0132\033.guildpb.GuildShopOrde"
+    "rView\022\033\n\023next_daily_reset_ms\030\005 \001(\004\022\034\n\024ne"
+    "xt_weekly_reset_ms\030\006 \001(\004\0222\n\rrecent_order"
+    "s\030\007 \003(\0132\033.guildpb.GuildShopOrderView\"q\n\030"
+    "BuyGuildShopGoodsRequest\022\020\n\010goods_id\030\001 \001"
+    "(\r\022\r\n\005count\030\002 \001(\r\022\031\n\021client_request_id\030\003"
+    " \001(\004\022\031\n\021expected_guild_id\030\004 \001(\004\"\215\001\n\031BuyG"
+    "uildShopGoodsResponse\022&\n\rerror_message\030\001"
+    " \001(\0132\017.TipInfoMessage\022*\n\005order\030\002 \001(\0132\033.g"
+    "uildpb.GuildShopOrderView\022\034\n\024contributio"
+    "n_balance\030\003 \001(\004\"1\n\017GuildRewardItem\022\017\n\007it"
+    "em_id\030\001 \001(\r\022\r\n\005count\030\002 \001(\r\"\377\001\n\023GuildTria"
+    "lLobbyView\022\020\n\010lobby_id\030\001 \001(\004\022\033\n\023initiato"
+    "r_player_id\030\002 \001(\004\022\031\n\021member_player_ids\030\003"
+    " \003(\004\022\033\n\023accepted_player_ids\030\004 \003(\004\022,\n\005sta"
+    "te\030\005 \001(\0162\035.guildpb.GuildTrialLobbyState\022"
+    "\024\n\014expire_at_ms\030\006 \001(\004\022\021\n\tbattle_id\030\007 \001(\004"
+    "\022\022\n\nend_tip_id\030\010 \001(\r\022\026\n\016end_parameters\030\t"
+    " \003(\t\"\277\006\n\021GuildActivityView\022\023\n\013activity_i"
+    "d\030\001 \001(\r\022(\n\004type\030\002 \001(\0162\032.guildpb.GuildAct"
+    "ivityType\022*\n\005state\030\004 \001(\0162\033.guildpb.Guild"
+    "ActivityState\022\023\n\013start_at_ms\030\005 \001(\004\022\021\n\ten"
+    "d_at_ms\030\006 \001(\004\022\027\n\017min_guild_level\030\007 \001(\r\022\022"
+    "\n\nperiod_key\030\010 \001(\r\022\025\n\rnext_reset_ms\030\t \001("
+    "\004\022\026\n\016server_time_ms\030\n \001(\004\022\035\n\025personal_co"
+    "ntribution\030\013 \001(\004\022\023\n\013guild_funds\030\014 \001(\004\022\027\n"
+    "\017guild_threshold\030\r \001(\r\022.\n\014reward_items\030\016"
+    " \003(\0132\030.guildpb.GuildRewardItem\022\023\n\013daily_"
+    "limit\030\017 \001(\r\022\025\n\rmy_used_count\030\020 \001(\r\022\020\n\010pr"
+    "ogress\030\021 \001(\r\022\031\n\021threshold_reached\030\022 \001(\010\022"
+    "\025\n\rfunds_granted\030\023 \001(\010\022\026\n\016blocked_tip_id"
+    "\030\024 \001(\r\022\022\n\ndungeon_id\030\025 \001(\r\022\025\n\rteam_size_"
+    "min\030\026 \001(\r\022\025\n\rteam_size_max\030\027 \001(\r\022\032\n\022my_t"
+    "rial_battle_id\030\030 \001(\004\022\037\n\027my_pending_rewar"
+    "d_count\030\031 \001(\r\022 \n\030my_pending_reason_tip_i"
+    "d\030\032 \001(\r\022$\n\034my_last_reward_reject_tip_id\030"
+    "\033 \001(\r\022\026\n\016join_min_hours\030\034 \001(\r\022\030\n\020guild_p"
+    "eriod_key\030\035 \001(\r\0221\n\013trial_lobby\030\036 \001(\0132\034.g"
+    "uildpb.GuildTrialLobbyViewJ\004\010\003\020\004R\004name\"\033"
+    "\n\031GetGuildActivitiesRequest\"t\n\032GetGuildA"
+    "ctivitiesResponse\022&\n\rerror_message\030\001 \001(\013"
+    "2\017.TipInfoMessage\022.\n\nactivities\030\002 \003(\0132\032."
+    "guildpb.GuildActivityView\"/\n\030LightGuildL"
+    "anternRequest\022\023\n\013activity_id\030\001 \001(\r\"q\n\031Li"
+    "ghtGuildLanternResponse\022&\n\rerror_message"
+    "\030\001 \001(\0132\017.TipInfoMessage\022,\n\010activity\030\002 \001("
+    "\0132\032.guildpb.GuildActivityView\"/\n\030ClaimGu"
+    "ildReunionRequest\022\023\n\013activity_id\030\001 \001(\r\"q"
+    "\n\031ClaimGuildReunionResponse\022&\n\rerror_mes"
+    "sage\030\001 \001(\0132\017.TipInfoMessage\022,\n\010activity\030"
+    "\002 \001(\0132\032.guildpb.GuildActivityView\"H\n\026Sta"
+    "rtGuildTrialRequest\022\023\n\013activity_id\030\001 \001(\r"
+    "\022\031\n\021member_player_ids\030\002 \003(\004\"o\n\027StartGuil"
+    "dTrialResponse\022&\n\rerror_message\030\001 \001(\0132\017."
+    "TipInfoMessage\022,\n\010activity\030\002 \001(\0132\032.guild"
+    "pb.GuildActivityView\"B\n\036RespondGuildTria"
+    "lInviteRequest\022\020\n\010lobby_id\030\001 \001(\004\022\016\n\006acce"
+    "pt\030\002 \001(\010\"w\n\037RespondGuildTrialInviteRespo"
+    "nse\022&\n\rerror_message\030\001 \001(\0132\017.TipInfoMess"
+    "age\022,\n\010activity\030\002 \001(\0132\032.guildpb.GuildAct"
+    "ivityView\"\232\001\n\016GuildRankEntry\022\020\n\010guild_id"
+    "\030\001 \001(\004\022\014\n\004name\030\002 \001(\t\022\021\n\tleader_id\030\003 \001(\004\022"
+    "\r\n\005level\030\004 \001(\r\022\024\n\014member_count\030\005 \001(\r\022\r\n\005"
+    "score\030\006 \001(\003\022\014\n\004rank\030\007 \001(\r\022\023\n\013leader_name"
+    "\030\010 \001(\t\"K\n\027UpdateGuildScoreRequest\022\020\n\010gui"
+    "ld_id\030\001 \001(\004\022\r\n\005score\030\002 \001(\003\022\017\n\007zone_id\030\003 "
+    "\001(\r\"B\n\030UpdateGuildScoreResponse\022&\n\rerror"
+    "_message\030\001 \001(\0132\017.TipInfoMessage\"<\n\023GetGu"
+    "ildRankRequest\022\014\n\004page\030\001 \001(\r\022\021\n\tpage_siz"
+    "e\030\002 \001(\rJ\004\010\003\020\004\"\236\001\n\024GetGuildRankResponse\022&"
+    "\n\rerror_message\030\001 \001(\0132\017.TipInfoMessage\022("
+    "\n\007entries\030\002 \003(\0132\027.guildpb.GuildRankEntry"
+    "\022\023\n\013total_count\030\003 \001(\r\022\014\n\004page\030\004 \001(\r\022\021\n\tp"
+    "age_size\030\005 \001(\r\"4\n\032GetGuildRankByGuildReq"
+    "uest\022\020\n\010guild_id\030\001 \001(\004J\004\010\002\020\003\"m\n\033GetGuild"
+    "RankByGuildResponse\022&\n\rerror_message\030\001 \001"
+    "(\0132\017.TipInfoMessage\022&\n\005entry\030\002 \001(\0132\027.gui"
+    "ldpb.GuildRankEntry\"\205\003\n\020GuildWarFeudView"
+    "\022\017\n\007feud_id\030\001 \001(\004\022\027\n\017issuer_guild_id\030\002 \001"
+    "(\004\022\031\n\021issuer_guild_name\030\003 \001(\t\022\027\n\017target_"
+    "guild_id\030\004 \001(\004\022\031\n\021target_guild_name\030\005 \001("
+    "\t\022+\n\006status\030\006 \001(\0162\033.guildpb.GuildWarFeud"
+    "Status\022\023\n\013issuer_wins\030\007 \001(\r\022\023\n\013target_wi"
+    "ns\030\010 \001(\r\022\024\n\014issuer_merit\030\t \001(\004\022\024\n\014target"
+    "_merit\030\n \001(\004\022\025\n\rcreated_at_ms\030\013 \001(\004\022\032\n\022a"
+    "ccept_deadline_ms\030\014 \001(\004\022\025\n\rstarted_at_ms"
+    "\030\r \001(\004\022\022\n\nends_at_ms\030\016 \001(\004\022\027\n\017winner_gui"
+    "ld_id\030\017 \001(\004\"\277\002\n\022GuildWarStanceView\022\022\n\npe"
+    "ace_mode\030\001 \001(\010\022\031\n\021peace_ready_at_ms\030\002 \001("
+    "\004\022\026\n\016open_challenge\030\003 \001(\010\022\030\n\020protect_unt"
+    "il_ms\030\004 \001(\004\022\021\n\tmy_streak\030\005 \001(\r\022\027\n\017my_wee"
+    "kly_merit\030\006 \001(\004\022\037\n\027my_bounty_payouts_tod"
+    "ay\030\007 \001(\r\022\036\n\026my_bounty_payout_limit\030\010 \001(\r"
+    "\022\037\n\027bounty_protect_until_ms\030\t \001(\004\022 \n\030nex"
+    "t_garrison_refresh_ms\030\n \001(\004\022\030\n\020next_trac"
+    "k_at_ms\030\013 \001(\004\"\356\001\n\027GuildWarBannerHonorVie"
+    "w\022\033\n\023occupied_leyline_id\030\001 \001(\r\022\023\n\013weekly"
+    "_mvps\030\002 \003(\t\022\027\n\017first_win_names\030\003 \003(\t\022\027\n\017"
+    "first_win_at_ms\030\004 \001(\004\022\027\n\017rival_guild_ids"
+    "\030\005 \003(\004\022\031\n\021rival_guild_names\030\006 \003(\t\022\035\n\025wee"
+    "kly_mvp_player_ids\030\007 \003(\004\022\034\n\024first_win_pl"
+    "ayer_ids\030\010 \003(\004\"\206\003\n\023GuildWarLeylineView\022\022"
+    "\n\nleyline_id\030\001 \001(\r\022\027\n\017scene_config_id\030\003 "
+    "\001(\r\022\026\n\016owner_guild_id\030\004 \001(\004\022\030\n\020owner_gui"
+    "ld_name\030\005 \001(\t\022\021\n\tbanner_hp\030\006 \001(\r\022\025\n\rbann"
+    "er_max_hp\030\007 \001(\r\022\027\n\017shield_until_ms\030\010 \001(\004"
+    "\022\033\n\023active_battle_count\030\t \001(\r\022\023\n\013under_s"
+    "iege\030\n \001(\010\022 \n\030featured_watch_battle_id\030\013"
+    " \001(\004\022\027\n\017is_gold_leyline\030\014 \001(\010\022\026\n\016garriso"
+    "n_count\030\r \001(\r\022\034\n\024recommended_scene_id\030\016 "
+    "\001(\004\022\036\n\026recommended_channel_no\030\017 \001(\rJ\004\010\002\020"
+    "\003R\004name\"\370\001\n\025GuildWarMilestoneView\022\024\n\014mil"
+    "estone_id\030\001 \001(\r\022\026\n\016required_merit\030\002 \001(\004\022"
+    "\023\n\013guild_merit\030\003 \001(\004\022\017\n\007claimed\030\004 \001(\010\022\021\n"
+    "\tclaimable\030\005 \001(\010\022.\n\014reward_items\030\007 \003(\0132\030"
+    ".guildpb.GuildRewardItem\022\025\n\rreward_silve"
+    "r\030\010 \001(\004\022\033\n\023reward_contribution\030\t \001(\004J\004\010\006"
+    "\020\007R\016reward_preview\"\266\001\n\024GuildWarDividendV"
+    "iew\022\027\n\017claimable_count\030\001 \001(\r\022\031\n\021claimed_"
+    "this_week\030\002 \001(\r\022\022\n\nweekly_cap\030\003 \001(\r\022 \n\030g"
+    "uild_produced_this_week\030\004 \001(\r\022\030\n\020guild_w"
+    "eekly_cap\030\005 \001(\r\022\032\n\022min_personal_merit\030\006 "
+    "\001(\004\"\320\001\n\030GuildWarStreakBountyView\022\021\n\tplay"
+    "er_id\030\001 \001(\004\022\023\n\013player_name\030\002 \001(\t\022\020\n\010guil"
+    "d_id\030\003 \001(\004\022\022\n\nguild_name\030\004 \001(\t\022\016\n\006streak"
+    "\030\005 \001(\r\022\032\n\022bonus_contribution\030\006 \001(\004\022\024\n\014bo"
+    "nus_silver\030\007 \001(\004\022\021\n\tin_battle\030\010 \001(\010\022\021\n\tb"
+    "attle_id\030\t \001(\004\"\223\002\n\026GuildWarLiveTargetVie"
+    "w\022\021\n\tplayer_id\030\001 \001(\004\022\023\n\013player_name\030\002 \001("
+    "\t\022\020\n\010guild_id\030\003 \001(\004\022\022\n\nguild_name\030\004 \001(\t\022"
+    "\022\n\nparty_size\030\007 \001(\r\022\016\n\006streak\030\010 \001(\r\022\021\n\ti"
+    "n_battle\030\t \001(\010\022\021\n\tbattle_id\030\n \001(\004\022\022\n\nley"
+    "line_id\030\013 \001(\r\022\026\n\016is_rival_guild\030\014 \001(\010\022\030\n"
+    "\020active_bounty_id\030\r \001(\004J\004\010\005\020\006J\004\010\006\020\007R\005lev"
+    "elR\010pet_name\"\270\001\n\030GuildWarGarrisonSlotVie"
+    "w\022\022\n\nslot_index\030\001 \001(\r\022\021\n\tplayer_id\030\002 \001(\004"
+    "\022\023\n\013player_name\030\003 \001(\t\022\r\n\005level\030\004 \001(\r\022\025\n\r"
+    "appearance_id\030\005 \001(\t\022\020\n\010pet_name\030\006 \001(\t\022\024\n"
+    "\014pet_table_id\030\007 \001(\r\022\022\n\nupdated_ms\030\010 \001(\004\""
+    "\213\002\n\021GuildWarEnemyView\022\021\n\tplayer_id\030\001 \001(\004"
+    "\022\023\n\013player_name\030\002 \001(\t\022\020\n\010guild_id\030\003 \001(\004\022"
+    "\022\n\nguild_name\030\004 \001(\t\022\023\n\013victim_name\030\005 \001(\t"
+    "\0220\n\013battle_kind\030\006 \001(\0162\033.guildpb.GuildWar"
+    "BattleKind\022\026\n\016occurred_at_ms\030\007 \001(\004\022\027\n\017ca"
+    "n_post_bounty\030\010 \001(\010\022\026\n\016blocked_tip_id\030\t "
+    "\001(\r\022\030\n\020victim_player_id\030\n \001(\004\"\262\004\n\022GuildW"
+    "arBountyView\022\021\n\tbounty_id\030\001 \001(\004\022\030\n\020targe"
+    "t_player_id\030\002 \001(\004\022\023\n\013target_name\030\003 \001(\t\022\027"
+    "\n\017target_guild_id\030\004 \001(\004\022\031\n\021target_guild_"
+    "name\030\005 \001(\t\022\027\n\017issuer_guild_id\030\006 \001(\004\022\031\n\021i"
+    "ssuer_guild_name\030\007 \001(\t\022)\n\004tier\030\010 \001(\0162\033.g"
+    "uildpb.GuildWarBountyTier\022\025\n\rreward_silv"
+    "er\030\t \001(\004\022\024\n\014public_board\030\n \001(\010\022-\n\006status"
+    "\030\013 \001(\0162\035.guildpb.GuildWarBountyStatus\022\025\n"
+    "\rcounter_kills\030\014 \001(\r\022\035\n\025counter_kills_to"
+    "_tear\030\r \001(\r\022\025\n\rexpires_at_ms\030\016 \001(\004\022\034\n\024la"
+    "st_scene_config_id\030\017 \001(\r\022\027\n\017last_channel"
+    "_no\030\020 \001(\r\022\033\n\023target_in_safe_zone\030\021 \001(\010\022\025"
+    "\n\rtarget_online\030\022 \001(\010\022\030\n\020next_track_at_m"
+    "s\030\023 \001(\004\022\031\n\021can_direct_attack\030\024 \001(\010\"\207\004\n\025G"
+    "uildWarRecentLogView\022\021\n\tbattle_id\030\001 \001(\004\022"
+    "4\n\017war_battle_kind\030\002 \001(\0162\033.guildpb.Guild"
+    "WarBattleKind\022\022\n\nleyline_id\030\003 \001(\r\022\033\n\023att"
+    "acker_guild_name\030\004 \001(\t\022\033\n\023defender_guild"
+    "_name\030\005 \001(\t\022\017\n\007outcome\030\010 \001(\r\022\016\n\006rounds\030\t"
+    " \001(\r\022\027\n\017banner_hp_delta\030\n \001(\005\022\032\n\022bounty_"
+    "outcome_tag\030\013 \001(\r\022\031\n\021self_participated\030\014"
+    " \001(\010\022\026\n\016finished_at_ms\030\r \001(\004\022\031\n\021attacker"
+    "_guild_id\030\016 \001(\004\022\031\n\021defender_guild_id\030\017 \001"
+    "(\004\022\033\n\023attacker_player_ids\030\020 \003(\004\022\026\n\016attac"
+    "ker_names\030\021 \003(\t\022\033\n\023defender_player_ids\030\022"
+    " \003(\004\022\026\n\016defender_names\030\023 \003(\tJ\004\010\006\020\007J\004\010\007\020\010"
+    "R\020attacker_summaryR\020defender_summary\"\034\n\032"
+    "GetGuildWarOverviewRequest\"\237\010\n\033GetGuildW"
+    "arOverviewResponse\022&\n\rerror_message\030\001 \001("
+    "\0132\017.TipInfoMessage\022\026\n\016server_time_ms\030\002 \001"
+    "(\004\022\020\n\010week_key\030\003 \001(\r\022\034\n\024next_weekly_rese"
+    "t_ms\030\004 \001(\004\022\027\n\017gold_leyline_id\030\005 \001(\r\022\037\n\027g"
+    "old_leyline_ends_at_ms\030\006 \001(\004\022.\n\tmy_stanc"
+    "e\030\007 \001(\0132\033.guildpb.GuildWarStanceView\0226\n\014"
+    "banner_honor\030\010 \001(\0132 .guildpb.GuildWarBan"
+    "nerHonorView\022.\n\010leylines\030\t \003(\0132\034.guildpb"
+    ".GuildWarLeylineView\0222\n\nmilestones\030\n \003(\013"
+    "2\036.guildpb.GuildWarMilestoneView\022/\n\010divi"
+    "dend\030\013 \001(\0132\035.guildpb.GuildWarDividendVie"
+    "w\022:\n\017streak_bounties\030\014 \003(\0132!.guildpb.Gui"
+    "ldWarStreakBountyView\0225\n\014live_targets\030\r "
+    "\003(\0132\037.guildpb.GuildWarLiveTargetView\0229\n\016"
+    "garrison_slots\030\016 \003(\0132!.guildpb.GuildWarG"
+    "arrisonSlotView\022+\n\007enemies\030\017 \003(\0132\032.guild"
+    "pb.GuildWarEnemyView\022-\n\010bounties\030\020 \003(\0132\033"
+    ".guildpb.GuildWarBountyView\0223\n\013recent_lo"
+    "gs\030\021 \003(\0132\036.guildpb.GuildWarRecentLogView"
+    "\022\030\n\020active_battle_id\030\022 \001(\004\022\034\n\024contributi"
+    "on_balance\030\023 \001(\004\022 \n\030public_bounty_used_t"
+    "oday\030\024 \001(\r\022!\n\031public_bounty_daily_limit\030"
+    "\025 \001(\r\022.\n\013active_feud\030\026 \001(\0132\031.guildpb.Gui"
+    "ldWarFeudView\022\035\n\025next_feud_issue_at_ms\030\030"
+    " \001(\004\0225\n\022last_finished_feud\030\031 \001(\0132\031.guild"
+    "pb.GuildWarFeudViewJ\004\010\027\020\030R\021last_feud_sum"
+    "mary\"\202\001\n\030SetGuildWarStanceRequest\022\033\n\016set"
+    "_peace_mode\030\001 \001(\010H\000\210\001\001\022\037\n\022set_open_chall"
+    "enge\030\002 \001(\010H\001\210\001\001B\021\n\017_set_peace_modeB\025\n\023_s"
+    "et_open_challenge\"\213\001\n\031SetGuildWarStanceR"
+    "esponse\022&\n\rerror_message\030\001 \001(\0132\017.TipInfo"
+    "Message\022.\n\tmy_stance\030\002 \001(\0132\033.guildpb.Gui"
+    "ldWarStanceView\022\026\n\016server_time_ms\030\003 \001(\004\""
+    "K\n\037RegisterGuildWarGarrisonRequest\022\016\n\006ac"
+    "tion\030\001 \001(\r\022\030\n\020target_player_id\030\002 \001(\004\"\241\001\n"
+    " RegisterGuildWarGarrisonResponse\022&\n\rerr"
+    "or_message\030\001 \001(\0132\017.TipInfoMessage\0229\n\016gar"
+    "rison_slots\030\002 \003(\0132!.guildpb.GuildWarGarr"
+    "isonSlotView\022\032\n\022next_refresh_at_ms\030\003 \001(\004"
+    "\"\250\001\n\032StartGuildWarBattleRequest\0220\n\013targe"
+    "t_kind\030\001 \001(\0162\033.guildpb.GuildWarTargetKin"
+    "d\022\022\n\nleyline_id\030\002 \001(\r\022\030\n\020target_player_i"
+    "d\030\003 \001(\004\022\021\n\tbounty_id\030\004 \001(\004J\004\010\005\020\006R\021client"
+    "_request_id\"\306\001\n\033StartGuildWarBattleRespo"
+    "nse\022&\n\rerror_message\030\001 \001(\0132\017.TipInfoMess"
+    "age\022\021\n\tbattle_id\030\002 \001(\004\0224\n\017war_battle_kin"
+    "d\030\003 \001(\0162\033.guildpb.GuildWarBattleKind\022\032\n\022"
+    "offender_player_id\030\004 \001(\004\022\032\n\022offender_bat"
+    "tle_id\030\005 \001(\004\"N\n\035ClaimGuildWarMilestoneRe"
+    "quest\022\024\n\014milestone_id\030\001 \001(\rJ\004\010\002\020\003R\021clien"
+    "t_request_id\"\267\001\n\036ClaimGuildWarMilestoneR"
+    "esponse\022&\n\rerror_message\030\001 \001(\0132\017.TipInfo"
+    "Message\0221\n\tmilestone\030\002 \001(\0132\036.guildpb.Gui"
+    "ldWarMilestoneView\022:\n\022asset_order_status"
+    "\030\003 \001(\0162\036.guildpb.GuildAssetOrderStatus\"7"
+    "\n\034ClaimGuildWarDividendRequestJ\004\010\001\020\002R\021cl"
+    "ient_request_id\"\313\001\n\035ClaimGuildWarDividen"
+    "dResponse\022&\n\rerror_message\030\001 \001(\0132\017.TipIn"
+    "foMessage\022\025\n\rclaimed_count\030\002 \001(\r\022/\n\010divi"
+    "dend\030\003 \001(\0132\035.guildpb.GuildWarDividendVie"
+    "w\022:\n\022asset_order_status\030\004 \001(\0162\036.guildpb."
+    "GuildAssetOrderStatus\"\217\001\n\031PostGuildWarBo"
+    "untyRequest\022\030\n\020target_player_id\030\001 \001(\004\022)\n"
+    "\004tier\030\002 \001(\0162\033.guildpb.GuildWarBountyTier"
+    "\022\024\n\014public_board\030\003 \001(\010J\004\010\004\020\005R\021client_req"
+    "uest_id\"q\n\032PostGuildWarBountyResponse\022&\n"
+    "\rerror_message\030\001 \001(\0132\017.TipInfoMessage\022+\n"
+    "\006bounty\030\002 \001(\0132\033.guildpb.GuildWarBountyVi"
+    "ew\"/\n\032TrackGuildWarBountyRequest\022\021\n\tboun"
+    "ty_id\030\001 \001(\004\"\313\001\n\033TrackGuildWarBountyRespo"
+    "nse\022&\n\rerror_message\030\001 \001(\0132\017.TipInfoMess"
+    "age\022\025\n\rtarget_online\030\002 \001(\010\022\024\n\014in_safe_zo"
+    "ne\030\003 \001(\010\022\027\n\017scene_config_id\030\004 \001(\r\022\022\n\ncha"
+    "nnel_no\030\005 \001(\r\022\030\n\020next_track_at_ms\030\006 \001(\004\022"
+    "\020\n\010scene_id\030\007 \001(\004\"3\n\036GetGuildWarBattleRe"
+    "sultRequest\022\021\n\tbattle_id\030\001 \001(\004\"\264\006\n\037GetGu"
+    "ildWarBattleResultResponse\022&\n\rerror_mess"
+    "age\030\001 \001(\0132\017.TipInfoMessage\022\017\n\007settled\030\002 "
+    "\001(\010\022\021\n\tbattle_id\030\003 \001(\004\0224\n\017war_battle_kin"
+    "d\030\004 \001(\0162\033.guildpb.GuildWarBattleKind\022\017\n\007"
+    "outcome\030\005 \001(\r\022\016\n\006rounds\030\006 \001(\r\022\031\n\021contrib"
+    "ution_gain\030\n \001(\004\022\023\n\013silver_gain\030\013 \001(\004\022\030\n"
+    "\020guild_funds_gain\030\014 \001(\004\022\022\n\nmerit_gain\030\r "
+    "\001(\004\022\024\n\014streak_after\030\016 \001(\r\022#\n\033bounty_jack"
+    "pot_contribution\030\017 \001(\004\022\035\n\025bounty_jackpot"
+    "_silver\030\020 \001(\004\022\032\n\022bounty_outcome_tag\030\021 \001("
+    "\r\022\030\n\020diminish_percent\030\022 \001(\r\022\022\n\nleyline_i"
+    "d\030\023 \001(\r\022\030\n\020banner_hp_before\030\024 \001(\r\022\027\n\017ban"
+    "ner_hp_after\030\025 \001(\r\022\027\n\017banner_shielded\030\026 "
+    "\001(\010\022\027\n\017can_post_bounty\030\027 \001(\010\022\"\n\032bounty_c"
+    "andidate_player_id\030\030 \001(\004\022\035\n\025bounty_candi"
+    "date_name\030\031 \001(\t\022\032\n\022gold_leyline_bonus\030\032 "
+    "\001(\010\022\025\n\rrivalry_bonus\030\033 \001(\010\022\022\n\nfeud_bonus"
+    "\030\034 \001(\010\022\036\n\026silver_over_weekly_cap\030\035 \001(\004J\004"
+    "\010\007\020\010J\004\010\010\020\tJ\004\010\t\020\nR\024material_units_addedR\027"
+    "material_tradable_addedR\034material_pvp_lo"
+    "ss_ineligible\"\332\004\n\020GuildWarAlertS2C\022(\n\004ki"
+    "nd\030\001 \001(\0162\032.guildpb.GuildWarAlertKind\022\022\n\n"
+    "leyline_id\030\002 \001(\r\022\027\n\017scene_config_id\030\003 \001("
+    "\r\022\022\n\nchannel_no\030\004 \001(\r\022\033\n\023attacker_guild_"
+    "name\030\005 \001(\t\022\033\n\023defender_guild_name\030\006 \001(\t\022"
+    "\022\n\nactor_name\030\007 \001(\t\022\023\n\013target_name\030\010 \001(\t"
+    "\022\031\n\021banner_hp_percent\030\t \001(\r\022\021\n\tbounty_id"
+    "\030\n \001(\004\022\021\n\tbattle_id\030\013 \001(\004\022\025\n\rreward_silv"
+    "er\030\014 \001(\004\022\024\n\014streak_count\030\r \001(\r\022\017\n\007feud_i"
+    "d\030\016 \001(\004\022\023\n\013issuer_wins\030\017 \001(\r\022\023\n\013target_w"
+    "ins\030\020 \001(\r\0224\n\rbounty_status\030\021 \001(\0162\035.guild"
+    "pb.GuildWarBountyStatus\022\025\n\rcounter_kills"
+    "\030\022 \001(\r\022\031\n\021counter_kill_tear\030\023 \001(\r\022\031\n\021att"
+    "acker_guild_id\030\024 \001(\004\022\031\n\021defender_guild_i"
+    "d\030\025 \001(\004\022\027\n\017actor_player_id\030\026 \001(\004\022\030\n\020targ"
+    "et_player_id\030\027 \001(\004\"L\n\030IssueGuildWarFeudR"
+    "equest\022\027\n\017target_guild_id\030\001 \001(\004J\004\010\002\020\003R\021c"
+    "lient_request_id\"\206\001\n\031IssueGuildWarFeudRe"
+    "sponse\022&\n\rerror_message\030\001 \001(\0132\017.TipInfoM"
+    "essage\022\'\n\004feud\030\002 \001(\0132\031.guildpb.GuildWarF"
+    "eudView\022\030\n\020next_issue_at_ms\030\003 \001(\004\"=\n\032Res"
+    "pondGuildWarFeudRequest\022\017\n\007feud_id\030\001 \001(\004"
+    "\022\016\n\006accept\030\002 \001(\010\"n\n\033RespondGuildWarFeudR"
+    "esponse\022&\n\rerror_message\030\001 \001(\0132\017.TipInfo"
+    "Message\022\'\n\004feud\030\002 \001(\0132\031.guildpb.GuildWar"
+    "FeudView\"\357\002\n\023FieldWarTargetBrief\022\021\n\tplay"
+    "er_id\030\001 \001(\004\022\023\n\013player_name\030\002 \001(\t\022\020\n\010guil"
+    "d_id\030\003 \001(\004\022\022\n\nguild_name\030\004 \001(\t\022\022\n\npeace_"
+    "mode\030\005 \001(\010\022\030\n\020protect_until_ms\030\006 \001(\004\022\016\n\006"
+    "streak\030\007 \001(\r\022\021\n\tin_battle\030\010 \001(\010\022\021\n\tbattl"
+    "e_id\030\t \001(\004\022\026\n\016is_rival_guild\030\n \001(\010\022\030\n\020ac"
+    "tive_bounty_id\030\013 \001(\004\022#\n\033active_bounty_re"
+    "ward_silver\030\014 \001(\004\0227\n\022active_bounty_tier\030"
+    "\r \001(\0162\033.guildpb.GuildWarBountyTier\022\026\n\016ca"
+    "n_attack_now\030\016 \001(\010\"3\n\035InspectFieldWarTar"
+    "getsRequest\022\022\n\nplayer_ids\030\001 \003(\004\"w\n\036Inspe"
+    "ctFieldWarTargetsResponse\022&\n\rerror_messa"
+    "ge\030\001 \001(\0132\017.TipInfoMessage\022-\n\007targets\030\002 \003"
+    "(\0132\034.guildpb.FieldWarTargetBrief\"\225\001\n\034Gui"
+    "ldJianghuRivalSummaryView\022\026\n\016rival_guild"
+    "_id\030\001 \001(\004\022\030\n\020rival_guild_name\030\002 \001(\t\022\014\n\004w"
+    "ins\030\003 \001(\r\022\016\n\006losses\030\004 \001(\r\022\r\n\005draws\030\005 \001(\r"
+    "\022\026\n\016last_battle_ms\030\006 \001(\004\"\205\002\n\034GuildJiangh"
+    "uGrudgeRecordView\022\021\n\tbattle_id\030\001 \001(\004\022\026\n\016"
+    "rival_guild_id\030\002 \001(\004\022\030\n\020rival_guild_name"
+    "\030\003 \001(\t\022\031\n\021outcome_for_guild\030\004 \001(\r\022\021\n\twri"
+    "t_tier\030\005 \001(\r\022\021\n\tteam_size\030\006 \001(\r\022\024\n\014total"
+    "_rounds\030\007 \001(\r\022\030\n\020our_captain_name\030\010 \001(\t\022"
+    "\032\n\022rival_captain_name\030\t \001(\t\022\023\n\013finished_"
+    "ms\030\n \001(\004\"\"\n GetGuildJianghuGrudgeWallReq"
+    "uest\"\323\001\n!GetGuildJianghuGrudgeWallRespon"
+    "se\022&\n\rerror_message\030\001 \001(\0132\017.TipInfoMessa"
+    "ge\022\020\n\010guild_id\030\002 \001(\004\0225\n\006rivals\030\003 \003(\0132%.g"
+    "uildpb.GuildJianghuRivalSummaryView\022=\n\016r"
+    "ecent_records\030\004 \003(\0132%.guildpb.GuildJiang"
+    "huGrudgeRecordView\"h\n\030UnlockGuildEmblemR"
+    "equest\022\031\n\021client_request_id\030\001 \001(\004\022\021\n\temb"
+    "lem_id\030\002 \001(\r\022\036\n\026expected_price_diamond\030\003"
+    " \001(\004\"\367\001\n\031UnlockGuildEmblemResponse\022&\n\rer"
+    "ror_message\030\001 \001(\0132\017.TipInfoMessage\022\020\n\010re"
+    "played\030\002 \001(\010\022\r\n\005op_id\030\003 \001(\004\022.\n\006status\030\004 "
+    "\001(\0162\036.guildpb.GuildAssetOrderStatus\022\025\n\rr"
+    "eason_tip_id\030\005 \001(\r\022\021\n\temblem_id\030\006 \001(\r\022\024\n"
+    "\014cost_diamond\030\007 \001(\004\022!\n\005guild\030\010 \001(\0132\022.gui"
+    "ldpb.GuildInfo\",\n\027EquipGuildEmblemReques"
+    "t\022\021\n\temblem_id\030\001 \001(\r\"e\n\030EquipGuildEmblem"
+    "Response\022&\n\rerror_message\030\001 \001(\0132\017.TipInf"
+    "oMessage\022!\n\005guild\030\002 \001(\0132\022.guildpb.GuildI"
+    "nfo*\372\006\n\017GuildChangeKind\022!\n\035GUILD_CHANGE_"
+    "KIND_UNSPECIFIED\020\000\022#\n\037GUILD_CHANGE_KIND_"
+    "MEMBER_JOINED\020\001\022!\n\035GUILD_CHANGE_KIND_MEM"
+    "BER_LEFT\020\002\022#\n\037GUILD_CHANGE_KIND_MEMBER_K"
+    "ICKED\020\003\022\"\n\036GUILD_CHANGE_KIND_ROLE_CHANGE"
+    "D\020\004\022(\n$GUILD_CHANGE_KIND_LEADER_TRANSFER"
+    "RED\020\005\022\037\n\033GUILD_CHANGE_KIND_DISBANDED\020\006\022*"
+    "\n&GUILD_CHANGE_KIND_APPLICATION_RECEIVED"
+    "\020\007\022*\n&GUILD_CHANGE_KIND_APPLICATION_REJE"
+    "CTED\020\010\022#\n\037GUILD_CHANGE_KIND_FUNDS_CHANGE"
+    "D\020\t\022\036\n\032GUILD_CHANGE_KIND_LEVEL_UP\020\n\022*\n&G"
+    "UILD_CHANGE_KIND_ANNOUNCEMENT_CHANGED\020\013\022"
+    "&\n\"GUILD_CHANGE_KIND_ACTIVITY_CHANGED\020\014\022"
+    "#\n\037GUILD_CHANGE_KIND_DELIVERY_DONE\020\r\022\035\n\031"
+    "GUILD_CHANGE_KIND_RENAMED\020\016\022!\n\035GUILD_CHA"
+    "NGE_KIND_WAR_UPDATED\020\017\022$\n GUILD_CHANGE_K"
+    "IND_EMBLEM_CHANGED\020\020\022/\n+GUILD_CHANGE_KIN"
+    "D_EMBLEM_UNLOCK_NOT_CHARGED\020\021\022*\n&GUILD_C"
+    "HANGE_KIND_WAR_BOUNTY_ACTIVATED\020\022\022.\n*GUI"
+    "LD_CHANGE_KIND_WAR_BOUNTY_ESCROW_FAILED\020"
+    "\023\022.\n*GUILD_CHANGE_KIND_WAR_CREDIT_NOT_DE"
+    "LIVERED\020\024\022-\n)GUILD_CHANGE_KIND_EMBLEM_UN"
+    "LOCK_REFUNDING\020\025*\210\002\n\025GuildAssetOrderStat"
+    "us\022(\n$GUILD_ASSET_ORDER_STATUS_UNSPECIFI"
+    "ED\020\000\022$\n GUILD_ASSET_ORDER_STATUS_PENDING"
+    "\020\001\022$\n GUILD_ASSET_ORDER_STATUS_APPLIED\020\002"
+    "\022%\n!GUILD_ASSET_ORDER_STATUS_REJECTED\020\003\022"
+    "$\n GUILD_ASSET_ORDER_STATUS_ABORTED\020\004\022,\n"
+    "(GUILD_ASSET_ORDER_STATUS_APPLIED_PARTIA"
+    "L\020\005*\231\001\n\021GuildActivityType\022#\n\037GUILD_ACTIV"
+    "ITY_TYPE_UNSPECIFIED\020\000\022\037\n\033GUILD_ACTIVITY"
+    "_TYPE_LANTERN\020\001\022\037\n\033GUILD_ACTIVITY_TYPE_R"
+    "EUNION\020\002\022\035\n\031GUILD_ACTIVITY_TYPE_TRIAL\020\003*"
+    "\277\001\n\022GuildActivityState\022$\n GUILD_ACTIVITY"
+    "_STATE_UNSPECIFIED\020\000\022!\n\035GUILD_ACTIVITY_S"
+    "TATE_DISABLED\020\001\022!\n\035GUILD_ACTIVITY_STATE_"
+    "UPCOMING\020\002\022\035\n\031GUILD_ACTIVITY_STATE_OPEN\020"
+    "\003\022\036\n\032GUILD_ACTIVITY_STATE_ENDED\020\004*\324\001\n\024Gu"
+    "ildTrialLobbyState\022\'\n#GUILD_TRIAL_LOBBY_"
+    "STATE_UNSPECIFIED\020\000\022#\n\037GUILD_TRIAL_LOBBY"
+    "_STATE_PENDING\020\001\022%\n!GUILD_TRIAL_LOBBY_ST"
+    "ATE_LAUNCHING\020\002\022$\n GUILD_TRIAL_LOBBY_STA"
+    "TE_LAUNCHED\020\003\022!\n\035GUILD_TRIAL_LOBBY_STATE"
+    "_ENDED\020\004*\247\002\n\022GuildWarTargetKind\022%\n!GUILD"
+    "_WAR_TARGET_KIND_UNSPECIFIED\020\000\022$\n GUILD_"
+    "WAR_TARGET_KIND_QUICK_AUTO\020\001\022%\n!GUILD_WA"
+    "R_TARGET_KIND_LIVE_PLAYER\020\002\022*\n&GUILD_WAR"
+    "_TARGET_KIND_LEYLINE_GARRISON\020\003\022 \n\034GUILD"
+    "_WAR_TARGET_KIND_BOUNTY\020\004\022&\n\"GUILD_WAR_T"
+    "ARGET_KIND_FIELD_PLAYER\020\005\022\'\n#GUILD_WAR_T"
+    "ARGET_KIND_FEUD_OPPONENT\020\006*\376\001\n\022GuildWarB"
+    "attleKind\022%\n!GUILD_WAR_BATTLE_KIND_UNSPE"
+    "CIFIED\020\000\022#\n\037GUILD_WAR_BATTLE_KIND_PANEL_"
+    "PVP\020\001\022(\n$GUILD_WAR_BATTLE_KIND_GARRISON_"
+    "SIEGE\020\002\022$\n GUILD_WAR_BATTLE_KIND_FIELD_R"
+    "OAD\020\003\022%\n!GUILD_WAR_BATTLE_KIND_LEYLINE_P"
+    "VP\020\004\022%\n!GUILD_WAR_BATTLE_KIND_BOUNTY_HUN"
+    "T\020\005*\264\001\n\022GuildWarBountyTier\022%\n!GUILD_WAR_"
+    "BOUNTY_TIER_UNSPECIFIED\020\000\022\'\n#GUILD_WAR_B"
+    "OUNTY_TIER_NORMAL_SILVER\020\001\022&\n\"GUILD_WAR_"
+    "BOUNTY_TIER_HEAVY_SILVER\020\002\022&\n\"GUILD_WAR_"
+    "BOUNTY_TIER_GUILD_PUBLIC\020\003*\262\002\n\024GuildWarB"
+    "ountyStatus\022\'\n#GUILD_WAR_BOUNTY_STATUS_U"
+    "NSPECIFIED\020\000\022*\n&GUILD_WAR_BOUNTY_STATUS_"
+    "ESCROW_PENDING\020\001\022\"\n\036GUILD_WAR_BOUNTY_STA"
+    "TUS_ACTIVE\020\002\022%\n!GUILD_WAR_BOUNTY_STATUS_"
+    "COMPLETED\020\003\022*\n&GUILD_WAR_BOUNTY_STATUS_T"
+    "ORN_BY_TARGET\020\004\022#\n\037GUILD_WAR_BOUNTY_STAT"
+    "US_EXPIRED\020\005\022)\n%GUILD_WAR_BOUNTY_STATUS_"
+    "ESCROW_FAILED\020\006*\350\003\n\021GuildWarAlertKind\022$\n"
+    " GUILD_WAR_ALERT_KIND_UNSPECIFIED\020\000\022,\n(G"
+    "UILD_WAR_ALERT_KIND_LEYLINE_UNDER_SIEGE\020"
+    "\001\022)\n%GUILD_WAR_ALERT_KIND_LEYLINE_CAPTUR"
+    "ED\020\002\022,\n(GUILD_WAR_ALERT_KIND_PURSUER_ENT"
+    "ERED_MAP\020\003\022(\n$GUILD_WAR_ALERT_KIND_BOUNT"
+    "Y_RESOLVED\020\004\022&\n\"GUILD_WAR_ALERT_KIND_STR"
+    "EAK_BOUNTY\020\005\022\'\n#GUILD_WAR_ALERT_KIND_FEU"
+    "D_CHALLENGE\020\006\022%\n!GUILD_WAR_ALERT_KIND_FE"
+    "UD_STARTED\020\007\022#\n\037GUILD_WAR_ALERT_KIND_FEU"
+    "D_ENDED\020\010\0221\n-GUILD_WAR_ALERT_KIND_LEYLIN"
+    "E_RETURNED_UNOWNED\020\t\022,\n(GUILD_WAR_ALERT_"
+    "KIND_BOUNTY_COUNTER_KILL\020\n*\353\001\n\022GuildWarF"
+    "eudStatus\022%\n!GUILD_WAR_FEUD_STATUS_UNSPE"
+    "CIFIED\020\000\022!\n\035GUILD_WAR_FEUD_STATUS_PENDIN"
+    "G\020\001\022 \n\034GUILD_WAR_FEUD_STATUS_ACTIVE\020\002\022\"\n"
+    "\036GUILD_WAR_FEUD_STATUS_FINISHED\020\003\022\"\n\036GUI"
+    "LD_WAR_FEUD_STATUS_DECLINED\020\004\022!\n\035GUILD_W"
+    "AR_FEUD_STATUS_EXPIRED\020\0052\272 \n\014GuildServic"
+    "e\022H\n\013CreateGuild\022\033.guildpb.CreateGuildRe"
+    "quest\032\034.guildpb.CreateGuildResponse\022\?\n\010G"
+    "etGuild\022\030.guildpb.GetGuildRequest\032\031.guil"
+    "dpb.GetGuildResponse\022Q\n\016GetPlayerGuild\022\036"
+    ".guildpb.GetPlayerGuildRequest\032\037.guildpb"
+    ".GetPlayerGuildResponse\022E\n\nLeaveGuild\022\032."
+    "guildpb.LeaveGuildRequest\032\033.guildpb.Leav"
+    "eGuildResponse\022K\n\014DisbandGuild\022\034.guildpb"
+    ".DisbandGuildRequest\032\035.guildpb.DisbandGu"
+    "ildResponse\022T\n\017SetAnnouncement\022\037.guildpb"
+    ".SetAnnouncementRequest\032 .guildpb.SetAnn"
+    "ouncementResponse\022H\n\013RenameGuild\022\033.guild"
+    "pb.RenameGuildRequest\032\034.guildpb.RenameGu"
+    "ildResponse\022]\n\022SetGuildMemberRole\022\".guil"
+    "dpb.SetGuildMemberRoleRequest\032#.guildpb."
+    "SetGuildMemberRoleResponse\022T\n\017KickGuildM"
+    "ember\022\037.guildpb.KickGuildMemberRequest\032 "
+    ".guildpb.KickGuildMemberResponse\022`\n\023Tran"
+    "sferGuildLeader\022#.guildpb.TransferGuildL"
+    "eaderRequest\032$.guildpb.TransferGuildLead"
+    "erResponse\022Q\n\016ApplyJoinGuild\022\036.guildpb.A"
+    "pplyJoinGuildRequest\032\037.guildpb.ApplyJoin"
+    "GuildResponse\022i\n\026CancelGuildApplication\022"
+    "&.guildpb.CancelGuildApplicationRequest\032"
+    "\'.guildpb.CancelGuildApplicationResponse"
+    "\022l\n\027ListMyGuildApplications\022\'.guildpb.Li"
+    "stMyGuildApplicationsRequest\032(.guildpb.L"
+    "istMyGuildApplicationsResponse\022f\n\025ListGu"
+    "ildApplications\022%.guildpb.ListGuildAppli"
+    "cationsRequest\032&.guildpb.ListGuildApplic"
+    "ationsResponse\022i\n\026ReviewGuildApplication"
+    "\022&.guildpb.ReviewGuildApplicationRequest"
+    "\032\'.guildpb.ReviewGuildApplicationRespons"
+    "e\022=\n\022NotifyGuildChanged\022\030.guildpb.GuildC"
+    "hangedS2C\032\006.Empty\"\005\210\231\310\001\002\022^\n\020UpdateGuildS"
+    "core\022 .guildpb.UpdateGuildScoreRequest\032!"
+    ".guildpb.UpdateGuildScoreResponse\"\005\210\231\310\001\003"
+    "\022K\n\014GetGuildRank\022\034.guildpb.GetGuildRankR"
+    "equest\032\035.guildpb.GetGuildRankResponse\022`\n"
+    "\023GetGuildRankByGuild\022#.guildpb.GetGuildR"
+    "ankByGuildRequest\032$.guildpb.GetGuildRank"
+    "ByGuildResponse\022f\n\025GetGuildDonateOptions"
+    "\022%.guildpb.GetGuildDonateOptionsRequest\032"
+    "&.guildpb.GetGuildDonateOptionsResponse\022"
+    "N\n\rDonateToGuild\022\035.guildpb.DonateToGuild"
+    "Request\032\036.guildpb.DonateToGuildResponse\022"
+    "K\n\014UpgradeGuild\022\034.guildpb.UpgradeGuildRe"
+    "quest\032\035.guildpb.UpgradeGuildResponse\022K\n\014"
+    "GetGuildShop\022\034.guildpb.GetGuildShopReque"
+    "st\032\035.guildpb.GetGuildShopResponse\022Z\n\021Buy"
+    "GuildShopGoods\022!.guildpb.BuyGuildShopGoo"
+    "dsRequest\032\".guildpb.BuyGuildShopGoodsRes"
+    "ponse\022]\n\022GetGuildActivities\022\".guildpb.Ge"
+    "tGuildActivitiesRequest\032#.guildpb.GetGui"
+    "ldActivitiesResponse\022Z\n\021LightGuildLanter"
+    "n\022!.guildpb.LightGuildLanternRequest\032\".g"
+    "uildpb.LightGuildLanternResponse\022Z\n\021Clai"
+    "mGuildReunion\022!.guildpb.ClaimGuildReunio"
+    "nRequest\032\".guildpb.ClaimGuildReunionResp"
+    "onse\022T\n\017StartGuildTrial\022\037.guildpb.StartG"
+    "uildTrialRequest\032 .guildpb.StartGuildTri"
+    "alResponse\022l\n\027RespondGuildTrialInvite\022\'."
+    "guildpb.RespondGuildTrialInviteRequest\032("
+    ".guildpb.RespondGuildTrialInviteResponse"
+    "\022`\n\023GetGuildWarOverview\022#.guildpb.GetGui"
+    "ldWarOverviewRequest\032$.guildpb.GetGuildW"
+    "arOverviewResponse\022Z\n\021SetGuildWarStance\022"
+    "!.guildpb.SetGuildWarStanceRequest\032\".gui"
+    "ldpb.SetGuildWarStanceResponse\022o\n\030Regist"
+    "erGuildWarGarrison\022(.guildpb.RegisterGui"
+    "ldWarGarrisonRequest\032).guildpb.RegisterG"
+    "uildWarGarrisonResponse\022`\n\023StartGuildWar"
+    "Battle\022#.guildpb.StartGuildWarBattleRequ"
+    "est\032$.guildpb.StartGuildWarBattleRespons"
+    "e\022i\n\026ClaimGuildWarMilestone\022&.guildpb.Cl"
+    "aimGuildWarMilestoneRequest\032\'.guildpb.Cl"
+    "aimGuildWarMilestoneResponse\022f\n\025ClaimGui"
+    "ldWarDividend\022%.guildpb.ClaimGuildWarDiv"
+    "idendRequest\032&.guildpb.ClaimGuildWarDivi"
+    "dendResponse\022]\n\022PostGuildWarBounty\022\".gui"
+    "ldpb.PostGuildWarBountyRequest\032#.guildpb"
+    ".PostGuildWarBountyResponse\022`\n\023TrackGuil"
+    "dWarBounty\022#.guildpb.TrackGuildWarBounty"
+    "Request\032$.guildpb.TrackGuildWarBountyRes"
+    "ponse\022l\n\027GetGuildWarBattleResult\022\'.guild"
+    "pb.GetGuildWarBattleResultRequest\032(.guil"
+    "dpb.GetGuildWarBattleResultResponse\022\?\n\023N"
+    "otifyGuildWarAlert\022\031.guildpb.GuildWarAle"
+    "rtS2C\032\006.Empty\"\005\210\231\310\001\002\022i\n\026InspectFieldWarT"
+    "argets\022&.guildpb.InspectFieldWarTargetsR"
+    "equest\032\'.guildpb.InspectFieldWarTargetsR"
+    "esponse\022Z\n\021IssueGuildWarFeud\022!.guildpb.I"
+    "ssueGuildWarFeudRequest\032\".guildpb.IssueG"
+    "uildWarFeudResponse\022`\n\023RespondGuildWarFe"
+    "ud\022#.guildpb.RespondGuildWarFeudRequest\032"
+    "$.guildpb.RespondGuildWarFeudResponse\022r\n"
+    "\031GetGuildJianghuGrudgeWall\022).guildpb.Get"
+    "GuildJianghuGrudgeWallRequest\032*.guildpb."
+    "GetGuildJianghuGrudgeWallResponse\022Z\n\021Unl"
+    "ockGuildEmblem\022!.guildpb.UnlockGuildEmbl"
+    "emRequest\032\".guildpb.UnlockGuildEmblemRes"
+    "ponse\022W\n\020EquipGuildEmblem\022 .guildpb.Equi"
+    "pGuildEmblemRequest\032!.guildpb.EquipGuild"
+    "EmblemResponse\032\005\210\250\303\001\001B\023Z\021guild/proto/gui"
+    "ldb\006proto3"
 };
 static const ::_pbi::DescriptorTable* PROTOBUF_NONNULL const
     descriptor_table_proto_2fguild_2fguild_2eproto_deps[3] = {
@@ -22812,7 +22835,7 @@ static ::absl::once_flag descriptor_table_proto_2fguild_2fguild_2eproto_once;
 PROTOBUF_CONSTINIT const ::_pbi::DescriptorTable descriptor_table_proto_2fguild_2fguild_2eproto = {
     false,
     false,
-    26502,
+    26570,
     descriptor_table_protodef_proto_2fguild_2fguild_2eproto,
     "proto/guild/guild.proto",
     &descriptor_table_proto_2fguild_2fguild_2eproto_once,
@@ -23314,6 +23337,14 @@ PROTOBUF_NDEBUG_INLINE GuildInfo::Impl_::Impl_(
           , from.members_
         }
         ,
+        emblem_price_diamond_ {
+          visibility, ::_pbi::InternalMetadataOffset::Build<
+              ::guildpb::GuildInfo,
+              PROTOBUF_FIELD_OFFSET(::guildpb::GuildInfo, _impl_.emblem_price_diamond_)>()
+          , from.emblem_price_diamond_
+        }
+        ,
+        _emblem_price_diamond_cached_byte_size_{0},
         name_(arena, from.name_),
         announcement_(arena, from.announcement_),
         leader_name_(arena, from.leader_name_) {}
@@ -23351,6 +23382,12 @@ PROTOBUF_NDEBUG_INLINE GuildInfo::Impl_::Impl_(
             PROTOBUF_FIELD_OFFSET(::guildpb::GuildInfo, _impl_.members_)>()
          }
         ,
+        emblem_price_diamond_ { visibility, ::_pbi::InternalMetadataOffset::Build<
+            ::guildpb::GuildInfo,
+            PROTOBUF_FIELD_OFFSET(::guildpb::GuildInfo, _impl_.emblem_price_diamond_)>()
+         }
+        ,
+        _emblem_price_diamond_cached_byte_size_{0},
         name_(arena),
         announcement_(arena),
         leader_name_(arena) {}
@@ -23415,34 +23452,37 @@ PROTOBUF_NOINLINE void GuildInfo::Clear() {
   (void) cached_has_bits;
 
   cached_has_bits = _impl_._has_bits_[0];
-  if (BatchCheckHasBit(cached_has_bits, 0x0000000fU)) {
+  if (BatchCheckHasBit(cached_has_bits, 0x0000001fU)) {
     if (CheckHasBit(cached_has_bits, 0x00000001U)) {
       _impl_.members_.Clear();
     }
     if (CheckHasBit(cached_has_bits, 0x00000002U)) {
-      _impl_.name_.ClearNonDefaultToEmpty();
+      _impl_.emblem_price_diamond_.Clear();
     }
     if (CheckHasBit(cached_has_bits, 0x00000004U)) {
-      _impl_.announcement_.ClearNonDefaultToEmpty();
+      _impl_.name_.ClearNonDefaultToEmpty();
     }
     if (CheckHasBit(cached_has_bits, 0x00000008U)) {
+      _impl_.announcement_.ClearNonDefaultToEmpty();
+    }
+    if (CheckHasBit(cached_has_bits, 0x00000010U)) {
       _impl_.leader_name_.ClearNonDefaultToEmpty();
     }
   }
-  if (BatchCheckHasBit(cached_has_bits, 0x000000f0U)) {
+  if (BatchCheckHasBit(cached_has_bits, 0x000000e0U)) {
     ::memset(&_impl_.guild_id_, 0, static_cast<::size_t>(
-        reinterpret_cast<char*>(&_impl_.max_members_) -
-        reinterpret_cast<char*>(&_impl_.guild_id_)) + sizeof(_impl_.max_members_));
+        reinterpret_cast<char*>(&_impl_.level_) -
+        reinterpret_cast<char*>(&_impl_.guild_id_)) + sizeof(_impl_.level_));
   }
   if (BatchCheckHasBit(cached_has_bits, 0x0000ff00U)) {
-    ::memset(&_impl_.create_time_ms_, 0, static_cast<::size_t>(
-        reinterpret_cast<char*>(&_impl_.renamed_ms_) -
-        reinterpret_cast<char*>(&_impl_.create_time_ms_)) + sizeof(_impl_.renamed_ms_));
+    ::memset(&_impl_.max_members_, 0, static_cast<::size_t>(
+        reinterpret_cast<char*>(&_impl_.pending_application_count_) -
+        reinterpret_cast<char*>(&_impl_.max_members_)) + sizeof(_impl_.pending_application_count_));
   }
-  if (BatchCheckHasBit(cached_has_bits, 0x00030000U)) {
-    ::memset(&_impl_.unlocked_emblem_bits_, 0, static_cast<::size_t>(
+  if (BatchCheckHasBit(cached_has_bits, 0x00070000U)) {
+    ::memset(&_impl_.renamed_ms_, 0, static_cast<::size_t>(
         reinterpret_cast<char*>(&_impl_.emblem_skin_id_) -
-        reinterpret_cast<char*>(&_impl_.unlocked_emblem_bits_)) + sizeof(_impl_.emblem_skin_id_));
+        reinterpret_cast<char*>(&_impl_.renamed_ms_)) + sizeof(_impl_.emblem_skin_id_));
   }
   _impl_._has_bits_.Clear();
   _internal_metadata_.Clear<::google::protobuf::UnknownFieldSet>();
@@ -23468,7 +23508,7 @@ PROTOBUF_NOINLINE void GuildInfo::Clear() {
 
   cached_has_bits = this_._impl_._has_bits_[0];
   // uint64 guild_id = 1;
-  if (CheckHasBit(cached_has_bits, 0x00000010U)) {
+  if (CheckHasBit(cached_has_bits, 0x00000020U)) {
     if (this_._internal_guild_id() != 0) {
       target = stream->EnsureSpace(target);
       target = ::_pbi::WireFormatLite::WriteUInt64ToArray(
@@ -23477,7 +23517,7 @@ PROTOBUF_NOINLINE void GuildInfo::Clear() {
   }
 
   // string name = 2;
-  if (CheckHasBit(cached_has_bits, 0x00000002U)) {
+  if (CheckHasBit(cached_has_bits, 0x00000004U)) {
     if (!this_._internal_name().empty()) {
       const ::std::string& _s = this_._internal_name();
       ::google::protobuf::internal::WireFormatLite::VerifyUtf8String(
@@ -23487,7 +23527,7 @@ PROTOBUF_NOINLINE void GuildInfo::Clear() {
   }
 
   // uint64 leader_id = 3;
-  if (CheckHasBit(cached_has_bits, 0x00000020U)) {
+  if (CheckHasBit(cached_has_bits, 0x00000040U)) {
     if (this_._internal_leader_id() != 0) {
       target = stream->EnsureSpace(target);
       target = ::_pbi::WireFormatLite::WriteUInt64ToArray(
@@ -23496,7 +23536,7 @@ PROTOBUF_NOINLINE void GuildInfo::Clear() {
   }
 
   // uint32 level = 4;
-  if (CheckHasBit(cached_has_bits, 0x00000040U)) {
+  if (CheckHasBit(cached_has_bits, 0x00000080U)) {
     if (this_._internal_level() != 0) {
       target = stream->EnsureSpace(target);
       target = ::_pbi::WireFormatLite::WriteUInt32ToArray(
@@ -23505,7 +23545,7 @@ PROTOBUF_NOINLINE void GuildInfo::Clear() {
   }
 
   // string announcement = 5;
-  if (CheckHasBit(cached_has_bits, 0x00000004U)) {
+  if (CheckHasBit(cached_has_bits, 0x00000008U)) {
     if (!this_._internal_announcement().empty()) {
       const ::std::string& _s = this_._internal_announcement();
       ::google::protobuf::internal::WireFormatLite::VerifyUtf8String(
@@ -23515,7 +23555,7 @@ PROTOBUF_NOINLINE void GuildInfo::Clear() {
   }
 
   // uint64 create_time_ms = 6;
-  if (CheckHasBit(cached_has_bits, 0x00000100U)) {
+  if (CheckHasBit(cached_has_bits, 0x00000200U)) {
     if (this_._internal_create_time_ms() != 0) {
       target = stream->EnsureSpace(target);
       target = ::_pbi::WireFormatLite::WriteUInt64ToArray(
@@ -23524,7 +23564,7 @@ PROTOBUF_NOINLINE void GuildInfo::Clear() {
   }
 
   // uint32 max_members = 7;
-  if (CheckHasBit(cached_has_bits, 0x00000080U)) {
+  if (CheckHasBit(cached_has_bits, 0x00000100U)) {
     if (this_._internal_max_members() != 0) {
       target = stream->EnsureSpace(target);
       target = ::_pbi::WireFormatLite::WriteUInt32ToArray(
@@ -23546,7 +23586,7 @@ PROTOBUF_NOINLINE void GuildInfo::Clear() {
   }
 
   // uint32 zone_id = 9;
-  if (CheckHasBit(cached_has_bits, 0x00000400U)) {
+  if (CheckHasBit(cached_has_bits, 0x00000800U)) {
     if (this_._internal_zone_id() != 0) {
       target = stream->EnsureSpace(target);
       target = ::_pbi::WireFormatLite::WriteUInt32ToArray(
@@ -23555,7 +23595,7 @@ PROTOBUF_NOINLINE void GuildInfo::Clear() {
   }
 
   // uint64 funds = 10;
-  if (CheckHasBit(cached_has_bits, 0x00000200U)) {
+  if (CheckHasBit(cached_has_bits, 0x00000400U)) {
     if (this_._internal_funds() != 0) {
       target = stream->EnsureSpace(target);
       target = ::_pbi::WireFormatLite::WriteUInt64ToArray(
@@ -23564,7 +23604,7 @@ PROTOBUF_NOINLINE void GuildInfo::Clear() {
   }
 
   // uint32 max_officers = 11;
-  if (CheckHasBit(cached_has_bits, 0x00000800U)) {
+  if (CheckHasBit(cached_has_bits, 0x00001000U)) {
     if (this_._internal_max_officers() != 0) {
       target = stream->EnsureSpace(target);
       target = ::_pbi::WireFormatLite::WriteUInt32ToArray(
@@ -23573,7 +23613,7 @@ PROTOBUF_NOINLINE void GuildInfo::Clear() {
   }
 
   // uint32 officer_count = 12;
-  if (CheckHasBit(cached_has_bits, 0x00002000U)) {
+  if (CheckHasBit(cached_has_bits, 0x00004000U)) {
     if (this_._internal_officer_count() != 0) {
       target = stream->EnsureSpace(target);
       target = ::_pbi::WireFormatLite::WriteUInt32ToArray(
@@ -23582,7 +23622,7 @@ PROTOBUF_NOINLINE void GuildInfo::Clear() {
   }
 
   // uint64 upgrade_cost_funds = 13;
-  if (CheckHasBit(cached_has_bits, 0x00001000U)) {
+  if (CheckHasBit(cached_has_bits, 0x00002000U)) {
     if (this_._internal_upgrade_cost_funds() != 0) {
       target = stream->EnsureSpace(target);
       target = ::_pbi::WireFormatLite::WriteUInt64ToArray(
@@ -23591,7 +23631,7 @@ PROTOBUF_NOINLINE void GuildInfo::Clear() {
   }
 
   // string leader_name = 14;
-  if (CheckHasBit(cached_has_bits, 0x00000008U)) {
+  if (CheckHasBit(cached_has_bits, 0x00000010U)) {
     if (!this_._internal_leader_name().empty()) {
       const ::std::string& _s = this_._internal_leader_name();
       ::google::protobuf::internal::WireFormatLite::VerifyUtf8String(
@@ -23601,7 +23641,7 @@ PROTOBUF_NOINLINE void GuildInfo::Clear() {
   }
 
   // uint32 pending_application_count = 15;
-  if (CheckHasBit(cached_has_bits, 0x00004000U)) {
+  if (CheckHasBit(cached_has_bits, 0x00008000U)) {
     if (this_._internal_pending_application_count() != 0) {
       target = stream->EnsureSpace(target);
       target = ::_pbi::WireFormatLite::WriteUInt32ToArray(
@@ -23610,7 +23650,7 @@ PROTOBUF_NOINLINE void GuildInfo::Clear() {
   }
 
   // uint64 renamed_ms = 16;
-  if (CheckHasBit(cached_has_bits, 0x00008000U)) {
+  if (CheckHasBit(cached_has_bits, 0x00010000U)) {
     if (this_._internal_renamed_ms() != 0) {
       target = stream->EnsureSpace(target);
       target = ::_pbi::WireFormatLite::WriteUInt64ToArray(
@@ -23619,7 +23659,7 @@ PROTOBUF_NOINLINE void GuildInfo::Clear() {
   }
 
   // uint32 emblem_skin_id = 17;
-  if (CheckHasBit(cached_has_bits, 0x00020000U)) {
+  if (CheckHasBit(cached_has_bits, 0x00040000U)) {
     if (this_._internal_emblem_skin_id() != 0) {
       target = stream->EnsureSpace(target);
       target = ::_pbi::WireFormatLite::WriteUInt32ToArray(
@@ -23628,11 +23668,22 @@ PROTOBUF_NOINLINE void GuildInfo::Clear() {
   }
 
   // uint64 unlocked_emblem_bits = 18;
-  if (CheckHasBit(cached_has_bits, 0x00010000U)) {
+  if (CheckHasBit(cached_has_bits, 0x00020000U)) {
     if (this_._internal_unlocked_emblem_bits() != 0) {
       target = stream->EnsureSpace(target);
       target = ::_pbi::WireFormatLite::WriteUInt64ToArray(
           18, this_._internal_unlocked_emblem_bits(), target);
+    }
+  }
+
+  // repeated uint64 emblem_price_diamond = 19;
+  if (CheckHasBit(cached_has_bits, 0x00000002U)) {
+    {
+      int byte_size = this_._impl_._emblem_price_diamond_cached_byte_size_.Get();
+      if (byte_size > 0) {
+        target = stream->WriteUInt64Packed(
+            19, this_._internal_emblem_price_diamond(), byte_size, target);
+      }
     }
   }
 
@@ -23669,124 +23720,131 @@ PROTOBUF_NOINLINE void GuildInfo::Clear() {
         total_size += ::google::protobuf::internal::WireFormatLite::MessageSize(msg);
       }
     }
-    // string name = 2;
+    // repeated uint64 emblem_price_diamond = 19;
     if (CheckHasBit(cached_has_bits, 0x00000002U)) {
+      total_size +=
+          ::_pbi::WireFormatLite::UInt64SizeWithPackedTagSize(
+              this_._internal_emblem_price_diamond(), 2,
+              this_._impl_._emblem_price_diamond_cached_byte_size_);
+    }
+    // string name = 2;
+    if (CheckHasBit(cached_has_bits, 0x00000004U)) {
       if (!this_._internal_name().empty()) {
         total_size += 1 + ::google::protobuf::internal::WireFormatLite::StringSize(
                                         this_._internal_name());
       }
     }
     // string announcement = 5;
-    if (CheckHasBit(cached_has_bits, 0x00000004U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000008U)) {
       if (!this_._internal_announcement().empty()) {
         total_size += 1 + ::google::protobuf::internal::WireFormatLite::StringSize(
                                         this_._internal_announcement());
       }
     }
     // string leader_name = 14;
-    if (CheckHasBit(cached_has_bits, 0x00000008U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000010U)) {
       if (!this_._internal_leader_name().empty()) {
         total_size += 1 + ::google::protobuf::internal::WireFormatLite::StringSize(
                                         this_._internal_leader_name());
       }
     }
     // uint64 guild_id = 1;
-    if (CheckHasBit(cached_has_bits, 0x00000010U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000020U)) {
       if (this_._internal_guild_id() != 0) {
         total_size += ::_pbi::WireFormatLite::UInt64SizePlusOne(
             this_._internal_guild_id());
       }
     }
     // uint64 leader_id = 3;
-    if (CheckHasBit(cached_has_bits, 0x00000020U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000040U)) {
       if (this_._internal_leader_id() != 0) {
         total_size += ::_pbi::WireFormatLite::UInt64SizePlusOne(
             this_._internal_leader_id());
       }
     }
     // uint32 level = 4;
-    if (CheckHasBit(cached_has_bits, 0x00000040U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000080U)) {
       if (this_._internal_level() != 0) {
         total_size += ::_pbi::WireFormatLite::UInt32SizePlusOne(
             this_._internal_level());
       }
     }
+  }
+  if (BatchCheckHasBit(cached_has_bits, 0x0000ff00U)) {
     // uint32 max_members = 7;
-    if (CheckHasBit(cached_has_bits, 0x00000080U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000100U)) {
       if (this_._internal_max_members() != 0) {
         total_size += ::_pbi::WireFormatLite::UInt32SizePlusOne(
             this_._internal_max_members());
       }
     }
-  }
-  if (BatchCheckHasBit(cached_has_bits, 0x0000ff00U)) {
     // uint64 create_time_ms = 6;
-    if (CheckHasBit(cached_has_bits, 0x00000100U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000200U)) {
       if (this_._internal_create_time_ms() != 0) {
         total_size += ::_pbi::WireFormatLite::UInt64SizePlusOne(
             this_._internal_create_time_ms());
       }
     }
     // uint64 funds = 10;
-    if (CheckHasBit(cached_has_bits, 0x00000200U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000400U)) {
       if (this_._internal_funds() != 0) {
         total_size += ::_pbi::WireFormatLite::UInt64SizePlusOne(
             this_._internal_funds());
       }
     }
     // uint32 zone_id = 9;
-    if (CheckHasBit(cached_has_bits, 0x00000400U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000800U)) {
       if (this_._internal_zone_id() != 0) {
         total_size += ::_pbi::WireFormatLite::UInt32SizePlusOne(
             this_._internal_zone_id());
       }
     }
     // uint32 max_officers = 11;
-    if (CheckHasBit(cached_has_bits, 0x00000800U)) {
+    if (CheckHasBit(cached_has_bits, 0x00001000U)) {
       if (this_._internal_max_officers() != 0) {
         total_size += ::_pbi::WireFormatLite::UInt32SizePlusOne(
             this_._internal_max_officers());
       }
     }
     // uint64 upgrade_cost_funds = 13;
-    if (CheckHasBit(cached_has_bits, 0x00001000U)) {
+    if (CheckHasBit(cached_has_bits, 0x00002000U)) {
       if (this_._internal_upgrade_cost_funds() != 0) {
         total_size += ::_pbi::WireFormatLite::UInt64SizePlusOne(
             this_._internal_upgrade_cost_funds());
       }
     }
     // uint32 officer_count = 12;
-    if (CheckHasBit(cached_has_bits, 0x00002000U)) {
+    if (CheckHasBit(cached_has_bits, 0x00004000U)) {
       if (this_._internal_officer_count() != 0) {
         total_size += ::_pbi::WireFormatLite::UInt32SizePlusOne(
             this_._internal_officer_count());
       }
     }
     // uint32 pending_application_count = 15;
-    if (CheckHasBit(cached_has_bits, 0x00004000U)) {
+    if (CheckHasBit(cached_has_bits, 0x00008000U)) {
       if (this_._internal_pending_application_count() != 0) {
         total_size += ::_pbi::WireFormatLite::UInt32SizePlusOne(
             this_._internal_pending_application_count());
       }
     }
+  }
+  if (BatchCheckHasBit(cached_has_bits, 0x00070000U)) {
     // uint64 renamed_ms = 16;
-    if (CheckHasBit(cached_has_bits, 0x00008000U)) {
+    if (CheckHasBit(cached_has_bits, 0x00010000U)) {
       if (this_._internal_renamed_ms() != 0) {
         total_size += 2 + ::_pbi::WireFormatLite::UInt64Size(
                                         this_._internal_renamed_ms());
       }
     }
-  }
-  if (BatchCheckHasBit(cached_has_bits, 0x00030000U)) {
     // uint64 unlocked_emblem_bits = 18;
-    if (CheckHasBit(cached_has_bits, 0x00010000U)) {
+    if (CheckHasBit(cached_has_bits, 0x00020000U)) {
       if (this_._internal_unlocked_emblem_bits() != 0) {
         total_size += 2 + ::_pbi::WireFormatLite::UInt64Size(
                                         this_._internal_unlocked_emblem_bits());
       }
     }
     // uint32 emblem_skin_id = 17;
-    if (CheckHasBit(cached_has_bits, 0x00020000U)) {
+    if (CheckHasBit(cached_has_bits, 0x00040000U)) {
       if (this_._internal_emblem_skin_id() != 0) {
         total_size += 2 + ::_pbi::WireFormatLite::UInt32Size(
                                         this_._internal_emblem_skin_id());
@@ -23818,6 +23876,9 @@ void GuildInfo::MergeImpl(::google::protobuf::MessageLite& to_msg,
           from._internal_members());
     }
     if (CheckHasBit(cached_has_bits, 0x00000002U)) {
+      _this->_internal_mutable_emblem_price_diamond()->MergeFrom(from._internal_emblem_price_diamond());
+    }
+    if (CheckHasBit(cached_has_bits, 0x00000004U)) {
       if (!from._internal_name().empty()) {
         _this->_internal_set_name(from._internal_name());
       } else {
@@ -23826,7 +23887,7 @@ void GuildInfo::MergeImpl(::google::protobuf::MessageLite& to_msg,
         }
       }
     }
-    if (CheckHasBit(cached_has_bits, 0x00000004U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000008U)) {
       if (!from._internal_announcement().empty()) {
         _this->_internal_set_announcement(from._internal_announcement());
       } else {
@@ -23835,7 +23896,7 @@ void GuildInfo::MergeImpl(::google::protobuf::MessageLite& to_msg,
         }
       }
     }
-    if (CheckHasBit(cached_has_bits, 0x00000008U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000010U)) {
       if (!from._internal_leader_name().empty()) {
         _this->_internal_set_leader_name(from._internal_leader_name());
       } else {
@@ -23844,76 +23905,76 @@ void GuildInfo::MergeImpl(::google::protobuf::MessageLite& to_msg,
         }
       }
     }
-    if (CheckHasBit(cached_has_bits, 0x00000010U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000020U)) {
       if (from._internal_guild_id() != 0) {
         _this->_impl_.guild_id_ = from._impl_.guild_id_;
       }
     }
-    if (CheckHasBit(cached_has_bits, 0x00000020U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000040U)) {
       if (from._internal_leader_id() != 0) {
         _this->_impl_.leader_id_ = from._impl_.leader_id_;
       }
     }
-    if (CheckHasBit(cached_has_bits, 0x00000040U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000080U)) {
       if (from._internal_level() != 0) {
         _this->_impl_.level_ = from._impl_.level_;
-      }
-    }
-    if (CheckHasBit(cached_has_bits, 0x00000080U)) {
-      if (from._internal_max_members() != 0) {
-        _this->_impl_.max_members_ = from._impl_.max_members_;
       }
     }
   }
   if (BatchCheckHasBit(cached_has_bits, 0x0000ff00U)) {
     if (CheckHasBit(cached_has_bits, 0x00000100U)) {
+      if (from._internal_max_members() != 0) {
+        _this->_impl_.max_members_ = from._impl_.max_members_;
+      }
+    }
+    if (CheckHasBit(cached_has_bits, 0x00000200U)) {
       if (from._internal_create_time_ms() != 0) {
         _this->_impl_.create_time_ms_ = from._impl_.create_time_ms_;
       }
     }
-    if (CheckHasBit(cached_has_bits, 0x00000200U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000400U)) {
       if (from._internal_funds() != 0) {
         _this->_impl_.funds_ = from._impl_.funds_;
       }
     }
-    if (CheckHasBit(cached_has_bits, 0x00000400U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000800U)) {
       if (from._internal_zone_id() != 0) {
         _this->_impl_.zone_id_ = from._impl_.zone_id_;
       }
     }
-    if (CheckHasBit(cached_has_bits, 0x00000800U)) {
+    if (CheckHasBit(cached_has_bits, 0x00001000U)) {
       if (from._internal_max_officers() != 0) {
         _this->_impl_.max_officers_ = from._impl_.max_officers_;
       }
     }
-    if (CheckHasBit(cached_has_bits, 0x00001000U)) {
+    if (CheckHasBit(cached_has_bits, 0x00002000U)) {
       if (from._internal_upgrade_cost_funds() != 0) {
         _this->_impl_.upgrade_cost_funds_ = from._impl_.upgrade_cost_funds_;
       }
     }
-    if (CheckHasBit(cached_has_bits, 0x00002000U)) {
+    if (CheckHasBit(cached_has_bits, 0x00004000U)) {
       if (from._internal_officer_count() != 0) {
         _this->_impl_.officer_count_ = from._impl_.officer_count_;
       }
     }
-    if (CheckHasBit(cached_has_bits, 0x00004000U)) {
+    if (CheckHasBit(cached_has_bits, 0x00008000U)) {
       if (from._internal_pending_application_count() != 0) {
         _this->_impl_.pending_application_count_ = from._impl_.pending_application_count_;
       }
     }
-    if (CheckHasBit(cached_has_bits, 0x00008000U)) {
+  }
+  if (BatchCheckHasBit(cached_has_bits, 0x00070000U)) {
+    if (CheckHasBit(cached_has_bits, 0x00010000U)) {
       if (from._internal_renamed_ms() != 0) {
         _this->_impl_.renamed_ms_ = from._impl_.renamed_ms_;
       }
     }
-  }
-  if (BatchCheckHasBit(cached_has_bits, 0x00030000U)) {
-    if (CheckHasBit(cached_has_bits, 0x00010000U)) {
+    if (CheckHasBit(cached_has_bits, 0x00020000U)) {
       if (from._internal_unlocked_emblem_bits() != 0) {
         _this->_impl_.unlocked_emblem_bits_ = from._impl_.unlocked_emblem_bits_;
       }
     }
-    if (CheckHasBit(cached_has_bits, 0x00020000U)) {
+    if (CheckHasBit(cached_has_bits, 0x00040000U)) {
       if (from._internal_emblem_skin_id() != 0) {
         _this->_impl_.emblem_skin_id_ = from._impl_.emblem_skin_id_;
       }
@@ -23939,6 +24000,7 @@ void GuildInfo::InternalSwap(GuildInfo* PROTOBUF_RESTRICT PROTOBUF_NONNULL other
   _internal_metadata_.InternalSwap(&other->_internal_metadata_);
   swap(_impl_._has_bits_[0], other->_impl_._has_bits_[0]);
   _impl_.members_.InternalSwap(&other->_impl_.members_);
+  _impl_.emblem_price_diamond_.InternalSwap(&other->_impl_.emblem_price_diamond_);
   ::_pbi::ArenaStringPtr::InternalSwap(&_impl_.name_, &other->_impl_.name_, arena);
   ::_pbi::ArenaStringPtr::InternalSwap(&_impl_.announcement_, &other->_impl_.announcement_, arena);
   ::_pbi::ArenaStringPtr::InternalSwap(&_impl_.leader_name_, &other->_impl_.leader_name_, arena);
@@ -32141,21 +32203,21 @@ PROTOBUF_NOINLINE void GuildDonateOptionView::Clear() {
     }
   }
 
-  // uint32 daily_limit = 7;
+  // uint32 weekly_limit = 7;
   if (CheckHasBit(cached_has_bits, 0x00000020U)) {
-    if (this_._internal_daily_limit() != 0) {
+    if (this_._internal_weekly_limit() != 0) {
       target = stream->EnsureSpace(target);
       target = ::_pbi::WireFormatLite::WriteUInt32ToArray(
-          7, this_._internal_daily_limit(), target);
+          7, this_._internal_weekly_limit(), target);
     }
   }
 
-  // uint32 used_today = 8;
+  // uint32 used_this_week = 8;
   if (CheckHasBit(cached_has_bits, 0x00000040U)) {
-    if (this_._internal_used_today() != 0) {
+    if (this_._internal_used_this_week() != 0) {
       target = stream->EnsureSpace(target);
       target = ::_pbi::WireFormatLite::WriteUInt32ToArray(
-          8, this_._internal_used_today(), target);
+          8, this_._internal_used_this_week(), target);
     }
   }
 
@@ -32238,18 +32300,18 @@ PROTOBUF_NOINLINE void GuildDonateOptionView::Clear() {
             this_._internal_funds_gain());
       }
     }
-    // uint32 daily_limit = 7;
+    // uint32 weekly_limit = 7;
     if (CheckHasBit(cached_has_bits, 0x00000020U)) {
-      if (this_._internal_daily_limit() != 0) {
+      if (this_._internal_weekly_limit() != 0) {
         total_size += ::_pbi::WireFormatLite::UInt32SizePlusOne(
-            this_._internal_daily_limit());
+            this_._internal_weekly_limit());
       }
     }
-    // uint32 used_today = 8;
+    // uint32 used_this_week = 8;
     if (CheckHasBit(cached_has_bits, 0x00000040U)) {
-      if (this_._internal_used_today() != 0) {
+      if (this_._internal_used_this_week() != 0) {
         total_size += ::_pbi::WireFormatLite::UInt32SizePlusOne(
-            this_._internal_used_today());
+            this_._internal_used_this_week());
       }
     }
     // uint32 min_guild_level = 9;
@@ -32312,13 +32374,13 @@ void GuildDonateOptionView::MergeImpl(::google::protobuf::MessageLite& to_msg,
       }
     }
     if (CheckHasBit(cached_has_bits, 0x00000020U)) {
-      if (from._internal_daily_limit() != 0) {
-        _this->_impl_.daily_limit_ = from._impl_.daily_limit_;
+      if (from._internal_weekly_limit() != 0) {
+        _this->_impl_.weekly_limit_ = from._impl_.weekly_limit_;
       }
     }
     if (CheckHasBit(cached_has_bits, 0x00000040U)) {
-      if (from._internal_used_today() != 0) {
-        _this->_impl_.used_today_ = from._impl_.used_today_;
+      if (from._internal_used_this_week() != 0) {
+        _this->_impl_.used_this_week_ = from._impl_.used_this_week_;
       }
     }
     if (CheckHasBit(cached_has_bits, 0x00000080U)) {
@@ -33247,9 +33309,9 @@ GetGuildDonateOptionsResponse::GetGuildDonateOptionsResponse(
                offsetof(Impl_, contribution_total_),
            reinterpret_cast<const char*>(&from._impl_) +
                offsetof(Impl_, contribution_total_),
-           offsetof(Impl_, next_daily_reset_ms_) -
+           offsetof(Impl_, next_weekly_reset_ms_) -
                offsetof(Impl_, contribution_total_) +
-               sizeof(Impl_::next_daily_reset_ms_));
+               sizeof(Impl_::next_weekly_reset_ms_));
 
   // @@protoc_insertion_point(copy_constructor:guildpb.GetGuildDonateOptionsResponse)
 }
@@ -33278,9 +33340,9 @@ inline void GetGuildDonateOptionsResponse::SharedCtor(::_pb::Arena* PROTOBUF_NUL
   ::memset(reinterpret_cast<char*>(&_impl_) +
                offsetof(Impl_, error_message_),
            0,
-           offsetof(Impl_, next_daily_reset_ms_) -
+           offsetof(Impl_, next_weekly_reset_ms_) -
                offsetof(Impl_, error_message_) +
-               sizeof(Impl_::next_daily_reset_ms_));
+               sizeof(Impl_::next_weekly_reset_ms_));
 }
 GetGuildDonateOptionsResponse::~GetGuildDonateOptionsResponse() {
   // @@protoc_insertion_point(destructor:guildpb.GetGuildDonateOptionsResponse)
@@ -33348,8 +33410,8 @@ PROTOBUF_NOINLINE void GetGuildDonateOptionsResponse::Clear() {
   }
   if (BatchCheckHasBit(cached_has_bits, 0x00000070U)) {
     ::memset(&_impl_.contribution_total_, 0, static_cast<::size_t>(
-        reinterpret_cast<char*>(&_impl_.next_daily_reset_ms_) -
-        reinterpret_cast<char*>(&_impl_.contribution_total_)) + sizeof(_impl_.next_daily_reset_ms_));
+        reinterpret_cast<char*>(&_impl_.next_weekly_reset_ms_) -
+        reinterpret_cast<char*>(&_impl_.contribution_total_)) + sizeof(_impl_.next_weekly_reset_ms_));
   }
   _impl_._has_bits_.Clear();
   _internal_metadata_.Clear<::google::protobuf::UnknownFieldSet>();
@@ -33425,12 +33487,12 @@ PROTOBUF_NOINLINE void GetGuildDonateOptionsResponse::Clear() {
     }
   }
 
-  // uint64 next_daily_reset_ms = 6;
+  // uint64 next_weekly_reset_ms = 6;
   if (CheckHasBit(cached_has_bits, 0x00000040U)) {
-    if (this_._internal_next_daily_reset_ms() != 0) {
+    if (this_._internal_next_weekly_reset_ms() != 0) {
       target = stream->EnsureSpace(target);
       target = ::_pbi::WireFormatLite::WriteUInt64ToArray(
-          6, this_._internal_next_daily_reset_ms(), target);
+          6, this_._internal_next_weekly_reset_ms(), target);
     }
   }
 
@@ -33513,11 +33575,11 @@ PROTOBUF_NOINLINE void GetGuildDonateOptionsResponse::Clear() {
             this_._internal_contribution_balance());
       }
     }
-    // uint64 next_daily_reset_ms = 6;
+    // uint64 next_weekly_reset_ms = 6;
     if (CheckHasBit(cached_has_bits, 0x00000040U)) {
-      if (this_._internal_next_daily_reset_ms() != 0) {
+      if (this_._internal_next_weekly_reset_ms() != 0) {
         total_size += ::_pbi::WireFormatLite::UInt64SizePlusOne(
-            this_._internal_next_daily_reset_ms());
+            this_._internal_next_weekly_reset_ms());
       }
     }
   }
@@ -33574,8 +33636,8 @@ void GetGuildDonateOptionsResponse::MergeImpl(::google::protobuf::MessageLite& t
       }
     }
     if (CheckHasBit(cached_has_bits, 0x00000040U)) {
-      if (from._internal_next_daily_reset_ms() != 0) {
-        _this->_impl_.next_daily_reset_ms_ = from._impl_.next_daily_reset_ms_;
+      if (from._internal_next_weekly_reset_ms() != 0) {
+        _this->_impl_.next_weekly_reset_ms_ = from._impl_.next_weekly_reset_ms_;
       }
     }
   }
@@ -33600,8 +33662,8 @@ void GetGuildDonateOptionsResponse::InternalSwap(GetGuildDonateOptionsResponse* 
   _impl_.pending_donations_.InternalSwap(&other->_impl_.pending_donations_);
   _impl_.recent_results_.InternalSwap(&other->_impl_.recent_results_);
   ::google::protobuf::internal::memswap<
-      PROTOBUF_FIELD_OFFSET(GetGuildDonateOptionsResponse, _impl_.next_daily_reset_ms_)
-      + sizeof(GetGuildDonateOptionsResponse::_impl_.next_daily_reset_ms_)
+      PROTOBUF_FIELD_OFFSET(GetGuildDonateOptionsResponse, _impl_.next_weekly_reset_ms_)
+      + sizeof(GetGuildDonateOptionsResponse::_impl_.next_weekly_reset_ms_)
       - PROTOBUF_FIELD_OFFSET(GetGuildDonateOptionsResponse, _impl_.error_message_)>(
           reinterpret_cast<char*>(&_impl_.error_message_),
           reinterpret_cast<char*>(&other->_impl_.error_message_));
@@ -51959,10 +52021,14 @@ PROTOBUF_NOINLINE void GetGuildWarBattleResultResponse::Clear() {
   }
   if (BatchCheckHasBit(cached_has_bits, 0x00ff0000U)) {
     ::memset(&_impl_.banner_shielded_, 0, static_cast<::size_t>(
-        reinterpret_cast<char*>(&_impl_.rivalry_bonus_) -
-        reinterpret_cast<char*>(&_impl_.banner_shielded_)) + sizeof(_impl_.rivalry_bonus_));
+        reinterpret_cast<char*>(&_impl_.silver_over_weekly_cap_) -
+        reinterpret_cast<char*>(&_impl_.banner_shielded_)) + sizeof(_impl_.silver_over_weekly_cap_));
   }
-  _impl_.feud_bonus_ = false;
+  if (BatchCheckHasBit(cached_has_bits, 0x03000000U)) {
+    ::memset(&_impl_.rivalry_bonus_, 0, static_cast<::size_t>(
+        reinterpret_cast<char*>(&_impl_.feud_bonus_) -
+        reinterpret_cast<char*>(&_impl_.rivalry_bonus_)) + sizeof(_impl_.feud_bonus_));
+  }
   _impl_._has_bits_.Clear();
   _internal_metadata_.Clear<::google::protobuf::UnknownFieldSet>();
 }
@@ -52193,7 +52259,7 @@ PROTOBUF_NOINLINE void GetGuildWarBattleResultResponse::Clear() {
   }
 
   // bool rivalry_bonus = 27;
-  if (CheckHasBit(cached_has_bits, 0x00800000U)) {
+  if (CheckHasBit(cached_has_bits, 0x01000000U)) {
     if (this_._internal_rivalry_bonus() != 0) {
       target = stream->EnsureSpace(target);
       target = ::_pbi::WireFormatLite::WriteBoolToArray(
@@ -52202,11 +52268,20 @@ PROTOBUF_NOINLINE void GetGuildWarBattleResultResponse::Clear() {
   }
 
   // bool feud_bonus = 28;
-  if (CheckHasBit(cached_has_bits, 0x01000000U)) {
+  if (CheckHasBit(cached_has_bits, 0x02000000U)) {
     if (this_._internal_feud_bonus() != 0) {
       target = stream->EnsureSpace(target);
       target = ::_pbi::WireFormatLite::WriteBoolToArray(
           28, this_._internal_feud_bonus(), target);
+    }
+  }
+
+  // uint64 silver_over_weekly_cap = 29;
+  if (CheckHasBit(cached_has_bits, 0x00800000U)) {
+    if (this_._internal_silver_over_weekly_cap() != 0) {
+      target = stream->EnsureSpace(target);
+      target = ::_pbi::WireFormatLite::WriteUInt64ToArray(
+          29, this_._internal_silver_over_weekly_cap(), target);
     }
   }
 
@@ -52395,16 +52470,23 @@ PROTOBUF_NOINLINE void GetGuildWarBattleResultResponse::Clear() {
                                         this_._internal_bounty_candidate_player_id());
       }
     }
-    // bool rivalry_bonus = 27;
+    // uint64 silver_over_weekly_cap = 29;
     if (CheckHasBit(cached_has_bits, 0x00800000U)) {
+      if (this_._internal_silver_over_weekly_cap() != 0) {
+        total_size += 2 + ::_pbi::WireFormatLite::UInt64Size(
+                                        this_._internal_silver_over_weekly_cap());
+      }
+    }
+  }
+  if (BatchCheckHasBit(cached_has_bits, 0x03000000U)) {
+    // bool rivalry_bonus = 27;
+    if (CheckHasBit(cached_has_bits, 0x01000000U)) {
       if (this_._internal_rivalry_bonus() != 0) {
         total_size += 3;
       }
     }
-  }
-   {
     // bool feud_bonus = 28;
-    if (CheckHasBit(cached_has_bits, 0x01000000U)) {
+    if (CheckHasBit(cached_has_bits, 0x02000000U)) {
       if (this_._internal_feud_bonus() != 0) {
         total_size += 3;
       }
@@ -52556,14 +52638,21 @@ void GetGuildWarBattleResultResponse::MergeImpl(::google::protobuf::MessageLite&
       }
     }
     if (CheckHasBit(cached_has_bits, 0x00800000U)) {
+      if (from._internal_silver_over_weekly_cap() != 0) {
+        _this->_impl_.silver_over_weekly_cap_ = from._impl_.silver_over_weekly_cap_;
+      }
+    }
+  }
+  if (BatchCheckHasBit(cached_has_bits, 0x03000000U)) {
+    if (CheckHasBit(cached_has_bits, 0x01000000U)) {
       if (from._internal_rivalry_bonus() != 0) {
         _this->_impl_.rivalry_bonus_ = from._impl_.rivalry_bonus_;
       }
     }
-  }
-  if (CheckHasBit(cached_has_bits, 0x01000000U)) {
-    if (from._internal_feud_bonus() != 0) {
-      _this->_impl_.feud_bonus_ = from._impl_.feud_bonus_;
+    if (CheckHasBit(cached_has_bits, 0x02000000U)) {
+      if (from._internal_feud_bonus() != 0) {
+        _this->_impl_.feud_bonus_ = from._impl_.feud_bonus_;
+      }
     }
   }
   _this->_impl_._has_bits_[0] |= cached_has_bits;

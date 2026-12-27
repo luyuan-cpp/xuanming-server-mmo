@@ -42,16 +42,18 @@ var rolePurgeDeletes = []struct{ table, query string }{
 	{"match_jianghu_duel_cooldown", "DELETE FROM match_jianghu_duel_cooldown WHERE challenger_player_id=?"},
 	// 他下过、收到的战书:行里有双方的账号,生死状还有双方队员的名字;过了应答时限就没有人再查,对方那边也没有列表指着它,整行删。
 	// 没有结论的切磋(没过期的待应答、4 已接受待退出)挡着删角,走到这里不会有。生死状不挡:他应不了,对方按战书已失效处理。
-	{"match_challenge_invitation", deleteSentChallengesSQL},
+	{"match_challenge_invitation", "DELETE FROM match_challenge_invitation WHERE challenger_player_id=? AND state<>4"},
 	{"match_challenge_invitation", "DELETE FROM match_challenge_invitation WHERE target_player_id=? AND state<>4"},
-	{"match_jianghu_duel_invitation", deleteSentDuelInvitesSQL},
+	{"match_jianghu_duel_invitation", "DELETE FROM match_jianghu_duel_invitation WHERE challenger_captain_id=?"},
 	{"match_jianghu_duel_invitation", "DELETE FROM match_jianghu_duel_invitation WHERE target_captain_id=?"},
 }
 
 // RoleFencePurge 是 match(含组队)的删角收尾清理(docs/design/account-deletion.md §6.2),在 PurgeRemovedRole 的事务里跑:
 // 调用方已持这名玩家的护栏副本行锁、核过是墓碑。删他一个人的行:匹配票、评分、网络画像、本人战报列表、已到期的历练占用、终态的观战占用与
 // 观战 / 入队意图、组队动作回执、本人的战斗剧本与选用(审核流水按审计保留)、他下过与收到的战书、本人的天墉生死状恩怨录(别人恩怨录里只清他的名字,
-// purgeJianghuGrudgesTx)、群仙问道赛里的助威、竞猜、奖励与邀请(共有战绩里只清他的名字,他在的草稿队按退队处理、队长交给队友,tournament_purge.go);评级榜上的条目经待摘榜表异步摘掉(queueRankRemovalsTx)。
+// purgeJianghuGrudgesTx)、约战帖与战报分享帖、他编的残局、试炼以弱胜强榜上他的解法、群仙问道赛里的助威、竞猜、奖励与邀请(共有战绩里只清他的名字,
+// 他在的草稿队按退队处理、队长交给队友,tournament_purge.go);评级榜上的条目经待摘榜表异步摘掉(queueRankRemovalsTx)。
+// 两张以弱胜强榜的分界是「这一局是不是他一个人打的」:试炼榜整行删、录像跟着放掉;论剑神局榜是一队人共有的,只清他的名字。
 // 对局、结算、整队与点名成局意图是多名玩家共有的,不在这里删,各有各的期限:意图与整队终态满三十天删(request_receipt_purge.go),
 // 成局行里的建房原件与带名字的上下文同样三十天清空(completion_payload_purge.go),结算行一落到终态就清掉账号(outcome_outbox.go);
 // match_rating_applied、match_grudge_applied 按对局 id 记「这一局只入账一次」,不按玩家,删了重放的结果会给同局其他人再算一次,保留。
@@ -61,7 +63,8 @@ var rolePurgeDeletes = []struct{ table, query string }{
 //
 // 墓碑之后写这些行的入口(入队、观战、组队、生死战书、占用、终局)都先锁他的副本,在我们之后被拒;迟到的战果入账也先锁,看到墓碑就不写他的行
 // (lockRoleFences)。剩下的只有观战意图的保留期清理、占用释放、生死状成局后扣回下帖次数,只动已有的行,一次只碰他的行、不等别的锁。
-// 唯一与别人共有的是战报正文:本人列表行删掉后给正文减引用数,减到 0 删正文,与终局挤出同一段(releaseBattleReportsTx,battle_id 升序加锁)。
+// 唯一与别人共有的是战报正文:本人的列表行、帖子、残局、解法删掉后给正文减引用数,减到 0 删正文,与终局挤出同一段(releaseBattleReportsTx,battle_id 升序加锁)。
+// 减过引用就先提交、下一批再往下:正文行总是一个事务里最后锁的,别的入口也是这个次序。
 func RoleFencePurge(ctx context.Context, tx *sql.Tx, player uint64) (bool, error) {
 	// 匹配票一人一行,有他的账号与网络画像,整行删;没有这一行本来就等于空闲(各入口占票前都先补一行空的)。
 	// 冻结之后没有入口能改他的票,走到这里要么空闲,要么已完赛、只等结算执行(删角准备只放行这一种 state=3,removalPendingTicketSQL):
@@ -85,10 +88,10 @@ func RoleFencePurge(ctx context.Context, tx *sql.Tx, player uint64) (bool, error
 	if err := clearRankedUnderdogPlayerNamesTx(ctx, tx, player); err != nil {
 		return false, fmt.Errorf("clear ranked underdog name of removed player %d: %w", player, err)
 	}
-	if err := clearTrialUnderdogPlayerNamesTx(ctx, tx, player); err != nil {
-		return false, fmt.Errorf("clear trial underdog name of removed player %d: %w", player, err)
-	}
 	released := map[uint64]uint32{} // battle_id → 要给战报正文减的引用数
+	if err := purgeTrialUnderdogSolutionsTx(ctx, tx, player, released); err != nil {
+		return false, fmt.Errorf("purge match_trial_underdog_solution of removed player %d: %w", player, err)
+	}
 	if err := purgeTrialChallengeCardsTx(ctx, tx, player, released); err != nil {
 		return false, fmt.Errorf("purge match_trial_challenge_card of removed player %d: %w", player, err)
 	}
@@ -98,8 +101,11 @@ func RoleFencePurge(ctx context.Context, tx *sql.Tx, player uint64) (bool, error
 	if err := purgeTacticalPuzzlesTx(ctx, tx, player, released); err != nil {
 		return false, fmt.Errorf("purge match_tactical_puzzle of removed player %d: %w", player, err)
 	}
-	if err := releaseBattleReportsTx(ctx, tx, released); err != nil {
-		return false, fmt.Errorf("release battle reports of removed player %d: %w", player, err)
+	if len(released) > 0 {
+		if err := releaseBattleReportsTx(ctx, tx, released); err != nil {
+			return false, fmt.Errorf("release battle reports of removed player %d: %w", player, err)
+		}
+		return true, nil // 先提交再往下:锁着正文行再去等赛季行、问道赛的行,与换季收尾的次序相反,会互等
 	}
 	// 先记待摘榜再删评分行:评分行在,榜上就可能有他。评分行是 rolePurgeDeletes 的第一条,后面哪张表没删完要先提交,这两步也在同一个事务里。
 	if err := queueRankRemovalsTx(ctx, tx, player); err != nil {

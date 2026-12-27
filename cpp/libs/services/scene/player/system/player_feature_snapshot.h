@@ -13,10 +13,8 @@ class GetActivityListResponse;
 // 返回既有 tip 表的错误码；成功才发布完整快照，客户端整体覆盖。
 class PlayerBagSystem {
 public:
-    static constexpr uint32_t kWarehouseExpandStep = 20u;
-    static constexpr uint32_t kWarehouseMaxExpandTiers = 5u;
+    // 仓库最多能扩到几格;每次加几格、多少灵石在 UtilityExpandRule 表。
     static constexpr uint32_t kWarehouseMaxExpandedCapacity = 300u;
-    static constexpr uint64_t kWarehouseExpandPriceDiamond = 60ULL;
 
     static uint32_t BuildSnapshot(entt::entity player, uint32_t bagType, BagInfo& out);
     static uint32_t Sort(entt::entity player, uint32_t bagType, BagInfo& out, bool& changed);

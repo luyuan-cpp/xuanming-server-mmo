@@ -24,7 +24,7 @@ _sym_db = _symbol_database.Default()
 
 
 
-DESCRIPTOR = _descriptor_pool.Default().AddSerializedFile(b'\n\x15\x63ondition_table.proto\"\xe4\x01\n\x0e\x43onditionTable\x12\n\n\x02id\x18\x01 \x01(\r\x12\x1a\n\x12\x63ondition_category\x18\x02 \x01(\r\x12\x12\n\ncondition1\x18\x03 \x03(\r\x12\x12\n\ncondition2\x18\x04 \x03(\r\x12\x12\n\ncondition3\x18\x05 \x03(\r\x12\x12\n\ncondition4\x18\x06 \x03(\r\x12\x16\n\x0evalid_duration\x18\x07 \x01(\x04\x12\x15\n\rquantity_type\x18\x08 \x01(\r\x12\x14\n\x0ctarget_count\x18\t \x01(\r\x12\x15\n\rcomparison_op\x18\n \x01(\r\"3\n\x12\x43onditionTableData\x12\x1d\n\x04\x64\x61ta\x18\x01 \x03(\x0b\x32\x0f.ConditionTableB@\n\x0e\x63om.game.tableB\x18\x43onditionTableOuterClassP\x01Z\x12generated/pb/tableb\x06proto3')
+DESCRIPTOR = _descriptor_pool.Default().AddSerializedFile(b'\n\x15\x63ondition_table.proto\"\xf9\x01\n\x0e\x43onditionTable\x12\n\n\x02id\x18\x01 \x01(\r\x12\x1a\n\x12\x63ondition_category\x18\x02 \x01(\r\x12\x12\n\ncondition1\x18\x03 \x03(\r\x12\x12\n\ncondition2\x18\x04 \x03(\r\x12\x12\n\ncondition3\x18\x05 \x03(\r\x12\x12\n\ncondition4\x18\x06 \x03(\r\x12\x16\n\x0evalid_duration\x18\x07 \x01(\x04\x12\x15\n\rquantity_type\x18\x08 \x01(\r\x12\x14\n\x0ctarget_count\x18\t \x01(\r\x12\x15\n\rcomparison_op\x18\n \x01(\r\x12\x13\n\x0b\x64\x65scription\x18\x0b \x01(\t\"3\n\x12\x43onditionTableData\x12\x1d\n\x04\x64\x61ta\x18\x01 \x03(\x0b\x32\x0f.ConditionTableB@\n\x0e\x63om.game.tableB\x18\x43onditionTableOuterClassP\x01Z\x12generated/pb/tableb\x06proto3')
 
 _globals = globals()
 _builder.BuildMessageAndEnumDescriptors(DESCRIPTOR, _globals)
@@ -33,7 +33,7 @@ if not _descriptor._USE_C_DESCRIPTORS:
   _globals['DESCRIPTOR']._loaded_options = None
   _globals['DESCRIPTOR']._serialized_options = b'\n\016com.game.tableB\030ConditionTableOuterClassP\001Z\022generated/pb/table'
   _globals['_CONDITIONTABLE']._serialized_start=26
-  _globals['_CONDITIONTABLE']._serialized_end=254
-  _globals['_CONDITIONTABLEDATA']._serialized_start=256
-  _globals['_CONDITIONTABLEDATA']._serialized_end=307
+  _globals['_CONDITIONTABLE']._serialized_end=275
+  _globals['_CONDITIONTABLEDATA']._serialized_start=277
+  _globals['_CONDITIONTABLEDATA']._serialized_end=328
 # @@protoc_insertion_point(module_scope)

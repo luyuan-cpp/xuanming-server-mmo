@@ -202,10 +202,11 @@ func (s *Store) createTrialChallengeCardTx(
 		}
 	}
 
-	// 检查录像正文是否存在（锁定正文行前确认存在，确保 ref_count 与卡片绑定一致）。
+	// 检查录像正文是否存在。不用锁：他的列表行占着一份引用，删那一行要先锁他的护栏行，所以正文在本事务里不会没；
+	// 在这里先锁它，末尾按 battle_id 升序改引用数的次序就乱了。
 	var reportExists int
 	hasReplay := false
-	err = tx.QueryRowContext(ctx, "SELECT 1 FROM match_battle_report WHERE battle_id=? FOR UPDATE", battleID).Scan(&reportExists)
+	err = tx.QueryRowContext(ctx, "SELECT 1 FROM match_battle_report WHERE battle_id=?", battleID).Scan(&reportExists)
 	if err == nil {
 		hasReplay = true
 	} else if !errors.Is(err, sql.ErrNoRows) {
@@ -217,7 +218,7 @@ func (s *Store) createTrialChallengeCardTx(
 		evictCards = append(evictCards, liveCards[0])
 		liveCards = liveCards[1:]
 	}
-	released := map[uint64]uint32{}
+	refs := map[uint64]int64{}
 	for _, victim := range evictCards {
 		res, delErr := tx.ExecContext(ctx, "DELETE FROM match_trial_challenge_card WHERE card_id=? AND owner_player_id=?", victim.cardID, ownerPlayerID)
 		if delErr != nil {
@@ -226,7 +227,7 @@ func (s *Store) createTrialChallengeCardTx(
 		if n, _ := res.RowsAffected(); n == 1 {
 			v := &pb.TrialChallengeCardView{}
 			if proto.Unmarshal(victim.viewBytes, v) == nil && v.GetHasReplay() {
-				released[victim.battleID]++
+				refs[victim.battleID]--
 			}
 		}
 	}
@@ -269,16 +270,9 @@ func (s *Store) createTrialChallengeCardTx(
 		return nil, err
 	}
 	if hasReplay {
-		if _, err = tx.ExecContext(ctx, "UPDATE match_battle_report SET ref_count=ref_count+1 WHERE battle_id=?", battleID); err != nil {
-			return nil, err
-		}
+		refs[battleID]++
 	}
-	if len(released) > 0 {
-		if err = releaseBattleReportsTx(ctx, tx, released); err != nil {
-			return nil, err
-		}
-	}
-	return view, nil
+	return view, adjustBattleReportRefCountsTx(ctx, tx, refs)
 }
 
 // GetTrialChallengeCard 按约战帖 ID 只读查询未过期约战帖详情。

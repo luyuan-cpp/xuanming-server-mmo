@@ -353,3 +353,26 @@ func (sceneSeasonClientPlayerRpc) decodeExpandSavedBuildSlots(reply *base.Messag
 	}
 	return resp, nil
 }
+
+// ConfigureWuxingAffinity 异步调用 SceneSeasonClientPlayer.ConfigureWuxingAffinity(REQUEST),done 的契约见 SceneSeasonClientPlayer。
+func (r sceneSeasonClientPlayerRpc) ConfigureWuxingAffinity(c *pkg.GameClient, req *scene.ConfigureWuxingAffinityRequest, timeout time.Duration, done func(*scene.ConfigureWuxingAffinityResponse, error)) {
+	c.Call(game.SceneSeasonClientPlayerConfigureWuxingAffinityMessageId, req, timeout, func(reply *base.MessageContent, err error) {
+		done(r.decodeConfigureWuxingAffinity(reply, err))
+	})
+}
+
+// ConfigureWuxingAffinitySync 同步调用 SceneSeasonClientPlayer.ConfigureWuxingAffinity(REQUEST);禁止在 RecvLoop goroutine 上调用。
+func (r sceneSeasonClientPlayerRpc) ConfigureWuxingAffinitySync(ctx context.Context, c *pkg.GameClient, req *scene.ConfigureWuxingAffinityRequest, timeout time.Duration) (*scene.ConfigureWuxingAffinityResponse, error) {
+	return r.decodeConfigureWuxingAffinity(c.CallSync(ctx, game.SceneSeasonClientPlayerConfigureWuxingAffinityMessageId, req, timeout))
+}
+
+func (sceneSeasonClientPlayerRpc) decodeConfigureWuxingAffinity(reply *base.MessageContent, err error) (*scene.ConfigureWuxingAffinityResponse, error) {
+	if err != nil {
+		return nil, err
+	}
+	resp := &scene.ConfigureWuxingAffinityResponse{}
+	if err = proto.Unmarshal(reply.GetSerializedMessage(), resp); err != nil {
+		return nil, fmt.Errorf("rpc: decode SceneSeasonClientPlayer.ConfigureWuxingAffinity reply: %w", err)
+	}
+	return resp, nil
+}

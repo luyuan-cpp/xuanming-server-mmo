@@ -13,9 +13,9 @@ import (
 	"github.com/stretchr/testify/require"
 )
 
-func creditReview(orderID string, seller, buyer, now uint64) SellerReviewRequest {
+func creditReview(contractID, seller, buyer, now uint64) SellerReviewRequest {
 	return SellerReviewRequest{Rating: SellerRatingPositive, Trade: CompletedTradeFact{
-		OrderID: orderID, SellerPlayerID: seller, SellerAccount: fmt.Sprintf("account-%d", seller), SellerOwnerRevision: 1,
+		ContractID: contractID, SellerPlayerID: seller, SellerAccount: fmt.Sprintf("account-%d", seller), SellerOwnerRevision: 1,
 		BuyerPlayerID: buyer, BuyerAccount: fmt.Sprintf("account-%d", buyer), AmountMinor: 500, SettledAtMs: now,
 	}}
 }
@@ -42,7 +42,7 @@ func TestTiDBSellerCreditConcurrentChangesAllCount(t *testing.T) {
 		}()
 		go func() {
 			defer wg.Done()
-			_, _, _, errs[2*n+1] = credits.SubmitReview(ctx, creditReview(fmt.Sprintf("order-%d", n), 11, 21+n, now), now)
+			_, _, _, errs[2*n+1] = credits.SubmitReview(ctx, creditReview(1+n, 11, 21+n, now), now)
 		}()
 	}
 	wg.Wait()
@@ -55,12 +55,12 @@ func TestTiDBSellerCreditConcurrentChangesAllCount(t *testing.T) {
 	require.EqualValues(t, each, profile.ViolationCount)
 	require.EqualValues(t, each, profile.PositiveReviews)
 
-	// 同一张合同的违约、同一单评价重放:不重复扣,也不重复加。违约回的是当初登记的依据。
+	// 同一张合同的违约、评价重放:不重复扣,也不重复加。违约回的是当初登记的依据。
 	replay, err := credits.RecordViolation(ctx, 1, creditSeller(11), creditRuling("900", now+1), true)
 	require.NoError(t, err)
 	recorded := creditRuling("900", now)
 	require.Equal(t, &recorded, replay.Replayed)
-	_, _, replayed, err := credits.SubmitReview(ctx, creditReview("order-0", 11, 21, now), now)
+	_, _, replayed, err := credits.SubmitReview(ctx, creditReview(1, 11, 21, now), now)
 	require.NoError(t, err)
 	require.True(t, replayed)
 	again, err := credits.Store.Profile(ctx, 11)
@@ -189,9 +189,9 @@ func TestTiDBSellerCreditRejectsRemovedRoles(t *testing.T) {
 
 	_, err := credits.RecordViolation(ctx, 1, creditSeller(11), creditRuling("900", now), true)
 	require.ErrorIs(t, err, ErrConflict)
-	_, _, _, err = credits.SubmitReview(ctx, creditReview("seller-removed", 11, 12, now), now)
+	_, _, _, err = credits.SubmitReview(ctx, creditReview(1, 11, 12, now), now)
 	require.ErrorIs(t, err, ErrConflict)
-	_, _, _, err = credits.SubmitReview(ctx, creditReview("buyer-removed", 12, 11, now), now)
+	_, _, _, err = credits.SubmitReview(ctx, creditReview(2, 12, 11, now), now)
 	require.ErrorIs(t, err, ErrConflict)
 	for _, table := range []string{"trade_seller_credit", "trade_seller_review", "trade_seller_violation"} {
 		var rows int

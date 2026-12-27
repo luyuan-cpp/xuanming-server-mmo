@@ -178,6 +178,7 @@ message MatchDirectStartOriginal {
 }
 
 // 邀请正文是SQL原件，Redis仅推送/缓存；新邀请在全员P锁下捕获对端，重放不换主。
+// 过期满30天的随发起人下一张战书删，双方任何一人注销时当场删（go/match/internal/authority/challenge.go trimExpiredInvitesTx）。
 message MatchChallengeInvitationRecord {
   option (OptionTableName) = "match_challenge_invitation";
   option (OptionPrimaryKey) = "challenge_id";
@@ -192,7 +193,7 @@ message MatchChallengeInvitationRecord {
   uint64 target_revision = 8;
   uint64 created_ms = 9;
   uint64 expires_ms = 10;
-  uint32 state = 11; // 1待应答、2已成局、3已拒绝、4已接受待退出、5已安全关闭；原件不删除。
+  uint32 state = 11; // 1待应答、2已成局、3已拒绝、4已接受待退出、5已安全关闭。
   uint64 battle_id = 12;
   bytes custom_rules_payload = 13; // 确定性序列化 CustomDuelRules（默认空=常规切磋）
 }
@@ -228,7 +229,8 @@ message MatchFormationRecord {
   uint32 config_id = 9;
   repeated MatchFormationMember members = 10;
   // 建房原件(CreateBattleRequest,含全员战斗快照)。终局落定满保留期后清空,成局行留作收据;可签发试炼约战帖的局保留
-  // (go/match/internal/authority/completion_payload_purge.go)。
+  // (go/match/internal/authority/completion_payload_purge.go)。下面带队员名字的四份 *_context(ranked、tournament、jianghu_duel、
+  // tactical_puzzle)同一条语句一起清。
   bytes create_request = 11;
   uint64 created_ms = 12;
   uint64 deadline_ms = 13;
@@ -375,7 +377,8 @@ message MatchBattleCompletionRecord {
 }
 
 // 与整局原件同一事务登记；稳定身份为battle_id+player_id，行一直保留作收据。
-// 落到终态(dispatch_state 2/3)时同一条语句清空settlement_proto，只留payload_digest(2026-12-09容量审计「外围表清理」)。
+// 落到终态(dispatch_state 2/3)时同一条语句清空settlement_proto与owner_account，只留payload_digest与归属修订号
+// (2026-12-09容量审计「外围表清理」；账号2026-12-25加)。
 // 第一条索引给终局发件箱按到期先后取行。inbox_state 排在时间前面(2026-12-22):还没入箱的(0)与已入箱等玩家上线的(PENDING)
 // 各成一段,离线玩家攒下的等待行再多,首投那一页也不用先翻过它们(docs/design/horizontal-scale-logical-db.md §8.7)。
 // 第二条索引给过户的挂起判定按玩家找在途的个人结算(match RoleFencePending,2026-12-07);缺了就在冻结事务里全表扫描。
@@ -952,6 +955,7 @@ message MatchTournamentPredictorRecord {
 
 // ---- 江湖恩怨与天墉生死状一期权威表(docs/design/battle-jianghu-grudge-duel-bounty-v1.md) ----
 
+// 战书过期满30天随发起人下一张战书删，双方队长任何一人注销时当场删（同切磋邀请）。
 message MatchJianghuDuelInvitationRecord {
   option (OptionTableName) = "match_jianghu_duel_invitation";
   option (OptionPrimaryKey) = "duel_invite_id";

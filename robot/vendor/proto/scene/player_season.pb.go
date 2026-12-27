@@ -513,6 +513,12 @@ type SeasonStateSnapshot struct {
 	SavedBuildCapacity               uint32                 `protobuf:"varint,40,opt,name=saved_build_capacity,json=savedBuildCapacity,proto3" json:"saved_build_capacity,omitempty"`                                                 // 战报配装收藏夹当前容量（默认 12，每次 +12 封顶 48）
 	MaxSavedBuildCapacity            uint32                 `protobuf:"varint,41,opt,name=max_saved_build_capacity,json=maxSavedBuildCapacity,proto3" json:"max_saved_build_capacity,omitempty"`                                      // 战报配装收藏夹最大容量（48）
 	NextSavedBuildExpandPriceDiamond uint64                 `protobuf:"varint,42,opt,name=next_saved_build_expand_price_diamond,json=nextSavedBuildExpandPriceDiamond,proto3" json:"next_saved_build_expand_price_diamond,omitempty"` // 下一次扩容 +12 位报价（真实灵石 60；已满为 0）
+	WuxingElement                    uint32                 `protobuf:"varint,43,opt,name=wuxing_element,json=wuxingElement,proto3" json:"wuxing_element,omitempty"`                                                                  // 当前生效本命五行（1金/2木/3水/4火/5土，未手动选定时按门派返回自然初值）
+	YinyangStance                    uint32                 `protobuf:"varint,44,opt,name=yinyang_stance,json=yinyangStance,proto3" json:"yinyang_stance,omitempty"`                                                                  // 当前生效阴阳攻守拨片（1=阳势·攻破招，2=阴势·守化劲）
+	UnlockedWuxingMask               uint32                 `protobuf:"varint,45,opt,name=unlocked_wuxing_mask,json=unlockedWuxingMask,proto3" json:"unlocked_wuxing_mask,omitempty"`                                                 // 当前生效已参悟五行位图（bit0..4 对应 1..5；level < 30 时返回 0x1F 全部免费可切）
+	WuxingUnlockCostGold             uint64                 `protobuf:"varint,46,opt,name=wuxing_unlock_cost_gold,json=wuxingUnlockCostGold,proto3" json:"wuxing_unlock_cost_gold,omitempty"`                                         // 当前等级参悟新五行的银两单价（level < 30 为 0；>= 30 为 2000，优先扣绑定银两）
+	WuxingFreeBelowLevel             uint32                 `protobuf:"varint,47,opt,name=wuxing_free_below_level,json=wuxingFreeBelowLevel,proto3" json:"wuxing_free_below_level,omitempty"`                                         // 新手免费任意切换五行的等级上限（30，即 < 30 级 0 银两）
+	GoldWithBindBalance              uint64                 `protobuf:"varint,48,opt,name=gold_with_bind_balance,json=goldWithBindBalance,proto3" json:"gold_with_bind_balance,omitempty"`                                            // 当前可用银两总余额（绑定银两 + 流通银两）
 	unknownFields                    protoimpl.UnknownFields
 	sizeCache                        protoimpl.SizeCache
 }
@@ -827,6 +833,48 @@ func (x *SeasonStateSnapshot) GetNextSavedBuildExpandPriceDiamond() uint64 {
 	return 0
 }
 
+func (x *SeasonStateSnapshot) GetWuxingElement() uint32 {
+	if x != nil {
+		return x.WuxingElement
+	}
+	return 0
+}
+
+func (x *SeasonStateSnapshot) GetYinyangStance() uint32 {
+	if x != nil {
+		return x.YinyangStance
+	}
+	return 0
+}
+
+func (x *SeasonStateSnapshot) GetUnlockedWuxingMask() uint32 {
+	if x != nil {
+		return x.UnlockedWuxingMask
+	}
+	return 0
+}
+
+func (x *SeasonStateSnapshot) GetWuxingUnlockCostGold() uint64 {
+	if x != nil {
+		return x.WuxingUnlockCostGold
+	}
+	return 0
+}
+
+func (x *SeasonStateSnapshot) GetWuxingFreeBelowLevel() uint32 {
+	if x != nil {
+		return x.WuxingFreeBelowLevel
+	}
+	return 0
+}
+
+func (x *SeasonStateSnapshot) GetGoldWithBindBalance() uint64 {
+	if x != nil {
+		return x.GoldWithBindBalance
+	}
+	return 0
+}
+
 type SavedBattleBuildBookmarkView struct {
 	state            protoimpl.MessageState `protogen:"open.v1"`
 	BookmarkId       uint64                 `protobuf:"varint,1,opt,name=bookmark_id,json=bookmarkId,proto3" json:"bookmark_id,omitempty"`
@@ -843,6 +891,8 @@ type SavedBattleBuildBookmarkView struct {
 	WuxingSigilIds   []uint32               `protobuf:"varint,12,rep,packed,name=wuxing_sigil_ids,json=wuxingSigilIds,proto3" json:"wuxing_sigil_ids,omitempty"`
 	SavedAtMs        uint64                 `protobuf:"varint,13,opt,name=saved_at_ms,json=savedAtMs,proto3" json:"saved_at_ms,omitempty"`
 	PinReplay        bool                   `protobuf:"varint,14,opt,name=pin_replay,json=pinReplay,proto3" json:"pin_replay,omitempty"`
+	WuxingElement    uint32                 `protobuf:"varint,15,opt,name=wuxing_element,json=wuxingElement,proto3" json:"wuxing_element,omitempty"`
+	YinyangStance    uint32                 `protobuf:"varint,16,opt,name=yinyang_stance,json=yinyangStance,proto3" json:"yinyang_stance,omitempty"`
 	unknownFields    protoimpl.UnknownFields
 	sizeCache        protoimpl.SizeCache
 }
@@ -973,6 +1023,20 @@ func (x *SavedBattleBuildBookmarkView) GetPinReplay() bool {
 		return x.PinReplay
 	}
 	return false
+}
+
+func (x *SavedBattleBuildBookmarkView) GetWuxingElement() uint32 {
+	if x != nil {
+		return x.WuxingElement
+	}
+	return 0
+}
+
+func (x *SavedBattleBuildBookmarkView) GetYinyangStance() uint32 {
+	if x != nil {
+		return x.YinyangStance
+	}
+	return 0
 }
 
 type EquipWuxingFormationRequest struct {
@@ -2742,7 +2806,7 @@ func (x *SetRetroHonorTargetResponse) GetState() *SeasonStateSnapshot {
 	return nil
 }
 
-// 扩容战报与配装收藏夹容量（12 -> 24 -> 36 -> 48，每次 +12 条、60 真实灵石，零战力纯收藏便利）。
+// 扩容战报与配装收藏夹容量（12 -> 24 -> 36 -> 48，每次 +12 条，零战力纯收藏便利）。真实灵石价见快照的 next_saved_build_expand_price_diamond。
 type ExpandSavedBuildSlotsRequest struct {
 	state                protoimpl.MessageState `protogen:"open.v1"`
 	ClientRequestId      uint64                 `protobuf:"varint,1,opt,name=client_request_id,json=clientRequestId,proto3" json:"client_request_id,omitempty"`
@@ -2895,6 +2959,145 @@ func (x *ExpandSavedBuildSlotsResponse) GetState() *SeasonStateSnapshot {
 	return nil
 }
 
+// 战外参悟或切换本命五行与阴阳攻守拨片（docs/planning/wuxing-affinity-yinyang-dial-v1.md）：
+// - 同五行内拨动 yinyang_stance（1=阳势, 2=阴势）或切换至已参悟五行永久 0 银两；
+// - level < 30 免费任意切换全部 5 行；level >= 30 首次参悟未解锁五行一次性扣 2000 银两（优先扣绑定银两）并永久置位。
+type ConfigureWuxingAffinityRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	WuxingElement uint32                 `protobuf:"varint,1,opt,name=wuxing_element,json=wuxingElement,proto3" json:"wuxing_element,omitempty"` // 1..5（金/木/水/火/土）；传 0 表示保持当前本命五行不变
+	YinyangStance uint32                 `protobuf:"varint,2,opt,name=yinyang_stance,json=yinyangStance,proto3" json:"yinyang_stance,omitempty"` // 1..2（1=阳势, 2=阴势）；传 0 表示保持当前阴阳姿态不变
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *ConfigureWuxingAffinityRequest) Reset() {
+	*x = ConfigureWuxingAffinityRequest{}
+	mi := &file_proto_scene_player_season_proto_msgTypes[36]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ConfigureWuxingAffinityRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ConfigureWuxingAffinityRequest) ProtoMessage() {}
+
+func (x *ConfigureWuxingAffinityRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_proto_scene_player_season_proto_msgTypes[36]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ConfigureWuxingAffinityRequest.ProtoReflect.Descriptor instead.
+func (*ConfigureWuxingAffinityRequest) Descriptor() ([]byte, []int) {
+	return file_proto_scene_player_season_proto_rawDescGZIP(), []int{36}
+}
+
+func (x *ConfigureWuxingAffinityRequest) GetWuxingElement() uint32 {
+	if x != nil {
+		return x.WuxingElement
+	}
+	return 0
+}
+
+func (x *ConfigureWuxingAffinityRequest) GetYinyangStance() uint32 {
+	if x != nil {
+		return x.YinyangStance
+	}
+	return 0
+}
+
+type ConfigureWuxingAffinityResponse struct {
+	state              protoimpl.MessageState `protogen:"open.v1"`
+	ErrorMessage       *base.TipInfoMessage   `protobuf:"bytes,1,opt,name=error_message,json=errorMessage,proto3" json:"error_message,omitempty"`
+	WuxingElement      uint32                 `protobuf:"varint,2,opt,name=wuxing_element,json=wuxingElement,proto3" json:"wuxing_element,omitempty"`
+	YinyangStance      uint32                 `protobuf:"varint,3,opt,name=yinyang_stance,json=yinyangStance,proto3" json:"yinyang_stance,omitempty"`
+	UnlockedWuxingMask uint32                 `protobuf:"varint,4,opt,name=unlocked_wuxing_mask,json=unlockedWuxingMask,proto3" json:"unlocked_wuxing_mask,omitempty"`
+	GoldSpent          uint64                 `protobuf:"varint,5,opt,name=gold_spent,json=goldSpent,proto3" json:"gold_spent,omitempty"`
+	State              *SeasonStateSnapshot   `protobuf:"bytes,6,opt,name=state,proto3" json:"state,omitempty"`
+	unknownFields      protoimpl.UnknownFields
+	sizeCache          protoimpl.SizeCache
+}
+
+func (x *ConfigureWuxingAffinityResponse) Reset() {
+	*x = ConfigureWuxingAffinityResponse{}
+	mi := &file_proto_scene_player_season_proto_msgTypes[37]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ConfigureWuxingAffinityResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ConfigureWuxingAffinityResponse) ProtoMessage() {}
+
+func (x *ConfigureWuxingAffinityResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_proto_scene_player_season_proto_msgTypes[37]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ConfigureWuxingAffinityResponse.ProtoReflect.Descriptor instead.
+func (*ConfigureWuxingAffinityResponse) Descriptor() ([]byte, []int) {
+	return file_proto_scene_player_season_proto_rawDescGZIP(), []int{37}
+}
+
+func (x *ConfigureWuxingAffinityResponse) GetErrorMessage() *base.TipInfoMessage {
+	if x != nil {
+		return x.ErrorMessage
+	}
+	return nil
+}
+
+func (x *ConfigureWuxingAffinityResponse) GetWuxingElement() uint32 {
+	if x != nil {
+		return x.WuxingElement
+	}
+	return 0
+}
+
+func (x *ConfigureWuxingAffinityResponse) GetYinyangStance() uint32 {
+	if x != nil {
+		return x.YinyangStance
+	}
+	return 0
+}
+
+func (x *ConfigureWuxingAffinityResponse) GetUnlockedWuxingMask() uint32 {
+	if x != nil {
+		return x.UnlockedWuxingMask
+	}
+	return 0
+}
+
+func (x *ConfigureWuxingAffinityResponse) GetGoldSpent() uint64 {
+	if x != nil {
+		return x.GoldSpent
+	}
+	return 0
+}
+
+func (x *ConfigureWuxingAffinityResponse) GetState() *SeasonStateSnapshot {
+	if x != nil {
+		return x.State
+	}
+	return nil
+}
+
 var File_proto_scene_player_season_proto protoreflect.FileDescriptor
 
 const file_proto_scene_player_season_proto_rawDesc = "" +
@@ -2949,7 +3152,7 @@ const file_proto_scene_player_season_proto_rawDesc = "" +
 	"\n" +
 	"week_index\x18\x01 \x01(\rR\tweekIndex\x12\x19\n" +
 	"\baffix_id\x18\x02 \x01(\rR\aaffixId\x120\n" +
-	"\x14recommended_seal_ids\x18\x06 \x03(\rR\x12recommendedSealIdsJ\x04\b\x03\x10\x04J\x04\b\x04\x10\x05J\x04\b\x05\x10\x06R\x04nameR\vdescriptionR\fstrategy_tip\"\xd4\x0e\n" +
+	"\x14recommended_seal_ids\x18\x06 \x03(\rR\x12recommendedSealIdsJ\x04\b\x03\x10\x04J\x04\b\x04\x10\x05J\x04\b\x05\x10\x06R\x04nameR\vdescriptionR\fstrategy_tip\"\xf7\x10\n" +
 	"\x13SeasonStateSnapshot\x12\x1c\n" +
 	"\tavailable\x18\x01 \x01(\bR\tavailable\x12-\n" +
 	"\x12unavailable_reason\x18\x02 \x01(\tR\x11unavailableReason\x12\x1b\n" +
@@ -2997,7 +3200,13 @@ const file_proto_scene_player_season_proto_rawDesc = "" +
 	"\x1bretro_honor_target_explicit\x18' \x01(\bR\x18retroHonorTargetExplicit\x120\n" +
 	"\x14saved_build_capacity\x18( \x01(\rR\x12savedBuildCapacity\x127\n" +
 	"\x18max_saved_build_capacity\x18) \x01(\rR\x15maxSavedBuildCapacity\x12O\n" +
-	"%next_saved_build_expand_price_diamond\x18* \x01(\x04R nextSavedBuildExpandPriceDiamondJ\x04\b\x04\x10\x05J\x04\b\x05\x10\x06R\vseason_nameR\vseason_desc\"\xa3\x04\n" +
+	"%next_saved_build_expand_price_diamond\x18* \x01(\x04R nextSavedBuildExpandPriceDiamond\x12%\n" +
+	"\x0ewuxing_element\x18+ \x01(\rR\rwuxingElement\x12%\n" +
+	"\x0eyinyang_stance\x18, \x01(\rR\ryinyangStance\x120\n" +
+	"\x14unlocked_wuxing_mask\x18- \x01(\rR\x12unlockedWuxingMask\x125\n" +
+	"\x17wuxing_unlock_cost_gold\x18. \x01(\x04R\x14wuxingUnlockCostGold\x125\n" +
+	"\x17wuxing_free_below_level\x18/ \x01(\rR\x14wuxingFreeBelowLevel\x123\n" +
+	"\x16gold_with_bind_balance\x180 \x01(\x04R\x13goldWithBindBalanceJ\x04\b\x04\x10\x05J\x04\b\x05\x10\x06R\vseason_nameR\vseason_desc\"\xf1\x04\n" +
 	"\x1cSavedBattleBuildBookmarkView\x12\x1f\n" +
 	"\vbookmark_id\x18\x01 \x01(\x04R\n" +
 	"bookmarkId\x12\x14\n" +
@@ -3015,7 +3224,9 @@ const file_proto_scene_player_season_proto_rawDesc = "" +
 	"\x10wuxing_sigil_ids\x18\f \x03(\rR\x0ewuxingSigilIds\x12\x1e\n" +
 	"\vsaved_at_ms\x18\r \x01(\x04R\tsavedAtMs\x12\x1d\n" +
 	"\n" +
-	"pin_replay\x18\x0e \x01(\bR\tpinReplay\"@\n" +
+	"pin_replay\x18\x0e \x01(\bR\tpinReplay\x12%\n" +
+	"\x0ewuxing_element\x18\x0f \x01(\rR\rwuxingElement\x12%\n" +
+	"\x0eyinyang_stance\x18\x10 \x01(\rR\ryinyangStance\"@\n" +
 	"\x1bEquipWuxingFormationRequest\x12!\n" +
 	"\fformation_id\x18\x01 \x01(\rR\vformationId\"\xb4\x01\n" +
 	"\x1cEquipWuxingFormationResponse\x124\n" +
@@ -3160,7 +3371,19 @@ const file_proto_scene_player_season_proto_rawDesc = "" +
 	"\fmax_capacity\x18\x04 \x01(\rR\vmaxCapacity\x12#\n" +
 	"\rspent_diamond\x18\x05 \x01(\x04R\fspentDiamond\x12'\n" +
 	"\x0fdiamond_balance\x18\x06 \x01(\x04R\x0ediamondBalance\x12*\n" +
-	"\x05state\x18\a \x01(\v2\x14.SeasonStateSnapshotR\x05state2\xc8\t\n" +
+	"\x05state\x18\a \x01(\v2\x14.SeasonStateSnapshotR\x05state\"n\n" +
+	"\x1eConfigureWuxingAffinityRequest\x12%\n" +
+	"\x0ewuxing_element\x18\x01 \x01(\rR\rwuxingElement\x12%\n" +
+	"\x0eyinyang_stance\x18\x02 \x01(\rR\ryinyangStance\"\xa2\x02\n" +
+	"\x1fConfigureWuxingAffinityResponse\x124\n" +
+	"\rerror_message\x18\x01 \x01(\v2\x0f.TipInfoMessageR\ferrorMessage\x12%\n" +
+	"\x0ewuxing_element\x18\x02 \x01(\rR\rwuxingElement\x12%\n" +
+	"\x0eyinyang_stance\x18\x03 \x01(\rR\ryinyangStance\x120\n" +
+	"\x14unlocked_wuxing_mask\x18\x04 \x01(\rR\x12unlockedWuxingMask\x12\x1d\n" +
+	"\n" +
+	"gold_spent\x18\x05 \x01(\x04R\tgoldSpent\x12*\n" +
+	"\x05state\x18\x06 \x01(\v2\x14.SeasonStateSnapshotR\x05state2\xa6\n" +
+	"\n" +
 	"\x17SceneSeasonClientPlayer\x12A\n" +
 	"\x0eGetSeasonState\x12\x16.GetSeasonStateRequest\x1a\x17.GetSeasonStateResponse\x12D\n" +
 	"\x0fEquipSeasonSeal\x12\x17.EquipSeasonSealRequest\x1a\x18.EquipSeasonSealResponse\x12J\n" +
@@ -3175,7 +3398,8 @@ const file_proto_scene_player_season_proto_rawDesc = "" +
 	"\x13SetRetroHonorTarget\x12\x1b.SetRetroHonorTargetRequest\x1a\x1c.SetRetroHonorTargetResponse\x12\\\n" +
 	"\x17ChooseWuxingRealmBranch\x12\x1f.ChooseWuxingRealmBranchRequest\x1a .ChooseWuxingRealmBranchResponse\x12\\\n" +
 	"\x17ResolveWuxingRealmEvent\x12\x1f.ResolveWuxingRealmEventRequest\x1a .ResolveWuxingRealmEventResponse\x12V\n" +
-	"\x15ExpandSavedBuildSlots\x12\x1d.ExpandSavedBuildSlotsRequest\x1a\x1e.ExpandSavedBuildSlotsResponse\x1a\n" +
+	"\x15ExpandSavedBuildSlots\x12\x1d.ExpandSavedBuildSlotsRequest\x1a\x1e.ExpandSavedBuildSlotsResponse\x12\\\n" +
+	"\x17ConfigureWuxingAffinity\x12\x1f.ConfigureWuxingAffinityRequest\x1a .ConfigureWuxingAffinityResponse\x1a\n" +
 	"\x80\xa8\xc3\x01\x01\x88\xa8\xc3\x01\x01B\x14\x98\xd4a\x03Z\vproto/scene\x80\x01\x01b\x06proto3"
 
 var (
@@ -3190,7 +3414,7 @@ func file_proto_scene_player_season_proto_rawDescGZIP() []byte {
 	return file_proto_scene_player_season_proto_rawDescData
 }
 
-var file_proto_scene_player_season_proto_msgTypes = make([]protoimpl.MessageInfo, 36)
+var file_proto_scene_player_season_proto_msgTypes = make([]protoimpl.MessageInfo, 38)
 var file_proto_scene_player_season_proto_goTypes = []any{
 	(*SeasonSealOption)(nil),                  // 0: SeasonSealOption
 	(*SeasonSkillSummary)(nil),                // 1: SeasonSkillSummary
@@ -3228,7 +3452,9 @@ var file_proto_scene_player_season_proto_goTypes = []any{
 	(*SetRetroHonorTargetResponse)(nil),       // 33: SetRetroHonorTargetResponse
 	(*ExpandSavedBuildSlotsRequest)(nil),      // 34: ExpandSavedBuildSlotsRequest
 	(*ExpandSavedBuildSlotsResponse)(nil),     // 35: ExpandSavedBuildSlotsResponse
-	(*base.TipInfoMessage)(nil),               // 36: TipInfoMessage
+	(*ConfigureWuxingAffinityRequest)(nil),    // 36: ConfigureWuxingAffinityRequest
+	(*ConfigureWuxingAffinityResponse)(nil),   // 37: ConfigureWuxingAffinityResponse
+	(*base.TipInfoMessage)(nil),               // 38: TipInfoMessage
 }
 var file_proto_scene_player_season_proto_depIdxs = []int32{
 	0,  // 0: SeasonStateSnapshot.seals:type_name -> SeasonSealOption
@@ -3236,71 +3462,75 @@ var file_proto_scene_player_season_proto_depIdxs = []int32{
 	5,  // 2: SeasonStateSnapshot.saved_builds:type_name -> SavedBattleBuildBookmarkView
 	2,  // 3: SeasonStateSnapshot.honors:type_name -> SeasonHonorView
 	3,  // 4: SeasonStateSnapshot.weekly_affix:type_name -> SeasonWeeklyAffixView
-	36, // 5: EquipWuxingFormationResponse.error_message:type_name -> TipInfoMessage
+	38, // 5: EquipWuxingFormationResponse.error_message:type_name -> TipInfoMessage
 	4,  // 6: EquipWuxingFormationResponse.state:type_name -> SeasonStateSnapshot
 	8,  // 7: WuxingTowerStateSnapshot.weekly_leaderboard:type_name -> WuxingTowerLeaderboardEntry
 	8,  // 8: WuxingTowerStateSnapshot.weekly_leaderboard_preset:type_name -> WuxingTowerLeaderboardEntry
-	36, // 9: GetWuxingTowerStateResponse.error_message:type_name -> TipInfoMessage
+	38, // 9: GetWuxingTowerStateResponse.error_message:type_name -> TipInfoMessage
 	9,  // 10: GetWuxingTowerStateResponse.state:type_name -> WuxingTowerStateSnapshot
-	36, // 11: StartWuxingTowerRunResponse.error_message:type_name -> TipInfoMessage
+	38, // 11: StartWuxingTowerRunResponse.error_message:type_name -> TipInfoMessage
 	9,  // 12: StartWuxingTowerRunResponse.state:type_name -> WuxingTowerStateSnapshot
-	36, // 13: PickWuxingTowerSigilResponse.error_message:type_name -> TipInfoMessage
+	38, // 13: PickWuxingTowerSigilResponse.error_message:type_name -> TipInfoMessage
 	9,  // 14: PickWuxingTowerSigilResponse.state:type_name -> WuxingTowerStateSnapshot
-	36, // 15: AbandonWuxingTowerRunResponse.error_message:type_name -> TipInfoMessage
+	38, // 15: AbandonWuxingTowerRunResponse.error_message:type_name -> TipInfoMessage
 	9,  // 16: AbandonWuxingTowerRunResponse.state:type_name -> WuxingTowerStateSnapshot
-	36, // 17: ChooseWuxingRealmBranchResponse.error_message:type_name -> TipInfoMessage
+	38, // 17: ChooseWuxingRealmBranchResponse.error_message:type_name -> TipInfoMessage
 	9,  // 18: ChooseWuxingRealmBranchResponse.state:type_name -> WuxingTowerStateSnapshot
-	36, // 19: ResolveWuxingRealmEventResponse.error_message:type_name -> TipInfoMessage
+	38, // 19: ResolveWuxingRealmEventResponse.error_message:type_name -> TipInfoMessage
 	9,  // 20: ResolveWuxingRealmEventResponse.state:type_name -> WuxingTowerStateSnapshot
 	5,  // 21: SaveBattleBuildBookmarkRequest.bookmark:type_name -> SavedBattleBuildBookmarkView
-	36, // 22: SaveBattleBuildBookmarkResponse.error_message:type_name -> TipInfoMessage
+	38, // 22: SaveBattleBuildBookmarkResponse.error_message:type_name -> TipInfoMessage
 	5,  // 23: SaveBattleBuildBookmarkResponse.saved:type_name -> SavedBattleBuildBookmarkView
 	5,  // 24: SaveBattleBuildBookmarkResponse.all_bookmarks:type_name -> SavedBattleBuildBookmarkView
-	36, // 25: DeleteBattleBuildBookmarkResponse.error_message:type_name -> TipInfoMessage
+	38, // 25: DeleteBattleBuildBookmarkResponse.error_message:type_name -> TipInfoMessage
 	5,  // 26: DeleteBattleBuildBookmarkResponse.all_bookmarks:type_name -> SavedBattleBuildBookmarkView
-	36, // 27: GetSeasonStateResponse.error_message:type_name -> TipInfoMessage
+	38, // 27: GetSeasonStateResponse.error_message:type_name -> TipInfoMessage
 	4,  // 28: GetSeasonStateResponse.state:type_name -> SeasonStateSnapshot
-	36, // 29: EquipSeasonSealResponse.error_message:type_name -> TipInfoMessage
+	38, // 29: EquipSeasonSealResponse.error_message:type_name -> TipInfoMessage
 	4,  // 30: EquipSeasonSealResponse.state:type_name -> SeasonStateSnapshot
-	36, // 31: CatchupSeasonSealResponse.error_message:type_name -> TipInfoMessage
+	38, // 31: CatchupSeasonSealResponse.error_message:type_name -> TipInfoMessage
 	4,  // 32: CatchupSeasonSealResponse.state:type_name -> SeasonStateSnapshot
-	36, // 33: SetRetroHonorTargetResponse.error_message:type_name -> TipInfoMessage
+	38, // 33: SetRetroHonorTargetResponse.error_message:type_name -> TipInfoMessage
 	4,  // 34: SetRetroHonorTargetResponse.state:type_name -> SeasonStateSnapshot
-	36, // 35: ExpandSavedBuildSlotsResponse.error_message:type_name -> TipInfoMessage
+	38, // 35: ExpandSavedBuildSlotsResponse.error_message:type_name -> TipInfoMessage
 	4,  // 36: ExpandSavedBuildSlotsResponse.state:type_name -> SeasonStateSnapshot
-	26, // 37: SceneSeasonClientPlayer.GetSeasonState:input_type -> GetSeasonStateRequest
-	28, // 38: SceneSeasonClientPlayer.EquipSeasonSeal:input_type -> EquipSeasonSealRequest
-	30, // 39: SceneSeasonClientPlayer.CatchupSeasonSeal:input_type -> CatchupSeasonSealRequest
-	6,  // 40: SceneSeasonClientPlayer.EquipWuxingFormation:input_type -> EquipWuxingFormationRequest
-	10, // 41: SceneSeasonClientPlayer.GetWuxingTowerState:input_type -> GetWuxingTowerStateRequest
-	12, // 42: SceneSeasonClientPlayer.StartWuxingTowerRun:input_type -> StartWuxingTowerRunRequest
-	14, // 43: SceneSeasonClientPlayer.PickWuxingTowerSigil:input_type -> PickWuxingTowerSigilRequest
-	16, // 44: SceneSeasonClientPlayer.AbandonWuxingTowerRun:input_type -> AbandonWuxingTowerRunRequest
-	22, // 45: SceneSeasonClientPlayer.SaveBattleBuildBookmark:input_type -> SaveBattleBuildBookmarkRequest
-	24, // 46: SceneSeasonClientPlayer.DeleteBattleBuildBookmark:input_type -> DeleteBattleBuildBookmarkRequest
-	32, // 47: SceneSeasonClientPlayer.SetRetroHonorTarget:input_type -> SetRetroHonorTargetRequest
-	18, // 48: SceneSeasonClientPlayer.ChooseWuxingRealmBranch:input_type -> ChooseWuxingRealmBranchRequest
-	20, // 49: SceneSeasonClientPlayer.ResolveWuxingRealmEvent:input_type -> ResolveWuxingRealmEventRequest
-	34, // 50: SceneSeasonClientPlayer.ExpandSavedBuildSlots:input_type -> ExpandSavedBuildSlotsRequest
-	27, // 51: SceneSeasonClientPlayer.GetSeasonState:output_type -> GetSeasonStateResponse
-	29, // 52: SceneSeasonClientPlayer.EquipSeasonSeal:output_type -> EquipSeasonSealResponse
-	31, // 53: SceneSeasonClientPlayer.CatchupSeasonSeal:output_type -> CatchupSeasonSealResponse
-	7,  // 54: SceneSeasonClientPlayer.EquipWuxingFormation:output_type -> EquipWuxingFormationResponse
-	11, // 55: SceneSeasonClientPlayer.GetWuxingTowerState:output_type -> GetWuxingTowerStateResponse
-	13, // 56: SceneSeasonClientPlayer.StartWuxingTowerRun:output_type -> StartWuxingTowerRunResponse
-	15, // 57: SceneSeasonClientPlayer.PickWuxingTowerSigil:output_type -> PickWuxingTowerSigilResponse
-	17, // 58: SceneSeasonClientPlayer.AbandonWuxingTowerRun:output_type -> AbandonWuxingTowerRunResponse
-	23, // 59: SceneSeasonClientPlayer.SaveBattleBuildBookmark:output_type -> SaveBattleBuildBookmarkResponse
-	25, // 60: SceneSeasonClientPlayer.DeleteBattleBuildBookmark:output_type -> DeleteBattleBuildBookmarkResponse
-	33, // 61: SceneSeasonClientPlayer.SetRetroHonorTarget:output_type -> SetRetroHonorTargetResponse
-	19, // 62: SceneSeasonClientPlayer.ChooseWuxingRealmBranch:output_type -> ChooseWuxingRealmBranchResponse
-	21, // 63: SceneSeasonClientPlayer.ResolveWuxingRealmEvent:output_type -> ResolveWuxingRealmEventResponse
-	35, // 64: SceneSeasonClientPlayer.ExpandSavedBuildSlots:output_type -> ExpandSavedBuildSlotsResponse
-	51, // [51:65] is the sub-list for method output_type
-	37, // [37:51] is the sub-list for method input_type
-	37, // [37:37] is the sub-list for extension type_name
-	37, // [37:37] is the sub-list for extension extendee
-	0,  // [0:37] is the sub-list for field type_name
+	38, // 37: ConfigureWuxingAffinityResponse.error_message:type_name -> TipInfoMessage
+	4,  // 38: ConfigureWuxingAffinityResponse.state:type_name -> SeasonStateSnapshot
+	26, // 39: SceneSeasonClientPlayer.GetSeasonState:input_type -> GetSeasonStateRequest
+	28, // 40: SceneSeasonClientPlayer.EquipSeasonSeal:input_type -> EquipSeasonSealRequest
+	30, // 41: SceneSeasonClientPlayer.CatchupSeasonSeal:input_type -> CatchupSeasonSealRequest
+	6,  // 42: SceneSeasonClientPlayer.EquipWuxingFormation:input_type -> EquipWuxingFormationRequest
+	10, // 43: SceneSeasonClientPlayer.GetWuxingTowerState:input_type -> GetWuxingTowerStateRequest
+	12, // 44: SceneSeasonClientPlayer.StartWuxingTowerRun:input_type -> StartWuxingTowerRunRequest
+	14, // 45: SceneSeasonClientPlayer.PickWuxingTowerSigil:input_type -> PickWuxingTowerSigilRequest
+	16, // 46: SceneSeasonClientPlayer.AbandonWuxingTowerRun:input_type -> AbandonWuxingTowerRunRequest
+	22, // 47: SceneSeasonClientPlayer.SaveBattleBuildBookmark:input_type -> SaveBattleBuildBookmarkRequest
+	24, // 48: SceneSeasonClientPlayer.DeleteBattleBuildBookmark:input_type -> DeleteBattleBuildBookmarkRequest
+	32, // 49: SceneSeasonClientPlayer.SetRetroHonorTarget:input_type -> SetRetroHonorTargetRequest
+	18, // 50: SceneSeasonClientPlayer.ChooseWuxingRealmBranch:input_type -> ChooseWuxingRealmBranchRequest
+	20, // 51: SceneSeasonClientPlayer.ResolveWuxingRealmEvent:input_type -> ResolveWuxingRealmEventRequest
+	34, // 52: SceneSeasonClientPlayer.ExpandSavedBuildSlots:input_type -> ExpandSavedBuildSlotsRequest
+	36, // 53: SceneSeasonClientPlayer.ConfigureWuxingAffinity:input_type -> ConfigureWuxingAffinityRequest
+	27, // 54: SceneSeasonClientPlayer.GetSeasonState:output_type -> GetSeasonStateResponse
+	29, // 55: SceneSeasonClientPlayer.EquipSeasonSeal:output_type -> EquipSeasonSealResponse
+	31, // 56: SceneSeasonClientPlayer.CatchupSeasonSeal:output_type -> CatchupSeasonSealResponse
+	7,  // 57: SceneSeasonClientPlayer.EquipWuxingFormation:output_type -> EquipWuxingFormationResponse
+	11, // 58: SceneSeasonClientPlayer.GetWuxingTowerState:output_type -> GetWuxingTowerStateResponse
+	13, // 59: SceneSeasonClientPlayer.StartWuxingTowerRun:output_type -> StartWuxingTowerRunResponse
+	15, // 60: SceneSeasonClientPlayer.PickWuxingTowerSigil:output_type -> PickWuxingTowerSigilResponse
+	17, // 61: SceneSeasonClientPlayer.AbandonWuxingTowerRun:output_type -> AbandonWuxingTowerRunResponse
+	23, // 62: SceneSeasonClientPlayer.SaveBattleBuildBookmark:output_type -> SaveBattleBuildBookmarkResponse
+	25, // 63: SceneSeasonClientPlayer.DeleteBattleBuildBookmark:output_type -> DeleteBattleBuildBookmarkResponse
+	33, // 64: SceneSeasonClientPlayer.SetRetroHonorTarget:output_type -> SetRetroHonorTargetResponse
+	19, // 65: SceneSeasonClientPlayer.ChooseWuxingRealmBranch:output_type -> ChooseWuxingRealmBranchResponse
+	21, // 66: SceneSeasonClientPlayer.ResolveWuxingRealmEvent:output_type -> ResolveWuxingRealmEventResponse
+	35, // 67: SceneSeasonClientPlayer.ExpandSavedBuildSlots:output_type -> ExpandSavedBuildSlotsResponse
+	37, // 68: SceneSeasonClientPlayer.ConfigureWuxingAffinity:output_type -> ConfigureWuxingAffinityResponse
+	54, // [54:69] is the sub-list for method output_type
+	39, // [39:54] is the sub-list for method input_type
+	39, // [39:39] is the sub-list for extension type_name
+	39, // [39:39] is the sub-list for extension extendee
+	0,  // [0:39] is the sub-list for field type_name
 }
 
 func init() { file_proto_scene_player_season_proto_init() }
@@ -3314,7 +3544,7 @@ func file_proto_scene_player_season_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_proto_scene_player_season_proto_rawDesc), len(file_proto_scene_player_season_proto_rawDesc)),
 			NumEnums:      0,
-			NumMessages:   36,
+			NumMessages:   38,
 			NumExtensions: 0,
 			NumServices:   1,
 		},

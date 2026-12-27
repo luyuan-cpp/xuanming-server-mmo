@@ -1,0 +1,28 @@
+{
+ "data": [
+  {
+   "id": 1,
+   "price_diamond": 180
+  },
+  {
+   "id": 2,
+   "price_diamond": 180
+  },
+  {
+   "id": 3,
+   "price_diamond": 180
+  },
+  {
+   "id": 4,
+   "price_diamond": 300
+  },
+  {
+   "id": 5,
+   "price_diamond": 300
+  },
+  {
+   "id": 6,
+   "price_diamond": 300
+  }
+ ]
+}

@@ -6,6 +6,7 @@ import (
 	"database/sql"
 	"encoding/binary"
 	"errors"
+	"fmt"
 	"math"
 	"time"
 
@@ -237,8 +238,11 @@ func buildGlobalDirect(ctx context.Context, s *svc.ServiceContext, mode pb.Match
 	}
 	for _, pid := range members {
 		p, expires, e := s.Authority.Profile(ctx, pid)
+		if e != nil && !errors.Is(e, sql.ErrNoRows) {
+			return nil, nil, e
+		}
 		if e != nil || expires <= n {
-			return nil, nil, errors.New("member region probe expired")
+			return nil, nil, fmt.Errorf("member region probe expired: %w", authority.ErrProbeRequired)
 		}
 		profiles[pid] = p
 		lat[pid] = authority.Latencies(p, n, s.Config.GlobalMatch.HardLatencyMs)
@@ -272,7 +276,7 @@ func buildGlobalDirect(ctx context.Context, s *svc.ServiceContext, mode pb.Match
 	}
 	target, found := pickBattleNode(s, battleTrackOf(memberProfiles), nodes, region)
 	if region == 0 || !found {
-		return nil, nil, errors.New("no common data center meets every member's hard latency limit")
+		return nil, nil, fmt.Errorf("no common data center for every member: %w", authority.ErrNoRegionWithinLatency)
 	}
 	id, e := s.BattleIDGen.Generate()
 	if e != nil {

@@ -50,11 +50,11 @@ constexpr SkillLoadoutScheme::ParseTableT_ SkillLoadoutScheme::InternalGenerateP
     {
       PROTOBUF_FIELD_OFFSET(SkillLoadoutScheme, _impl_._has_bits_),
       0, // no _extensions_
-      6, 56,  // max_field_number, fast_idx_mask
+      8, 56,  // max_field_number, fast_idx_mask
       offsetof(ParseTableT_, field_lookup_table),
-      4294967232,  // skipmap
+      4294967040,  // skipmap
       offsetof(ParseTableT_, field_entries),
-      6,  // num_field_entries
+      8,  // num_field_entries
       0,  // num_aux_entries
       offsetof(ParseTableT_, field_names),  // no aux_entries
       class_data,
@@ -64,7 +64,10 @@ constexpr SkillLoadoutScheme::ParseTableT_ SkillLoadoutScheme::InternalGenerateP
       ::_pbi::TcParser::GetTable<::SkillLoadoutScheme>(),  // to_prefetch
       #endif  // PROTOBUF_PREFETCH_PARSE_TABLE
     }, {{
-      {::_pbi::TcParser::MiniParse, {}},
+      // uint32 yinyang_stance = 8;
+      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(SkillLoadoutScheme, _impl_.yinyang_stance_), 7>(),
+       {64, 7, 0,
+        PROTOBUF_FIELD_OFFSET(SkillLoadoutScheme, _impl_.yinyang_stance_)}},
       // uint32 scheme_id = 1;
       {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(SkillLoadoutScheme, _impl_.scheme_id_), 4>(),
        {8, 4, 0,
@@ -89,7 +92,10 @@ constexpr SkillLoadoutScheme::ParseTableT_ SkillLoadoutScheme::InternalGenerateP
       {::_pbi::TcParser::FastUS1,
        {50, 3, 0,
         PROTOBUF_FIELD_OFFSET(SkillLoadoutScheme, _impl_.name_)}},
-      {::_pbi::TcParser::MiniParse, {}},
+      // uint32 wuxing_element = 7;
+      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(SkillLoadoutScheme, _impl_.wuxing_element_), 6>(),
+       {56, 6, 0,
+        PROTOBUF_FIELD_OFFSET(SkillLoadoutScheme, _impl_.wuxing_element_)}},
     }}, {{
       65535, 65535
     }}, {{
@@ -105,10 +111,14 @@ constexpr SkillLoadoutScheme::ParseTableT_ SkillLoadoutScheme::InternalGenerateP
       {PROTOBUF_FIELD_OFFSET(SkillLoadoutScheme, _impl_.opening_skill_ids_), _Internal::kHasBitsOffset + 2, 0, (0 | ::_fl::kFcRepeated | ::_fl::kPackedUInt32)},
       // string name = 6;
       {PROTOBUF_FIELD_OFFSET(SkillLoadoutScheme, _impl_.name_), _Internal::kHasBitsOffset + 3, 0, (0 | ::_fl::kFcOptional | ::_fl::kUtf8String | ::_fl::kRepAString)},
+      // uint32 wuxing_element = 7;
+      {PROTOBUF_FIELD_OFFSET(SkillLoadoutScheme, _impl_.wuxing_element_), _Internal::kHasBitsOffset + 6, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
+      // uint32 yinyang_stance = 8;
+      {PROTOBUF_FIELD_OFFSET(SkillLoadoutScheme, _impl_.yinyang_stance_), _Internal::kHasBitsOffset + 7, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
     }},
     // no aux_entries
     {{
-      "\22\0\0\0\0\0\4\0"
+      "\22\0\0\0\0\0\4\0\0\0\0\0\0\0\0\0"
       "SkillLoadoutScheme"
       "name"
     }},
@@ -142,7 +152,9 @@ inline constexpr SkillLoadoutScheme::Impl_::Impl_(
             &::google::protobuf::internal::fixed_address_empty_string,
             ::_pbi::ConstantInitialized()),
         scheme_id_{0u},
-        role_tag_{0u} {}
+        role_tag_{0u},
+        wuxing_element_{0u},
+        yinyang_stance_{0u} {}
 
 template <typename>
 constexpr SkillLoadoutScheme::SkillLoadoutScheme(::_pbi::ConstantInitialized,
@@ -638,19 +650,23 @@ const ::uint32_t
         2,
         0x081, // bitmap
         PROTOBUF_FIELD_OFFSET(::SkillLoadoutScheme, _impl_._has_bits_),
-        9, // hasbit index offset
+        11, // hasbit index offset
         PROTOBUF_FIELD_OFFSET(::SkillLoadoutScheme, _impl_.scheme_id_),
         PROTOBUF_FIELD_OFFSET(::SkillLoadoutScheme, _impl_.role_tag_),
         PROTOBUF_FIELD_OFFSET(::SkillLoadoutScheme, _impl_.passive_skill_ids_),
         PROTOBUF_FIELD_OFFSET(::SkillLoadoutScheme, _impl_.pursuit_skill_ids_),
         PROTOBUF_FIELD_OFFSET(::SkillLoadoutScheme, _impl_.opening_skill_ids_),
         PROTOBUF_FIELD_OFFSET(::SkillLoadoutScheme, _impl_.name_),
+        PROTOBUF_FIELD_OFFSET(::SkillLoadoutScheme, _impl_.wuxing_element_),
+        PROTOBUF_FIELD_OFFSET(::SkillLoadoutScheme, _impl_.yinyang_stance_),
         4,
         5,
         0,
         1,
         2,
         3,
+        6,
+        7,
         0x081, // bitmap
         PROTOBUF_FIELD_OFFSET(::PlayerSkillListComp, _impl_._has_bits_),
         12, // hasbit index offset
@@ -678,7 +694,7 @@ static const ::_pbi::MigrationSchema
     schemas[] ABSL_ATTRIBUTE_SECTION_VARIABLE(protodesc_cold) = {
         {0, sizeof(::PlayerSkillComp)},
         {9, sizeof(::SkillLoadoutScheme)},
-        {24, sizeof(::PlayerSkillListComp)},
+        {28, sizeof(::PlayerSkillListComp)},
 };
 static const ::_pbi::MessageGlobalsBase* PROTOBUF_NONNULL const
     file_message_globals[] = {
@@ -690,26 +706,27 @@ const char descriptor_table_protodef_proto_2fcommon_2fcomponent_2fplayer_5fskill
     protodesc_cold) = {
     "\n.proto/common/component/player_skill_co"
     "mp.proto\"C\n\017PlayerSkillComp\022\n\n\002id\030\001 \001(\004\022"
-    "\026\n\016skill_table_id\030\002 \001(\r\022\014\n\004rank\030\003 \001(\r\"\230\001"
+    "\026\n\016skill_table_id\030\002 \001(\r\022\014\n\004rank\030\003 \001(\r\"\310\001"
     "\n\022SkillLoadoutScheme\022\021\n\tscheme_id\030\001 \001(\r\022"
     "\020\n\010role_tag\030\002 \001(\r\022\031\n\021passive_skill_ids\030\003"
     " \003(\r\022\031\n\021pursuit_skill_ids\030\004 \003(\r\022\031\n\021openi"
-    "ng_skill_ids\030\005 \003(\r\022\014\n\004name\030\006 \001(\t\"\307\002\n\023Pla"
-    "yerSkillListComp\022$\n\nskill_list\030\001 \003(\0132\020.P"
-    "layerSkillComp\022 \n\030active_loadout_scheme_"
-    "id\030\002 \001(\r\022,\n\017loadout_schemes\030\003 \003(\0132\023.Skil"
-    "lLoadoutScheme\022\035\n\025loadout_state_version\030"
-    "\004 \001(\004\022\037\n\027loadout_last_request_id\030\005 \001(\t\022!"
-    "\n\031loadout_last_base_version\030\006 \001(\004\022\036\n\026loa"
-    "dout_last_scheme_id\030\007 \001(\r\022\032\n\022rented_extr"
-    "a_slots\030\010 \001(\r\022\033\n\023rent_expires_at_sec\030\t \001"
-    "(\004B\022Z\020common/componentb\006proto3"
+    "ng_skill_ids\030\005 \003(\r\022\014\n\004name\030\006 \001(\t\022\026\n\016wuxi"
+    "ng_element\030\007 \001(\r\022\026\n\016yinyang_stance\030\010 \001(\r"
+    "\"\307\002\n\023PlayerSkillListComp\022$\n\nskill_list\030\001"
+    " \003(\0132\020.PlayerSkillComp\022 \n\030active_loadout"
+    "_scheme_id\030\002 \001(\r\022,\n\017loadout_schemes\030\003 \003("
+    "\0132\023.SkillLoadoutScheme\022\035\n\025loadout_state_"
+    "version\030\004 \001(\004\022\037\n\027loadout_last_request_id"
+    "\030\005 \001(\t\022!\n\031loadout_last_base_version\030\006 \001("
+    "\004\022\036\n\026loadout_last_scheme_id\030\007 \001(\r\022\032\n\022ren"
+    "ted_extra_slots\030\010 \001(\r\022\033\n\023rent_expires_at"
+    "_sec\030\t \001(\004B\022Z\020common/componentb\006proto3"
 };
 static ::absl::once_flag descriptor_table_proto_2fcommon_2fcomponent_2fplayer_5fskill_5fcomp_2eproto_once;
 PROTOBUF_CONSTINIT const ::_pbi::DescriptorTable descriptor_table_proto_2fcommon_2fcomponent_2fplayer_5fskill_5fcomp_2eproto = {
     false,
     false,
-    630,
+    678,
     descriptor_table_protodef_proto_2fcommon_2fcomponent_2fplayer_5fskill_5fcomp_2eproto,
     "proto/common/component/player_skill_comp.proto",
     &descriptor_table_proto_2fcommon_2fcomponent_2fplayer_5fskill_5fcomp_2eproto_once,
@@ -1032,9 +1049,9 @@ SkillLoadoutScheme::SkillLoadoutScheme(
                offsetof(Impl_, scheme_id_),
            reinterpret_cast<const char*>(&from._impl_) +
                offsetof(Impl_, scheme_id_),
-           offsetof(Impl_, role_tag_) -
+           offsetof(Impl_, yinyang_stance_) -
                offsetof(Impl_, scheme_id_) +
-               sizeof(Impl_::role_tag_));
+               sizeof(Impl_::yinyang_stance_));
 
   // @@protoc_insertion_point(copy_constructor:SkillLoadoutScheme)
 }
@@ -1067,9 +1084,9 @@ inline void SkillLoadoutScheme::SharedCtor(::_pb::Arena* PROTOBUF_NULLABLE arena
   ::memset(reinterpret_cast<char*>(&_impl_) +
                offsetof(Impl_, scheme_id_),
            0,
-           offsetof(Impl_, role_tag_) -
+           offsetof(Impl_, yinyang_stance_) -
                offsetof(Impl_, scheme_id_) +
-               sizeof(Impl_::role_tag_));
+               sizeof(Impl_::yinyang_stance_));
 }
 SkillLoadoutScheme::~SkillLoadoutScheme() {
   // @@protoc_insertion_point(destructor:SkillLoadoutScheme)
@@ -1134,10 +1151,10 @@ PROTOBUF_NOINLINE void SkillLoadoutScheme::Clear() {
       _impl_.name_.ClearNonDefaultToEmpty();
     }
   }
-  if (BatchCheckHasBit(cached_has_bits, 0x00000030U)) {
+  if (BatchCheckHasBit(cached_has_bits, 0x000000f0U)) {
     ::memset(&_impl_.scheme_id_, 0, static_cast<::size_t>(
-        reinterpret_cast<char*>(&_impl_.role_tag_) -
-        reinterpret_cast<char*>(&_impl_.scheme_id_)) + sizeof(_impl_.role_tag_));
+        reinterpret_cast<char*>(&_impl_.yinyang_stance_) -
+        reinterpret_cast<char*>(&_impl_.scheme_id_)) + sizeof(_impl_.yinyang_stance_));
   }
   _impl_._has_bits_.Clear();
   _internal_metadata_.Clear<::google::protobuf::UnknownFieldSet>();
@@ -1223,6 +1240,24 @@ PROTOBUF_NOINLINE void SkillLoadoutScheme::Clear() {
     }
   }
 
+  // uint32 wuxing_element = 7;
+  if (CheckHasBit(cached_has_bits, 0x00000040U)) {
+    if (this_._internal_wuxing_element() != 0) {
+      target = stream->EnsureSpace(target);
+      target = ::_pbi::WireFormatLite::WriteUInt32ToArray(
+          7, this_._internal_wuxing_element(), target);
+    }
+  }
+
+  // uint32 yinyang_stance = 8;
+  if (CheckHasBit(cached_has_bits, 0x00000080U)) {
+    if (this_._internal_yinyang_stance() != 0) {
+      target = stream->EnsureSpace(target);
+      target = ::_pbi::WireFormatLite::WriteUInt32ToArray(
+          8, this_._internal_yinyang_stance(), target);
+    }
+  }
+
   if (ABSL_PREDICT_FALSE(this_._internal_metadata_.have_unknown_fields())) {
     target =
         ::_pbi::WireFormat::InternalSerializeUnknownFieldsToArray(
@@ -1248,7 +1283,7 @@ PROTOBUF_NOINLINE void SkillLoadoutScheme::Clear() {
 
   ::_pbi::Prefetch5LinesFrom7Lines(&this_);
   cached_has_bits = this_._impl_._has_bits_[0];
-  if (BatchCheckHasBit(cached_has_bits, 0x0000003fU)) {
+  if (BatchCheckHasBit(cached_has_bits, 0x000000ffU)) {
     // repeated uint32 passive_skill_ids = 3;
     if (CheckHasBit(cached_has_bits, 0x00000001U)) {
       total_size +=
@@ -1291,6 +1326,20 @@ PROTOBUF_NOINLINE void SkillLoadoutScheme::Clear() {
             this_._internal_role_tag());
       }
     }
+    // uint32 wuxing_element = 7;
+    if (CheckHasBit(cached_has_bits, 0x00000040U)) {
+      if (this_._internal_wuxing_element() != 0) {
+        total_size += ::_pbi::WireFormatLite::UInt32SizePlusOne(
+            this_._internal_wuxing_element());
+      }
+    }
+    // uint32 yinyang_stance = 8;
+    if (CheckHasBit(cached_has_bits, 0x00000080U)) {
+      if (this_._internal_yinyang_stance() != 0) {
+        total_size += ::_pbi::WireFormatLite::UInt32SizePlusOne(
+            this_._internal_yinyang_stance());
+      }
+    }
   }
   return this_.MaybeComputeUnknownFieldsSize(total_size,
                                              &this_._impl_._cached_size_);
@@ -1309,7 +1358,7 @@ void SkillLoadoutScheme::MergeImpl(::google::protobuf::MessageLite& to_msg,
   (void)cached_has_bits;
 
   cached_has_bits = from._impl_._has_bits_[0];
-  if (BatchCheckHasBit(cached_has_bits, 0x0000003fU)) {
+  if (BatchCheckHasBit(cached_has_bits, 0x000000ffU)) {
     if (CheckHasBit(cached_has_bits, 0x00000001U)) {
       _this->_internal_mutable_passive_skill_ids()->MergeFrom(from._internal_passive_skill_ids());
     }
@@ -1338,6 +1387,16 @@ void SkillLoadoutScheme::MergeImpl(::google::protobuf::MessageLite& to_msg,
         _this->_impl_.role_tag_ = from._impl_.role_tag_;
       }
     }
+    if (CheckHasBit(cached_has_bits, 0x00000040U)) {
+      if (from._internal_wuxing_element() != 0) {
+        _this->_impl_.wuxing_element_ = from._impl_.wuxing_element_;
+      }
+    }
+    if (CheckHasBit(cached_has_bits, 0x00000080U)) {
+      if (from._internal_yinyang_stance() != 0) {
+        _this->_impl_.yinyang_stance_ = from._impl_.yinyang_stance_;
+      }
+    }
   }
   _this->_impl_._has_bits_[0] |= cached_has_bits;
   _this->_internal_metadata_.MergeFrom<::google::protobuf::UnknownFieldSet>(
@@ -1363,8 +1422,8 @@ void SkillLoadoutScheme::InternalSwap(SkillLoadoutScheme* PROTOBUF_RESTRICT PROT
   _impl_.opening_skill_ids_.InternalSwap(&other->_impl_.opening_skill_ids_);
   ::_pbi::ArenaStringPtr::InternalSwap(&_impl_.name_, &other->_impl_.name_, arena);
   ::google::protobuf::internal::memswap<
-      PROTOBUF_FIELD_OFFSET(SkillLoadoutScheme, _impl_.role_tag_)
-      + sizeof(SkillLoadoutScheme::_impl_.role_tag_)
+      PROTOBUF_FIELD_OFFSET(SkillLoadoutScheme, _impl_.yinyang_stance_)
+      + sizeof(SkillLoadoutScheme::_impl_.yinyang_stance_)
       - PROTOBUF_FIELD_OFFSET(SkillLoadoutScheme, _impl_.scheme_id_)>(
           reinterpret_cast<char*>(&_impl_.scheme_id_),
           reinterpret_cast<char*>(&other->_impl_.scheme_id_));

@@ -2,303 +2,170 @@
  "data": [
   {
    "comparison_op": 0,
-   "condition1": [
-    1
-   ],
    "condition_category": 1,
-   "id": 1,
+   "description": "打赢首领试炼、野外首领或灵宠战斗，任选一场",
+   "id": 30,
    "quantity_type": 0,
    "target_count": 1
   },
   {
    "comparison_op": 0,
    "condition1": [
-    2
+    102
    ],
    "condition_category": 1,
-   "id": 2,
+   "description": "战胜重甲首领 · 回春阵",
+   "id": 31,
    "quantity_type": 0,
    "target_count": 1
   },
   {
    "comparison_op": 0,
    "condition1": [
-    3
+    103
    ],
    "condition_category": 1,
-   "id": 3,
+   "description": "战胜重甲首领 · 护势阵",
+   "id": 32,
    "quantity_type": 0,
    "target_count": 1
   },
   {
    "comparison_op": 0,
    "condition1": [
-    4
+    104,
+    105
    ],
    "condition_category": 1,
-   "id": 4,
+   "description": "战胜玄盾首领",
+   "id": 33,
    "quantity_type": 0,
    "target_count": 1
   },
   {
    "comparison_op": 0,
    "condition1": [
-    1
+    106,
+    107
    ],
    "condition_category": 1,
-   "id": 5,
-   "quantity_type": 0,
-   "target_count": 2
-  },
-  {
-   "comparison_op": 0,
-   "condition1": [
-    2
-   ],
-   "condition_category": 1,
-   "id": 6,
-   "quantity_type": 0,
-   "target_count": 2
-  },
-  {
-   "comparison_op": 0,
-   "condition1": [
-    3
-   ],
-   "condition_category": 1,
-   "id": 7,
-   "quantity_type": 0,
-   "target_count": 2
-  },
-  {
-   "comparison_op": 0,
-   "condition1": [
-    4
-   ],
-   "condition_category": 1,
-   "id": 8,
-   "quantity_type": 0,
-   "target_count": 2
-  },
-  {
-   "comparison_op": 0,
-   "condition1": [
-    1
-   ],
-   "condition_category": 1,
-   "id": 9,
-   "quantity_type": 0,
-   "target_count": 2
-  },
-  {
-   "comparison_op": 0,
-   "condition1": [
-    2
-   ],
-   "condition_category": 1,
-   "id": 10,
-   "quantity_type": 0,
-   "target_count": 2
-  },
-  {
-   "comparison_op": 0,
-   "condition1": [
-    3
-   ],
-   "condition_category": 1,
-   "id": 11,
-   "quantity_type": 0,
-   "target_count": 2
-  },
-  {
-   "comparison_op": 0,
-   "condition1": [
-    4
-   ],
-   "condition_category": 1,
-   "id": 12,
-   "quantity_type": 0,
-   "target_count": 2
-  },
-  {
-   "comparison_op": 0,
-   "condition1": [
-    5
-   ],
-   "condition_category": 1,
-   "id": 13,
-   "quantity_type": 0,
-   "target_count": 2
-  },
-  {
-   "comparison_op": 0,
-   "condition_category": 1,
-   "id": 14,
-   "quantity_type": 0,
-   "target_count": 2
-  },
-  {
-   "comparison_op": 0,
-   "condition1": [
-    1
-   ],
-   "condition_category": 2,
-   "id": 15,
+   "description": "战胜幽毒首领",
+   "id": 34,
    "quantity_type": 0,
    "target_count": 1
   },
   {
    "comparison_op": 0,
    "condition1": [
-    2
+    111,
+    112
    ],
-   "condition_category": 2,
-   "id": 16,
+   "condition_category": 1,
+   "description": "在观海长堤战胜风眼妖尊",
+   "id": 35,
    "quantity_type": 0,
    "target_count": 1
   },
   {
    "comparison_op": 0,
    "condition1": [
-    3
+    113,
+    114
    ],
-   "condition_category": 2,
-   "id": 17,
+   "condition_category": 1,
+   "description": "在瀑布镇战胜水镜妖尊",
+   "id": 36,
    "quantity_type": 0,
    "target_count": 1
   },
   {
    "comparison_op": 0,
    "condition1": [
-    4
+    115,
+    116
    ],
-   "condition_category": 2,
-   "id": 18,
+   "condition_category": 1,
+   "description": "在古庙庭院战胜潮汐妖尊",
+   "id": 37,
    "quantity_type": 0,
    "target_count": 1
   },
   {
    "comparison_op": 0,
-   "condition1": [
-    1,
-    2,
-    3,
-    4
-   ],
-   "condition_category": 3,
-   "id": 19,
-   "quantity_type": 0,
-   "target_count": 1
-  },
-  {
-   "comparison_op": 0,
-   "condition1": [
-    5,
-    6,
-    7,
-    8
-   ],
-   "condition_category": 3,
-   "id": 20,
-   "quantity_type": 0,
-   "target_count": 1
-  },
-  {
-   "comparison_op": 0,
-   "condition1": [
-    1,
-    2
-   ],
-   "condition_category": 3,
-   "id": 21,
-   "quantity_type": 0,
-   "target_count": 1
-  },
-  {
-   "comparison_op": 0,
-   "condition1": [
-    1
-   ],
-   "condition2": [
-    2,
-    2,
-    2,
-    2
-   ],
-   "condition_category": 4,
-   "id": 22,
-   "quantity_type": 0,
-   "target_count": 1
-  },
-  {
-   "comparison_op": 0,
-   "condition1": [
-    1
-   ],
-   "condition2": [
-    1,
-    2,
-    3,
-    4
-   ],
-   "condition_category": 5,
-   "id": 23,
-   "quantity_type": 0,
-   "target_count": 1
-  },
-  {
-   "comparison_op": 0,
-   "condition1": [
-    10
-   ],
    "condition_category": 6,
-   "id": 24,
-   "quantity_type": 0,
-   "target_count": 1
+   "description": "人物达到 10 级",
+   "id": 38,
+   "quantity_type": 1,
+   "target_count": 10
   },
   {
    "comparison_op": 0,
-   "condition_category": 1,
-   "id": 25,
-   "quantity_type": 0,
-   "target_count": 1
+   "condition_category": 6,
+   "description": "人物达到 30 级",
+   "id": 39,
+   "quantity_type": 1,
+   "target_count": 30
   },
   {
    "comparison_op": 0,
-   "condition_category": 7,
-   "id": 26,
-   "quantity_type": 0,
-   "target_count": 1
+   "condition_category": 6,
+   "description": "人物达到 60 级",
+   "id": 40,
+   "quantity_type": 1,
+   "target_count": 60
   },
   {
    "comparison_op": 0,
-   "condition1": [
-    15
-   ],
-   "condition_category": 8,
-   "id": 27,
-   "quantity_type": 0,
-   "target_count": 1
-  },
-  {
-   "comparison_op": 0,
-   "condition1": [
-    16
-   ],
-   "condition_category": 8,
-   "id": 28,
-   "quantity_type": 0,
-   "target_count": 1
+   "condition_category": 6,
+   "description": "人物达到 85 级",
+   "id": 41,
+   "quantity_type": 1,
+   "target_count": 85
   },
   {
    "comparison_op": 0,
    "condition1": [
-    1
+    201,
+    202,
+    203,
+    212,
+    213
    ],
    "condition_category": 1,
-   "id": 29,
+   "description": "在观海长堤击败一只寻常灵宠",
+   "id": 42,
    "quantity_type": 0,
-   "target_count": 2
+   "target_count": 1
+  },
+  {
+   "comparison_op": 0,
+   "condition1": [
+    204,
+    205,
+    206,
+    215,
+    216
+   ],
+   "condition_category": 1,
+   "description": "在古庙庭院击败一只寻常灵宠",
+   "id": 43,
+   "quantity_type": 0,
+   "target_count": 1
+  },
+  {
+   "comparison_op": 0,
+   "condition1": [
+    207,
+    208,
+    209,
+    218,
+    219
+   ],
+   "condition_category": 1,
+   "description": "在瀑布镇击败一只寻常灵宠",
+   "id": 44,
+   "quantity_type": 0,
+   "target_count": 1
   }
  ]
 }

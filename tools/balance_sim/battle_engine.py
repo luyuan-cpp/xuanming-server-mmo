@@ -181,6 +181,35 @@ FORMATIONS: dict[int, dict[str, int]] = {
     5: {"counters": 1, "crit_pct": 4, "pet_damage_pct": 12},
 }
 
+# 本命五行 × 阴阳攻守拨片(wuxing_expansion_rules.h kAffinityStances):
+# 1=金, 2=木, 3=水, 4=火, 5=土; 1=阳势(攻·破招), 2=阴势(守·化劲); 0=未启用(合成单测 / 公平预设)
+DEFAULT_CLASS_WUXING: dict[int, int] = {1: 5, 2: 1, 3: 2, 4: 4}
+WUXING_COUNTER_MAP: dict[int, int] = {1: 2, 2: 5, 5: 3, 3: 4, 4: 1}  # 金克木→木克土→土克水→水克火→火克金
+WUXING_GENERATE_MAP: dict[int, int] = {1: 3, 3: 2, 2: 4, 4: 5, 5: 1}  # 金生水→水生木→木生火→火生土→土生金
+K_WUXING_COUNTER_PCT = 5
+K_WUXING_DRAIN_REDUCE_PCT = 3
+
+WUXING_STANCES: dict[tuple[int, int], dict[str, int]] = {
+    (1, 1): {"magic_damage_bps": 300, "shield_break_bps": 1200},
+    (1, 2): {"magic_damage_bps": 150, "round_mana_regen_pct": 2, "magic_taken_reduce_pct": 3},
+    (2, 1): {"heal_shield_pct": 4, "periodic_damage_pct": 6},
+    (2, 2): {"max_hp_pct": 4, "incoming_heal_shield_pct": 4},
+    (3, 1): {"control_hit_bps": 300, "vs_controlled_damage_pct": 5},
+    (3, 2): {"defense_pct": 4, "control_resist_pct": 5},
+    (4, 1): {"player_speed_pct": 1, "opening_3round_damage_pct": 4},
+    (4, 2): {"crit_pct": 3, "low_hp_taken_reduce_pct": 5},
+    (5, 1): {"physical_damage_bps": 300, "physical_penetration_bps": 400},
+    (5, 2): {"opening_shield_pct": 4, "reflect_bonus_pct": 8},
+}
+
+
+def wuxing_stance_of(actor: "CombatActor") -> dict[str, int]:
+    """AffinityStanceOf:wuxing_element 为 1..5 时返回对应阴阳姿态词条(未填姿态按 1=阳势)。"""
+    if not 1 <= actor.wuxing_element <= 5:
+        return {}
+    stance = actor.yinyang_stance if actor.yinyang_stance in (1, 2) else 1
+    return WUXING_STANCES.get((actor.wuxing_element, stance), {})
+
 # 职业技能增减益的 buff_type → 作用属性(ClassSkillStatOfBuffType)
 CLASS_BUFF_STAT = {10: "physical_attack", 11: "defense", 13: "speed"}
 LEGACY_DEBUFF_BUFF_TYPES = frozenset({4, 5, 6, 7, 8})  # 毒、灼烧、眩晕、沉默、冰冻(IsDebuffEntry 旧行)
@@ -504,6 +533,8 @@ class CombatActor:
     skill_ranks: dict[int, int] = field(default_factory=dict)  # 已学技能的生效重数(含被动)
     pet_entry_mods: dict[int, float] = field(default_factory=dict)  # 宝宝条目通道 → 加成比例
     formation_id: int = 0
+    wuxing_element: int = 0
+    yinyang_stance: int = 0
     is_boss: bool = False
     monster_table_id: int = 0
     owner_id: int = 0
@@ -614,24 +645,41 @@ class Battle:
         self.pending: dict[int, Action] = {}
         self.round_start_speeds: dict[int, int] = {}
         self.damage_log: list[DamageRecord] = []
+        # 每队的阵法取请求里这一侧排在最前的玩家(队长);他没摆阵,全队就没有阵
         self.formation = {
-            team: max((a.formation_id for a in self.actors if a.team == team), default=0) for team in (0, 1)
+            team: next((a.formation_id for a in self.actors if a.team == team and a.actor_type == "player"), 0)
+            for team in (0, 1)
         }
+        self.has_wuxing_affinity = any(1 <= a.wuxing_element <= 5 for a in self.actors)
         for actor in self.actors:
+            max_hp_pct = wuxing_stance_of(actor).get("max_hp_pct", 0)
+            if max_hp_pct > 0 and actor.max_hp > 0:
+                old_max = actor.max_hp
+                new_max = max(1, old_max * (100 + max_hp_pct) // 100)
+                actor.max_hp = new_max
+                actor.hp = new_max if actor.hp >= old_max else (max(1, actor.hp * new_max // old_max) if actor.hp > 0 else 0)
             actor.entry_max_hp, actor.entry_max_mp = actor.max_hp, actor.max_mp
         self.boss = BossEncounter(self, boss_meta) if boss_meta and (
             boss_meta.get("festival") or boss_meta.get("boss_trial_kind", 0) in BOSS_TRIAL_KINDS
             or boss_meta.get("boss_trial_kind", 0) == BOSS_RESCUE_KIND) else None
         for actor in self.actors:
             self.initialize_abilities(actor)
-        # 地载阵开局护盾:独立的吸收池,不是状态,驱散不掉、也不会到期(Initialize 末尾)
-        self.opening_shield = {
-            a.actor_id: max(1, a.max_hp * FORMATIONS[self.formation[a.team]]["opening_shield_pct"] // 100)
-            for a in self.actors
-            if a.alive() and a.max_hp > 0 and FORMATIONS[self.formation[a.team]].get("opening_shield_pct")
-        }
+        # 地载阵 / 阴土开局护盾:独立的吸收池,不是状态,驱散不掉、也不会到期(Initialize 末尾)
+        self.opening_shield = {}
+        for a in self.actors:
+            shield_pct = (FORMATIONS[self.formation[a.team]].get("opening_shield_pct", 0)
+                          + wuxing_stance_of(a).get("opening_shield_pct", 0))
+            if a.alive() and a.max_hp > 0 and shield_pct > 0:
+                self.opening_shield[a.actor_id] = max(1, a.max_hp * shield_pct // 100)
         if self.boss is not None:
             self.boss.refresh_telegraphs()
+
+    def actor_wuxing_element(self, actor: CombatActor) -> int:
+        if 1 <= actor.wuxing_element <= 5:
+            return actor.wuxing_element
+        if self.has_wuxing_affinity and actor.actor_type == "monster" and actor.monster_table_id > 0:
+            return ((actor.monster_table_id - 1) % 5) + 1
+        return 0
 
     # ---- 查询 ----
 
@@ -694,12 +742,16 @@ class Battle:
             0.1, 1 + self.modifier(actor, Stat.DEFENSE) + self.modifier(actor, Stat.SELF_GROWING_DEFENSE))
         if self.boss is not None and self.boss.sunder_until.get(actor.actor_id, 0) >= self.round:
             multiplier *= 0.80
+        def_pct = wuxing_stance_of(actor).get("defense_pct", 0)
+        if def_pct:
+            multiplier *= (100 + def_pct) / 100
         return actor.defense if multiplier == 1.0 else math.floor(actor.defense * multiplier)
 
     def effective_speed(self, actor: CombatActor) -> int:
         multiplier = self.class_buff_multiplier(actor, "speed") * max(0.1, 1 + self.modifier(actor, Stat.SPEED))
-        # 阵法速度只加人物,宝宝按自身速度出手(第四轮):同养成的宝宝不再因阵法整队抢在对面宝宝之前
-        speed_pct = FORMATIONS[self.formation[actor.team]].get("speed_pct", 0) if actor.actor_type == "player" else 0
+        # 阵法与阳火速度只加人物,宝宝按自身速度出手(第四轮):同养成的宝宝不再因阵法整队抢在对面宝宝之前
+        speed_pct = (FORMATIONS[self.formation[actor.team]].get("speed_pct", 0)
+                     + wuxing_stance_of(actor).get("player_speed_pct", 0)) if actor.actor_type == "player" else 0
         if speed_pct:
             multiplier *= (100 + speed_pct) / 100
         return actor.speed if multiplier == 1.0 else math.floor(actor.speed * multiplier)
@@ -1005,11 +1057,14 @@ class Battle:
         return max(K_MIN_RECEIVED_RATIO, coefficient / (armor + defense + coefficient) * (1.0 - resistance))
 
     def damage_before_crit(self, caster: CombatActor, target: CombatActor, base: float, attack: int,
-                           multiplier: float) -> float:
+                           multiplier: float, damage_type: int = PHYSICAL) -> float:
         """DamageBeforeCriticalRoll。"""
         if not base > 0:
             return 0.0
-        penetration = min(max(self.modifier(caster, Stat.DEFENSE_PENETRATION), 0.0), 0.5)
+        src_stance = wuxing_stance_of(caster)
+        dst_stance = wuxing_stance_of(target)
+        pen_bonus = (src_stance.get("physical_penetration_bps", 0) / 10000.0) if damage_type == PHYSICAL else 0.0
+        penetration = min(max(self.modifier(caster, Stat.DEFENSE_PENETRATION) + pen_bonus, 0.0), 0.5)
         armor, defense = target.armor, self.effective_defense(target)
         if penetration > 0:
             armor, defense = math.floor(armor * (1 - penetration)), math.floor(defense * (1 - penetration))
@@ -1026,13 +1081,33 @@ class Battle:
         reduce_pct = FORMATIONS[other].get("taken_reduce_pct", 0)
         if reduce_pct:
             damage *= max(0.1, (100 - min(reduce_pct, 80)) / 100)
+        affinity_bonus_bps = src_stance.get("physical_damage_bps" if damage_type == PHYSICAL else "magic_damage_bps", 0)
+        if 1 <= self.round <= 3:
+            affinity_bonus_bps += src_stance.get("opening_3round_damage_pct", 0) * 100
+        if self.control_locked(target):
+            affinity_bonus_bps += src_stance.get("vs_controlled_damage_pct", 0) * 100
+        src_elem, dst_elem = self.actor_wuxing_element(caster), self.actor_wuxing_element(target)
+        elem_interact = (src_elem and dst_elem and caster.team != target.team
+                         and not (caster.actor_type == "monster" and target.actor_type == "monster"))
+        if elem_interact and WUXING_COUNTER_MAP.get(src_elem) == dst_elem:
+            affinity_bonus_bps += K_WUXING_COUNTER_PCT * 100
+        if affinity_bonus_bps > 0:
+            damage *= (10000 + affinity_bonus_bps) / 10000
+        affinity_reduce_pct = K_WUXING_DRAIN_REDUCE_PCT if (elem_interact and WUXING_GENERATE_MAP.get(src_elem) == dst_elem) else 0
+        if damage_type == MAGIC:
+            affinity_reduce_pct += dst_stance.get("magic_taken_reduce_pct", 0)
+        if target.max_hp > 0 and target.hp * 2 < target.max_hp:
+            affinity_reduce_pct += dst_stance.get("low_hp_taken_reduce_pct", 0)
+        if affinity_reduce_pct > 0:
+            damage *= max(0.1, (100 - min(affinity_reduce_pct, 80)) / 100)
         return damage
 
     def calc_final_damage(self, caster: CombatActor, target: CombatActor, base: float, attack: int,
-                          multiplier: float) -> tuple[float, bool]:
+                          multiplier: float, damage_type: int = PHYSICAL) -> tuple[float, bool]:
         """CalculateFinalDamage:暴击率为 0 时不掷骰。"""
-        damage = self.damage_before_crit(caster, target, base, attack, multiplier)
-        chance = min(max((caster.crit_chance + FORMATIONS[self.formation[caster.team]].get("crit_pct", 0)) / 100, 0.0), 1.0)
+        damage = self.damage_before_crit(caster, target, base, attack, multiplier, damage_type)
+        crit_bonus = FORMATIONS[self.formation[caster.team]].get("crit_pct", 0) + wuxing_stance_of(caster).get("crit_pct", 0)
+        chance = min(max((caster.crit_chance + crit_bonus) / 100, 0.0), 1.0)
         if chance > 0 and self.rng.random() < chance:
             return damage * K_CRIT_MULT, True
         return max(damage, 0.0), False
@@ -1095,9 +1170,13 @@ class Battle:
                 bonus += art.bonus_bps / 10000
                 if self.landed_heal(target, amount * max(0.0, 1 + bonus) * received) > before:
                     used.append(art)
-        heal_pct = FORMATIONS[self.formation[source.team]].get("heal_shield_pct", 0)
+        heal_pct = (FORMATIONS[self.formation[source.team]].get("heal_shield_pct", 0)
+                    + wuxing_stance_of(source).get("heal_shield_pct", 0))
         if heal_pct:
             amount *= (100 + heal_pct) / 100
+        in_heal_pct = wuxing_stance_of(target).get("incoming_heal_shield_pct", 0)
+        if in_heal_pct:
+            amount *= (100 + in_heal_pct) / 100
         healed = self.apply_heal(target, amount * max(0.0, 1 + bonus) * received)
         for art in used:
             self.use_artifact(source, art)
@@ -1178,6 +1257,9 @@ class Battle:
                 self.remove_state(source, st)
         elif ctx.origin == Origin.PERIODIC:
             damage *= max(0.0, 1 + self.modifier(source, Stat.PERIODIC_DAMAGE_BONUS))
+            dot_pct = wuxing_stance_of(source).get("periodic_damage_pct", 0)
+            if dot_pct:
+                damage *= (100 + dot_pct) / 100
         if target.defending and ctx.origin not in (Origin.REFLECT, Origin.REDIRECT):
             damage *= 0.5
         if self.escalation_stacks() > 0 and ctx.origin not in (Origin.REDIRECT, Origin.RESOURCE_COST):
@@ -1305,6 +1387,26 @@ class Battle:
                     self.remove_state(target, st)
             if removed > 0:
                 self.use_artifact(source, art)
+        sb_bps = wuxing_stance_of(source).get("shield_break_bps", 0)
+        if sb_bps > 0:
+            before = floor_bps(damage, accumulated)
+            accumulated += sb_bps
+            left = floor_bps(damage, accumulated) - before
+            for st in shields:
+                if left == 0:
+                    break
+                if st not in target.states:
+                    continue
+                part = min(left, st.capacity)
+                if part == 0:
+                    continue
+                left -= part
+                st.capacity -= part
+                if st.capacity == 0:
+                    self.remove_state(target, st)
+            pool = self.opening_shield.get(target.actor_id, 0)
+            if left > 0 and pool > 0:
+                self.opening_shield[target.actor_id] = pool - min(left, pool)
 
     # ---- 状态 ----
 
@@ -1370,17 +1472,19 @@ class Battle:
         kind = spec.state_kind
         if not 1 <= kind <= 7 or spec.chance <= 0:
             return False
+        hit = float(wuxing_stance_of(caster).get("control_hit_bps", 0)) if (kind <= 6 and spec.op == Op.CONTROL) else 0.0
         resist = 0.0
         if kind in (StateKind.CONFUSION, StateKind.SLEEP):
             resist += 10000 * self.modifier(target, Stat.CONTROL_RESIST)
         if kind <= 6:
             resist += 10000 * self.modifier(target, Stat.ALL_CONTROL_RESIST)
-        resist += 100 * FORMATIONS[self.formation[target.team]].get("control_resist_pct", 0)
+        resist += 100 * (FORMATIONS[self.formation[target.team]].get("control_resist_pct", 0)
+                         + wuxing_stance_of(target).get("control_resist_pct", 0))
         if ctx.origin == Origin.DIRECT and ctx.primary != 0 and kind <= 6:
             for art in self.available_artifacts(target, 8):
                 resist += art.bonus_bps
                 self.use_artifact(target, art)
-        chance = min(max(spec.chance - max(0.0, resist) / 10000, 0.05), 0.95 if kind == StateKind.POISON else 0.85)
+        chance = min(max(spec.chance + (hit - max(0.0, resist)) / 10000, 0.05), 0.95 if kind == StateKind.POISON else 0.85)
         if kind <= 6 and spec.op == Op.CONTROL:
             chance *= self.control_diminish_factor(target)
             if self.is_pvp:
@@ -1419,9 +1523,13 @@ class Battle:
         if op == Op.SHIELD:
             if spec.hit_limit == 0 or caster.actor_type == "pet":
                 value = self.equipment_shield(caster, receiver, value, ctx, shield_artifacts)
-            heal_pct = FORMATIONS[self.formation[caster.team]].get("heal_shield_pct", 0)
+            heal_pct = (FORMATIONS[self.formation[caster.team]].get("heal_shield_pct", 0)
+                        + wuxing_stance_of(caster).get("heal_shield_pct", 0))
             if heal_pct:
                 value *= (100 + heal_pct) / 100
+            in_shield_pct = wuxing_stance_of(receiver).get("incoming_heal_shield_pct", 0)
+            if in_shield_pct:
+                value *= (100 + in_shield_pct) / 100
             if self.escalation_stacks() > 0:
                 value *= self.escalation_support_multiplier()
         if op in INSTANT_OPS and spec.trigger == 0:
@@ -1499,7 +1607,8 @@ class Battle:
                 return
             attack = self.effective_physical_attack(caster) if skill.damage_type == PHYSICAL else self.effective_magic_attack(caster)
             amount, critical = self.calc_final_damage(
-                caster, receiver, eval_damage_expr(skill.damage_expr, caster.level), attack, skill.attack_multiplier)
+                caster, receiver, eval_damage_expr(skill.damage_expr, caster.level), attack, skill.attack_multiplier,
+                skill.damage_type)
             amount *= rank_factor(ctx.rank, 0.02) * ctx.scale * self.pvp_skill_damage_factor(skill.id)
             damage_ctx = copy.copy(ctx)
             damage_ctx.critical = critical
@@ -1668,7 +1777,8 @@ class Battle:
                 return
             base = K_BASIC_ATTACK_BASE_DAMAGE if incoming is None else eval_damage_expr(incoming.damage_expr, owner.level)
             attack = self.effective_physical_attack(owner) if damage_type == PHYSICAL else self.effective_magic_attack(owner)
-            amount, critical = self.calc_final_damage(owner, other, base, attack, 1.0 if incoming is None else incoming.attack_multiplier)
+            amount, critical = self.calc_final_damage(
+                owner, other, base, attack, 1.0 if incoming is None else incoming.attack_multiplier, damage_type)
             mirror = copy.copy(ctx)
             mirror.origin, mirror.critical = Origin.MIRROR, critical
             pvp_factor = 1.0 if incoming is None else self.pvp_skill_damage_factor(incoming.id)
@@ -1676,7 +1786,8 @@ class Battle:
         elif op == Op.REFLECT_DAMAGE:
             reflected = copy.copy(fired)
             reflected.origin, reflected.critical = Origin.REFLECT, False
-            self.resolve_damage(owner, other, ctx.actual_damage * spec.secondary_ratio, damage_type, reflected, reflect=True)
+            reflect_ratio = spec.secondary_ratio + wuxing_stance_of(owner).get("reflect_bonus_pct", 0) / 100.0
+            self.resolve_damage(owner, other, ctx.actual_damage * reflect_ratio, damage_type, reflected, reflect=True)
         elif op == Op.PURSUIT_DAMAGE:
             if not other.alive():
                 return
@@ -1691,7 +1802,8 @@ class Battle:
                 if not target.alive():
                     continue
                 attack = self.effective_physical_attack(owner) if pursuit_type == PHYSICAL else self.effective_magic_attack(owner)
-                amount, fired.critical = self.calc_final_damage(owner, target, K_BASIC_ATTACK_BASE_DAMAGE, attack, 1.0)
+                amount, fired.critical = self.calc_final_damage(
+                    owner, target, K_BASIC_ATTACK_BASE_DAMAGE, attack, 1.0, pursuit_type)
                 self.resolve_damage(owner, target, amount * ratio, pursuit_type, fired)
         elif op == Op.CONDITIONAL_HEAL:
             self.resolve_heal(owner, owner, self.configured_value(owner, owner, spec, fired), fired)
@@ -1892,7 +2004,8 @@ class Battle:
         """ApplyClassSkillToTarget:伤害 → 治疗 → 回蓝 → 驱散 → 增减益。"""
         if skill.target_team == TEAM_ENEMY and base > 0:
             attack = self.effective_physical_attack(actor) if skill.damage_type == PHYSICAL else self.effective_magic_attack(actor)
-            amount, critical = self.calc_final_damage(actor, target, base, attack, skill.attack_multiplier)
+            amount, critical = self.calc_final_damage(
+                actor, target, base, attack, skill.attack_multiplier, skill.damage_type)
             ctx = Ctx(skill_id=skill.id, rank=rank, critical=critical, primary=primary,
                       multi_target=self.subject_max_targets(actor, skill) > 1)
             self.resolve_damage(actor, target, amount * rank_factor(rank, 0.02) * self.pvp_skill_damage_factor(skill.id),
@@ -2045,7 +2158,8 @@ class Battle:
                     continue
                 st.stacks = min(max(1, spec.stack_limit), st.stacks + 1)
         for actor in self.actors:
-            regen_pct = FORMATIONS[self.formation[actor.team]].get("mana_regen_pct", 0)
+            regen_pct = (FORMATIONS[self.formation[actor.team]].get("mana_regen_pct", 0)
+                         + wuxing_stance_of(actor).get("round_mana_regen_pct", 0))
             if actor.alive() and regen_pct and actor.max_mp > 0 and actor.mp < actor.max_mp:
                 actor.mp = min(actor.max_mp, actor.mp + max(1, actor.max_mp * regen_pct // 100))
 
@@ -2358,7 +2472,8 @@ class BossEncounter:
         attack = battle.effective_physical_attack(source)
         if damage_type == MAGIC:
             attack = max(battle.effective_magic_attack(source), attack)
-        amount, critical = battle.calc_final_damage(source, target, K_BASIC_ATTACK_BASE_DAMAGE * scale, attack, scale)
+        amount, critical = battle.calc_final_damage(
+            source, target, K_BASIC_ATTACK_BASE_DAMAGE * scale, attack, scale, damage_type)
         begin = len(battle.damage_log)
         battle.resolve_damage(source, target, amount, damage_type, Ctx(critical=critical, primary=target.actor_id))
         for record in battle.damage_log[begin:]:
@@ -2490,9 +2605,14 @@ class BossEncounter:
             if vulnerability:
                 damage = damage * (100 + vulnerability) // 100
         if self.kind == 3 and target.is_boss and self.barrier > 0 and damage > 0:
+            pre_barrier = damage
             absorbed = min(damage, self.barrier)
             self.barrier -= absorbed
             damage -= absorbed
+            if direct_primary and is_primary and ctx.hit_ordinal == 0 and self.barrier > 0:
+                sb_bps = wuxing_stance_of(source).get("shield_break_bps", 0)
+                if sb_bps > 0:
+                    self.barrier -= min(self.barrier, floor_bps(pre_barrier, sb_bps))
             if self.barrier == 0:
                 self._expose(target.actor_id, BOSS_EXPOSED_FULL_PCT)
         return damage

@@ -5,6 +5,7 @@
 
 #include "proto/scene/player_skill.pb.h"
 #include "table/proto/tip/entity_error_tip.pb.h"
+#include "table/code/buff_table.h"
 #include "table/code/skillpermission_table.h"
 #include "table/code/skill_table.h"
 #include "actor/action_state/constants/actor_state.h"
@@ -308,6 +309,11 @@ bool HasRequiredTargetComps(entt::entity target) {
 	}
 	LOG_ERROR << "Skill target missing persisted or derived component, target=" << entt::to_integral(target);
 	return false;
+}
+
+bool IsDebuff(uint32_t buffTableId) {
+	const auto* buffRow = BuffTableManager::Instance().FindByIdSilent(buffTableId).first;
+	return buffRow != nullptr && buffRow->tag().contains("Debuff");
 }
 
 }  // namespace
@@ -909,6 +915,9 @@ void SkillSystem::TriggerSkillEffect(const entt::entity casterEntity, const uint
 	LOG_INFO << "Triggering skill effect. Caster: " << entt::to_integral(casterEntity) << ", Skill ID: " << skillId;
 
 	for (const auto& effect : skillRow->effect()) {
+		if (targetEntity == casterEntity && IsDebuff(effect)) {
+			continue;  // 对自己放:减益与伤害一样不落(HandleSkillSpell),增益照挂
+		}
 		BuffSystem::AddOrUpdateBuff(targetEntity, effect, skillContext->caster());
 	}
 }
@@ -1088,6 +1097,11 @@ bool SkillSystem::HandleSkillSpell(const entt::entity casterEntity, const uint64
 	if (!HasRequiredTargetComps(targetEntity)) {
 		AbortSkillCast(casterEntity, skillId);
 		return false;
+	}
+	// 攻击技能可以对自己放,但伤害不落在自己身上:玩家能选的目标只剩自己(IsSceneCastTargetAllowed),场景里又没有
+	// 死亡状态与复活点,结算了就是把自己打到 0 血、进不了野外和副本,要重新登录才恢复(class-skills.md §3.4)。
+	if (targetEntity == casterEntity) {
+		return true;
 	}
 
 	DamageEventComp damageEvent;

@@ -766,8 +766,7 @@ func lockRouteProbeGuard(ctx context.Context, tx *sql.Tx) error {
 	}
 	var me *mysql.MySQLError
 	if errors.As(err, &me) && me.Number == mysqlErrTableAccessDenied {
-		return fmt.Errorf("route store: the probe guard needs SELECT ... FOR UPDATE on route_meta "+
-			"(UPDATE privilege): %w", err)
+		return fmt.Errorf("route store: the probe guard needs the UPDATE privilege on route_meta for its SELECT ... FOR UPDATE: %w", err)
 	}
 	if err != nil {
 		return fmt.Errorf("route store: lock route_meta(id=1) as the probe guard: %w", err)

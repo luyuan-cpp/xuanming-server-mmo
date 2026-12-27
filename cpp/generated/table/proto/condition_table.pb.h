@@ -232,6 +232,7 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED ConditionTable final : public ::goo
     kCondition2FieldNumber = 4,
     kCondition3FieldNumber = 5,
     kCondition4FieldNumber = 6,
+    kDescriptionFieldNumber = 11,
     kIdFieldNumber = 1,
     kConditionCategoryFieldNumber = 2,
     kValidDurationFieldNumber = 7,
@@ -319,6 +320,21 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED ConditionTable final : public ::goo
   ::google::protobuf::RepeatedField<::uint32_t>* PROTOBUF_NONNULL _internal_mutable_condition4();
 
   public:
+  // string description = 11;
+  void clear_description() ;
+  [[nodiscard]] const ::std::string& description() const;
+  template <typename Arg_ = const ::std::string&, typename... Args_>
+  void set_description(Arg_&& arg, Args_... args);
+  ::std::string* PROTOBUF_NONNULL mutable_description();
+  [[nodiscard]] ::std::string* PROTOBUF_NULLABLE release_description();
+  void set_allocated_description(::std::string* PROTOBUF_NULLABLE value);
+
+  private:
+  const ::std::string& _internal_description() const;
+  PROTOBUF_ALWAYS_INLINE void _internal_set_description(const ::std::string& value);
+  ::std::string* PROTOBUF_NONNULL _internal_mutable_description();
+
+  public:
   // uint32 id = 1;
   void clear_id() ;
   [[nodiscard]] ::uint32_t id() const;
@@ -383,8 +399,8 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED ConditionTable final : public ::goo
  private:
   class _Internal;
   using ParseTableT_ =
-      ::google::protobuf::internal::TcParseTable<4, 10,
-                          0, 0,
+      ::google::protobuf::internal::TcParseTable<4, 11,
+                          0, 42,
                           2>;
   static constexpr ParseTableT_ InternalGenerateParseTable_(
       const ::google::protobuf::internal::ClassData* PROTOBUF_NONNULL class_data);
@@ -420,6 +436,7 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED ConditionTable final : public ::goo
     ::google::protobuf::internal::CachedSize _condition3_cached_byte_size_;
     ::google::protobuf::RepeatedField<::uint32_t> condition4_;
     ::google::protobuf::internal::CachedSize _condition4_cached_byte_size_;
+    ::google::protobuf::internal::ArenaStringPtr description_;
     ::uint32_t id_;
     ::uint32_t condition_category_;
     ::uint64_t valid_duration_;
@@ -664,7 +681,7 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED ConditionTableData final : public :
 inline void ConditionTable::clear_id() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.id_ = 0u;
-  ClearHasBit(_impl_._has_bits_[0], 0x00000010U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00000020U);
 }
 inline ::uint32_t ConditionTable::id() const {
   // @@protoc_insertion_point(field_get:ConditionTable.id)
@@ -672,7 +689,7 @@ inline ::uint32_t ConditionTable::id() const {
 }
 inline void ConditionTable::set_id(::uint32_t value) {
   _internal_set_id(value);
-  SetHasBit(_impl_._has_bits_[0], 0x00000010U);
+  SetHasBit(_impl_._has_bits_[0], 0x00000020U);
   // @@protoc_insertion_point(field_set:ConditionTable.id)
 }
 inline ::uint32_t ConditionTable::_internal_id() const {
@@ -688,7 +705,7 @@ inline void ConditionTable::_internal_set_id(::uint32_t value) {
 inline void ConditionTable::clear_condition_category() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.condition_category_ = 0u;
-  ClearHasBit(_impl_._has_bits_[0], 0x00000020U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00000040U);
 }
 inline ::uint32_t ConditionTable::condition_category() const {
   // @@protoc_insertion_point(field_get:ConditionTable.condition_category)
@@ -696,7 +713,7 @@ inline ::uint32_t ConditionTable::condition_category() const {
 }
 inline void ConditionTable::set_condition_category(::uint32_t value) {
   _internal_set_condition_category(value);
-  SetHasBit(_impl_._has_bits_[0], 0x00000020U);
+  SetHasBit(_impl_._has_bits_[0], 0x00000040U);
   // @@protoc_insertion_point(field_set:ConditionTable.condition_category)
 }
 inline ::uint32_t ConditionTable::_internal_condition_category() const {
@@ -916,7 +933,7 @@ ConditionTable::_internal_mutable_condition4() {
 inline void ConditionTable::clear_valid_duration() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.valid_duration_ = ::uint64_t{0u};
-  ClearHasBit(_impl_._has_bits_[0], 0x00000040U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00000080U);
 }
 inline ::uint64_t ConditionTable::valid_duration() const {
   // @@protoc_insertion_point(field_get:ConditionTable.valid_duration)
@@ -924,7 +941,7 @@ inline ::uint64_t ConditionTable::valid_duration() const {
 }
 inline void ConditionTable::set_valid_duration(::uint64_t value) {
   _internal_set_valid_duration(value);
-  SetHasBit(_impl_._has_bits_[0], 0x00000040U);
+  SetHasBit(_impl_._has_bits_[0], 0x00000080U);
   // @@protoc_insertion_point(field_set:ConditionTable.valid_duration)
 }
 inline ::uint64_t ConditionTable::_internal_valid_duration() const {
@@ -940,7 +957,7 @@ inline void ConditionTable::_internal_set_valid_duration(::uint64_t value) {
 inline void ConditionTable::clear_quantity_type() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.quantity_type_ = 0u;
-  ClearHasBit(_impl_._has_bits_[0], 0x00000080U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00000100U);
 }
 inline ::uint32_t ConditionTable::quantity_type() const {
   // @@protoc_insertion_point(field_get:ConditionTable.quantity_type)
@@ -948,7 +965,7 @@ inline ::uint32_t ConditionTable::quantity_type() const {
 }
 inline void ConditionTable::set_quantity_type(::uint32_t value) {
   _internal_set_quantity_type(value);
-  SetHasBit(_impl_._has_bits_[0], 0x00000080U);
+  SetHasBit(_impl_._has_bits_[0], 0x00000100U);
   // @@protoc_insertion_point(field_set:ConditionTable.quantity_type)
 }
 inline ::uint32_t ConditionTable::_internal_quantity_type() const {
@@ -964,7 +981,7 @@ inline void ConditionTable::_internal_set_quantity_type(::uint32_t value) {
 inline void ConditionTable::clear_target_count() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.target_count_ = 0u;
-  ClearHasBit(_impl_._has_bits_[0], 0x00000100U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00000200U);
 }
 inline ::uint32_t ConditionTable::target_count() const {
   // @@protoc_insertion_point(field_get:ConditionTable.target_count)
@@ -972,7 +989,7 @@ inline ::uint32_t ConditionTable::target_count() const {
 }
 inline void ConditionTable::set_target_count(::uint32_t value) {
   _internal_set_target_count(value);
-  SetHasBit(_impl_._has_bits_[0], 0x00000100U);
+  SetHasBit(_impl_._has_bits_[0], 0x00000200U);
   // @@protoc_insertion_point(field_set:ConditionTable.target_count)
 }
 inline ::uint32_t ConditionTable::_internal_target_count() const {
@@ -988,7 +1005,7 @@ inline void ConditionTable::_internal_set_target_count(::uint32_t value) {
 inline void ConditionTable::clear_comparison_op() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.comparison_op_ = 0u;
-  ClearHasBit(_impl_._has_bits_[0], 0x00000200U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00000400U);
 }
 inline ::uint32_t ConditionTable::comparison_op() const {
   // @@protoc_insertion_point(field_get:ConditionTable.comparison_op)
@@ -996,7 +1013,7 @@ inline ::uint32_t ConditionTable::comparison_op() const {
 }
 inline void ConditionTable::set_comparison_op(::uint32_t value) {
   _internal_set_comparison_op(value);
-  SetHasBit(_impl_._has_bits_[0], 0x00000200U);
+  SetHasBit(_impl_._has_bits_[0], 0x00000400U);
   // @@protoc_insertion_point(field_set:ConditionTable.comparison_op)
 }
 inline ::uint32_t ConditionTable::_internal_comparison_op() const {
@@ -1006,6 +1023,70 @@ inline ::uint32_t ConditionTable::_internal_comparison_op() const {
 inline void ConditionTable::_internal_set_comparison_op(::uint32_t value) {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.comparison_op_ = value;
+}
+
+// string description = 11;
+inline void ConditionTable::clear_description() {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.description_.ClearToEmpty();
+  ClearHasBit(_impl_._has_bits_[0], 0x00000010U);
+}
+inline const ::std::string& ConditionTable::description() const
+    ABSL_ATTRIBUTE_LIFETIME_BOUND {
+  // @@protoc_insertion_point(field_get:ConditionTable.description)
+  return _internal_description();
+}
+template <typename Arg_, typename... Args_>
+PROTOBUF_ALWAYS_INLINE void ConditionTable::set_description(Arg_&& arg, Args_... args) {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  SetHasBit(_impl_._has_bits_[0], 0x00000010U);
+  _impl_.description_.Set(static_cast<Arg_&&>(arg), args..., GetArena());
+  // @@protoc_insertion_point(field_set:ConditionTable.description)
+}
+inline ::std::string* PROTOBUF_NONNULL ConditionTable::mutable_description()
+    ABSL_ATTRIBUTE_LIFETIME_BOUND {
+  SetHasBit(_impl_._has_bits_[0], 0x00000010U);
+  ::std::string* _s = _internal_mutable_description();
+  // @@protoc_insertion_point(field_mutable:ConditionTable.description)
+  return _s;
+}
+inline const ::std::string& ConditionTable::_internal_description() const {
+  ::google::protobuf::internal::TSanRead(&_impl_);
+  return _impl_.description_.Get();
+}
+inline void ConditionTable::_internal_set_description(const ::std::string& value) {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.description_.Set(value, GetArena());
+}
+inline ::std::string* PROTOBUF_NONNULL ConditionTable::_internal_mutable_description() {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  return _impl_.description_.Mutable( GetArena());
+}
+inline ::std::string* PROTOBUF_NULLABLE ConditionTable::release_description() {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  // @@protoc_insertion_point(field_release:ConditionTable.description)
+  if (!CheckHasBit(_impl_._has_bits_[0], 0x00000010U)) {
+    return nullptr;
+  }
+  ClearHasBit(_impl_._has_bits_[0], 0x00000010U);
+  auto* released = _impl_.description_.Release();
+  if (::google::protobuf::internal::DebugHardenForceCopyDefaultString()) {
+    _impl_.description_.Set("", GetArena());
+  }
+  return released;
+}
+inline void ConditionTable::set_allocated_description(::std::string* PROTOBUF_NULLABLE value) {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  if (value != nullptr) {
+    SetHasBit(_impl_._has_bits_[0], 0x00000010U);
+  } else {
+    ClearHasBit(_impl_._has_bits_[0], 0x00000010U);
+  }
+  _impl_.description_.SetAllocated(value, GetArena());
+  if (::google::protobuf::internal::DebugHardenForceCopyDefaultString() && _impl_.description_.IsDefault()) {
+    _impl_.description_.Set("", GetArena());
+  }
+  // @@protoc_insertion_point(field_set_allocated:ConditionTable.description)
 }
 
 // -------------------------------------------------------------------

@@ -647,8 +647,8 @@ protected:
         materialReward->set_earned_this_week(40);
         materialReward->set_stage2_pool_cap(300);
         auto *rewardedAd = clientRequests.mutable_rewarded_ad();
-        rewardedAd->set_day_starts_at_ms(1814734800000ULL);
-        rewardedAd->set_claimed_today(1);
+        rewardedAd->set_week_starts_at_ms(1814734800000ULL);
+        rewardedAd->set_claimed_this_week(1);
         rewardedAd->set_last_claim_at_ms(1814734900000ULL);
         rewardedAd->set_total_claimed_lifetime(9);
         (*rewardedAd->mutable_slot_claimed_this_week())[1] = 1;
@@ -701,7 +701,7 @@ protected:
         seasonRecord->set_battle_points(3);
         seasonRecord->set_catchup_points(1);
         seasonRecord->set_revision(2);
-        // 同一组件上的流派收藏与五行塔:覆盖 SavedBattleBuildBookmark / WuxingTowerCompState。
+        // 同一组件上的流派收藏与五行幻境:覆盖 SavedBattleBuildBookmark / WuxingTowerCompState / WuxingTowerWeeklyBest。
         auto *savedBuild = db.mutable_season_component()->add_saved_builds();
         savedBuild->set_bookmark_id(1);
         savedBuild->set_title("round-trip");
@@ -719,6 +719,12 @@ protected:
         wuxingTower->add_active_sigil_ids(601);
         wuxingTower->set_revision(4);
         wuxingTower->set_realm_version(2);
+        wuxingTower->set_run_seed((uint64_t{1} << 63) + 867);
+        auto *weeklyBest = wuxingTower->mutable_weekly_best_self();
+        weeklyBest->set_floor(1);
+        weeklyBest->set_achieved_ms(1900000000000);
+        weeklyBest->set_formation_id(3);
+        weeklyBest->add_sigil_ids(601);
 
         // 五行试炼志 V2（long-term-progression-v2.md）：覆盖全六层嵌套消息未知字段携带。
         auto &trialJournal = *db.mutable_trial_journal_component();

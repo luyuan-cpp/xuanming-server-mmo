@@ -5,6 +5,10 @@ package main
 // 断言活动视图、个人次数、帮会进度与阈值、帮会资金、个人帮贡,以及团圆 / 历练的物品奖励真的进了背包。
 // 由 RunGuildSmoke 在经济段之后调用(guild_smoke.activities=true),账号与管理段、经济段错开(90-consistency Y-09)。
 //
+// 本段现在不跑:三个活动在 GuildActivity 表里停用了(反「上班」整改,docs/planning/anti-chore-remediation-v1.md A2),
+// guild_smoke.yaml 的 activities / trial 随之关掉。重新启用活动时,先按当时的配表改下面的期望常量,再打开开关:
+// 物品奖励原来取自 Reward[1]、Reward[2],那两行已退役,GuildActivity 的 reward_id 现在都是 0。
+//
 // 步骤(编号与设计 §6.44 的表一致;S0 是表上方的"前置"):
 //
 //	S0. 四人登录进场;各自撤掉遗留申请、离开任何帮会(帮主则解散);A 建帮,B / C / D 申请、A 审批;

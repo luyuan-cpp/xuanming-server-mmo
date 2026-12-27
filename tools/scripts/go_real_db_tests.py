@@ -235,6 +235,8 @@ SUITES = [
           # 要先用 data_service -migrate 按正式配置建出全局库。
           allowed_skips=('TestRouteDBIntegration',)),
     Suite('tools/dbmove', '.', 'tidb tidb2',
+          # 目标库要按快照读,TiDB 先核对垃圾回收的安全点。单机的 TiDB 没有回收进程,这一行得自己写。
+          sql={'tidb2': "INSERT INTO mysql.tidb VALUES ('tikv_gc_safe_point','20160101-00:00:00 +0000','')"},
           env={'DBMOVE_IT_SOURCE_DSN': dsn(TIDB), 'DBMOVE_IT_TARGET_DSN': dsn(TIDB_2), 'MMORPG_SQL_BACKEND': 'tidb'}),
     Suite('tools/dbmove', '.', 'mysql mysql2',
           env={'DBMOVE_IT_SOURCE_DSN': dsn(MYSQL), 'DBMOVE_IT_TARGET_DSN': dsn(MYSQL_2), 'MMORPG_SQL_BACKEND': 'mysql'}),
@@ -249,7 +251,7 @@ NOT_RUN = {
     'go/shared/assetop/scene_smoke_test.go': '要整套服务在跑:改了资产通道时由 Gemini 起服后跑,用法见文件头',
     'go/shared/grpcinterop': '对端是 C++ 的 muduo_grpc_test:改了 cpp/libs/engine/muduo_grpc 时由 Gemini 跑,用法见 docs/design/grpc-muduo-transport.md',
     'robot': '要整套服务在跑,或要真实导航图:由 Gemini 起服后跑',
-    'tools/proto_generator/protogen/internal/protobindingdrift': '不连库,只要 protoc:go-modules-ci.yml 的 proto-binding-drift 作业在跑',
+    'tools/proto_generator/protogen/internal/protobindingdrift': '不连库,只要 protoc:go-modules-ci.yml 里生成器模块那一格在跑',
 }
 
 

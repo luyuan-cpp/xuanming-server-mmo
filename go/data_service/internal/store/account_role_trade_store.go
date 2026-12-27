@@ -282,6 +282,10 @@ func (s *AccountRoleTradeStore) probeBegin(ctx context.Context, in *dspb.BeginAc
 	if err != nil {
 		return readFailed(err)
 	}
+	if state.FreezeToken == in.ListingId {
+		// 上面两次读之间,同一笔的另一次 Begin 提交了第 1 步:令牌是这笔自己的,收据也已经在了,同「已有收据」。
+		return nil
+	}
 	if state.Account != in.SellerAccount || state.OwnerRevision != in.ExpectedOwnerRevision || state.FreezeToken != 0 {
 		return accountdirectory.ErrConflict
 	}

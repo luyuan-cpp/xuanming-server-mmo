@@ -47,6 +47,7 @@
 #include "table/code/buff_table.h"
 #include "table/proto/tip/common_error_tip.pb.h"
 #include "table/proto/tip/skill_error_tip.pb.h"
+#include "../utility_expand_sample_table.h"
 #include <thread_context/ecs_context.h>
 
 // PlayerSkillSystem 的技能书 / 修习 / 加载整理 / 战斗快照 / 被动加成(docs/design/class-skills.md §3~§7)。
@@ -69,6 +70,7 @@ protected:
         schemename::SetNameFilter([](std::string_view name) {
             return name.find("官方") == std::string_view::npos;
         });
+        utility_expand_samples::InstallPrices();
     }
 
     void TearDown() override {
@@ -1103,6 +1105,17 @@ TEST_F(PlayerSkillBookTest, RentLoadoutSlotsCoversNewRentProrateExpandRenewCapAn
     EXPECT_EQ(bookAtCap.loadout().unlocked_schemes(), 7u);
     EXPECT_EQ(bookAtCap.loadout().rented_extra_slots(), 3u);
     EXPECT_EQ(bookAtCap.loadout().light_card_bonus_schemes(), 2u);
+
+    // 8. 价目缺行 = 席位当前不卖:报价发 0,客户端跟着报 0 也不能白送。
+    u64.set_afk_pass_expires_at(0);
+    utility_expand_samples::InstallNothingForSale();
+    req.set_client_request_id(90009);
+    req.set_expected_cost_diamond(0);
+    PlayerSkillSystem::RentLoadoutSlotsAt(player, req, kNow + 200, resp);
+    EXPECT_EQ(resp.error_message().id(), kInvalidParameter);
+    EXPECT_EQ(resp.state().loadout().rent_unit_price_diamond(), 0u);
+    EXPECT_EQ(resp.state().loadout().rented_extra_slots(), 3u);
+    EXPECT_EQ(CurrencySystem::GetBalance(player, kCurrencyDiamond), 920u);
 }
 
 TEST_F(PlayerSkillBookTest, UnifiedLoadoutSaveAndSwitchBindsAttributesNameValidationAndResetConfirmation)

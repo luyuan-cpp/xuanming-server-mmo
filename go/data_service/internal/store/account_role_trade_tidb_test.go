@@ -179,7 +179,7 @@ func TestTiDBRoleTransferCapConcurrentReplayAndOriginalReceipt(t *testing.T) {
 	}
 	require.Equal(t, 8, count)
 	require.EqualValues(t, 2, original.BuyerOwnerRevision)
-	require.Equal(t, unknown, original.Role.ProtoReflect().GetUnknown())
+	require.Equal(t, unknown, []byte(original.Role.ProtoReflect().GetUnknown()))
 	for _, mutate := range []func(*dspb.TransferAccountRoleRequest){func(r *dspb.TransferAccountRoleRequest) { r.ListingId++ }, func(r *dspb.TransferAccountRoleRequest) { r.PlayerId++ }, func(r *dspb.TransferAccountRoleRequest) { r.SellerAccount = "other-seller" }, func(r *dspb.TransferAccountRoleRequest) { r.BuyerAccount = "other-buyer" }, func(r *dspb.TransferAccountRoleRequest) { r.ExpectedOwnerRevision++ }} {
 		changed := proto.Clone(in).(*dspb.TransferAccountRoleRequest)
 		mutate(changed)

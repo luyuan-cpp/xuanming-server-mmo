@@ -250,7 +250,7 @@ func (s *Store) loadTopRankedUnderdogBattles(ctx context.Context, seasonID uint3
 	}
 	rows, err := s.DB.QueryContext(ctx,
 		"SELECT battle_id,winner_player_id,winner_player_name,winner_rating_centi,team_size,total_rounds,entry_power_score,opponent_avg_power_score,underdog_deficit_pct,formation_id,season_seal_id,starter_pet_table_id,core_skill_ids,achieved_ms "+
-			"FROM match_ranked_underdog_battle WHERE season_id=? ORDER BY underdog_deficit_pct DESC,winner_rating_centi DESC,battle_id ASC LIMIT ?",
+			"FROM match_ranked_underdog_battle WHERE season_id=? ORDER BY underdog_deficit_pct DESC,winner_rating_centi DESC,total_rounds ASC,battle_id ASC LIMIT ?", // 与 isBetterRankedUnderdog 同序
 		seasonID, limit,
 	)
 	if err != nil {
@@ -293,65 +293,37 @@ func (s *Store) isRankedUnderdogReplayAllowed(ctx context.Context, battleID uint
 	return err == nil, err
 }
 
+// clearRankedUnderdogPlayerNamesTx 删角收尾:「以弱胜强神局」里胜方代表是他的,只清展示名。那一局是双方共有的,行和录像留到换季。
+// 他注销以后才入账的局不会再写上名字:入账先锁参战者的护栏行,看到墓碑就留空(recordRankedUnderdogBattleTx)。
 func clearRankedUnderdogPlayerNamesTx(ctx context.Context, tx *sql.Tx, player uint64) error {
-	rows, err := tx.QueryContext(ctx,
-		"SELECT season_id,battle_id FROM match_ranked_underdog_battle WHERE winner_player_id=? ORDER BY season_id ASC,battle_id ASC LIMIT ?",
-		player, rankedUnderdogReadBound,
-	)
-	if err != nil {
-		return err
-	}
-	type rowKey struct {
-		seasonID uint32
-		battleID uint64
-	}
-	var keys []rowKey
-	for rows.Next() {
-		var k rowKey
-		if err = rows.Scan(&k.seasonID, &k.battleID); err != nil {
-			rows.Close()
-			return err
-		}
-		keys = append(keys, k)
-	}
-	if err = errors.Join(rows.Err(), rows.Close()); err != nil {
-		return err
-	}
-	for _, k := range keys {
-		if _, err = tx.ExecContext(ctx,
-			"UPDATE match_ranked_underdog_battle SET winner_player_name='' WHERE season_id=? AND battle_id=?",
-			k.seasonID, k.battleID,
-		); err != nil {
-			return err
-		}
-	}
-	return nil
+	_, err := tx.ExecContext(ctx, "UPDATE match_ranked_underdog_battle SET winner_player_name='' WHERE winner_player_id=?", player)
+	return err
 }
 
-func releaseSeasonUnderdogReplaysTx(ctx context.Context, tx *sql.Tx, seasonID uint32) error {
+// releaseSeasonUnderdogReplaysTx 换季收尾:删掉这一季的「以弱胜强神局」,放掉它们给录像加的引用。
+// 删过就回 true,调用方提交后再来一次,读到空的才算放完(rolloverPage 只在回 true 时提交)。
+func releaseSeasonUnderdogReplaysTx(ctx context.Context, tx *sql.Tx, seasonID uint32) (bool, error) {
 	rows, err := tx.QueryContext(ctx,
 		"SELECT battle_id FROM match_ranked_underdog_battle WHERE season_id=? ORDER BY battle_id LIMIT ?",
 		seasonID, rankedUnderdogReadBound,
 	)
 	if err != nil {
-		return err
+		return false, err
 	}
 	var battleIDs []uint64
 	for rows.Next() {
 		var bid uint64
 		if err = rows.Scan(&bid); err != nil {
 			rows.Close()
-			return err
+			return false, err
 		}
-		if bid != 0 {
-			battleIDs = append(battleIDs, bid)
-		}
+		battleIDs = append(battleIDs, bid)
 	}
 	if err = errors.Join(rows.Err(), rows.Close()); err != nil {
-		return err
+		return false, err
 	}
 	if len(battleIDs) == 0 {
-		return nil
+		return false, nil
 	}
 	released := make(map[uint64]uint32, len(battleIDs))
 	for _, bid := range battleIDs {
@@ -360,11 +332,11 @@ func releaseSeasonUnderdogReplaysTx(ctx context.Context, tx *sql.Tx, seasonID ui
 			seasonID, bid,
 		)
 		if delErr != nil {
-			return delErr
+			return false, delErr
 		}
 		if n, _ := res.RowsAffected(); n == 1 {
 			released[bid]++
 		}
 	}
-	return releaseBattleReportsTx(ctx, tx, released)
+	return true, releaseBattleReportsTx(ctx, tx, released)
 }

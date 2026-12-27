@@ -75,10 +75,10 @@ constexpr RewardedAdSlotTable::ParseTableT_ RewardedAdSlotTable::InternalGenerat
       {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(RewardedAdSlotTable, _impl_.min_level_), 2>(),
        {24, 2, 0,
         PROTOBUF_FIELD_OFFSET(RewardedAdSlotTable, _impl_.min_level_)}},
-      // uint32 daily_limit = 4;
-      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(RewardedAdSlotTable, _impl_.daily_limit_), 3>(),
+      // uint32 weekly_limit = 4;
+      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(RewardedAdSlotTable, _impl_.weekly_limit_), 3>(),
        {32, 3, 0,
-        PROTOBUF_FIELD_OFFSET(RewardedAdSlotTable, _impl_.daily_limit_)}},
+        PROTOBUF_FIELD_OFFSET(RewardedAdSlotTable, _impl_.weekly_limit_)}},
       // uint32 cooldown_sec = 5;
       {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(RewardedAdSlotTable, _impl_.cooldown_sec_), 4>(),
        {40, 4, 0,
@@ -123,8 +123,8 @@ constexpr RewardedAdSlotTable::ParseTableT_ RewardedAdSlotTable::InternalGenerat
       {PROTOBUF_FIELD_OFFSET(RewardedAdSlotTable, _impl_.enabled_), _Internal::kHasBitsOffset + 1, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
       // uint32 min_level = 3;
       {PROTOBUF_FIELD_OFFSET(RewardedAdSlotTable, _impl_.min_level_), _Internal::kHasBitsOffset + 2, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
-      // uint32 daily_limit = 4;
-      {PROTOBUF_FIELD_OFFSET(RewardedAdSlotTable, _impl_.daily_limit_), _Internal::kHasBitsOffset + 3, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
+      // uint32 weekly_limit = 4;
+      {PROTOBUF_FIELD_OFFSET(RewardedAdSlotTable, _impl_.weekly_limit_), _Internal::kHasBitsOffset + 3, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
       // uint32 cooldown_sec = 5;
       {PROTOBUF_FIELD_OFFSET(RewardedAdSlotTable, _impl_.cooldown_sec_), _Internal::kHasBitsOffset + 4, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
       // uint32 min_watch_sec = 6;
@@ -156,7 +156,7 @@ inline constexpr RewardedAdSlotTable::Impl_::Impl_(
         id_{0u},
         enabled_{0u},
         min_level_{0u},
-        daily_limit_{0u},
+        weekly_limit_{0u},
         cooldown_sec_{0u},
         min_watch_sec_{0u},
         session_ttl_sec_{0u},
@@ -422,7 +422,7 @@ const ::uint32_t
         PROTOBUF_FIELD_OFFSET(::RewardedAdSlotTable, _impl_.id_),
         PROTOBUF_FIELD_OFFSET(::RewardedAdSlotTable, _impl_.enabled_),
         PROTOBUF_FIELD_OFFSET(::RewardedAdSlotTable, _impl_.min_level_),
-        PROTOBUF_FIELD_OFFSET(::RewardedAdSlotTable, _impl_.daily_limit_),
+        PROTOBUF_FIELD_OFFSET(::RewardedAdSlotTable, _impl_.weekly_limit_),
         PROTOBUF_FIELD_OFFSET(::RewardedAdSlotTable, _impl_.cooldown_sec_),
         PROTOBUF_FIELD_OFFSET(::RewardedAdSlotTable, _impl_.min_watch_sec_),
         PROTOBUF_FIELD_OFFSET(::RewardedAdSlotTable, _impl_.session_ttl_sec_),
@@ -462,24 +462,24 @@ static const ::_pbi::MessageGlobalsBase* PROTOBUF_NONNULL const
 };
 const char descriptor_table_protodef_rewardedadslot_5ftable_2eproto[] ABSL_ATTRIBUTE_SECTION_VARIABLE(
     protodesc_cold) = {
-    "\n\032rewardedadslot_table.proto\"\217\002\n\023Rewarde"
+    "\n\032rewardedadslot_table.proto\"\220\002\n\023Rewarde"
     "dAdSlotTable\022\n\n\002id\030\001 \001(\r\022\017\n\007enabled\030\002 \001("
-    "\r\022\021\n\tmin_level\030\003 \001(\r\022\023\n\013daily_limit\030\004 \001("
-    "\r\022\024\n\014cooldown_sec\030\005 \001(\r\022\025\n\rmin_watch_sec"
-    "\030\006 \001(\r\022\027\n\017session_ttl_sec\030\007 \001(\r\022\025\n\rcurre"
-    "ncy_type\030\010 \001(\r\022\025\n\rreward_amount\030\t \001(\004\022\023\n"
-    "\013require_ssv\030\n \001(\r\022\025\n\rplatform_mask\030\013 \001("
-    "\r\022\023\n\013reward_kind\030\014 \001(\r\"=\n\027RewardedAdSlot"
-    "TableData\022\"\n\004data\030\001 \003(\0132\024.RewardedAdSlot"
-    "TableBE\n\016com.game.tableB\035RewardedAdSlotT"
-    "ableOuterClassP\001Z\022generated/pb/tableb\006pr"
-    "oto3"
+    "\r\022\021\n\tmin_level\030\003 \001(\r\022\024\n\014weekly_limit\030\004 \001"
+    "(\r\022\024\n\014cooldown_sec\030\005 \001(\r\022\025\n\rmin_watch_se"
+    "c\030\006 \001(\r\022\027\n\017session_ttl_sec\030\007 \001(\r\022\025\n\rcurr"
+    "ency_type\030\010 \001(\r\022\025\n\rreward_amount\030\t \001(\004\022\023"
+    "\n\013require_ssv\030\n \001(\r\022\025\n\rplatform_mask\030\013 \001"
+    "(\r\022\023\n\013reward_kind\030\014 \001(\r\"=\n\027RewardedAdSlo"
+    "tTableData\022\"\n\004data\030\001 \003(\0132\024.RewardedAdSlo"
+    "tTableBE\n\016com.game.tableB\035RewardedAdSlot"
+    "TableOuterClassP\001Z\022generated/pb/tableb\006p"
+    "roto3"
 };
 static ::absl::once_flag descriptor_table_rewardedadslot_5ftable_2eproto_once;
 PROTOBUF_CONSTINIT const ::_pbi::DescriptorTable descriptor_table_rewardedadslot_5ftable_2eproto = {
     false,
     false,
-    444,
+    445,
     descriptor_table_protodef_rewardedadslot_5ftable_2eproto,
     "rewardedadslot_table.proto",
     &descriptor_table_rewardedadslot_5ftable_2eproto_once,
@@ -636,12 +636,12 @@ PROTOBUF_NOINLINE void RewardedAdSlotTable::Clear() {
     }
   }
 
-  // uint32 daily_limit = 4;
+  // uint32 weekly_limit = 4;
   if (CheckHasBit(cached_has_bits, 0x00000008U)) {
-    if (this_._internal_daily_limit() != 0) {
+    if (this_._internal_weekly_limit() != 0) {
       target = stream->EnsureSpace(target);
       target = ::_pbi::WireFormatLite::WriteUInt32ToArray(
-          4, this_._internal_daily_limit(), target);
+          4, this_._internal_weekly_limit(), target);
     }
   }
 
@@ -764,11 +764,11 @@ PROTOBUF_NOINLINE void RewardedAdSlotTable::Clear() {
             this_._internal_min_level());
       }
     }
-    // uint32 daily_limit = 4;
+    // uint32 weekly_limit = 4;
     if (CheckHasBit(cached_has_bits, 0x00000008U)) {
-      if (this_._internal_daily_limit() != 0) {
+      if (this_._internal_weekly_limit() != 0) {
         total_size += ::_pbi::WireFormatLite::UInt32SizePlusOne(
-            this_._internal_daily_limit());
+            this_._internal_weekly_limit());
       }
     }
     // uint32 cooldown_sec = 5;
@@ -864,8 +864,8 @@ void RewardedAdSlotTable::MergeImpl(::google::protobuf::MessageLite& to_msg,
       }
     }
     if (CheckHasBit(cached_has_bits, 0x00000008U)) {
-      if (from._internal_daily_limit() != 0) {
-        _this->_impl_.daily_limit_ = from._impl_.daily_limit_;
+      if (from._internal_weekly_limit() != 0) {
+        _this->_impl_.weekly_limit_ = from._impl_.weekly_limit_;
       }
     }
     if (CheckHasBit(cached_has_bits, 0x00000010U)) {

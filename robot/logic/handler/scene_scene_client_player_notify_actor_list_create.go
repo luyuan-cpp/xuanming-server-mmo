@@ -10,6 +10,5 @@ func SceneSceneClientPlayerNotifyActorListCreateHandler(player *gameobject.Playe
 		if actor.Guid == player.ID {
 			player.SetEntityID(actor.Entity)
 		}
-		player.AddEntity(actor.Entity)
 	}
 }

@@ -7,6 +7,8 @@
 #include <functional>
 #include <cstdint>
 #include <string>
+#include <utility>
+#include <vector>
 #include <google/protobuf/unknown_field_set.h>
 #include "combat/skill/system/skill.h"
 #include "actor/actor_net_id.h"
@@ -45,6 +47,7 @@
 #include "muduo/base/CurrentThread.h"
 #include "macros/return_define.h"
 #include <thread_context/ecs_context.h>
+#include "../../nodes/scene/handler/rpc/player/player_skill_handler.h"
 #include "../test_config_helper.h"
 
 using ::testing::_;
@@ -99,6 +102,25 @@ protected:
         tlsEcs.actorRegistry.emplace<LevelComp>(player).set_level(1);
         tlsEcs.actorRegistry.emplace<DerivedAttributesComp>(player);
         return player;
+    }
+
+    // 处理器入口还要查职业和学过的技能。
+    static entt::entity CreateSkillOwnerInScene(SceneEntity scene, uint32_t classId, uint32_t skillTableId) {
+        const auto player = CreateLoadedPlayerInScene(scene);
+        tlsEcs.actorRegistry.emplace<PlayerUint32Comp>(player).set_class_(classId);
+        auto* owned = tlsEcs.actorRegistry.emplace<PlayerSkillListComp>(player).add_skill_list();
+        owned->set_skill_table_id(skillTableId);
+        owned->set_rank(1);
+        return player;
+    }
+
+    // 返回处理器写进回包的 tip,0 = 受理。
+    static uint32_t ReleaseThroughHandler(entt::entity caster, uint32_t skillTableId, entt::entity target) {
+        auto request = TargetedRequest(target);
+        request.set_skill_table_id(skillTableId);
+        ::ReleaseSkillResponse response;
+        SceneSkillClientPlayerHandler::ReleaseSkill(caster, &request, &response);
+        return response.error_message().id();
     }
 
     static ::ReleaseSkillRequest TargetedRequest(entt::entity target) {
@@ -432,6 +454,85 @@ TEST_F(SkillUtilTest, SceneCastTargetAllowsAnyoneButAnotherPlayer) {
     EXPECT_TRUE(PlayerSkillSystem::IsSceneCastTargetAllowed(caster, caster));
     EXPECT_TRUE(PlayerSkillSystem::IsSceneCastTargetAllowed(caster, npc));
     EXPECT_TRUE(PlayerSkillSystem::IsSceneCastTargetAllowed(caster, entt::null));
+}
+
+// 走处理器入口:拿别的玩家当目标,回 7002,对方不掉血,自己也没开始施法;换成对自己放就受理。
+// 上面那条只测规则函数,处理器漏调它照样是绿的。
+TEST_F(SkillUtilTest, ReleaseSkillHandlerRejectsAnotherPlayerWithoutSideEffects) {
+    constexpr uint32_t kOpeningActiveSkill = 1101; // 破军初始招,指定目标类
+    const auto scene = tlsEcs.sceneRegistry.create();
+    const auto caster = CreateSkillOwnerInScene(scene, 1, kOpeningActiveSkill);
+    const auto otherPlayer = CreateLoadedPlayerInScene(scene);
+    ASSERT_EQ(kSuccess, PlayerSkillSystem::CheckSkillUsable(caster, kOpeningActiveSkill));
+
+    EXPECT_EQ(static_cast<uint32_t>(kSkillInvalidTarget), ReleaseThroughHandler(caster, kOpeningActiveSkill, otherPlayer));
+    EXPECT_EQ(100u, tlsEcs.actorRegistry.get<BaseAttributesComp>(otherPlayer).health());
+    EXPECT_FALSE((tlsEcs.actorRegistry.any_of<SkillContextCompMap, CastingTimerComp, RecoveryTimerComp>(caster)));
+
+    EXPECT_EQ(0u, ReleaseThroughHandler(caster, kOpeningActiveSkill, caster));
+}
+
+// 对自己放:伤害和减益不落在自己身上(否则主城里能把自己打到 0 血,进不了野外和副本),增益照挂。
+TEST_F(SkillUtilTest, HarmfulPartOfASkillNeverLandsOnItsCaster) {
+    constexpr uint32_t kAttackWithDebuff = 1104; // 戈鸣断势:伤害 + 减益 11104
+    constexpr uint32_t kGuard = 1304;            // 灵鼎护元:只有增益 11304
+    constexpr uint64_t kSkillInstanceId = 95;
+    const auto scene = tlsEcs.sceneRegistry.create();
+    const auto land = [](entt::entity caster, entt::entity target, uint32_t skillTableId) {
+        auto context = std::make_shared<SkillContextComp>();
+        context->set_skillid(kSkillInstanceId);
+        context->set_skilltableid(skillTableId);
+        context->set_caster(entt::to_integral(caster));
+        context->set_target(entt::to_integral(target));
+        tlsEcs.actorRegistry.emplace<SkillContextCompMap>(caster).emplace(kSkillInstanceId, context);
+        SkillSystem::HandleGeneralSkillSpell(caster, kSkillInstanceId);
+    };
+    const auto healthOf = [](entt::entity actor) { return tlsEcs.actorRegistry.get<BaseAttributesComp>(actor).health(); };
+    const auto buffsOf = [](entt::entity actor) {
+        std::vector<uint32_t> ids;
+        if (const auto* buffs = tlsEcs.actorRegistry.try_get<BuffListComp>(actor)) {
+            for (const auto& [buffId, buff] : *buffs) ids.push_back(buff.buffPb.buff_table_id());
+        }
+        return ids;
+    };
+
+    const auto attacker = CreateLoadedPlayerInScene(scene);
+    land(attacker, attacker, kAttackWithDebuff);
+    EXPECT_EQ(100u, healthOf(attacker));
+    EXPECT_TRUE(buffsOf(attacker).empty());
+    EXPECT_NE(nullptr, tlsEcs.actorRegistry.try_get<RecoveryTimerComp>(attacker)) << "施法照常走到后摇";
+
+    const auto healer = CreateLoadedPlayerInScene(scene);
+    land(healer, healer, kGuard);
+    EXPECT_EQ(std::vector<uint32_t>{11304u}, buffsOf(healer));
+
+    // 同一招落在别人身上两样都有 —— 否则上面的断言换什么实现都成立。
+    const auto other = CreateLoadedPlayerInScene(scene);
+    land(CreateLoadedPlayerInScene(scene), other, kAttackWithDebuff);
+    EXPECT_LT(healthOf(other), 100u);
+    EXPECT_EQ(std::vector<uint32_t>{11104u}, buffsOf(other));
+}
+
+// 场景里放不出来的几类,在处理器入口就拒绝:没学过的、旧占位技能、被动、回合制技能。
+TEST_F(SkillUtilTest, ReleaseSkillHandlerRejectsSkillsThatCannotBeCastInTheScene) {
+    const auto scene = tlsEcs.sceneRegistry.create();
+    constexpr uint32_t kPassiveClassSkill = 1106;
+    constexpr uint32_t kTurnBattleSkill = 10002;
+    constexpr uint32_t kPlaceholderSkill = 1;
+    const std::vector<std::pair<uint32_t, uint32_t>> cases{
+        {0u, kInvalidTableId},
+        {kPlaceholderSkill, kInvalidTableId},
+        {kPassiveClassSkill, kSkillCannotBeCastInCurrentState},
+        {kTurnBattleSkill, kSkillCannotBeCastInCurrentState},
+    };
+    for (const auto& [skillTableId, expectedTip] : cases) {
+        SCOPED_TRACE("skill_table_id=" + std::to_string(skillTableId));
+        const auto caster = CreateSkillOwnerInScene(scene, 1, skillTableId);
+        EXPECT_EQ(expectedTip, ReleaseThroughHandler(caster, skillTableId, caster));
+        EXPECT_FALSE((tlsEcs.actorRegistry.any_of<SkillContextCompMap, CastingTimerComp, RecoveryTimerComp>(caster)));
+    }
+    const auto notLearned = CreateSkillOwnerInScene(scene, 1, 1106);
+    EXPECT_EQ(static_cast<uint32_t>(kInvalidTableId), ReleaseThroughHandler(notLearned, 1101, notLearned));
 }
 
 // actorRegistry 由本节点所有场景共用：真实施法入口仍不能越过同场景约束。

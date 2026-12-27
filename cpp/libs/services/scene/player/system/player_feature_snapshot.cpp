@@ -35,6 +35,7 @@
 #include "services/scene/player/system/player_activity.h"
 #include "services/scene/player/system/player_festival_beast.h"
 #include "services/scene/player/system/player_travel_pass.h"
+#include "services/scene/player/system/utility_expand_rule.h"
 #include "engine/core/time/system/time.h"
 
 namespace {
@@ -134,6 +135,25 @@ void FillHeldItems(entt::entity player, const Bag& inventory, BagInfo& out)
     }
 }
 
+// 仓库下一次扩容加几格、多少灵石。快照里的报价与购买时的核对都走这里;到上限或当前不卖时两项都是 0。
+struct WarehouseExpandOffer
+{
+    uint32_t slots = 0;
+    uint64_t priceDiamond = 0;
+};
+
+WarehouseExpandOffer NextWarehouseExpand(uint32_t capacity)
+{
+    const auto rule = UtilityExpandRule();
+    if (capacity >= PlayerBagSystem::kWarehouseMaxExpandedCapacity || rule.warehouse_expand_slots() == 0u ||
+        rule.warehouse_expand_price_diamond() == 0u)
+    {
+        return {};
+    }
+    return {std::min<uint32_t>(rule.warehouse_expand_slots(), PlayerBagSystem::kWarehouseMaxExpandedCapacity - capacity),
+            rule.warehouse_expand_price_diamond()};
+}
+
 } // namespace
 
 uint32_t PlayerBagSystem::BuildSnapshot(entt::entity player, uint32_t bagType, BagInfo& out)
@@ -210,6 +230,12 @@ uint32_t PlayerBagSystem::BuildSnapshot(entt::entity player, uint32_t bagType, B
     if (bagType == kEquipment) PlayerEquipSystem::FillEquipSlots(*layout);
     // 人物背包额外下发被战斗道具预留占住的数量:客户端标出「战斗结算中」,选物品交易时只让选没被占住的部分。
     if (bagType == kInventory) FillHeldItems(player, bag, out);
+    if (bagType == kWarehouse)
+    {
+        const auto offer = NextWarehouseExpand(layout->capacity());
+        out.set_next_expand_slots(offer.slots);
+        out.set_next_expand_price_diamond(offer.priceDiamond);
+    }
     if (const auto* currency = tlsEcs.actorRegistry.try_get<CurrencyComp>(player))
         out.mutable_currency()->CopyFrom(*currency);
     return kSuccess;
@@ -348,18 +374,19 @@ void PlayerBagSystem::ExpandCapacity(entt::entity player, const ExpandBagCapacit
         response.set_diamond_balance(CurrencySystem::GetBalance(player, kCurrencyDiamond));
         return;
     }
-    if (request.expected_capacity() != currentCap ||
-        request.expected_price_diamond() != kWarehouseExpandPriceDiamond)
+    const auto offer = NextWarehouseExpand(currentCap);
+    // 报价 0 = 当前不卖,先于比对拒绝:客户端也报 0 时不能白送。
+    if (offer.priceDiamond == 0u || request.expected_capacity() != currentCap ||
+        request.expected_price_diamond() != offer.priceDiamond)
     {
         response.mutable_error_message()->set_id(kBagExpandPriceChanged);
         response.set_new_capacity(currentCap);
         response.set_diamond_balance(CurrencySystem::GetBalance(player, kCurrencyDiamond));
         return;
     }
-    const uint32_t addSlots = std::min(kWarehouseExpandStep, kWarehouseMaxExpandedCapacity - currentCap);
     // 仓库扩容仅扣真实充值灵石（CURRENCY_TYPE_DIAMOND=1），严禁绑定灵石替扣。
     if (const uint32_t err = CurrencySystem::DeductCurrency(
-            player, kCurrencyDiamond, kWarehouseExpandPriceDiamond, TX_BAG_EXPAND, clientRequestId);
+            player, kCurrencyDiamond, static_cast<int64_t>(offer.priceDiamond), TX_BAG_EXPAND, clientRequestId);
         err != kSuccess)
     {
         response.mutable_error_message()->set_id(err);
@@ -367,19 +394,19 @@ void PlayerBagSystem::ExpandCapacity(entt::entity player, const ExpandBagCapacit
         response.set_diamond_balance(CurrencySystem::GetBalance(player, kCurrencyDiamond));
         return;
     }
-    warehouse.ExpandCapacity(addSlots);
+    warehouse.ExpandCapacity(offer.slots);
     const uint32_t newCap = static_cast<uint32_t>(warehouse.Capacity());
     ClientRequestResult rec;
     rec.bagExpandNewCapacity = newCap;
-    rec.bagExpandSpentDiamond = kWarehouseExpandPriceDiamond;
+    rec.bagExpandSpentDiamond = offer.priceDiamond;
     client_request_dedup::Remember(player, clientRequestId, ClientRequestKind::kExpandBagCapacity, fingerprint, rec);
     (void)PlayerLifecycleSystem::SavePlayerForAssetCommit(player);
     LOG_INFO << "[PlayerBag] metric=warehouse_expanded player_id=" << tlsEcs.GetPlayerId(player)
              << " before=" << currentCap << " after=" << newCap
-             << " spent_diamond=" << kWarehouseExpandPriceDiamond
+             << " spent_diamond=" << offer.priceDiamond
              << " client_request_id=" << clientRequestId;
     response.set_new_capacity(newCap);
-    response.set_spent_diamond(kWarehouseExpandPriceDiamond);
+    response.set_spent_diamond(offer.priceDiamond);
     response.set_diamond_balance(CurrencySystem::GetBalance(player, kCurrencyDiamond));
     if (BuildSnapshot(player, kWarehouse, *response.mutable_bag()) != kSuccess)
     {

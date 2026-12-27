@@ -1,8 +1,8 @@
 ﻿#pragma once
 
-// 空间视野口径(米,三维欧氏距离)。客户端可见,Java 版要同批对齐:
-// Java 仓 docs/reference/mmorpg-client-contract-aoi.md §8「重判」、PARITY.md「视野(AOI)进出通知」行
-// (2026-11-19 视野由 10 放大到 50、格子由 20 放大到 50,Java 版待做,登记在 PARITY.md 同日条目)。
+// 空间视野口径(米,三维欧氏距离)。客户端可见,三版同一组数,改这里要同批改另外两版:
+// Java 仓 game-scene 的 ViewIndex(契约见 docs/reference/mmorpg-client-contract-aoi.md §8、PARITY.md「视野(AOI)进出通知」行)、
+// Python 仓 src/xuanming/nodes/scene_aoi.py。组队跟随的归队距离必须小于它(player_team.cpp 的 static_assert)。
 
 // 默认视野半径:距离不超过它(含等号)才进视野。没有 ViewRadius 组件的实体用它,
 // 玩家进场时也用它写 ViewRadius(PlayerLifecycleSystem,player_lifecycle.cpp)。

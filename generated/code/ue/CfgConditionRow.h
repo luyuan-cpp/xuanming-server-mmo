@@ -89,4 +89,8 @@ struct FCfgConditionRow : public FTableRowBase
 	/** 0: >= 1:> 2: <= 3: < 4:== */
 	UPROPERTY(BlueprintReadOnly, Category = "Config|Condition")
 	int32 comparison_op = 0;
+
+	/** 目标文字,显示在任务目标和任务栏里 */
+	UPROPERTY(BlueprintReadOnly, Category = "Config|Condition")
+	FString description;
 };

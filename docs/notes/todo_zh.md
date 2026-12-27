@@ -278,7 +278,7 @@
     - [ ] **Java 版服务端**：通行证渠道、注销删通行证用户、登录 / 刷新 / 重新认证前的核对与踢线、通行证回调入口，全部只在 Java 仓 `PARITY.md`「2026-11-26 官方通行证」条目登记待做，未写代码；客户端与部署清单两版共用。
 297. **TODO（Java 版）主分支 CI 修绿这一路留给 Java 的事**（2026-12-11 登记；负责人定「java 留到 todo」，经过见 `docs/design/smoke-only-defect-gates.md` 第 7 节 A）：
     - [ ] **protobuf 生成物漂移门禁的 Java 一侧**：本仓的门禁（`tools/proto_generator/protogen/internal/protobindingdrift`）只比 Go 与 C++ 的绑定；`generated/code/proto/java`、`java/config_node` 里的表绑定与 Java 版服务端的绑定没人比。照同一思路（protoc 编出描述符集，与生成物内嵌的描述符逐个比对）在 Java 仓加一道。
-    - [ ] **nacos 镜像固定版本**：`deploy/docker-compose.yml` 的 `nacos/nacos-server` 还是 `latest`，它只给 Java 的 `nacos` profile 做 Dubbo 注册中心（`docs/design/infra-reconnect-overview.md`），start_game 不起它。按 Java 版实际用的 Nacos 客户端版本钉住；上游最新发行版是 3.3.1，3.x 与 2.x 的鉴权与端口默认值不同，不要直接钉 latest 当下解析到的那一版。
+    - [x] **nacos 镜像固定版本**（2026-12-25 完成：钉到 `v2.5.2` 与摘要，和 Java 用的 `nacos-client` 2.5.1 同一条线；`infra_image_pin_contract.tests.ps1` 加一条，核对本机 compose 的每个镜像都钉到摘要；没起容器验过）：`deploy/docker-compose.yml` 的 `nacos/nacos-server` 原来是 `latest`，它只给 Java 的 `nacos` profile 做 Dubbo 注册中心（`docs/design/infra-reconnect-overview.md`），start_game 不起它。按 Java 版实际用的 Nacos 客户端版本钉住；上游最新发行版是 3.3.1，3.x 与 2.x 的鉴权与端口默认值不同，不要直接钉 latest 当下解析到的那一版。
     - [ ] **官方通行证回调密钥不粘滞**：本仓部署脚本 12-11 补上了「没设 `MMORPG_GATEWAY_PASSPORT_WEBHOOK_SECRET` 就删残留的 Secret `gateway-passport-webhook`」。Java 版做通行证回调入口时（见上面第 296 条最后一项）部署侧照这个口径：关掉的入口不留凭据。
 298. **TODO（Java 版）故障演练两轮留给 Java 的事**（2026-12-11 登记；负责人定「java 留到 todo」，经过见 `docs/design/smoke-only-defect-gates.md` 第 7 节 C）：
     - [ ] **只杀网关时清理窗口太长**：核对 Java 版定位服务在「等持有者释放」时的重试节拍。按本仓第二轮的做法改：离场一方在应答里给建议的重试间隔（已等多久就再等多久，钳在 2~30 秒）；调用方按间隔排重试，并在信任边界上钳住；批处理期间的续期不能覆盖已经排好的截止。见本仓 `docs/design/location-release-binding.md` §19.8「第二轮」。
@@ -452,3 +452,8 @@
     - [ ] **Java**：`game-match` 的 `RankedStore.buildRankedContext` 判禁招门槛、公开观摩和写最高分时，改用各人票上的评分快照（或 `readCarryOverRating`），本季战绩行只读连胜。
     - Python 版：已改。
     - 不涉及客户端契约。对账登记在 Java 仓 `PARITY.md` 文末。
+- **写死在代码里的价和时间表挪进配置表：Java 版与 Python 版对齐**（C++ 仓 2026-12-25 已做，来由与做法见 [hardcoded-config-to-tables.md](../design/hardcoded-config-to-tables.md)）
+    - [ ] **Java**：灵潮时间表（`game-scene-manager` 的配置项与 `game-scene` 写死的那份）改读 `WorldTideRule`；仓库、编队、收藏、席位四个 60 灵石改读 `UtilityExpandRule`；帮徽价改读 `GuildEmblem`；下发 `BagInfo` 5、6 号字段与 `GuildInfo` 19 号字段。
+    - [ ] **Python**：同上。灵潮只有 `nodes/scene_battle.py` 写死的一份；价在 `scene_assets.py`、`scene_pets.py`、`scene_season.py`、`scene_stats.py` 与 `guild/model.py`。
+    - 没做之前，新客户端连这两版看不到仓库扩容和帮徽买断的入口，其余照旧。
+    - 改了客户端可见协议（三个新字段），客户端已改。对账登记在 Java 仓 `PARITY.md` 文末。

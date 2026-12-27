@@ -209,6 +209,7 @@ func TestResolveBountyHunterWinPaysFullEscrowToHunter(t *testing.T) {
 	require.Equal(t, uint64(4501), res.RewardSilver)
 	require.Equal(t, BountyHuntBonus, res.Bonus, "追杀成功另拿 +100 帮贡 / +200 帮会资金 / +25 战功")
 	require.Equal(t, uint64(4501), res.PayoutSilver(), "追杀成功的额外奖励不含银两,领赏银两就是全部托管")
+	require.Zero(t, res.MintedSilver(activeSilverBounty().GetTier()), "赏金是发布者自己掏的钱,不占领赏人的周额度")
 	require.Zero(t, res.IssuerRefundSilver)
 	require.Zero(t, res.IssuerRefundGuildFunds)
 }
@@ -240,6 +241,7 @@ func TestResolveBountyTearSplitsEscrowBetweenTargetAndIssuer(t *testing.T) {
 	require.Zero(t, torn.IssuerRefundGuildFunds)
 	require.Equal(t, BountyCounterKillBonus, torn.Bonus, "撕单那一次也是一次反杀")
 	require.Equal(t, uint64(2250+3000), torn.PayoutSilver(), "托管一半与反杀赏金合成一条领赏")
+	require.Equal(t, uint64(3000), torn.MintedSilver(b.GetTier()), "只有反杀赏金是系统新发的")
 
 	pub := activeSilverBounty()
 	pub.Tier = uint32(pb.GuildWarBountyTier_GUILD_WAR_BOUNTY_TIER_GUILD_PUBLIC)
@@ -250,6 +252,32 @@ func TestResolveBountyTearSplitsEscrowBetweenTargetAndIssuer(t *testing.T) {
 	require.Zero(t, pubTorn.IssuerRefundSilver, "公费档的赏金池是系统配给的,不退银两")
 	require.Equal(t, uint64(1001), pubTorn.IssuerRefundGuildFunds, "按实付资金退一半(其余一半)")
 	require.Equal(t, uint64(3000+3000), pubTorn.PayoutSilver())
+	require.Equal(t, pubTorn.PayoutSilver(), pubTorn.MintedSilver(pub.GetTier()), "公费档的赏金池也是系统新发的,整笔占周额度")
+}
+
+// 算法与场景服平时战斗的周额度(battle_progression_rules.h EvaluateWeeklySilverCap)一致:先切开全额与超出两段,超出的折减,再压到硬上限。
+func TestWeeklySilverRuleCredit(t *testing.T) {
+	rule := WeeklySilverRuleOf(&tablepb.BattleProgressionRuleTable{Id: 1, WeeklySilverSoftCap: 30000, DiminishedRatePermyriad: 2000, WeeklySilverHardCap: 45000})
+	cases := []struct {
+		name                     string
+		used, silver, wantCredit uint64
+	}{
+		{"没用过:全额", 0, 3000, 3000},
+		{"正好用完全额档", 27000, 3000, 3000},
+		{"跨过软上限:前 1,000 全额,后 2,000 按 20%", 29000, 3000, 1400},
+		{"软上限之后按 20%", 30000, 3000, 600},
+		{"一笔就从 0 打到硬上限", 0, 1_000_000, 45000},
+		{"只剩 50 两到硬上限", 44950, 3000, 50},
+		{"到了硬上限:0", 45000, 3000, 0},
+		{"硬上限调低之后已超出:0", 60000, 3000, 0},
+		{"没有银两的一局", 10000, 0, 0},
+	}
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			require.Equal(t, tc.wantCredit, rule.Credit(tc.used, tc.silver))
+		})
+	}
+	require.Zero(t, WeeklySilverRuleOf(nil).Credit(0, 3000), "没有配表行就一两不发,不是不设上限")
 }
 
 // ── 第 2 层每场奖励按策划表对齐(docs/planning/guild-play-v2-implementation-plan.md「帮战奖励数值对齐策划表」) ──
@@ -362,6 +390,7 @@ func TestValidateWarTables(t *testing.T) {
 		BountyCounterKillTear: 2,
 		BattleConfigId:        1,
 	}
+	silverRule := &tablepb.BattleProgressionRuleTable{Id: 1, WeeklySilverSoftCap: 30000, DiminishedRatePermyriad: 2000, WeeklySilverHardCap: 45000}
 	milestones := []*tablepb.GuildWarMilestoneTable{
 		{Id: 1, RequiredGuildMerit: 300, RewardItem1Id: 3403, RewardItem1Count: 2},
 		{Id: 2, RequiredGuildMerit: 1200, RewardItem1Id: 3406, RewardItem1Count: 3},
@@ -369,8 +398,17 @@ func TestValidateWarTables(t *testing.T) {
 	dungeonWithMonsters := func(id uint32) (*tablepb.DungeonTable, bool) {
 		return &tablepb.DungeonTable{Id: id, Monster: []uint32{id}}, true
 	}
-	require.NoError(t, validateWarTables(rule, milestones, func(uint32) bool { return true }, dungeonWithMonsters))
-	require.Error(t, validateWarTables(rule, milestones, func(uint32) bool { return false }, dungeonWithMonsters))
+	require.NoError(t, validateWarTables(rule, silverRule, milestones, func(uint32) bool { return true }, dungeonWithMonsters))
+	require.Error(t, validateWarTables(rule, silverRule, milestones, func(uint32) bool { return false }, dungeonWithMonsters))
+
+	// 银两周额度:缺行时每场都发 0,硬上限小于软上限、折减超过 100% 都是配错,启动与热更都要拦住。
+	for name, bad := range map[string]*tablepb.BattleProgressionRuleTable{
+		"缺行":       nil,
+		"硬上限小于软上限": {Id: 1, WeeklySilverSoftCap: 30000, DiminishedRatePermyriad: 2000, WeeklySilverHardCap: 29999},
+		"折减超过全额":   {Id: 1, WeeklySilverSoftCap: 30000, DiminishedRatePermyriad: 10001, WeeklySilverHardCap: 45000},
+	} {
+		require.Error(t, validateWarTables(rule, bad, milestones, func(uint32) bool { return true }, dungeonWithMonsters), name)
+	}
 
 	// 灵脉守卫模板缺行或没配怪物组:无主灵脉打不了,校验必须拦住。
 	guardianIDs := map[uint32]bool{}
@@ -383,14 +421,14 @@ func TestValidateWarTables(t *testing.T) {
 		}
 		return dungeonWithMonsters(id)
 	}
-	require.Error(t, validateWarTables(rule, milestones, func(uint32) bool { return true }, guardianWithoutMonsters))
+	require.Error(t, validateWarTables(rule, silverRule, milestones, func(uint32) bool { return true }, guardianWithoutMonsters))
 	guardianMissing := func(id uint32) (*tablepb.DungeonTable, bool) {
 		if guardianIDs[id] {
 			return nil, false
 		}
 		return dungeonWithMonsters(id)
 	}
-	require.Error(t, validateWarTables(rule, milestones, func(uint32) bool { return true }, guardianMissing))
+	require.Error(t, validateWarTables(rule, silverRule, milestones, func(uint32) bool { return true }, guardianMissing))
 }
 
 func TestFeudRulesDiminishBonusWinnerSummaryAndStreakAlerts(t *testing.T) {

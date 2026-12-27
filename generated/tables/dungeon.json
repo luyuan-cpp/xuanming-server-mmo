@@ -70,7 +70,7 @@
    "round_limit": 20,
    "scale_by_entry_level": 0,
    "scene_id": 17,
-   "time_limit": 720
+   "time_limit": 1200
   },
   {
    "allow_pet_capture": 0,
@@ -216,7 +216,7 @@
    "round_limit": 16,
    "scale_by_entry_level": 0,
    "scene_id": 17,
-   "time_limit": 720
+   "time_limit": 960
   },
   {
    "allow_pet_capture": 0,

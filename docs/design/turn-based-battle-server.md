@@ -158,7 +158,7 @@ session_id / 各类 table_id / 回合数 `uint32`;时间戳 `uint64` 毫秒;属�
   → 逐个执行(死亡单位跳过)→ 回合末 buff tick(周期效果/持续减一/到期移除)→ 胜负判定;
 - 手动指令等待上限为 **25 秒**(`kActionTimeoutMs = 25000`,2026-10-29),全员提交后仍提前结算;
   客户端根据服务端 `action_deadline_ms` 显示剩余秒数。该等待上限独立于技能/buff 的 `kRoundDurationMs = 6000` 换算基准,
-  全自动对局仍按 D13 的短间隔推进,整场作废期限仍由 match 的独立配置决定;
+  全自动对局不等这段时间(D13),整场作废期限仍由 match 的独立配置决定;
 - 行动类型:`ATTACK`(普攻)/ `SKILL` / `DEFEND`(本回合受伤减半)/ `FLEE`(逃跑,成功率基于速度差,
   PVE 可逃,PVP 一期不可逃)/ `ITEM`(从快照道具副本扣,结算回写;效果读 `ItemTable.battle_*` 列,
   可指向同队存活单位,PVP 每人每场限 `kMaxItemUsesPerBattlePvp` 次 —— 2026-09-17 D44/D45/D47,见 §20);
@@ -370,8 +370,8 @@ robot battle 动作、匹配负载均衡、Excel 回合列(替代 kRoundDuration
 
 | # | 决策 | 理由 |
 |---|------|------|
-| D12 | **自动战斗是服务端状态**:`SetAutoBattle` 落在引擎 `BattleActorState.is_auto`;auto 单位在 `AllPlayersReady()` 中视为已就绪,`ResolveCurrentRound()` 的默认行动路径替他出手(2026-11-01 起先选职业主动技能,选不出才普攻随机存活敌人,class-skills.md §6.5) | 挂机玩家掉线/切后台照打;引擎确定性不受影响(选招不消费随机数,普攻本来就走引擎 RNG);状态进快照,重连/观战免费可见 |
-| D13 | **全自动房间按固定节奏推进**:装填回合时若 `AllPlayersReady()` 立即为真(全员挂机),回合 timer 改用 `kAutoRoundIntervalMs = 2000` 而非整个行动窗口(2026-10-10 更正:2000ms 是下限,出手单位超过 8 个时按每单位 250ms 放宽,`AutoRoundIntervalMsFor`,见 pve-team-size-matching.md §2.2。**2026-12-24 起不再这样算**:先按上一回合的演出时长等客户端播完,再留 `kAutoCommandWindowMs = 3000`,见 turn-battle-presentation.md §6.1;前面两个常量和这个函数 2026-12-25 已删) | 既不空转刷回合(观众/客户端跟得上),也不傻等手动的 25s 行动窗口(2026-10-29) |
+| D12 | **自动战斗是服务端状态**:`SetAutoBattle` 落在引擎 `BattleActorState.is_auto`;auto 单位在 `AllPlayersReady()` 中视为已就绪,`ResolveCurrentRound()` 的默认行动路径替他出手(2026-11-01 起先选职业主动技能,选不出才普攻随机存活敌人,class-skills.md §6.5)。**2026-12-25 起**点「自动」会保存当前指令,之后每回合先照它出手,没保存的才走这条默认路径([battle-round-flow-and-auto-command-v1.md](../planning/battle-round-flow-and-auto-command-v1.md) §三) | 挂机玩家掉线/切后台照打;引擎确定性不受影响(选招不消费随机数,普攻本来就走引擎 RNG);状态进快照,重连/观战免费可见 |
+| D13 | **全自动房间按固定节奏推进**:装填回合时若 `AllPlayersReady()` 立即为真(全员挂机),回合 timer 改用 `kAutoRoundIntervalMs = 2000` 而非整个行动窗口(2026-10-10 更正:2000ms 是下限,出手单位超过 8 个时按每单位 250ms 放宽,`AutoRoundIntervalMsFor`,见 pve-team-size-matching.md §2.2。**2026-12-25 起改成回合三阶段**:全员自动时收集阶段不停留,每回合 = 出手次数 × 1.5 秒 + 3 秒,见 [battle-round-flow-and-auto-command-v1.md](../planning/battle-round-flow-and-auto-command-v1.md);前面两个常量和这个函数已删) | 既不空转刷回合(观众/客户端跟得上),也不傻等手动的 25s 行动窗口(2026-10-29) |
 | D14 | **队伍上限 5 双侧强制**:引擎 `Initialize` 校验每队玩家 ≤ `kMaxBattleTeamSize = 5`(超限拒绝建房);match 侧 PVE_TEAM 人数上限按 `min(配置值, 5)` 收口(2026-10-09 起配置值是人数**上限**,凑满人数 = 请求的 `team_size`,见 pve-team-size-matching.md §3) | 产品口径"队伍上限五个人";Dungeon 表存在 max_team_size=10 的历史行,代码收口比改表重导安全 |
 | D15 | **5v5 PVP 启用既有枚举**:`MATCH_MODE_5V5` 走 FIFO 凑 10 人,弹出序前 5 人 team 0、后 5 人 team 1 | 复用 matcher/gather 全部管线,只改 requiredPlayers/teamIndexFor 两个开关点 |
 | D16 | **跑图不遇怪是既定架构,明文化**:场景内没有怪物实体、没有任何移动/碰撞触发战斗的逻辑;PVE 进战斗只有两条路——JoinQueue 匹配(solo 即配/组队凑单)与场景点名切磋。移动链路(MoveStart/MoveSync/导航裁决)与战斗系统零耦合,今后加"场景可见怪物"也必须走"点击怪物 → match 入口",禁止随机遇怪 | 用户产品决策(2026-08-31):跑路不遇怪 |
@@ -381,11 +381,12 @@ robot battle 动作、匹配负载均衡、Excel 回合列(替代 kRoundDuration
 ```
 客户端「自动」开关 → SetAutoBattle{battle_id, enabled} ──gate(按绑定)──► battle
   battle: 校验参战者/未死/未逃 → engine.SetActorAuto(player_id, enabled)
-        → enabled 且 AllPlayersReady() → 立即 ResolveRound(同 SubmitAction 就绪路径)
+        → 开启时 SaveAutoCommands 保存当前指令,关闭时删除
+        → ScheduleNextRound:全员就绪就安排在收集阶段开始时开打,总是经计时器结算,不在请求里当场结算
   引擎: is_auto 单位不进 pending_actor_ids;ResolveCurrentRound 对未提交者
-        (含 auto)FillDefaultActions:挂机玩家先选职业主动技能,其余普攻
-  客户端: BattleStateS2C.actors[].is_auto 渲染开关状态;本地记忆开关,
-        下一场 BattleStart 后自动重发 SetAutoBattle(连续挂机体验)
+        (含 auto)FillDefaultActions:先照自动指令,没有的再选职业主动技能,其余普攻
+  客户端: BattleStateS2C.actors[].is_auto 渲染开关状态;本地记忆开关和自动指令,
+        下一场 BattleStart 后带着它们自动重发 SetAutoBattle(连续挂机体验)
 「连续战斗」为纯客户端开关:BattleEnd 结算面板收起后自动按上一次的
   mode/battle_config_id 重新 JoinQueue。面板倒数 3 秒自动收起(2026-11-19 起,
   turn-battle-presentation.md §4),所以连续战斗不再要玩家每局点一下。
@@ -397,7 +398,7 @@ robot battle 动作、匹配负载均衡、Excel 回合列(替代 kRoundDuration
   排除 auto / `Initialize` 队伍人数校验;常量 `kMaxBattleTeamSize=5`、`kAutoRoundIntervalMs=2000`(后者 2026-12-25 已删,见 D13)
   进 `constants/turn_battle_constants.h`;
 - battle 节点:`HandleSetAutoBattle`(手写 BattleClientPlayerGrpcImpl 新方法)+
-  `ArmRoundTimer` 全自动检测(D13);
+  `ScheduleNextRound` 全自动检测(D13;2026-12-25 前是 `ArmRoundTimer`);
 - match:`requiredPlayers`/`JoinQueue` 开放 5v5(=10 人)、PVE_TEAM 人数 `min(cfg,5)`、
   `teamIndexFor` 按 `memberIndex < required/2` 分队(1v1/切磋语义不变);
 - 客户端:战斗屏「自动」按钮、排队面板「连续战斗」开关、5v5 与 PVE 组队入口。
@@ -1644,3 +1645,25 @@ battle 在表加载完成后读取文件一次，支持 `BATTLE_REWARD_CONFIG_PA
 | `go/match/internal/logic/offline_hosting_stamp_test.go` | 改了旧用例：本场不许托管时让他出局，不再只清标记 |
 
 都在 CI 里：C++ 的随「C++ 构建门禁」、Go 的随「Go 全模块门禁」，每次推送和 PR 都跑。红了把第一条报错原文交回 Claude Code，不要改用例绕过。
+
+### 25.7 核对 Java 版战斗时查出的三处（2026-12-25）
+
+把 Java 版的战斗引擎对着 C++ 逐个函数核，反过来查出 C++ 有三处不对，当天改完。未编译、未跑测试，待 Gemini。
+
+| 哪里 | 会看到什么 | 原因 | 现在 |
+|---|---|---|---|
+| 喝回蓝药、幻境金系「破盾返元」 | 法力比上限高的人，回蓝反而把多出来的扣掉；喝药的事件还报出一个天文数字 | 两处各写了一遍「加完再按上限截断」，相减时无符号回绕。场景出快照不按上限夹当前法力，所以高于上限的法力会带进战斗 | 收进一个 `RestoreMana`：只补缺口，已经超出的不动 |
+| 有战前变阵的局：土厚灵脉、地载阵、幻境土系的开局护盾 | 变阵换上的宝宝顶着旧宝宝的护盾数额；没带首发、变阵才补上的宝宝没有护盾 | 护盾在变阵开始前就按入场阵容发了 | 拆成 `GrantOpeningEarthShields`：没有变阵的局建房时发，有变阵的等锁阵、开场被动跑完，再按最终阵容发 |
+| 冒烟机器人等终局的限时（`battleSmokeEndTimeout`） | 战斗没出错，机器人先超时报失败 | 还是按旧节奏定的 120 秒。现在一回合 = 出手次数 × 1.5 秒 + 3 秒，人宠对两只怪打满 30 回合约 270 秒 | 300 秒；`team-smoke` 不再另写一份，直接引用它 |
+
+以后照这两条来：
+
+- **回血、回蓝各只有一个函数。** 血是 `ApplyHeal`，蓝是 `RestoreMana`。在别处手写「加完再截断」，同样的错就会再出一次。
+- **跟阵容有关的开局效果，等阵容定下来再发。** 有变阵的局，「开局」是锁阵那一刻，不是建房那一刻。新加开局效果时，建房与 `FinalizePrepPhase` 两条路都要走到。
+
+影响面：只动一局战斗内存里的状态，协议、配表、客户端都不用改。没有变阵、法力不超上限的对局，同种子的结果逐回合不变。
+
+| 文件 | 用例 |
+|---|---|
+| `cpp/tests/turn_battle_engine_test/turn_battle_engine_test.cpp` | `ManaPotionKeepsManaAboveMax` |
+| `cpp/tests/turn_battle_engine_test/ranked_battle_test.cpp` | `OpeningShieldGoesToFinalLineupAfterPrep` |

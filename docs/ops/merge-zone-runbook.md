@@ -26,6 +26,7 @@
 | 玩家归属 `player_route.home_zone` | 建号时的区 | 不动 | `GetPlayerHomeZone`、`BatchGetPlayerHomeZone` 返回最终区 |
 | `guild.zone_id` | 建帮时归属读到的区 | 不动 | 比较两边都 `Final()`;回档检查按 `zone_id IN (Members(z))` |
 | 公会榜 `guild_rank:zone:{gr:<z>}` | 可重建缓存 | 旧键周期折叠进最终区(§4) | 读写都按最终区 |
+| 代工摊位目录 `craft_proxy_stall:{ctl:<z>}`、待回账口碑 `craft_proxy_reputation:{ctl:<z>}` | 宗师归属区的最终区 | scene 每分钟把源区的搬进最终区,搬完源区是空表([设计](../design/craft-proxy-offline-and-support-enhance.md) §9.3)。热榜小时桶不搬,25 小时内过期 | 按宗师归属区的最终区 |
 | `trade_listing.market_zone` | 上架时归属读到的区 | 不动 | 可见性 `Final()`,浏览 `market_zone IN (Members(z))`,给客户端的是最终区 |
 | 人民币寄售 `market_zone` | 合同条款 | 不动 | 不解析。Go 的 `RmbList` 和 Java 商城都不按区过滤,这个字段只回显 |
 | 玩家存档、资产、在途结算、邮件、收件箱、好友 | 按 `player_id` 存,没有区 | 不动 | 不涉及 |
@@ -153,6 +154,7 @@ pwsh -File tools/scripts/dev_tools.ps1 -Command merge-zone-audit -MergeZoneRoute
 - etcd 副本跟上了:审计末尾 `directory shard 0: ... mapping version N` 与 `etcd copy ...: ... version N` 的 N 相同,没有 `behind` 也没有拒绝(直接看副本:`kubectl -n <infra> exec etcd-0 -- etcdctl get /mmorpg/merged_zone_copy/<第 0 片库名>`,本机调试栈 `docker exec etcd etcdctl get ...`,`merges` 里有 `{"src":<源>,"dst":<目标>}`);
 - 每个 data_service 副本打过 `[MergedZoneCache] mapping changed`,每个 guild 副本打过 `[guild] merged zone mapping changed`,每个 trade 副本打过 `[trade] merged zone mapping changed`,每个 match 副本打过 `[match] merged zone mapping changed`;
 - `data_service_merged_zone_refresh_total`、`guild_merged_zone_refresh_total`、`trade_merged_zone_refresh_total`、`match_merged_zone_refresh_total` 的 `result="error"` 不再增长;
+- 代工摊位已搬完(映射生效后约 1 分钟,从提交算约 2 分钟):`redis-cli -c -h <scene 的控制集群地址> HLEN craft_proxy_stall:{ctl:<源>}` 和 `HLEN craft_proxy_reputation:{ctl:<源>}` 都是 0,源区有摊位时 scene 日志有 `craft_proxy_stall_folded`。源区节点还在跑时,偶尔又冒出一两条是正常的,下一分钟会再搬;一直不归零的是解析不了的损坏条目,可以直接删;
 - 公会榜旧键已折叠:guild 打过 `[guild] folded ... rank entries`(源区本来没榜就不打),`redis-cli -c -h <guild 的 ControlRedis 地址> EXISTS guild_rank:zone:{gr:<源>}` 返回 0。
 
 **第 5 步:业务核对。**
@@ -210,6 +212,14 @@ pwsh -File tools/scripts/dev_tools.ps1 -Command merge-zone-unmerge -MergeSourceZ
 
 撤销之后**滚动重启一次 guild**:启动时 `RebuildRanks` 按当前映射把榜拆回去。不重启的话,已折叠的条目留在目标区榜上,直到下一次重启。
 
+代工摊位也不会自己拆回去:源区宗师的条目留在目标区的目录里,他们之后改价、收摊只改源区那一条,目标区的买家会一直看到旧的。撤销生效之后(约 2 分钟,等所有 scene 读到新映射)清一次目标区的目录:
+
+```bash
+redis-cli -c -h <scene 的控制集群地址> DEL craft_proxy_stall:{ctl:<目标>}
+```
+
+两个区在线的宗师 5 秒内各自重新登记,离线的下次上线时登记,在那之前他们的摊位在列表里看不到。**不要**删 `craft_proxy_reputation:{ctl:<目标>}`:里面是还没入账的口碑,只此一份。源区宗师的那几份留在目标区,他们再也取不到(只影响成交数、极品数这类展示,钱走邮件,不受影响)。
+
 判据:退出码 0,审计里没有这一行,`merge history` 末尾多出一行 `unmerge <源> <序号> <目标> <被删那一行的 run_id> <操作员账号>`(这次合服的 `merge` 记录仍在);2 个刷新周期后源区玩家的角色列表回到源区;guild 重启后 `guild_rank:zone:{gr:<源>}` 只有源区公会。查「撤销之前这两个区合过多久」就看这两行历史的 `at_utc`。
 
 不要求逆序:4→5→6 可以先撤 5→6,4 之后解析到 5。没有这一行是成功;源区映射到别的区时什么都不删,输出会说明。
@@ -222,6 +232,7 @@ pwsh -File tools/scripts/dev_tools.ps1 -Command merge-zone-unmerge -MergeSourceZ
 - **合服期间跨原始区入帮的人,撤销后还是成员**。玩家自己的帮会永远看得见(`GetPlayerGuild` 不按区过滤),经济和管理操作不查区;但帮会活动页按区过滤,会答「未入帮」。要处理只能人工调整。
 - **合服期间的跨区入帮申请**:审批时锁内复核,不同区就拒绝这次审批,不会造出新的跨区成员。申请行留着(映射缓存滞后时这个判定可能是错的,不能删),由审批人拒绝或者到期清掉。
 - 合服期间新建的角色按自己的 `home_zone` 回到各自的区。
+- **代工摊位要手工清一次**(§6);合服期间源区宗师没入账的口碑留在目标区,不再入账。
 - **合服期间组成的跨原始区队伍,撤销后还是队伍**。不踢人、不解散,离队、踢人、转让、解散照常。队伍和成员记的是原始区,视图自动回到各自的区。
 - **已经在途的队伍和票走完这一局**。已在队列里、已成局的不重判同区,维护和恢复循环不报错,对局失败时整队原样回队列。票和开战原件记的是原始区,撤销后和路由行照样对得上。范围树上,这支队伍自身的跨度不用等,和陌生人成局仍要双方等够(`scope.UnitAllowed`、`scope.Admit`)。
 - **新开战按撤销后的映射判**。禁止跨区组队(`Team.AllowCrossZone=false`)时,跨原始区的名单回 `kTeamCrossZoneDenied`,不留任何东西,玩家踢人或离队之后再开。
@@ -269,7 +280,7 @@ pwsh -File tools/scripts/dev_tools.ps1 -Command merge-zone-unmerge -MergeSourceZ
 
 **下线之后不能再撤销**,除非先把源区的节点拉回来:撤销后这些玩家的最终区回到源区,没有节点接他们。
 
-源区留在 Redis 里的热状态(`scene_nodes:{ctl:<源>}:*`、死节点收尾任务表 `scene_manager:dead_node_reconcile:{ctl:<源>}`)不清:陈旧位置由持有节点判死兜住,目标区没有 gate 时分配 gate 会拒绝,剩下的只是垃圾键(读代码得出,未实测)。收尾任务表只由源区自己的 scene_manager 领导者读写(2026-11-05 起按 zone 选主),namespace 收掉后没有人再读它;撤销合服、把源区节点拉回来时,源区的领导者照表里剩下的接着收尾,与进程重启后接手是同一条路径。想让表里不留任务,第 4 步收 namespace 前看 `scene_manager_dead_node_reconcile_pending{zone_id="<源>"}` 回到 0(scene 全部退出后约一个再入屏障加一拍,默认 25 秒)。
+源区的代工摊位与待回账口碑不在此列:它们由目标区的 scene 搬走(§4 第 4 步),下线源区节点之前核对一次两个键都是空的。源区留在 Redis 里的其余热状态(`scene_nodes:{ctl:<源>}:*`、死节点收尾任务表 `scene_manager:dead_node_reconcile:{ctl:<源>}`)不清:陈旧位置由持有节点判死兜住,目标区没有 gate 时分配 gate 会拒绝,剩下的只是垃圾键(读代码得出,未实测)。收尾任务表只由源区自己的 scene_manager 领导者读写(2026-11-05 起按 zone 选主),namespace 收掉后没有人再读它;撤销合服、把源区节点拉回来时,源区的领导者照表里剩下的接着收尾,与进程重启后接手是同一条路径。想让表里不留任务,第 4 步收 namespace 前看 `scene_manager_dead_node_reconcile_pending{zone_id="<源>"}` 回到 0(scene 全部退出后约一个再入屏障加一拍,默认 25 秒)。
 
 ### 源库为什么不退役
 
@@ -283,7 +294,7 @@ pwsh -File tools/scripts/dev_tools.ps1 -Command merge-zone-unmerge -MergeSourceZ
 
 **未完成,做完才能进真实环境**:
 
-- Java 版:同样的读时解析没有做;合服历史(只增不改、与映射同事务、审计能列出)也待做,登记在 Java 仓 `PARITY.md`。
+- Java 版:读时解析、合服历史都已写完(2026-12-25,未编译、未测试),操作步骤见 Java 仓 `docs/design/live-zone-merge.md`,对账见 `PARITY.md`。
 
 ## 10. 原「当前目标」逐条对照
 
@@ -339,7 +350,7 @@ $env:MATCH_IT_TIDB='<数字 loopback 地址:端口>'; $env:MATCH_IT_REQUIRE_TIDB
 
 | 场景 | 步骤 | 通过标准 |
 |---|---|---|
-| **正常在线合服** | 两区各起 robot(`-Command dev-robot-zones -Zones 1,2`,持续在线)。两区各建公会、推榜分、上架商品。按 §4 跑完第 1~5 步 | 工具退出码 0。合服前后 robot 没有断线、登录和存盘失败数不增长。10 秒内 §4 第 4 步的判据全满足。第 5 步人工项全过。`SELECT COUNT(*) ... GROUP BY zone_id` 在 `guild`、`trade_listing`、`player_route.home_zone` 上合服前后不变 |
+| **正常在线合服** | 两区各起 robot(`-Command dev-robot-zones -Zones 1,2`,持续在线)。两区各建公会、推榜分、上架商品;源区一名制卷或铸器宗师开摊后下线。按 §4 跑完第 1~5 步 | 工具退出码 0。合服前后 robot 没有断线、登录和存盘失败数不增长。10 秒内 §4 第 4 步的判据全满足。第 5 步人工项全过。约 2 分钟后目标区的代工摊位列表里有那名源区宗师,源区的两个代工键为空。`SELECT COUNT(*) ... GROUP BY zone_id` 在 `guild`、`trade_listing`、`player_route.home_zone` 上合服前后不变 |
 | **并发写入** | 合服前开始持续写:两区同时建帮、入帮申请和审批、推榜分、上架、存盘(robot 加循环)。写入途中执行合服,窗口内和窗口后各再跑 2 分钟。另跑 `TestIT_ConcurrentMergesSerializeOnRouteMeta` | 没有新的错误类型;窗口内只允许可重试的「不同区」拒绝,窗口后归零。结束时逐公会比对:`guild.score` 等于 `ZSCORE guild_rank:zone:{gr:2} <id>`,`guild.score_version` 等于 `HGET guild_rank:version:{gr:2} <id>`(榜上按版本合并,窗口内旧副本写进源区的分数也会按版本折过来;不等的只能是写榜失败的推分,日志有 `update rank cache for guild`,记录 id 和原因)。没有公会同时缺榜,`guild_rank:zone:{gr:1}` 不存在。并发用例里只有一个 worker 成功、表里只有一行 |
 | **在途结算** | robot 跑 `battle-smoke` 对局,对局中途执行合服;再开一局,对局中途按 §8 停源区 scene。商城、寄售各留一笔未完成的订单跨过合服 | 两局结果都到账(`player_store` 资产和收件箱都有,且只有一次);第二局玩家被踢后重连到目标区,结算不丢。订单状态正常推进。`player_inbox` 没有积压告警 |
 | **重复执行** | 同一条合服连跑 3 次;合进去之后换目标区跑;撤销连跑 2 次;撤销后再合 | 3 次都是退出码 0,后两次 `nothing written`,`run_id` 不变。换目标区退出码 1,表不变。撤销第 2 次退出码 0,`nothing to delete`。再合成功,`run_id` 是新的。`zone_merge_history` 里这个源区恰好 3 行:`merge`(序号 1)、`unmerge`(序号 2,`run_id` 同第 1 行)、`merge`(序号 3,新 `run_id`),`sql_principal` 都是操作员账号的 `CURRENT_USER()`;幂等重跑和没东西可删都没有留历史 |

@@ -12,6 +12,7 @@ import (
 	"github.com/zeromicro/go-zero/core/logx"
 
 	storepb "proto/player_store"
+	"shared/authoritysql"
 )
 
 // 发件箱的读写语句(表声明在 proto/common/database/mysql_database_table.proto 的 player_audit_outbox)。
@@ -45,8 +46,6 @@ const (
 	sqlReleaseLock = "SELECT RELEASE_LOCK(?)"
 	// lockNamePrefix 是转发锁名的前缀,完整名字见 unitLockName。
 	lockNamePrefix = "db_audit_outbox."
-	// maxLockNameBytes 是 MySQL / TiDB 命名锁名字的上限。
-	maxLockNameBytes = 64
 	// releaseTimeout 是放锁那条语句的上限;放不掉就丢掉连接,服务端随会话结束放锁。
 	releaseTimeout = 5 * time.Second
 )
@@ -102,13 +101,9 @@ func (s *SQLStore) LockUnit(ctx context.Context, shard uint32) (UnitLock, bool, 
 	return &sqlUnitLock{conn: conn, name: name, shard: shard, dbName: s.dbName}, true, nil
 }
 
-// unitLockName 是 (库, 片) 的转发锁名。库名放最后,超长截断(地域存档库名远短于上限)。
+// unitLockName 是 (库, 片) 的转发锁名。库名放最后,超长时片号还看得出来(authoritysql.LockName)。
 func unitLockName(dbName string, shard uint32) string {
-	name := fmt.Sprintf("%s%02d.%s", lockNamePrefix, shard, dbName)
-	if len(name) > maxLockNameBytes {
-		name = name[:maxLockNameBytes]
-	}
-	return name
+	return authoritysql.LockName(fmt.Sprintf("%s%02d.%s", lockNamePrefix, shard, dbName))
 }
 
 // sqlUnitLock 是 UnitLock 的真库实现:持锁的那条连接。

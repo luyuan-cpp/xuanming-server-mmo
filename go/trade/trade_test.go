@@ -493,6 +493,18 @@ func TestEnsureSchema(t *testing.T) {
 	}
 }
 
+// TestTablesPassMigrationSpecCheck 对登记的全部表跑一遍 -migrate 的建表规格检查(整数主键、列类型、哈希分区列等),
+// 不合规的表在这里就失败,不等到启动。
+func TestTablesPassMigrationSpecCheck(t *testing.T) {
+	logtest.Discard(t)
+	ctx, cancel := context.WithCancel(context.Background())
+	cancel()
+	// 规格先于连库检查:ctx 已取消,停在取连接那一步就是规格全过。整个测试不连接数据库。
+	if _, err := schemamigrate.Plan(ctx, &sql.DB{}, schemaOptions()); !errors.Is(err, context.Canceled) {
+		t.Fatalf("表规格检查应全部通过,实际: %v", err)
+	}
+}
+
 func TestValidateMigrationFlags(t *testing.T) {
 	for _, tc := range []struct {
 		name        string

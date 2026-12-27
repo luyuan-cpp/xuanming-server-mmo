@@ -2,7 +2,6 @@ package gameobject
 
 import (
 	"context"
-	"math/rand"
 	"sync"
 	"time"
 
@@ -21,7 +20,6 @@ type Player struct {
 
 	mu             sync.RWMutex
 	entityID       uint64   // own entt entity in scene
-	knownEntities  []uint64 // all visible entities (including self)
 	ownedSkillIDs  []uint32 // skills returned by ListSkills
 	sceneID        uint64
 	sceneConfigID  uint32
@@ -150,12 +148,6 @@ func (p *Player) SetEntityID(id uint64) {
 	p.mu.Lock()
 	defer p.mu.Unlock()
 	p.entityID = id
-	for _, e := range p.knownEntities {
-		if e == id {
-			return
-		}
-	}
-	p.knownEntities = append(p.knownEntities, id)
 }
 
 // GetEntityID returns the player's own entity ID.
@@ -171,7 +163,6 @@ func (p *Player) SetSceneInfo(sceneID uint64, sceneConfigID uint32) {
 	defer p.mu.Unlock()
 	if p.sceneID != 0 && p.sceneID != sceneID {
 		p.entityID = 0
-		p.knownEntities = nil
 	}
 	p.sceneID = sceneID
 	p.sceneConfigID = sceneConfigID
@@ -229,57 +220,6 @@ func (p *Player) GetSceneInfoPush() (*scene.SceneInfoS2C, uint64) {
 	p.mu.RLock()
 	defer p.mu.RUnlock()
 	return p.sceneInfoPush, p.sceneInfoPushSeq
-}
-
-// AddEntity adds an entity to the known list.
-func (p *Player) AddEntity(id uint64) {
-	p.mu.Lock()
-	defer p.mu.Unlock()
-	for _, e := range p.knownEntities {
-		if e == id {
-			return
-		}
-	}
-	p.knownEntities = append(p.knownEntities, id)
-}
-
-// RemoveEntity removes an entity from the known list.
-func (p *Player) RemoveEntity(id uint64) {
-	p.mu.Lock()
-	defer p.mu.Unlock()
-	for i, e := range p.knownEntities {
-		if e == id {
-			p.knownEntities = append(p.knownEntities[:i], p.knownEntities[i+1:]...)
-			return
-		}
-	}
-}
-
-// RemoveEntities removes multiple entities from the known list.
-func (p *Player) RemoveEntities(ids []uint64) {
-	p.mu.Lock()
-	defer p.mu.Unlock()
-	removeSet := make(map[uint64]struct{}, len(ids))
-	for _, id := range ids {
-		removeSet[id] = struct{}{}
-	}
-	filtered := p.knownEntities[:0]
-	for _, e := range p.knownEntities {
-		if _, ok := removeSet[e]; !ok {
-			filtered = append(filtered, e)
-		}
-	}
-	p.knownEntities = filtered
-}
-
-// GetRandomEntity returns a random known entity ID, or 0 if none.
-func (p *Player) GetRandomEntity() uint64 {
-	p.mu.RLock()
-	defer p.mu.RUnlock()
-	if len(p.knownEntities) == 0 {
-		return p.entityID
-	}
-	return p.knownEntities[rand.Intn(len(p.knownEntities))]
 }
 
 func (p *Player) NoteSkillResponse(err string) {

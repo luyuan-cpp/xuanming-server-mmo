@@ -573,7 +573,7 @@ B 胜、PVE / 未结束 / 空队伍忽略不写标记不计局数、`applied` TT
    - 截止作废突增（battle 整批崩溃或 match / TiDB 不可用超过宽限）：`sum(increase(match_global_flow_total{stage="terminal",outcome="abort_deadline"}[5m])) > 50`，阈值按常态基线调；
    - 原件落库前被拒（时钟偏差或备战快照异常的信号）：`sum(increase(match_gather_total{outcome="original_unterminable"}[10m])) > 0`，再按 ERROR `global formation create original rejected before persist … battle_id=…` 看是哪条判据。`original_unterminable` 只由 `ErrUnterminableOriginal` 计，落库事务本身的失败（TiDB 抖动、租约丢失）计 `intent_failed`，不会触发这条告警（评审修正：最初两者共用 `intent_failed`，TiDB 一抖就误报）。
 6. **所有 ABORT 只走一个事务入口 `commitAbortTx(ctx, tx, f, stamp, source)`**（`authority/terminal_abort.go`）：终局行（无 Battle 原字节，`format_version=0`，`source_kind` 标出裁决规则）、formation→5、原票 2/3→4 同一事务。截止裁决（`abortTerminalTx`，到期恢复与帮会取消共用）、提前裁决（`AbortWithoutRoom`）都调它，之后的人工处置也只调它，不另写释放 SQL。调用方必须已持原 P 与 formation 锁并在锁内确认没有终局行，提交由调用方做、提交成功后计数。`abortTerminalTx` 返回 `(决定, 裁决结论, 错误)`，裁决结论里的 `abort` 表示本事务写了 ABORT；2026-11-06 起它还要调用方在事务之前取到的截止作废证据，时间判据在 `judgeDeadlineAbort`（见下文「2026-11-06 修复：截止作废先取证」）。
-7. **已持久 Create、但能证明不会建房的成局提前判 ABORT，不等截止。** 截止缺省约成局后 300 秒、长模板约 3720 秒，这期间全员被占住。逐条核实 battle 侧之后，下面这份证据足以证明「这份 Create 现在没建、以后也不会再建」，不需要改 C++：
+7. **已持久 Create、但能证明不会建房的成局提前判 ABORT，不等截止。** 截止缺省约成局后 1920 秒（2026-12-25 前是 300 秒）、长模板约 3720 秒，这期间全员被占住。逐条核实 battle 侧之后，下面这份证据足以证明「这份 Create 现在没建、以后也不会再建」，不需要改 C++：
    - battle 按本机时钟拒收过了准入期限的 Create：`HandleCreateBattle` 在逻辑线程里，入口与插房（`EmplaceRoom`）之前各复核一次 `admit_before_ms > now`，后一次与插房在同一个 loop 任务里；排队中、等分配许可（`CreateBattleWithPermit` 许可回来才 `Proceed`）、网络迟到的 Create 都按处理那一刻的本机时钟判；
    - `DestroyBattle(global_match_abort_if_absent)` 对尚无房间的原操作立拒收墓碑（`aborted=true`，至少保留 360 秒），之后同一 battle_id 的任何 Create 都因墓碑被拒；有房间时忽略；
    - `QueryBattleCreation` 对墓碑回 ABORTED；实例 UUID 不符回空包（UNKNOWN）。进程重启换 UUID，旧 Create 一律拒收；
@@ -816,7 +816,7 @@ Cancel与ReserveDirect在同一direct主键事务锁上二选一提交：Cancel�
   2. **帮会释放规则收成一处**（`go/guild/internal/data/trial_launch_repo.go` 的 `TrialCancelReceiptIsTerminal`，`recoverOne` 与 `FinishCancelledTrialLaunch` 共用）：只认零 battle 取消墓碑，或 formation=5 且不是 COMPLETE（发房前中止，或截止后的 SQL ABORT）。formation=5 却带 COMPLETE 的自相矛盾回执，原来会被当作废按 LOSS 收尾，现在 fail-closed 拒绝、等结果事件，恢复器对它报错、不登记。
 - **按设计不改的三处**（审计行 r2-guild#1 把它们列为缺口）：
   - `releaseGuildTrialLaunches`（解散）保持空函数：解散不是 match 的终局证明，立即释放会让这批角色在这一局仍可能 COMPLETE 时进入下一局。解散后恢复器照常重放取消，`FinishCancelledTrialLaunch` 容忍帮会已解散；COMPLETE 的局由结算 / 标毒的「帮会已解散」分支终结。
-  - `ExpireTrialBattle`（巡检 3600s 判 EXPIRED）不碰 launch：它是 guild 本地超时，不是权威终态，EXPIRED 仍允许迟到结果。常态下权威截止（不晚于成局后 300s）之后的下一轮恢复（10s 一轮）就拿到 ABORT，远早于 3600s；到 3600s 仍占用，说明 match 不可达或成局停在 UNKNOWN（形状不合格，见 §13.3 `expired_unrecoverable`），这时保持占用才是 fail-closed。
+  - `ExpireTrialBattle`（巡检 3600s 判 EXPIRED）不碰 launch：它是 guild 本地超时，不是权威终态，EXPIRED 仍允许迟到结果。常态下权威截止（缺省模板成局后 1920s，2026-12-25 前是 300s）之后的下一轮恢复（10s 一轮）就拿到 ABORT，远早于 3600s；到 3600s 仍占用，说明 match 不可达或成局停在 UNKNOWN（形状不合格，见 §13.3 `expired_unrecoverable`），这时保持占用才是 fail-closed。
   - `checkWork` 仍要求 state<4：4→5 只走 `abortTerminalTx`（截止后、原 P→formation 锁内、与 COMPLETE 争主键），不复用工作租约。
 - **测试**（未运行）：
   - C++ `turn_battle_engine_test`：`BattleShutdownOutcomeFlush.OnlyFrozenUnconfirmedOutcomesAreFlushed`（三处共用判据的真值表）。

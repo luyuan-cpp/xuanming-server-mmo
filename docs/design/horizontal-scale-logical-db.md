@@ -946,7 +946,7 @@ data_service 按 `storage_id` 持有存档库连接池(`Directory.StoragePools`,
 | `trade_favorite` | 会删(`go/trade/internal/data/listing_repo.go:316` 取消收藏、`internal/commerce/role_fence_purge.go:17`) | 主键首列 `player_id` 打散 | 不补(会删) |
 | `trade_asset_op` | 会删(`go/trade/internal/data/asset_op_repo.go:1238`) | 主键 `op_id` 打散(`trade_asset_op`) | 不补(会删)。2026-12-19:主键改成 `(op_id, player_id)`,按玩家哈希分 64 区(§8.7「其余库同样形状的索引」),不走预切 |
 | `trade_player_op_seq`、`trade_seller_credit` | 没查到删除语句(2026-12-22:`trade_seller_credit` 改成一名角色一行,删角时删,见[聚宝斋](./jubaozhai-market.md) §15.12) | 主键首列是玩家 ID,打散 | 不补(不热) |
-| `trade_seller_completed_order`、`trade_seller_review`、`trade_seller_violation` | 没查到删除语句 | 主键是记录号,`trade_listing` 号段(2026-12-22 修订:第一张表已删;评价主键改成订单号、违约主键改成合同号,事务里不再取号。评价随成交散开,违约由审核写入,量小) | 不补(不热) |
+| `trade_seller_completed_order`、`trade_seller_review`、`trade_seller_violation` | 没查到删除语句 | 主键是记录号,`trade_listing` 号段(2026-12-22 修订:第一张表已删;评价、违约的主键改成合同号,事务里不再取号——评价当时改成订单号,2026-12-25 再改。评价随成交散开,违约由审核写入,量小) | 不补(不热) |
 
 **没做的两件事,记下备查**
 

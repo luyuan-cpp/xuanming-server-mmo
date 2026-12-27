@@ -26,7 +26,9 @@
 #include "player/system/player_season.h"
 #include "player/system/scheme_name_rules.h"
 #include "player/system/skill_loadout_rules.h"
+#include "player/system/utility_expand_rule.h"
 #include "services/battle/constants/turn_battle_constants.h"
+#include "services/battle/constants/wuxing_expansion_rules.h"
 #include "services/battle/system/class_skill_rules.h"
 #include "services/battle/system/season_rules.h"
 #include "table/code/buff_table.h"
@@ -383,7 +385,7 @@ namespace
 		out.set_rented_extra_slots(activeRented);
 		out.set_rent_expires_at_sec(0u);
 		out.set_server_now_sec(nowUnixSec);
-		out.set_rent_unit_price_diamond(skillloadout::kRentUnitPriceDiamond);
+		out.set_rent_unit_price_diamond(UtilityExpandRule().loadout_slot_price_diamond());
 		out.set_rent_period_days(skillloadout::kRentPeriodDays);
 		out.set_rent_max_remaining_days(skillloadout::kRentMaxRemainingDays);
 		out.set_diamond_balance(CurrencySystem::GetBalance(player, kCurrencyDiamond));
@@ -415,6 +417,8 @@ namespace
 			if (stored != nullptr)
 			{
 				info->set_role_tag(stored->role_tag());
+				info->set_wuxing_element(stored->wuxing_element());
+				info->set_yinyang_stance(stored->yinyang_stance());
 				for (const uint32_t id : stored->passive_skill_ids()) info->add_passive_skill_ids(id);
 				for (const uint32_t id : stored->pursuit_skill_ids()) info->add_pursuit_skill_ids(id);
 				for (const uint32_t id : stored->opening_skill_ids()) info->add_opening_skill_ids(id);
@@ -1099,6 +1103,23 @@ void PlayerSkillSystem::UpgradeSkill(entt::entity player, const UpgradeSkillRequ
 	finish(kSuccess);
 }
 
+void PlayerSkillSystem::LearnFromBook(entt::entity player, const SkillTable &row)
+{
+	auto &list = tlsEcs.actorRegistry.get<PlayerSkillListComp>(player);
+	auto *entry = FindEntry(list, row.id());
+	if (entry == nullptr)
+	{
+		entry = list.add_skill_list();
+		entry->set_skill_table_id(row.id());
+	}
+	if (entry->rank() != 0)
+	{
+		return;
+	}
+	entry->set_rank(1);
+	TryAutoSlotNewlyLearned(list, row);
+}
+
 void PlayerSkillSystem::FillBattleSnapshot(entt::entity player, BattlePlayerSnapshot &snapshot)
 {
 	// 这里是第一道过滤,引擎 InitPlayers 还有一道(快照来自本进程也不能单点信任)。
@@ -1380,6 +1401,18 @@ void PlayerSkillSystem::SaveLoadout(entt::entity player, const SaveSkillLoadoutR
 		finish(MapLoadoutError(validationErr));
 		return;
 	}
+	if (request.wuxing_element() != 0 &&
+		!PlayerSeasonSystem::IsWuxingElementUnlockedForSwitch(player, request.wuxing_element()))
+	{
+		finish(kInvalidParameter);
+		return;
+	}
+	if (request.yinyang_stance() != 0 &&
+		!turnbattle::wuxing::IsValidYinYangStance(request.yinyang_stance()))
+	{
+		finish(kInvalidParameter);
+		return;
+	}
 
 	PlayerAttributeSystem::PreparedSchemeAllocation preparedAttr;
 	if (request.update_attribute_allocation())
@@ -1422,14 +1455,24 @@ void PlayerSkillSystem::SaveLoadout(entt::entity player, const SaveSkillLoadoutR
 	std::sort(openingIds.begin(), openingIds.end());
 
 	auto *scheme = FindOrCreateLoadoutScheme(list, request.scheme_id());
+	const uint32_t finalWuxingElement =
+		request.wuxing_element() != 0 ? request.wuxing_element() : scheme->wuxing_element();
+	const uint32_t finalYinYangStance =
+		request.yinyang_stance() != 0 ? request.yinyang_stance() : scheme->yinyang_stance();
 	scheme->set_name(finalName);
 	scheme->set_role_tag(request.role_tag());
+	scheme->set_wuxing_element(finalWuxingElement);
+	scheme->set_yinyang_stance(finalYinYangStance);
 	scheme->clear_passive_skill_ids();
 	scheme->clear_pursuit_skill_ids();
 	scheme->clear_opening_skill_ids();
 	for (const uint32_t id : passiveIds) scheme->add_passive_skill_ids(id);
 	for (const uint32_t id : pursuitIds) scheme->add_pursuit_skill_ids(id);
 	for (const uint32_t id : openingIds) scheme->add_opening_skill_ids(id);
+	if (request.wuxing_element() != 0 || request.yinyang_stance() != 0)
+	{
+		(void)PlayerSeasonSystem::TryApplyLinkedWuxingAffinity(player, finalWuxingElement, finalYinYangStance);
+	}
 
 	list.set_active_loadout_scheme_id(request.scheme_id());
 	list.set_loadout_state_version(skillloadout::Version(list.loadout_state_version()) + 1);
@@ -1549,6 +1592,11 @@ void PlayerSkillSystem::SwitchLoadout(entt::entity player, const SwitchSkillLoad
 			response.set_attribute_sync_notice(attrNotice);
 		}
 	}
+	if (scheme->wuxing_element() != 0 || scheme->yinyang_stance() != 0)
+	{
+		(void)PlayerSeasonSystem::TryApplyLinkedWuxingAffinity(player, scheme->wuxing_element(),
+															  scheme->yinyang_stance());
+	}
 
 	PlayerAttributeSystem::Recalculate(player, PlayerAttributeSystem::RecalcReason::kSchemeSwitch);
 	PlayerLifecycleSystem::RequestKeyProgressSave(player, "skill_loadout_switched");
@@ -1638,7 +1686,8 @@ void PlayerSkillSystem::RentLoadoutSlotsAt(entt::entity player, const RentSkillL
 	const uint32_t freeSchemes = FreeSchemesFor(player);
 	const bool lightCardActive = AfkPassSystem::IsActive(player, nowUnixSec);
 	const auto plan = skillloadout::PlanRent(lightCardActive, list.rented_extra_slots(), list.rent_expires_at_sec(),
-											 nowUnixSec, request.target_rented_slots(), request.add_periods(), freeSchemes);
+											 nowUnixSec, request.target_rented_slots(), request.add_periods(),
+											 UtilityExpandRule().loadout_slot_price_diamond(), freeSchemes);
 	if (plan.error != skillloadout::RentError::None)
 	{
 		finish(MapRentError(plan.error));
@@ -1739,6 +1788,12 @@ bool PlayerSkillSystem::TrySwitchLinkedLoadout(entt::entity player, uint32_t sch
 		return false;
 	}
 	auto &list = tlsEcs.actorRegistry.get<PlayerSkillListComp>(player);
+	const auto *targetScheme = FindLoadoutScheme(list, schemeId);
+	if (targetScheme != nullptr && (targetScheme->wuxing_element() != 0 || targetScheme->yinyang_stance() != 0))
+	{
+		(void)PlayerSeasonSystem::TryApplyLinkedWuxingAffinity(player, targetScheme->wuxing_element(),
+															  targetScheme->yinyang_stance());
+	}
 	if (list.active_loadout_scheme_id() == schemeId)
 	{
 		return true;

@@ -56,9 +56,9 @@ _PROTO_MAX_FIELD_NUMBER = 536870911
 # owner 白名单与 schema.ColumnDef.is_server 保持一致。
 #
 # 空串是**已知的坏数据**,不是设计:owner 格漏填时 is_server 为假,整列被静默丢弃。
-# data/GlobalVariable.xlsx 的 D~H 五列今天就是这个状态,表里有真值却一个都没进产物。
-# 这里保留它是为了让新旧两路等价、迁移可对拍;构造时会逐列告警。修它会改变产物形状,
-# 属于独立决策,不能夹带在格式迁移里。
+# data/GlobalVariable.xlsx 有五列是这个状态,表里有真值却一个都没进产物;没有代码读它,2026-12-25 整表删掉。
+# 这里保留它是为了让新旧两路等价、迁移可对拍;构造时会逐列告警。再有表这样写,
+# 配表合规审计(tools/balance_sim/compliance_audit.py,CI balance-checks)会判红。
 _MISSING_OWNER = ""
 _KNOWN_OWNERS = {"server", "common", "client", "design", "designer", "constants_name",
                  _MISSING_OWNER}

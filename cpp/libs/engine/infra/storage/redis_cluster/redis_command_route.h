@@ -82,6 +82,7 @@ namespace redis_cluster
 		RouteRejectReason reason = RouteRejectReason::kNone; // kind == kRejected 时有效
 		std::string_view commandName;                        // 诊断用,指向入参缓冲
 		std::string_view offendingKey;                       // 诊断用,指向入参缓冲或路由键
+		bool readOnly = false;                               // 命令本身不改数据(GET、MGET 等);维护排空据此记账
 	};
 
 	// 哪些键必须带 hash tag。

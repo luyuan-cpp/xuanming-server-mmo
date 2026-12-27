@@ -35,6 +35,7 @@
 #include "player/system/player_skill.h"
 #include "player/system/scheme_name_rules.h"
 #include "player/system/skill_loadout_rules.h"
+#include "player/system/utility_expand_rule.h"
 #include "proto/common/component/player_attribute_comp.pb.h"
 #include "proto/common/component/player_comp.pb.h"
 #include "proto/common/component/player_equip_loadout_comp.pb.h"
@@ -387,7 +388,7 @@ uint32_t PlayerEquipLoadoutSystem::BuildSnapshotAt(entt::entity player, uint64_t
 	snapshot.set_rented_extra_slots(seats.rentedExtraSlots);
 	snapshot.set_rent_expires_at_sec(seats.rentExpiresAtSec);
 	snapshot.set_server_now_sec(nowUnixSec);
-	snapshot.set_rent_unit_price_diamond(skillloadout::kRentUnitPriceDiamond);
+	snapshot.set_rent_unit_price_diamond(UtilityExpandRule().loadout_slot_price_diamond());
 	snapshot.set_rent_period_days(skillloadout::kRentPeriodDays);
 	snapshot.set_rent_max_remaining_days(skillloadout::kRentMaxRemainingDays);
 
@@ -405,6 +406,8 @@ uint32_t PlayerEquipLoadoutSystem::BuildSnapshotAt(entt::entity player, uint64_t
 		info->set_linked_attribute_scheme_id(stored != nullptr ? stored->linked_attribute_scheme_id() : 0u);
 		info->set_linked_pet_id(stored != nullptr ? stored->linked_pet_id() : 0u);
 		info->set_linked_formation_id(stored != nullptr ? stored->linked_formation_id() : 0u);
+		info->set_linked_wuxing_element(stored != nullptr ? stored->linked_wuxing_element() : 0u);
+		info->set_linked_yinyang_stance(stored != nullptr ? stored->linked_yinyang_stance() : 0u);
 
 		std::map<uint32_t, uint64_t> boundBySlot;
 		if (stored != nullptr)
@@ -631,6 +634,18 @@ void PlayerEquipLoadoutSystem::SaveAt(entt::entity player, const SaveEquipLoadou
 		finish(kInvalidParameter);
 		return;
 	}
+	if (request.linked_wuxing_element() != 0 &&
+		!PlayerSeasonSystem::IsWuxingElementUnlockedForSwitch(player, request.linked_wuxing_element()))
+	{
+		finish(kInvalidParameter);
+		return;
+	}
+	if (request.linked_yinyang_stance() != 0 &&
+		!turnbattle::wuxing::IsValidYinYangStance(request.linked_yinyang_stance()))
+	{
+		finish(kInvalidParameter);
+		return;
+	}
 
 	auto &bags = tlsEcs.actorRegistry.get<PlayerBagsComp>(player);
 	Bag &inventory = bags.bags[kInventory];
@@ -707,6 +722,8 @@ void PlayerEquipLoadoutSystem::SaveAt(entt::entity player, const SaveEquipLoadou
 	scheme->set_linked_attribute_scheme_id(request.linked_attribute_scheme_id());
 	scheme->set_linked_pet_id(request.linked_pet_id());
 	scheme->set_linked_formation_id(request.linked_formation_id());
+	scheme->set_linked_wuxing_element(request.linked_wuxing_element());
+	scheme->set_linked_yinyang_stance(request.linked_yinyang_stance());
 	scheme->clear_slots();
 	for (const auto &[slot, guid] : validatedSlots)
 	{
@@ -1190,6 +1207,11 @@ void PlayerEquipLoadoutSystem::SwitchAt(entt::entity player, const SwitchEquipLo
 			{
 				response.add_linked_notices(localization::Encode(localization::kServerLoadoutLinkedFormationUnavailable));
 			}
+		}
+		if (storedScheme->linked_wuxing_element() != 0 || storedScheme->linked_yinyang_stance() != 0)
+		{
+			(void)PlayerSeasonSystem::TryApplyLinkedWuxingAffinity(
+				player, storedScheme->linked_wuxing_element(), storedScheme->linked_yinyang_stance());
 		}
 	}
 

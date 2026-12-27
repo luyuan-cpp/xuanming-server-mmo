@@ -58,6 +58,7 @@
 #include "table/code/mission_table.h"
 #include "table/code/monster_table.h"
 #include "table/code/reward_table.h"
+#include "table/code/worldtiderule_table.h"
 #include "table/proto/tip/common_error_tip.pb.h"
 #include "proto/common/component/actor_comp.pb.h"
 #include "proto/common/component/actor_attribute_state_comp.pb.h"
@@ -3186,18 +3187,29 @@ TEST_F(PlayerBattleSettlementTest, PrepareWildPetHabitatRequiresMatchingWildScen
         EXPECT_EQ(resp.error_message().id(), kRefusedAtSnapshot);
     }
 
-    // 灵潮珍兽潮副本表项与确定性灵潮窗口判定([9000,30,34], 3600s 周期 / 2400s 激活)。
+    // 灵潮珍兽潮副本表项与确定性灵潮窗口判定。时间表取自 WorldTideRule,策划改表不用改这里。
+    WorldTideRuleTableManager::Instance().Load();
     const auto* tideHabitat = DungeonTableManager::Instance().FindByIdSilent(212).first;
     ASSERT_NE(tideHabitat, nullptr);
     EXPECT_EQ(tideHabitat->allow_pet_capture(), 1u);
     EXPECT_EQ(tideHabitat->scene_id(), 9000u);
-    EXPECT_TRUE(PlayerBattleSystem::IsWorldTideActiveOnScene(0ull, 9000u));
-    EXPECT_TRUE(PlayerBattleSystem::IsWorldTideActiveOnScene(2399ull, 9000u));
-    EXPECT_FALSE(PlayerBattleSystem::IsWorldTideActiveOnScene(2400ull, 9000u));
-    EXPECT_FALSE(PlayerBattleSystem::IsWorldTideActiveOnScene(100ull, 30u));
-    EXPECT_TRUE(PlayerBattleSystem::IsWorldTideActiveOnScene(3600ull, 30u));
-    EXPECT_TRUE(PlayerBattleSystem::IsWorldTideActiveOnScene(7200ull, 34u));
-    EXPECT_TRUE(PlayerBattleSystem::IsWorldTideActiveOnScene(10800ull, 9000u));
+    const auto* tideRule = WorldTideRuleTableManager::Instance().FindByIdSilent(1u).first;
+    ASSERT_NE(tideRule, nullptr);
+    const uint64_t tideInterval = tideRule->interval_seconds();
+    const uint64_t tideDuration = tideRule->duration_seconds();
+    const int tideSceneCount = tideRule->scene_ids_size();
+    ASSERT_GT(tideSceneCount, 1);
+    ASSERT_GT(tideDuration, 0u);
+    for (int round = 0; round <= tideSceneCount; ++round) // 多走一轮:轮完要回到第一张图
+    {
+        const uint32_t tideSceneId = tideRule->scene_ids(round % tideSceneCount);
+        const uint64_t startsAt = tideInterval * static_cast<uint64_t>(round);
+        EXPECT_TRUE(PlayerBattleSystem::IsWorldTideActiveOnScene(startsAt, tideSceneId));
+        EXPECT_TRUE(PlayerBattleSystem::IsWorldTideActiveOnScene(startsAt + tideDuration - 1, tideSceneId));
+        EXPECT_FALSE(PlayerBattleSystem::IsWorldTideActiveOnScene(startsAt + tideDuration, tideSceneId));
+        EXPECT_FALSE(PlayerBattleSystem::IsWorldTideActiveOnScene(startsAt, tideRule->scene_ids((round + 1) % tideSceneCount)));
+    }
+    EXPECT_FALSE(PlayerBattleSystem::IsWorldTideActiveOnScene(0u, 0u));
 
     tlsEcs.actorRegistry.remove<SceneEntityComp>(player);
     tlsEcs.sceneRegistry.destroy(scene);

@@ -371,8 +371,8 @@ func pickMerchantChannelWithTideBias(candidates []merchantChannel, avoidSceneID 
 	return pool[rnd.Uint64N(uint64(len(pool)))], true
 }
 
-func activeTideConfIDForMerchant(cfg config.WorldMapPlayConfig, nowUnix int64) uint32 {
-	tide := worldTideAt(nowUnix, cfg.EffectiveTideCandidateMapIds(), cfg.EffectiveTideIntervalSeconds(), cfg.EffectiveTideDurationSeconds())
+func activeTideConfIDForMerchant(nowUnix int64) uint32 {
+	tide := worldTideAt(nowUnix, worldTideRule())
 	if !tide.GetActive() {
 		return 0
 	}
@@ -585,7 +585,7 @@ func scheduleMysteryMerchant(svcCtx *svc.ServiceContext, zoneID uint32, now time
 		return metrics.MerchantScheduleError, err
 	}
 	// 上一轮的线尽量避开；当前灵潮激活时按配置概率优先落入灵潮图。
-	tideConfID := activeTideConfIDForMerchant(svcCtx.Config.WorldMapPlay, now.Unix())
+	tideConfID := activeTideConfIDForMerchant(now.Unix())
 	biasPercent := svcCtx.Config.WorldMapPlay.EffectiveMerchantTideBiasPercent()
 	channel, ok := pickMerchantChannelWithTideBias(channels, current.GetSceneId(), tideConfID, biasPercent, rnd)
 	if !ok {
@@ -684,7 +684,7 @@ func keepOrRelocateMerchant(svcCtx *svc.ServiceContext, zoneID uint32, now time.
 			alive = append(alive, c)
 		}
 	}
-	tideConfID := activeTideConfIDForMerchant(svcCtx.Config.WorldMapPlay, now.Unix())
+	tideConfID := activeTideConfIDForMerchant(now.Unix())
 	biasPercent := svcCtx.Config.WorldMapPlay.EffectiveMerchantTideBiasPercent()
 	channel, ok := pickMerchantChannelWithTideBias(alive, 0, tideConfID, biasPercent, rnd)
 	if !ok {

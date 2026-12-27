@@ -67,9 +67,9 @@ struct FCfgRewardedAdSlotRow : public FTableRowBase
 	UPROPERTY(BlueprintReadOnly, Category = "Config|RewardedAdSlot")
 	int32 min_level = 0;
 
-	/** 每周最大领取次数(UTC+8 周一 05:00 切周,默认 14;字段名保留 daily_limit 兼容既有协议) */
+	/** 每周最大领取次数(UTC+8 周一 05:00 切周,默认 14) */
 	UPROPERTY(BlueprintReadOnly, Category = "Config|RewardedAdSlot")
-	int32 daily_limit = 0;
+	int32 weekly_limit = 0;
 
 	/** 两次成功领取最短冷却秒数(默认 60) */
 	UPROPERTY(BlueprintReadOnly, Category = "Config|RewardedAdSlot")

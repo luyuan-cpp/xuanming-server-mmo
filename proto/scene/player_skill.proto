@@ -110,6 +110,8 @@ message SkillLoadoutSchemeInfo {
   map<uint32, uint32> attribute_allocated = 7; // 本套流派方案对应的四维加点已分配值（dimension_id 101..104 -> 点数）
   uint32 attribute_remaining = 8;         // 本套流派方案当前剩余可分配属性点
   uint32 attribute_total_points = 9;      // 角色当前有效等级总属性点（如 85 级 = 425）
+  uint32 wuxing_element = 10;             // 本方案绑定的本命五行（0=不改动，1..5）
+  uint32 yinyang_stance = 11;             // 本方案绑定的阴阳攻守拨片（0=不改动，1=阳势，2=阴势）
 }
 
 message SkillLoadoutSnapshot {
@@ -149,6 +151,8 @@ message SaveSkillLoadoutRequest {
   bool update_attribute_allocation = 9;   // true = 本次保存同时提交该套四维加点
   map<uint32, uint32> attribute_allocated = 10; // 目标四维已分配点（dimension_id 101..104 -> 点数）
   bool reset_attribute_if_needed = 11;    // true = 若目标点低于该套已存点，按表扣银两洗点后重配
+  uint32 wuxing_element = 12;             // 0 = 保留原值或不绑定；1..5 = 绑定已参悟本命五行
+  uint32 yinyang_stance = 13;             // 0 = 保留原值或不绑定；1..2 = 绑定阴阳攻守拨片
 }
 
 message SaveSkillLoadoutResponse {
@@ -174,7 +178,7 @@ message SwitchSkillLoadoutResponse {
   string attribute_sync_notice = 5;       // 属性方案联动提示（如切换冷却中）
 }
 
-// 非永久按套租用 / 扩容 / 续期流派方案槽位（单套 30 灵石 / 30 天，共享统一到期日，上限 180 天，仅扣真实灵石）。
+// 永久买断流派方案席位（装备 + 战法 + 加点共用，仅扣真实灵石，不过期）。单价见快照的 rent_unit_price_diamond。
 message RentSkillLoadoutSlotsRequest {
   uint64 client_request_id = 1;           // 必填非 0 持久化幂等键（ClientRequestLedgerComp）
   uint32 target_rented_slots = 2;         // 目标租用额外套数（1..5，且 2+轻享卡附赠+target <= 7 防溢买）

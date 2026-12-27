@@ -1,4 +1,4 @@
-"""Load all 84 authoritative .xlsx tables via data_table_exporter + raw openpyxl schema inspection."""
+"""Load every authoritative .xlsx table via data_table_exporter + raw openpyxl schema inspection."""
 
 from __future__ import annotations
 
@@ -35,7 +35,7 @@ class RawSheetAuditInfo:
 
 
 class TableBundle:
-    """In-memory index over all 84 root .xlsx tables plus raw sheet headers."""
+    """In-memory index over every root .xlsx table plus raw sheet headers."""
 
     def __init__(
         self,
@@ -101,7 +101,7 @@ def _scan_raw_sheets(data_dir: Path) -> dict[str, RawSheetAuditInfo]:
 
 
 def load_all_tables(config_path: Path = EXPORTER_CONFIG) -> TableBundle:
-    """Load all 84 root tables using the official exporter schema parser."""
+    """Load every root table using the official exporter schema parser."""
     cfg = load_config(config_path)
     schemas = read_all_tables(cfg)
     tables: dict[str, list[dict[str, Any]]] = {}

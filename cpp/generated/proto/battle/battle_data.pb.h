@@ -10171,6 +10171,7 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED BattleActorBuildSummary final : pub
     kActivePetTableIdFieldNumber = 9,
     kActivePetElementFieldNumber = 11,
     kUsedFreePresetFieldNumber = 14,
+    kYinyangStanceFieldNumber = 15,
   };
   // repeated uint32 skill_table_ids = 12;
   [[nodiscard]] int skill_table_ids_size()
@@ -10342,11 +10343,21 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED BattleActorBuildSummary final : pub
   void _internal_set_used_free_preset(bool value);
 
   public:
+  // uint32 yinyang_stance = 15;
+  void clear_yinyang_stance() ;
+  [[nodiscard]] ::uint32_t yinyang_stance() const;
+  void set_yinyang_stance(::uint32_t value);
+
+  private:
+  ::uint32_t _internal_yinyang_stance() const;
+  void _internal_set_yinyang_stance(::uint32_t value);
+
+  public:
   // @@protoc_insertion_point(class_scope:BattleActorBuildSummary)
  private:
   class _Internal;
   using ParseTableT_ =
-      ::google::protobuf::internal::TcParseTable<4, 14,
+      ::google::protobuf::internal::TcParseTable<4, 15,
                           0, 59,
                           2>;
   static constexpr ParseTableT_ InternalGenerateParseTable_(
@@ -10391,6 +10402,7 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED BattleActorBuildSummary final : pub
     ::uint32_t active_pet_table_id_;
     ::uint32_t active_pet_element_;
     bool used_free_preset_;
+    ::uint32_t yinyang_stance_;
     PROTOBUF_TSAN_DECLARE_MEMBER
   };
   union { Impl_ _impl_; };
@@ -14870,6 +14882,8 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED BattlePlayerSnapshot final : public
     kAfkHostingUntilMsFieldNumber = 38,
     kWornFormalEquipCountFieldNumber = 39,
     kEntryPowerScoreFieldNumber = 40,
+    kWuxingElementFieldNumber = 41,
+    kYinyangStanceFieldNumber = 42,
   };
   // repeated uint32 skill_table_ids = 7;
   [[nodiscard]] int skill_table_ids_size()
@@ -15393,11 +15407,31 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED BattlePlayerSnapshot final : public
   void _internal_set_entry_power_score(::uint32_t value);
 
   public:
+  // uint32 wuxing_element = 41;
+  void clear_wuxing_element() ;
+  [[nodiscard]] ::uint32_t wuxing_element() const;
+  void set_wuxing_element(::uint32_t value);
+
+  private:
+  ::uint32_t _internal_wuxing_element() const;
+  void _internal_set_wuxing_element(::uint32_t value);
+
+  public:
+  // uint32 yinyang_stance = 42;
+  void clear_yinyang_stance() ;
+  [[nodiscard]] ::uint32_t yinyang_stance() const;
+  void set_yinyang_stance(::uint32_t value);
+
+  private:
+  ::uint32_t _internal_yinyang_stance() const;
+  void _internal_set_yinyang_stance(::uint32_t value);
+
+  public:
   // @@protoc_insertion_point(class_scope:BattlePlayerSnapshot)
  private:
   class _Internal;
   using ParseTableT_ =
-      ::google::protobuf::internal::TcParseTable<5, 40,
+      ::google::protobuf::internal::TcParseTable<5, 42,
                           12, 110,
                           7>;
   static constexpr ParseTableT_ InternalGenerateParseTable_(
@@ -15467,6 +15501,8 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED BattlePlayerSnapshot final : public
     ::uint64_t afk_hosting_until_ms_;
     ::uint32_t worn_formal_equip_count_;
     ::uint32_t entry_power_score_;
+    ::uint32_t wuxing_element_;
+    ::uint32_t yinyang_stance_;
     PROTOBUF_TSAN_DECLARE_MEMBER
   };
   union { Impl_ _impl_; };
@@ -15673,6 +15709,8 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED BattleActorState final : public ::g
     kWinStreakFieldNumber = 48,
     kFormationSkinIdFieldNumber = 49,
     kEntranceVictorySkinIdFieldNumber = 50,
+    kWuxingElementFieldNumber = 52,
+    kYinyangStanceFieldNumber = 53,
   };
   // repeated .BattleBuffEntry buffs = 12;
   [[nodiscard]] int buffs_size()
@@ -16313,11 +16351,31 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED BattleActorState final : public ::g
   void _internal_set_entrance_victory_skin_id(::uint32_t value);
 
   public:
+  // uint32 wuxing_element = 52;
+  void clear_wuxing_element() ;
+  [[nodiscard]] ::uint32_t wuxing_element() const;
+  void set_wuxing_element(::uint32_t value);
+
+  private:
+  ::uint32_t _internal_wuxing_element() const;
+  void _internal_set_wuxing_element(::uint32_t value);
+
+  public:
+  // uint32 yinyang_stance = 53;
+  void clear_yinyang_stance() ;
+  [[nodiscard]] ::uint32_t yinyang_stance() const;
+  void set_yinyang_stance(::uint32_t value);
+
+  private:
+  ::uint32_t _internal_yinyang_stance() const;
+  void _internal_set_yinyang_stance(::uint32_t value);
+
+  public:
   // @@protoc_insertion_point(class_scope:BattleActorState)
  private:
   class _Internal;
   using ParseTableT_ =
-      ::google::protobuf::internal::TcParseTable<5, 51,
+      ::google::protobuf::internal::TcParseTable<5, 53,
                           14, 110,
                           9>;
   static constexpr ParseTableT_ InternalGenerateParseTable_(
@@ -16399,6 +16457,8 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED BattleActorState final : public ::g
     ::uint32_t win_streak_;
     ::uint32_t formation_skin_id_;
     ::uint32_t entrance_victory_skin_id_;
+    ::uint32_t wuxing_element_;
+    ::uint32_t yinyang_stance_;
     PROTOBUF_TSAN_DECLARE_MEMBER
   };
   union { Impl_ _impl_; };
@@ -18817,6 +18877,54 @@ inline ::uint32_t BattlePlayerSnapshot::_internal_entry_power_score() const {
 inline void BattlePlayerSnapshot::_internal_set_entry_power_score(::uint32_t value) {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.entry_power_score_ = value;
+}
+
+// uint32 wuxing_element = 41;
+inline void BattlePlayerSnapshot::clear_wuxing_element() {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.wuxing_element_ = 0u;
+  ClearHasBit(_impl_._has_bits_[1], 0x00000100U);
+}
+inline ::uint32_t BattlePlayerSnapshot::wuxing_element() const {
+  // @@protoc_insertion_point(field_get:BattlePlayerSnapshot.wuxing_element)
+  return _internal_wuxing_element();
+}
+inline void BattlePlayerSnapshot::set_wuxing_element(::uint32_t value) {
+  _internal_set_wuxing_element(value);
+  SetHasBit(_impl_._has_bits_[1], 0x00000100U);
+  // @@protoc_insertion_point(field_set:BattlePlayerSnapshot.wuxing_element)
+}
+inline ::uint32_t BattlePlayerSnapshot::_internal_wuxing_element() const {
+  ::google::protobuf::internal::TSanRead(&_impl_);
+  return _impl_.wuxing_element_;
+}
+inline void BattlePlayerSnapshot::_internal_set_wuxing_element(::uint32_t value) {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.wuxing_element_ = value;
+}
+
+// uint32 yinyang_stance = 42;
+inline void BattlePlayerSnapshot::clear_yinyang_stance() {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.yinyang_stance_ = 0u;
+  ClearHasBit(_impl_._has_bits_[1], 0x00000200U);
+}
+inline ::uint32_t BattlePlayerSnapshot::yinyang_stance() const {
+  // @@protoc_insertion_point(field_get:BattlePlayerSnapshot.yinyang_stance)
+  return _internal_yinyang_stance();
+}
+inline void BattlePlayerSnapshot::set_yinyang_stance(::uint32_t value) {
+  _internal_set_yinyang_stance(value);
+  SetHasBit(_impl_._has_bits_[1], 0x00000200U);
+  // @@protoc_insertion_point(field_set:BattlePlayerSnapshot.yinyang_stance)
+}
+inline ::uint32_t BattlePlayerSnapshot::_internal_yinyang_stance() const {
+  ::google::protobuf::internal::TSanRead(&_impl_);
+  return _impl_.yinyang_stance_;
+}
+inline void BattlePlayerSnapshot::_internal_set_yinyang_stance(::uint32_t value) {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.yinyang_stance_ = value;
 }
 
 // -------------------------------------------------------------------
@@ -21444,6 +21552,54 @@ inline ::google::protobuf::Map<::uint32_t, ::eBattleSkillBlockReason>* PROTOBUF_
   SetHasBit(_impl_._has_bits_[1], 0x00000020U);
   // @@protoc_insertion_point(field_mutable_map:BattleActorState.skill_block_reasons)
   return _internal_mutable_skill_block_reasons();
+}
+
+// uint32 wuxing_element = 52;
+inline void BattleActorState::clear_wuxing_element() {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.wuxing_element_ = 0u;
+  ClearHasBit(_impl_._has_bits_[1], 0x00080000U);
+}
+inline ::uint32_t BattleActorState::wuxing_element() const {
+  // @@protoc_insertion_point(field_get:BattleActorState.wuxing_element)
+  return _internal_wuxing_element();
+}
+inline void BattleActorState::set_wuxing_element(::uint32_t value) {
+  _internal_set_wuxing_element(value);
+  SetHasBit(_impl_._has_bits_[1], 0x00080000U);
+  // @@protoc_insertion_point(field_set:BattleActorState.wuxing_element)
+}
+inline ::uint32_t BattleActorState::_internal_wuxing_element() const {
+  ::google::protobuf::internal::TSanRead(&_impl_);
+  return _impl_.wuxing_element_;
+}
+inline void BattleActorState::_internal_set_wuxing_element(::uint32_t value) {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.wuxing_element_ = value;
+}
+
+// uint32 yinyang_stance = 53;
+inline void BattleActorState::clear_yinyang_stance() {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.yinyang_stance_ = 0u;
+  ClearHasBit(_impl_._has_bits_[1], 0x00100000U);
+}
+inline ::uint32_t BattleActorState::yinyang_stance() const {
+  // @@protoc_insertion_point(field_get:BattleActorState.yinyang_stance)
+  return _internal_yinyang_stance();
+}
+inline void BattleActorState::set_yinyang_stance(::uint32_t value) {
+  _internal_set_yinyang_stance(value);
+  SetHasBit(_impl_._has_bits_[1], 0x00100000U);
+  // @@protoc_insertion_point(field_set:BattleActorState.yinyang_stance)
+}
+inline ::uint32_t BattleActorState::_internal_yinyang_stance() const {
+  ::google::protobuf::internal::TSanRead(&_impl_);
+  return _impl_.yinyang_stance_;
+}
+inline void BattleActorState::_internal_set_yinyang_stance(::uint32_t value) {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.yinyang_stance_ = value;
 }
 
 // -------------------------------------------------------------------
@@ -31938,6 +32094,30 @@ inline bool BattleActorBuildSummary::_internal_used_free_preset() const {
 inline void BattleActorBuildSummary::_internal_set_used_free_preset(bool value) {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.used_free_preset_ = value;
+}
+
+// uint32 yinyang_stance = 15;
+inline void BattleActorBuildSummary::clear_yinyang_stance() {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.yinyang_stance_ = 0u;
+  ClearHasBit(_impl_._has_bits_[0], 0x00004000U);
+}
+inline ::uint32_t BattleActorBuildSummary::yinyang_stance() const {
+  // @@protoc_insertion_point(field_get:BattleActorBuildSummary.yinyang_stance)
+  return _internal_yinyang_stance();
+}
+inline void BattleActorBuildSummary::set_yinyang_stance(::uint32_t value) {
+  _internal_set_yinyang_stance(value);
+  SetHasBit(_impl_._has_bits_[0], 0x00004000U);
+  // @@protoc_insertion_point(field_set:BattleActorBuildSummary.yinyang_stance)
+}
+inline ::uint32_t BattleActorBuildSummary::_internal_yinyang_stance() const {
+  ::google::protobuf::internal::TSanRead(&_impl_);
+  return _impl_.yinyang_stance_;
+}
+inline void BattleActorBuildSummary::_internal_set_yinyang_stance(::uint32_t value) {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.yinyang_stance_ = value;
 }
 
 // -------------------------------------------------------------------

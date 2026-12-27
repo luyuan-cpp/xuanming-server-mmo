@@ -10,6 +10,7 @@ import (
 	battlepb "proto/battle"
 	kafkapb "proto/contracts/kafka"
 	pb "proto/match"
+	"shared/rolefence/fencetest"
 )
 
 func validReplay() *battlepb.BattleReplayEnvelope {
@@ -132,6 +133,23 @@ func TestBattleReportTiDBCommitStoresReportWithOutcome(t *testing.T) {
 	require.True(t, proto.Equal(r.Replay, envelope))
 }
 
+// 列表已经满了的人打完一局:最旧的一条被挤出,正文没人再列着,在终局那一笔事务里删掉。
+func TestBattleReportTiDBCommitReleasesEvictedBody(t *testing.T) {
+	s := testStore(t)
+	ctx := context.Background()
+	f, r := terminalResultFixture(t, s, false)
+	enableReplayRecording(t, s, f)
+	r.Replay = validReplay()
+	fencetest.InsertRows(t, ctx, s.DB, "match_player_battle_report", "player_id,created_ms,battle_id", BattleReportsKeptPerPlayer, func(i uint64) []any { return []any{11, 1 + i, 500 + i} })
+	fencetest.InsertRows(t, ctx, s.DB, "match_battle_report", "battle_id,ref_count", 2, func(i uint64) []any { return []any{500 + i, 1} })
+	d, err := s.CommitBattleOutcome(ctx, r)
+	require.NoError(t, err)
+	require.Equal(t, pb.BattleOutcomeDecision_BATTLE_OUTCOME_DECISION_COMPLETE, d)
+	require.Zero(t, countRows(t, s, "SELECT COUNT(*) FROM match_battle_report WHERE battle_id=500"))
+	require.Equal(t, 1, countRows(t, s, "SELECT ref_count FROM match_battle_report WHERE battle_id=501"), "没挤到的不动")
+	require.Equal(t, 2, countRows(t, s, "SELECT ref_count FROM match_battle_report WHERE battle_id=?", f.BattleId))
+}
+
 func TestBattleReportTiDBNotRequestedReplayIsDroppedOutcomeCommits(t *testing.T) {
 	s := testStore(t)
 	ctx := context.Background()
@@ -185,8 +203,10 @@ func writeReportBattle(t *testing.T, s *Store, battleID, stamp uint64, withRepla
 	tx, err := s.DB.BeginTx(ctx, nil)
 	require.NoError(t, err)
 	defer tx.Rollback()
-	_, err = writeBattleReportTx(ctx, tx, &pb.MatchFormationRecord{BattleId: battleID, CreateRequest: create}, event, replay, stamp)
+	refs := map[uint64]int64{}
+	_, err = writeBattleReportTx(ctx, tx, &pb.MatchFormationRecord{BattleId: battleID, CreateRequest: create}, event, replay, refs, stamp)
 	require.NoError(t, err)
+	require.NoError(t, adjustBattleReportRefCountsTx(ctx, tx, refs))
 	require.NoError(t, tx.Commit())
 }
 

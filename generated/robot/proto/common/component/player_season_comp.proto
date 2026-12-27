@@ -69,6 +69,8 @@ message SavedBattleBuildBookmark {
   repeated uint32 wuxing_sigil_ids = 12;
   uint64 saved_at_ms = 13;
   bool pin_replay = 14; // true = 锁定关联 source_battle_id 精彩录像防 30 天淘汰（删除收藏或删角释放引用）
+  uint32 wuxing_element = 15; // 本命五行（0=未记录，1金/2木/3水/4火/5土）
+  uint32 yinyang_stance = 16; // 阴阳攻守拨片（0=未记录，1=阳势，2=阴势）
 }
 
 // 玩家赛季进度持久化组件（player_database 字段 30，GROWTH 分组）。
@@ -82,4 +84,7 @@ message PlayerSeasonComp {
   uint32 retro_honor_target_season_id = 6;            // 玩家手动指定的往季徽章追忆目标赛季 ID（0=自动顺延首个未解锁往季）
   map<uint32, uint32> retro_honor_progress = 7;       // 未解锁往季的免费追忆溢出点数（满 12 点解锁后删除）
   uint32 extra_saved_build_slots = 8;                 // 付费扩容的额外战报配装收藏位（0/12/24/36，总容量 = 12 + extra，封顶 48）
+  uint32 wuxing_element = 9;                          // 本命五行（0=按门派自然初值，1金/2木/3水/4火/5土）
+  uint32 yinyang_stance = 10;                         // 阴阳攻守拨片（0=默认阳势，1=阳势·攻破招，2=阴势·守化劲；同五行永久 0 银两）
+  uint32 unlocked_wuxing_mask = 11;                   // 已永久参悟的本命五行 5 位位图（bit0..4 对应 1..5，门派默认位自动视作已参悟）
 }

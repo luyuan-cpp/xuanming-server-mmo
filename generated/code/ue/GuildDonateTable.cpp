@@ -112,7 +112,7 @@ static void GuildDonateTableCheckNarrowedRow(const TSharedPtr<FJsonObject>& RowO
 	GuildDonateTableCheckNarrowedField(RowObject, TEXT("cost_amount"), TEXT("cost_amount"), RowIndex, 9223372036854775807.0, TEXT("uint64"));
 	GuildDonateTableCheckNarrowedField(RowObject, TEXT("contribution_gain"), TEXT("contribution_gain"), RowIndex, 9223372036854775807.0, TEXT("uint64"));
 	GuildDonateTableCheckNarrowedField(RowObject, TEXT("funds_gain"), TEXT("funds_gain"), RowIndex, 9223372036854775807.0, TEXT("uint64"));
-	GuildDonateTableCheckNarrowedField(RowObject, TEXT("daily_limit"), TEXT("daily_limit"), RowIndex, 2147483647.0, TEXT("uint32"));
+	GuildDonateTableCheckNarrowedField(RowObject, TEXT("weekly_limit"), TEXT("weekly_limit"), RowIndex, 2147483647.0, TEXT("uint32"));
 	GuildDonateTableCheckNarrowedField(RowObject, TEXT("min_guild_level"), TEXT("min_guild_level"), RowIndex, 2147483647.0, TEXT("uint32"));
 }
 

@@ -1,0 +1,27 @@
+syntax = "proto3";
+
+// GuildEmblem 表的权威 schema。源表 data/GuildEmblem.xlsx。
+//
+// 本文件不参与 protoc 编译,也不进任何语言的构建;导表器直接文本解析它。
+// 字段号只增不改、删字段用 reserved(data/AGENTS.md)。
+//
+// 定制帮徽的价目,一行一枚(玩法见 docs/planning/fair-monetization-expansion-v2.md §2.3)。
+// 只有 go/guild 读它:报价随 GuildInfo 下发,客户端原样显示、原样回传。0 号默认帮徽免费,不在表里。
+// 名字与图仍在客户端(UtilityExpandAndGuildEmblemCatalog),加一枚要两边一起加。
+
+package mmorpg.cfgtable.v1;
+
+import "cfg_options.proto";
+
+message GuildEmblemTable {
+  option (cfg_sheet)         = "GuildEmblem";
+  option (cfg_source_file)   = "GuildEmblem.xlsx";
+  option (cfg_primary_key)   = "id";
+  option (cfg_ids_permanent) = true;
+  option (cfg_hot_reload)    = true;
+
+  // 帮徽编号,从 1 起连续、最多 64 枚:已解锁状态存在 guild.unlocked_emblem_bits 的第 id - 1 位
+  uint32 id = 1;
+  // 帮主个人买断这一枚的真实灵石,至少 1
+  uint64 price_diamond = 2;
+}

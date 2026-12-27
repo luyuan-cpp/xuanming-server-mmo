@@ -764,6 +764,13 @@ func TestTiDBRoleRemovalUnreachableKeepsTokenAndBackgroundFinishes(t *testing.T)
 	require.ErrorIs(t, err, accountdirectory.ErrUnavailable)
 	require.Equal(t, RemovalResumeResult{Failed: 1}, result, "还不可达就留给下一轮")
 	fences.set(rolefence.PrepareClean)
+	projections := &recordedProjections{fail: errFlow}
+	d.ConfigureRemovedRoleProjections(projections)
+	result, err = d.ResumeRemovals(ctx, 5*time.Minute, 10)
+	require.NoError(t, err)
+	require.Equal(t, RemovalResumeResult{Unsettled: 1}, result, "墓碑已提交,控制集群里的公开条目没摘掉")
+	require.Equal(t, 1, tableRowsForTest(t, ctx, db, "account_role_removal"), "没摘掉就留着,下一轮重来")
+	projections.fail = nil
 	result, err = d.ResumeRemovals(ctx, 5*time.Minute, 10)
 	require.NoError(t, err)
 	require.Equal(t, RemovalResumeResult{Finished: 1}, result)

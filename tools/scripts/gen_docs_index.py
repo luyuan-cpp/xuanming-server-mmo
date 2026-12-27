@@ -92,7 +92,7 @@ DESIGN_RULES = [
     ]),
     ("协议与配表工具链", [
         "proto-*", "proto3_*", "excel-6row-header-format*", "tip-code-axis.md",
-        "generated-table-header-decoupling-plan.md", "config-table-hot-reload.md",
+        "generated-table-header-decoupling-plan.md", "config-table-hot-reload.md", "hardcoded-config-to-tables.md",
         "published-contract-compatibility-*",
     ]),
     ("ID、节点身份与寻址", [

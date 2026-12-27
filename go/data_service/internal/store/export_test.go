@@ -15,17 +15,13 @@ import (
 
 // 仅供同目录 store_test 包(真库集成用例)使用的只读出口;_test.go 文件不进生产二进制。
 
-// 让用例用与生产**同一段文本**扮演另一个并发写者 / 扮演回滚窗口里的旧版本二进制。
+// 让用例用与生产**同一段文本**扮演另一个并发写者。
 const (
 	// InsertSnapshotSQLForTest 普通单行 INSERT(GM 路径用它;实参顺序用 SnapshotInsertArgsForTest)。
 	// 真库用例还拿它扮演"不做任何去重的第三方写者"(造历史重复行、逼库报 1062)。
 	InsertSnapshotSQLForTest = insertSnapshotSQL
-	// InsertSnapshotOnDuplicateKeepSQLForTest 唯一键路径的 ODKU 形态:撞键时取 X 而不是 S,
-	// 同 guid 的排队者不成环。用例拿它扮演另一个并发写者。
+	// InsertSnapshotOnDuplicateKeepSQLForTest 是按 guid 去重的单行写入(ODKU)。用例拿它扮演另一个并发写者。
 	InsertSnapshotOnDuplicateKeepSQLForTest = insertSnapshotOnDuplicateKeepSQL
-	// InsertSnapshotIfGuidAbsentLegacySQLForTest 唯一键不存在时的 NOT EXISTS 形态。
-	// 实参 = SnapshotInsertArgsForTest(row) 再追加一次 row.SnapshotGuid。
-	InsertSnapshotIfGuidAbsentLegacySQLForTest = insertSnapshotIfGuidAbsentLegacySQL
 	// LookupSnapshotIDByGuidNzSQLForTest 按唯一键点查已有 id 的语句(EXPLAIN 回归用)。
 	LookupSnapshotIDByGuidNzSQLForTest = lookupSnapshotIDByGuidNzSQL
 )
@@ -64,20 +60,12 @@ func (s *SnapshotStore) DeadlockRetriesForTest() uint64 { return s.deadlockRetri
 // BatchFallbacksForTest 返回批量路径撞 1062、整批转逐行的累计次数(钉住「先预读」:常态必须为 0)。
 func (s *SnapshotStore) BatchFallbacksForTest() uint64 { return s.batchFallbacks.Load() }
 
-// UniqueGuidKeyForTest 返回建 store 时探到的结构能力(uk_snapshot_guid_nz 在不在)。
-func (s *SnapshotStore) UniqueGuidKeyForTest() bool { return s.uniqueGuidKey }
-
 // LookupSnapshotIDByGuidForTest 直接调"查这个 guid 已存在那行 id"的内部出口。
 // 用例靠它给"查不到必须报错(而不是回出 id=0 让消费者提交 offset 丢数据)"取证 ——
 // 这个交错没法在生产的两条语句之间稳定塞进一次删除,只能直接调出口。
 func (s *SnapshotStore) LookupSnapshotIDByGuidForTest(ctx context.Context, guid uint64) (uint64, bool, error) {
-	return s.lookupSnapshotIDByGuid(ctx, guid, "用例直接调用")
+	return s.lookupSnapshotIDByGuid(ctx, guid)
 }
-
-// ForceLegacyGuidDedupeForTest 把本 store 按"唯一键不存在"处理,用来在**已有唯一键**的表上
-// 跑退路那条语句(TiDB / 未迁移 / DDL 刚回滚三种局面的回归)。只给用例用,生产没有这个开关:
-// 结构能力只在建 store 时探一次,运行期不该被改。
-func (s *SnapshotStore) ForceLegacyGuidDedupeForTest() { s.uniqueGuidKey = false }
 
 // 迁移侧的只读出口:去重 / 唯一键那一步的语句与上限,让用例引用同一份定义。
 const (
@@ -143,29 +131,6 @@ const PlayerRouteBootstrapDDLForTest = playerRouteBootstrapDDL
 // RouteTiDBPrefixSplitPointsForTest 是 tidb-prepare 在 idx_route_home / idx_route_storage 上每个前缀值的切点数
 // (真 TiDB 用例按它断言预切后的 Region 数,不写字面量)。
 const RouteTiDBPrefixSplitPointsForTest = routeTiDBPrefixSplitPoints
-
-// BootstrapRouteTablesOnlyForTest 只建路由表(按 routeTableMessages 的顺序——即表名升序——执行它们的 bootstrap DDL),
-// 再跑 ensureRouteTables(形状守卫 + 种 route_meta 的行),并把这个库记成 K=1 的第 0 片,NewRouteStore 要核这一行。给真 TiDB 用例用:全局库的整套迁移在 TiDB 上会因
-// player_snapshot 的可空唯一键失败,用不了 NewMigratedDB。
-func BootstrapRouteTablesOnlyForTest(ctx context.Context, db *sql.DB, dbName string) error {
-	for _, m := range routeTableMessages() {
-		name, _ := proto2mysql.TableNameFromDescriptor(m.ProtoReflect().Descriptor())
-		ddl, ok := bootstrapTables[name]
-		if !ok {
-			return fmt.Errorf("route table %s has no bootstrap DDL", name)
-		}
-		if _, err := db.ExecContext(ctx, ddl); err != nil {
-			return fmt.Errorf("bootstrap route table %s: %w", name, err)
-		}
-	}
-	if err := ensureRouteTables(ctx, db, dbName, routeTableMessages()); err != nil {
-		return err
-	}
-	if _, err := db.ExecContext(ctx, directoryShardDDL); err != nil {
-		return fmt.Errorf("bootstrap directory_shard: %w", err)
-	}
-	return seedDirectoryShard(ctx, db, 0, 1)
-}
 
 // LockRetriesForTest 返回本 store 因 1213 / 9007 重来的累计次数。
 func (s *RouteStore) LockRetriesForTest() uint64 { return s.lockRetries.Load() }

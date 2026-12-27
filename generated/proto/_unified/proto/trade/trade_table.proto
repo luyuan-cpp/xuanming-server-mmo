@@ -448,16 +448,15 @@ message TradeSellerCreditRecord {
   string cleared_credit_json = 24;
 }
 
-// 一单一条评价,订单号就是主键,写入前不用另外取号。第 1 条索引给「同一买家近期评过没有」用(只看最近的若干条);
+// 一张合同最多一条评价,合同号就是主键,写入前不用另外取号。第 1 条索引给「同一买家近期评过没有」用(只看最近的若干条);
 // 第 2 条给角色过户、删除时按买家抹掉账号、IP、设备与评语用(ForgetBuyer)。
 message TradeSellerReviewRecord {
   option(OptionTableName) = "trade_seller_review";
-  option(OptionPrimaryKey) = "order_id";
+  option(OptionPrimaryKey) = "commerce_id";
   option(OptionIndex) = "seller_player_id,seller_owner_revision,created_ms;buyer_player_id";
 
-  reserved 1;
-  reserved "review_id";
-  string order_id = 2;
+  reserved 1, 2;
+  reserved "review_id", "order_id";
   uint64 seller_player_id = 3;
   uint64 seller_owner_revision = 4;
   uint64 buyer_player_id = 5;
@@ -468,6 +467,7 @@ message TradeSellerReviewRecord {
   bool counted_for_score = 10;
   string comment = 11;
   uint64 created_ms = 12;
+  uint64 commerce_id = 13;
 }
 
 // 核实过的违约、欺诈、恶意拒付凭证,一张合同最多一条,合同号就是主键。由人工处置动作 seller-violation 登记(jubaozhai-market.md §15.13)、

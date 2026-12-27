@@ -246,7 +246,7 @@ func TestSettleWarBattle_LateResultKeepsTheLongerProtection(t *testing.T) {
 	f := openWarFixture(t)
 	const road = pb.GuildWarBattleKind_GUILD_WAR_BATTLE_KIND_FIELD_ROAD
 	first := warPlainInput(5631, road, true)
-	first.StateBases = []PlayerStateBasis{PlayerStateBasisOf(warTestHunter, nil), PlayerStateBasisOf(warTestTarget, nil)}
+	first.StateBases = []PlayerStateBasis{PlayerStateBasisOf(warTestHunter, nil, warTestWeekKey), PlayerStateBasisOf(warTestTarget, nil, warTestWeekKey)}
 	_, err := f.war.SettleWarBattle(f.ctx, first)
 	require.NoError(t, err, "第一次打帮战的人还没有个人态行,不算被别人改过")
 
@@ -259,7 +259,7 @@ func TestSettleWarBattle_LateResultKeepsTheLongerProtection(t *testing.T) {
 		require.NoError(t, err)
 		return states[warTestHunter]
 	}
-	before := PlayerStateBasisOf(warTestHunter, read())
+	before := PlayerStateBasisOf(warTestHunter, read(), warTestWeekKey)
 
 	draw := warPlainInput(5632, road, false)
 	draw.Record.Outcome = 3

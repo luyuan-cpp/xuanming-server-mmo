@@ -90,10 +90,10 @@ constexpr GuildDonateTable::ParseTableT_ GuildDonateTable::InternalGenerateParse
       {::_pbi::TcParser::SingularVarintNoZag1<::uint64_t, offsetof(GuildDonateTable, _impl_.funds_gain_), 5>(),
        {48, 5, 0,
         PROTOBUF_FIELD_OFFSET(GuildDonateTable, _impl_.funds_gain_)}},
-      // uint32 daily_limit = 7;
-      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(GuildDonateTable, _impl_.daily_limit_), 6>(),
+      // uint32 weekly_limit = 7;
+      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(GuildDonateTable, _impl_.weekly_limit_), 6>(),
        {56, 6, 0,
-        PROTOBUF_FIELD_OFFSET(GuildDonateTable, _impl_.daily_limit_)}},
+        PROTOBUF_FIELD_OFFSET(GuildDonateTable, _impl_.weekly_limit_)}},
     }}, {{
       65535, 65535
     }}, {{
@@ -109,8 +109,8 @@ constexpr GuildDonateTable::ParseTableT_ GuildDonateTable::InternalGenerateParse
       {PROTOBUF_FIELD_OFFSET(GuildDonateTable, _impl_.contribution_gain_), _Internal::kHasBitsOffset + 4, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt64)},
       // uint64 funds_gain = 6;
       {PROTOBUF_FIELD_OFFSET(GuildDonateTable, _impl_.funds_gain_), _Internal::kHasBitsOffset + 5, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt64)},
-      // uint32 daily_limit = 7;
-      {PROTOBUF_FIELD_OFFSET(GuildDonateTable, _impl_.daily_limit_), _Internal::kHasBitsOffset + 6, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
+      // uint32 weekly_limit = 7;
+      {PROTOBUF_FIELD_OFFSET(GuildDonateTable, _impl_.weekly_limit_), _Internal::kHasBitsOffset + 6, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
       // uint32 min_guild_level = 8;
       {PROTOBUF_FIELD_OFFSET(GuildDonateTable, _impl_.min_guild_level_), _Internal::kHasBitsOffset + 7, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
     }},
@@ -136,7 +136,7 @@ inline constexpr GuildDonateTable::Impl_::Impl_(
         cost_amount_{::uint64_t{0u}},
         contribution_gain_{::uint64_t{0u}},
         funds_gain_{::uint64_t{0u}},
-        daily_limit_{0u},
+        weekly_limit_{0u},
         min_guild_level_{0u} {}
 
 template <typename>
@@ -398,7 +398,7 @@ const ::uint32_t
         PROTOBUF_FIELD_OFFSET(::GuildDonateTable, _impl_.cost_amount_),
         PROTOBUF_FIELD_OFFSET(::GuildDonateTable, _impl_.contribution_gain_),
         PROTOBUF_FIELD_OFFSET(::GuildDonateTable, _impl_.funds_gain_),
-        PROTOBUF_FIELD_OFFSET(::GuildDonateTable, _impl_.daily_limit_),
+        PROTOBUF_FIELD_OFFSET(::GuildDonateTable, _impl_.weekly_limit_),
         PROTOBUF_FIELD_OFFSET(::GuildDonateTable, _impl_.min_guild_level_),
         1,
         0,
@@ -427,21 +427,21 @@ static const ::_pbi::MessageGlobalsBase* PROTOBUF_NONNULL const
 };
 const char descriptor_table_protodef_guilddonate_5ftable_2eproto[] ABSL_ATTRIBUTE_SECTION_VARIABLE(
     protodesc_cold) = {
-    "\n\027guilddonate_table.proto\"\265\001\n\020GuildDonat"
+    "\n\027guilddonate_table.proto\"\266\001\n\020GuildDonat"
     "eTable\022\n\n\002id\030\001 \001(\r\022\014\n\004name\030\002 \001(\t\022\025\n\rcurr"
     "ency_type\030\003 \001(\r\022\023\n\013cost_amount\030\004 \001(\004\022\031\n\021"
     "contribution_gain\030\005 \001(\004\022\022\n\nfunds_gain\030\006 "
-    "\001(\004\022\023\n\013daily_limit\030\007 \001(\r\022\027\n\017min_guild_le"
-    "vel\030\010 \001(\r\"7\n\024GuildDonateTableData\022\037\n\004dat"
-    "a\030\001 \003(\0132\021.GuildDonateTableBB\n\016com.game.t"
-    "ableB\032GuildDonateTableOuterClassP\001Z\022gene"
-    "rated/pb/tableb\006proto3"
+    "\001(\004\022\024\n\014weekly_limit\030\007 \001(\r\022\027\n\017min_guild_l"
+    "evel\030\010 \001(\r\"7\n\024GuildDonateTableData\022\037\n\004da"
+    "ta\030\001 \003(\0132\021.GuildDonateTableBB\n\016com.game."
+    "tableB\032GuildDonateTableOuterClassP\001Z\022gen"
+    "erated/pb/tableb\006proto3"
 };
 static ::absl::once_flag descriptor_table_guilddonate_5ftable_2eproto_once;
 PROTOBUF_CONSTINIT const ::_pbi::DescriptorTable descriptor_table_guilddonate_5ftable_2eproto = {
     false,
     false,
-    342,
+    343,
     descriptor_table_protodef_guilddonate_5ftable_2eproto,
     "guilddonate_table.proto",
     &descriptor_table_guilddonate_5ftable_2eproto_once,
@@ -647,12 +647,12 @@ PROTOBUF_NOINLINE void GuildDonateTable::Clear() {
     }
   }
 
-  // uint32 daily_limit = 7;
+  // uint32 weekly_limit = 7;
   if (CheckHasBit(cached_has_bits, 0x00000040U)) {
-    if (this_._internal_daily_limit() != 0) {
+    if (this_._internal_weekly_limit() != 0) {
       target = stream->EnsureSpace(target);
       target = ::_pbi::WireFormatLite::WriteUInt32ToArray(
-          7, this_._internal_daily_limit(), target);
+          7, this_._internal_weekly_limit(), target);
     }
   }
 
@@ -733,11 +733,11 @@ PROTOBUF_NOINLINE void GuildDonateTable::Clear() {
             this_._internal_funds_gain());
       }
     }
-    // uint32 daily_limit = 7;
+    // uint32 weekly_limit = 7;
     if (CheckHasBit(cached_has_bits, 0x00000040U)) {
-      if (this_._internal_daily_limit() != 0) {
+      if (this_._internal_weekly_limit() != 0) {
         total_size += ::_pbi::WireFormatLite::UInt32SizePlusOne(
-            this_._internal_daily_limit());
+            this_._internal_weekly_limit());
       }
     }
     // uint32 min_guild_level = 8;
@@ -801,8 +801,8 @@ void GuildDonateTable::MergeImpl(::google::protobuf::MessageLite& to_msg,
       }
     }
     if (CheckHasBit(cached_has_bits, 0x00000040U)) {
-      if (from._internal_daily_limit() != 0) {
-        _this->_impl_.daily_limit_ = from._impl_.daily_limit_;
+      if (from._internal_weekly_limit() != 0) {
+        _this->_impl_.weekly_limit_ = from._impl_.weekly_limit_;
       }
     }
     if (CheckHasBit(cached_has_bits, 0x00000080U)) {

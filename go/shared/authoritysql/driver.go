@@ -4,6 +4,7 @@ import (
 	"context"
 	"database/sql/driver"
 	"errors"
+	"fmt"
 	"io"
 	"math"
 	"reflect"
@@ -41,16 +42,19 @@ type unknownError struct {
 	deadline bool
 }
 
-// Error 带上是超时还是取消:日志里只有「结局未知」的话,分不清是调用方的时间用完了,还是连接断了。
 func (e *unknownError) Error() string {
-	reason := ""
+	return "authority SQL outcome unknown (" + e.phase + e.reason() + "), replay forbidden"
+}
+
+// reason 是超时还是取消:日志里没有它的话,分不清是调用方的时间用完了,还是连接断了。
+func (e *unknownError) reason() string {
 	switch {
 	case e.deadline:
-		reason = ", deadline exceeded"
+		return ", deadline exceeded"
 	case e.canceled:
-		reason = ", canceled"
+		return ", canceled"
 	}
-	return "authority SQL outcome unknown (" + e.phase + reason + "), replay forbidden"
+	return ""
 }
 func (e *unknownError) Is(target error) bool {
 	// 取消/超时仅留诊断flags；不能让泛context重试分支把UNKNOWN降类。
@@ -113,10 +117,15 @@ type mysqlStatementPolicy struct{}
 
 // 分类用到的服务端错误号。
 const (
-	mysqlErrDuplicateEntry  uint16 = 1062
-	mysqlErrLockWaitTimeout uint16 = 1205
-	mysqlErrDeadlock        uint16 = 1213
-	tidbErrWriteConflict    uint16 = 9007
+	mysqlErrDBAccessDenied       uint16 = 1044
+	mysqlErrDuplicateEntry       uint16 = 1062
+	mysqlErrTableAccessDenied    uint16 = 1142
+	mysqlErrColumnAccessDenied   uint16 = 1143
+	mysqlErrLockWaitTimeout      uint16 = 1205
+	mysqlErrDeadlock             uint16 = 1213
+	mysqlErrSpecificAccessDenied uint16 = 1227
+	mysqlErrCheckViolated        uint16 = 3819
+	tidbErrWriteConflict         uint16 = 9007
 )
 
 func (mysqlStatementPolicy) classify(err error) serverOutcome {
@@ -126,12 +135,17 @@ func (mysqlStatementPolicy) classify(err error) serverOutcome {
 		return outcomeUnknown
 	}
 	switch server.Number {
-	case mysqlErrDuplicateEntry:
+	case mysqlErrDuplicateEntry, mysqlErrCheckViolated:
+		// 唯一键、CHECK 约束拒绝的是这一条语句：它没生效，显式事务照旧开着，由调用方决定接着做还是回滚。
 		return outcomeStatementRejected
 	case mysqlErrLockWaitTimeout, mysqlErrDeadlock, tidbErrWriteConflict:
 		// 这里只处理业务语句的回包，COMMIT的错误走endLocked，恒为结果未知。服务端回了错、COMMIT还没发，
 		// failLocked随后回滚，这笔事务不可能提交：结局确定，调用方可以整笔重试，连接也不用隔离。
 		// 不依赖服务端是否已自行回滚，MySQL、TiDB都成立。
+		return outcomeTransactionAborted
+	case mysqlErrDBAccessDenied, mysqlErrTableAccessDenied, mysqlErrColumnAccessDenied, mysqlErrSpecificAccessDenied:
+		// 权限在执行之前判：语句没有执行，事务外的 DDL 和写也一样，不是结局未知。
+		// 迁移账号缺授权时，报出来的要是库说的那句话，不是「结局未知、禁止重放」。
 		return outcomeTransactionAborted
 	}
 	return outcomeUnknown
@@ -361,10 +375,31 @@ func (c *guardedConn) failLocked(tx *guardedTx, cause error) error {
 	return result
 }
 
+// failQueryLocked 处理查询的失败。plainRead 是事务外的纯读:读什么都不写,没有结局可未知,不回 ErrOutcomeUnknown。
+// 2026-12-25 之前一律按结局未知回,后台循环据此打排空 Hold,读超时一次、关停时取消一次就要人工处理一次。
+//   - 服务端直接回了错:连接是好的,原样返回;
+//   - 其余(断线、取消、结果集没关干净):连接状态不明,隔离,回「确定没写、可以重来」。
+func (c *guardedConn) failQueryLocked(tx *guardedTx, plainRead bool, cause error) error {
+	if !plainRead {
+		return c.failLocked(tx, cause)
+	}
+	if _, serverReply := cause.(*mysql.MySQLError); serverReply {
+		return cause
+	}
+	c.quarantined = true
+	failure, classified := cause.(*unknownError)
+	if !classified {
+		failure = unknown("after Query send", cause).(*unknownError)
+	}
+	return fmt.Errorf("authority SQL read failed (%s%s): %w", failure.phase, failure.reason(), ErrTxAbortedBeforeCommit)
+}
+
+// preBusinessErrorLocked 处理业务语句发出之前的失败(过闸门、BEGIN、预编译、Ping):什么都没写,也不是结局未知。
+// 闸门自己的读没关干净(rawOne 的 unknown)和连接断了一样处理。不回 ErrBadConn:重不重来由调用方定,database/sql 不替它重放。
 func (c *guardedConn) preBusinessErrorLocked(cause error) error {
-	if errors.Is(cause, driver.ErrBadConn) {
+	if errors.Is(cause, driver.ErrBadConn) || errors.Is(cause, ErrOutcomeUnknown) {
 		c.quarantined = true
-		return unknown("connection lost before business send", cause)
+		return fmt.Errorf("connection lost before any business statement: %w", ErrTxAbortedBeforeCommit)
 	}
 	return cause
 }
@@ -676,6 +711,7 @@ func (c *guardedConn) queryLocked(ctx context.Context, query string, call func()
 	if tx != nil && !plainDMLStatement(query) {
 		tx.implicitCommitRisk = true
 	}
+	plainRead := tx == nil && readOnly
 	raw, closeStmt, err := call()
 	if ctx.Err() != nil {
 		err = unknown("canceled after Query send", ctx.Err())
@@ -694,7 +730,7 @@ func (c *guardedConn) queryLocked(ctx context.Context, query string, call func()
 				err = unknown("close Stmt of failed Query", closeErr)
 			}
 		}
-		return nil, c.failLocked(tx, err)
+		return nil, c.failQueryLocked(tx, plainRead, err)
 	}
 	if raw == nil {
 		failure := unknown("Query returned no Rows", errUnsupportedDriver)
@@ -703,9 +739,9 @@ func (c *guardedConn) queryLocked(ctx context.Context, query string, call func()
 				failure = unknown("close Stmt of Query without Rows", closeErr)
 			}
 		}
-		return nil, c.failLocked(tx, failure)
+		return nil, c.failQueryLocked(tx, plainRead, failure)
 	}
-	rows := &guardedRows{owner: c, raw: raw, tx: tx, ctx: ctx, closeStmt: closeStmt}
+	rows := &guardedRows{owner: c, raw: raw, tx: tx, plainRead: plainRead, ctx: ctx, closeStmt: closeStmt}
 	c.rows = rows
 	return rows, nil
 }
@@ -995,6 +1031,7 @@ type guardedRows struct {
 	owner     *guardedConn
 	raw       driver.Rows
 	tx        *guardedTx
+	plainRead bool // 事务外的纯读,失败的处理见 failQueryLocked
 	ctx       context.Context
 	closeStmt func() error
 	done      bool
@@ -1091,7 +1128,7 @@ func (r *guardedRows) finishLocked(commit bool, cause error) error {
 		cause = unknown("canceled during transaction", r.tx.ctx.Err())
 	}
 	if cause != nil {
-		r.terminal = r.owner.failLocked(r.tx, cause)
+		r.terminal = r.owner.failQueryLocked(r.tx, r.plainRead, cause)
 		return r.terminal
 	}
 	if r.tx != nil && r.tx.automatic {

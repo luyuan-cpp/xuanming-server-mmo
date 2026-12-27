@@ -131,7 +131,7 @@ public:
 	// 失败:response.error_message 填拒绝原因,不填 snapshot。
 	static void CaptureGarrisonSnapshot(const ::CaptureGarrisonSnapshotRequest& request, ::CaptureGarrisonSnapshotResponse& response);
 
-	// 判定指定 UTC 秒时刻某野外地图是否处于灵潮珍兽激活窗口(与 Go world_map_overview.go / Java 同口径)。
+	// 判定指定 UTC 秒时刻某野外地图是否处于灵潮珍兽激活窗口(时间表在 WorldTideRule 表,与 Go world_map_overview.go 同一算法)。
 	static bool IsWorldTideActiveOnScene(uint64_t nowUnixSec, uint32_t sceneConfigId);
 
 	// match -> scene:gather 失败补偿。battle_id 与 InBattleComp 匹配且 state==PREPARING 才

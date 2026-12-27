@@ -96,7 +96,7 @@ inline constexpr uint64_t kMsPerWeek = 7ULL * kMsPerDay;
 inline constexpr uint64_t kMonday05Utc8ToEpochMs = (3ULL * 24ULL + 3ULL) * 3600ULL * 1000ULL;
 
 // 自然周的周次（1 起），每周一 05:00（UTC+8）换周。五行幻境的本周统计与周榜、首测常开赛季的周次都用它；
-// Java 版 SeasonRules 与 Go 版 data_service（删角时按周次摘榜）是同一个算法，三处钉同一组边界用例。
+// Java 版 GameDay.weekIndexAt 与 Go 版 data_service（删角时按周次摘榜）是同一个算法，三处钉同一组边界用例。
 constexpr uint32_t WeekIndexAt(uint64_t nowMs) {
     return static_cast<uint32_t>((nowMs + kMonday05Utc8ToEpochMs) / kMsPerWeek) + 1u;
 }

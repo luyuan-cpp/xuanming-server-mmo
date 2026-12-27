@@ -175,16 +175,16 @@ func landingNotHereLocal() assetop.Result {
 	return assetop.Result{Outcome: assetpb.AssetOpOutcome_ASSET_OP_OUTCOME_NOT_HERE, Local: true, Absent: true}
 }
 
-// landingLedger 是 assetop.LedgerReader 的替身:每个玩家都有一份空账本,写权行已释放。对纪元非 0、seq ≤ 1024 的行它给出"确定未见"。
-type landingLedger struct{}
+// landingLedger 是 assetop.LedgerReader 的替身:每个玩家都有一份空账本,写权行除 heldPlayer 之外都已释放。对纪元非 0、seq ≤ 1024 的行它给出"确定未见"。
+type landingLedger struct{ heldPlayer uint64 }
 
 func (landingLedger) ReadPersistedLedger(context.Context, uint64) (*componentpb.PlayerAssetOpLedgerComp, error) {
 	return &componentpb.PlayerAssetOpLedgerComp{}, nil
 }
 
-// ReadStoreLedger 让自动放弃读到「没有持有者、账本为空」。
-func (landingLedger) ReadStoreLedger(context.Context, uint64) (assetop.StoreLedger, error) {
-	return assetop.StoreLedger{Found: true, Released: true, Ledger: &componentpb.PlayerAssetOpLedgerComp{}}, nil
+// ReadStoreLedger 让自动放弃读到「账本为空」;heldPlayer 的写权行还有持有者,其余没有。
+func (l landingLedger) ReadStoreLedger(_ context.Context, playerID uint64) (assetop.StoreLedger, error) {
+	return assetop.StoreLedger{Found: true, Released: playerID != l.heldPlayer, Ledger: &componentpb.PlayerAssetOpLedgerComp{}}, nil
 }
 
 // landingApplier 记下每一次投递并一律回"已落盘的全额应用",结局同时记进自己的已提交账本(Loop 终结前核对它)。
@@ -522,8 +522,8 @@ func TestAbandon_LeaseLostLeavesRowUntouched(t *testing.T) {
 }
 
 // TestAbandonOnce_EndToEndWithTradeStore:assetop.Loop.AbandonOnce 跑在真库的 AssetOpRepo 上(六条证据由 assetop 判,
-// 这里验 Store 一侧的接线):玩家无位置、账本确定未见、距最后一次可能的发送已超过安全间隔的 DEBIT 行被放弃;
-// 有位置的那一行判定不放弃、归还租约;同一个离线玩家的 CREDIT 行根本不进候选(一次都不被领取);整个过程不向 scene 发任何请求。
+// 这里验 Store 一侧的接线):写权行没有持有者、账本确定未见、距最后一次可能的发送已超过安全间隔的 DEBIT 行被放弃;
+// 写权行还有持有者的那一行判定不放弃、归还租约;同一个离线玩家的 CREDIT 行根本不进候选(一次都不被领取);整个过程不向 scene 发任何请求。
 func TestAbandonOnce_EndToEndWithTradeStore(t *testing.T) {
 	f := openLandingFixture(t)
 	const (
@@ -540,7 +540,7 @@ func TestAbandonOnce_EndToEndWithTradeStore(t *testing.T) {
 	nowMs := itNow + 181*landingDayMs
 	applier := &landingApplier{}
 	loop := landingLoop(t, f, applier, nowMs)
-	loop.Ledger = landingLedger{}
+	loop.Ledger = landingLedger{heldPlayer: online}
 
 	abandoned, err := loop.AbandonOnce(f.ctx, nowMs)
 	require.NoError(t, err)
@@ -554,7 +554,7 @@ func TestAbandonOnce_EndToEndWithTradeStore(t *testing.T) {
 	assert.Equal(t, itNow, off.GetLastSendMs(), "放弃不碰 last_send_ms(插行写 created_ms,领取时没有可折的旧租约)")
 
 	on := landingRecord(t, f, 1602)
-	assert.Equal(t, tradepb.TradeAssetOpStatus_TRADE_ASSET_OP_STATUS_PENDING, on.GetStatus(), "玩家有位置:交给正常流程")
+	assert.Equal(t, tradepb.TradeAssetOpStatus_TRADE_ASSET_OP_STATUS_PENDING, on.GetStatus(), "写权行还有持有者:交给正常流程")
 	assert.Zero(t, on.GetLeaseUntilMs(), "判定不放弃之后归还了租约")
 	assert.Equal(t, itNow, on.GetLastSendMs(), "领取与归还都不推进 last_send_ms")
 

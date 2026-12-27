@@ -423,22 +423,26 @@ func TestSlotSuccessionWaitsForInFlightTransaction(t *testing.T) {
 }
 
 // waitWriterSlotLockWait 等到本用例库里有事务在等锁(用例里只有换代会等,等的是上一代在途事务持着的 slot 行);
-// done 先回来说明没等锁就结束了,用例失败。TiDB 看 information_schema.DATA_LOCK_WAITS(与 writer_tidb_test.go 同口径,按随机库名过滤),
-// MySQL 看 performance_schema.data_locks 里 writer_slot 上 WAITING 的锁。每次查询本身就是节拍,不 sleep。
+// done 先回来说明没等锁就结束了,用例失败。每次查询本身就是节拍,不 sleep。
+// MySQL 看 performance_schema.data_locks 里 writer_slot 上 WAITING 的锁;TiDB 看 TIDB_TRX,那里去拿锁就算 LockWaiting、
+// 拿得到也算,所以同一次等待连着看到两回才当真。不看 DATA_LOCK_WAITS:内嵌存储的单机 TiDB 要等满一秒才有行,
+// 而目录会话的锁等待上限就是一秒(pool.go),等不到那时候。
 func waitWriterSlotLockWait(t *testing.T, ctx context.Context, fixture *sqltest.Fixture, schema string, done <-chan error) {
 	t.Helper()
-	query, args := "SELECT COUNT(*) FROM performance_schema.data_locks WHERE OBJECT_SCHEMA=? AND OBJECT_NAME='writer_slot' AND LOCK_STATUS='WAITING'", []any{schema}
+	query := "SELECT CAST(ENGINE_TRANSACTION_ID AS CHAR) FROM performance_schema.data_locks WHERE OBJECT_SCHEMA=? AND OBJECT_NAME='writer_slot' AND LOCK_STATUS='WAITING' LIMIT 1"
 	if fixture.Backend() == authoritysql.BackendTiDB {
-		query, args = "SELECT COUNT(*) FROM information_schema.DATA_LOCK_WAITS WHERE KEY_INFO LIKE ?", []any{"%" + schema + "%"}
+		query = "SELECT CONCAT(ID,' ',WAITING_START_TIME) FROM information_schema.TIDB_TRX WHERE DB=? AND STATE='LockWaiting' LIMIT 1"
 	}
+	last := ""
 	for {
-		var waits int
-		if err := fixture.Schema.QueryRowContext(ctx, query, args...).Scan(&waits); err != nil {
+		var wait string
+		if err := fixture.Schema.QueryRowContext(ctx, query, schema).Scan(&wait); err != nil && !errors.Is(err, sql.ErrNoRows) {
 			t.Fatalf("读不到锁等待视图: %v", err)
 		}
-		if waits > 0 {
+		if wait != "" && wait == last {
 			return
 		}
+		last = wait
 		select {
 		case err := <-done:
 			t.Fatalf("换代没等上一代的在途事务就结束了: %v", err)

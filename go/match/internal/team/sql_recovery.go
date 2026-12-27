@@ -148,9 +148,8 @@ func (s *Service) StartSQLMaintenance(ctx context.Context) {
 	start(2, "match.team.sql.queued")
 	start(3, "match.team.sql.forming")
 	var idleExpiry, idleTeam uint64
-	const idlePoint = "match.team.sql.idle"
-	warn := warner(idlePoint)
-	s.svcCtx.StartRelayLoop(ctx, idlePoint, time.Second, func(parent context.Context) {
+	warn := warner("match.team.sql.idle")
+	s.svcCtx.StartRelayLoop(ctx, "match.team.sql.idle", time.Second, func(parent context.Context) {
 		call, cancel := context.WithTimeout(parent, 3*time.Second)
 		defer cancel()
 		var err error

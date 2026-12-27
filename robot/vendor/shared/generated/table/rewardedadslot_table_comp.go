@@ -23,7 +23,7 @@ type RewardedAdSlotMin_levelComp struct {
 	Value uint32
 }
 
-type RewardedAdSlotDaily_limitComp struct {
+type RewardedAdSlotWeekly_limitComp struct {
 	Value uint32
 }
 
@@ -75,8 +75,8 @@ func MakeRewardedAdSlotMin_levelComp(row *pb.RewardedAdSlotTable) RewardedAdSlot
 	return RewardedAdSlotMin_levelComp{Value: row.MinLevel}
 }
 
-func MakeRewardedAdSlotDaily_limitComp(row *pb.RewardedAdSlotTable) RewardedAdSlotDaily_limitComp {
-	return RewardedAdSlotDaily_limitComp{Value: row.DailyLimit}
+func MakeRewardedAdSlotWeekly_limitComp(row *pb.RewardedAdSlotTable) RewardedAdSlotWeekly_limitComp {
+	return RewardedAdSlotWeekly_limitComp{Value: row.WeeklyLimit}
 }
 
 func MakeRewardedAdSlotCooldown_secComp(row *pb.RewardedAdSlotTable) RewardedAdSlotCooldown_secComp {

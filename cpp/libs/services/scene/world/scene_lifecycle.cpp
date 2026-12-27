@@ -5,6 +5,7 @@
 #include "player/system/player_lifecycle.h"
 #include "proto/scene/scene.pb.h"
 #include "proto/scene/scene_info.pb.h"
+#include "spatial/comp/scene_node_scene_comp.h"
 #include "thread_context/ecs_context.h"
 #include "world/scene_ownership_reconciler.h"
 #include "world/scene_placement_fence.h"
@@ -20,6 +21,11 @@ const SceneInfoComp& SceneLifecycle::CreateScene(const CreateSceneRequest& reque
     for (const auto creatorId : request.creator_ids())
     {
         info.mutable_creators()->insert({creatorId, true});
+    }
+    // 副本里先看队友,再看任务 NPC;开放世界反过来(spatial/constants/aoi_priority.h)。
+    if (request.dungeon_config_id() != 0)
+    {
+        tlsEcs.sceneRegistry.emplace<ScenePriorityPolicyComp>(scene, ScenePriorityPolicyComp{AoiPolicyKind::kDungeon});
     }
     agones::GameServerLifecycle::Instance().OnUnitCreated(entt::to_integral(scene));
     return info;

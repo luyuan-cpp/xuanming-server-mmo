@@ -9,6 +9,8 @@ import (
 	"testing"
 
 	"db/internal/dbtest"
+
+	"shared/authoritysql"
 )
 
 const testDBName = "player_store_1000000_db"
@@ -226,7 +228,7 @@ func TestSQLStore_FailedReleaseDropsTheConnection(t *testing.T) {
 	}
 }
 
-// 锁名:前缀、两位片号、库名;不同的库、不同的片各不相同;不超过命名锁 64 字节的上限。
+// 锁名:前缀、两位片号、库名;不同的库、不同的片各不相同;不超过命名锁的上限,超长的库名也一样各不相同。
 func TestUnitLockName(t *testing.T) {
 	if got := unitLockName(testDBName, 3); got != "db_audit_outbox.03.player_store_1000000_db" {
 		t.Fatalf("lock name = %q", got)
@@ -234,7 +236,12 @@ func TestUnitLockName(t *testing.T) {
 	if unitLockName(testDBName, 3) == unitLockName("player_store_1000001_db", 3) || unitLockName(testDBName, 3) == unitLockName(testDBName, 13) {
 		t.Fatal("lock names must differ across storages and shards")
 	}
-	if got := unitLockName(strings.Repeat("x", 100), 1); len(got) != maxLockNameBytes {
-		t.Fatalf("overlong name length = %d, want truncation to %d", len(got), maxLockNameBytes)
+	overlong := strings.Repeat("x", 100)
+	got := unitLockName(overlong+"_1", 1)
+	if len(got) != authoritysql.MaxLockNameBytes || !strings.HasPrefix(got, "db_audit_outbox.01.x") {
+		t.Fatalf("overlong name = %q (%d bytes), want the shard kept within %d bytes", got, len(got), authoritysql.MaxLockNameBytes)
+	}
+	if got == unitLockName(overlong+"_2", 1) {
+		t.Fatalf("storages that differ only at the end of a long name share one relay lock: %q", got)
 	}
 }

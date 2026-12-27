@@ -6,6 +6,7 @@ import (
 	"database/sql/driver"
 	"errors"
 	"fmt"
+	"strings"
 	"testing"
 
 	"github.com/go-sql-driver/mysql"
@@ -279,6 +280,147 @@ func TestAutoTxTransportAbortIsDeterminate(t *testing.T) {
 	}
 	if w.execs != 1 || w.commits != 0 || w.rollbacks != 1 || c.IsValid() || WriterOutcomeUnknownSeen(ctx) {
 		t.Fatalf("execs=%d commits=%d rollbacks=%d valid=%t unknown=%t", w.execs, w.commits, w.rollbacks, c.IsValid(), WriterOutcomeUnknownSeen(ctx))
+	}
+}
+
+// 事务外的纯读什么都不写,失败了没有结局可未知(2026-12-25):服务端直接回的错原样交出、连接可复用;
+// 连接上的失败隔离连接、回「确定没写」,不露出 ErrBadConn(露出来 database/sql 会自己重放)。各种池的读都一样。
+func TestPlainReadFailureIsNeverUnknown(t *testing.T) {
+	server := &mysql.MySQLError{Number: 1105, Message: "fixture server error"}
+	for name, test := range map[string]struct {
+		wire        writerFakeWire
+		serverReply bool
+	}{
+		"server error on the query":         {writerFakeWire{queryErr: server}, true},
+		"server error while reading rows":   {writerFakeWire{rowsNextErr: server}, true},
+		"connection lost on the query":      {writerFakeWire{queryErr: transportFailure()}, false},
+		"connection lost while reading":     {writerFakeWire{rowsNextErr: transportFailure()}, false},
+		"server error, rows fail to close":  {writerFakeWire{rowsNextErr: server, rowsCloseErr: driver.ErrBadConn}, false},
+		"all rows read, rows fail to close": {writerFakeWire{rowsCloseErr: driver.ErrBadConn}, false},
+	} {
+		for _, permission := range []Permission{writerUnitPermission(), Reader(), Schema("schema_test@%"), Operator("operator_test@%")} {
+			t.Run(name+"/"+permission.Kind(), func(t *testing.T) {
+				w := test.wire
+				c := writerFixtureWith(&w, permission)
+				ctx, _ := ObserveWriterFrozen(context.Background())
+				rows, err := c.QueryContext(ctx, "SELECT n FROM t", nil)
+				for err == nil {
+					err = rows.Next(make([]driver.Value, 1))
+				}
+				if errors.Is(err, ErrOutcomeUnknown) || errors.Is(err, driver.ErrBadConn) || WriterOutcomeUnknownSeen(ctx) {
+					t.Fatalf("plain read failure = %v, want a determinate error", err)
+				}
+				if test.serverReply && (err != server || !c.IsValid()) {
+					t.Fatalf("server reply = %v (valid=%t), want the original error on a reusable connection", err, c.IsValid())
+				}
+				if !test.serverReply && (!IsAbortedBeforeCommit(err) || c.IsValid()) {
+					t.Fatalf("connection failure = %v (valid=%t), want nothing-written on a quarantined connection", err, c.IsValid())
+				}
+				if w.queries != 1 || w.begins != 0 {
+					t.Fatalf("queries=%d begins=%d, want one query outside a transaction", w.queries, w.begins)
+				}
+			})
+		}
+	}
+}
+
+// 读到一半被取消(超时、关停):确定没写,错误文字里看得出是取消,错误链上不露出 context.Canceled。
+func TestCanceledPlainReadSaysWhy(t *testing.T) {
+	ctx, cancel := context.WithCancel(context.Background())
+	defer cancel()
+	c := writerFixture(&writerFakeWire{})
+	rows, err := c.QueryContext(ctx, "SELECT n FROM t", nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	cancel()
+	err = rows.Close()
+	if !IsAbortedBeforeCommit(err) || errors.Is(err, ErrOutcomeUnknown) || errors.Is(err, context.Canceled) || c.IsValid() {
+		t.Fatalf("canceled plain read = %v (valid=%t), want nothing-written on a quarantined connection", err, c.IsValid())
+	}
+	if !strings.Contains(err.Error(), "canceled during Rows") {
+		t.Fatalf("the message must tell a cancellation from a lost connection: %v", err)
+	}
+}
+
+// 过闸门时连接就断了,业务语句一条没发:确定没写,不是结局未知。闸门自己的读没关干净(rawOne 回 unknown)也一样。
+func TestConnectionLostAtTheGateIsDeterminate(t *testing.T) {
+	for name, lost := range map[string]error{"connection lost": transportFailure(), "gate rows not closed": unknown("authority close internal Rows", driver.ErrBadConn)} {
+		for stage, call := range map[string]func(*guardedConn, *writerFakeGate) error{
+			"read gate": func(c *guardedConn, g *writerFakeGate) error {
+				g.readErr = lost
+				_, err := c.QueryContext(context.Background(), "SELECT n FROM t", nil)
+				return err
+			},
+			"before BEGIN": func(c *guardedConn, g *writerFakeGate) error {
+				g.beforeErr = lost
+				_, err := c.ExecContext(context.Background(), "UPDATE t SET n=n+1", nil)
+				return err
+			},
+			"holding the slot": func(c *guardedConn, g *writerFakeGate) error {
+				g.enterErr = lost
+				_, err := c.ExecContext(context.Background(), "UPDATE t SET n=n+1", nil)
+				return err
+			},
+		} {
+			t.Run(name+"/"+stage, func(t *testing.T) {
+				w := &writerFakeWire{}
+				c := writerFixture(w)
+				err := call(c, c.gate.(*writerFakeGate))
+				if !IsAbortedBeforeCommit(err) || errors.Is(err, ErrOutcomeUnknown) || errors.Is(err, driver.ErrBadConn) || c.IsValid() {
+					t.Fatalf("%v (valid=%t), want nothing-written on a quarantined connection", err, c.IsValid())
+				}
+				if w.queries != 0 || w.execs != 0 || w.commits != 0 {
+					t.Fatalf("queries=%d execs=%d commits=%d, want no business statement", w.queries, w.execs, w.commits)
+				}
+			})
+		}
+	}
+}
+
+// 迁移账号的语句不开事务。缺授权在执行之前就被拒,语句没执行:库说的那句话原样交出,连接可复用。别的服务端错误说不准,仍是结局未知。
+func TestAutocommitPermissionDenialIsDeterminate(t *testing.T) {
+	alter := func(server error) (valid bool, err error) {
+		c := writerFixtureWith(&writerFakeWire{execErr: server}, Schema("schema_test@%"))
+		_, err = c.ExecContext(context.Background(), "ALTER TABLE t ADD COLUMN m INT", nil)
+		return c.IsValid(), err
+	}
+	for _, number := range []uint16{mysqlErrDBAccessDenied, mysqlErrTableAccessDenied, mysqlErrColumnAccessDenied, mysqlErrSpecificAccessDenied} {
+		denied := &mysql.MySQLError{Number: number, Message: "fixture denied"}
+		if valid, err := alter(denied); err != denied || !valid {
+			t.Fatalf("%d = %v (valid=%t), want the original error on a reusable connection", number, err, valid)
+		}
+	}
+	if valid, err := alter(&mysql.MySQLError{Number: 1105}); !errors.Is(err, ErrOutcomeUnknown) || valid {
+		t.Fatalf("other server error on an autocommit DDL = %v (valid=%t), want an unknown outcome", err, valid)
+	}
+}
+
+// CHECK 约束拒绝的只是这一条语句。显式事务照旧开着、后面的语句接着执行:data_service 起服时在一笔事务里逐条试路由表的约束,
+// 每一条都要拿到自己的结果(2026-12-25 之前整笔被判中止,后面几条回的都是第一条的错)。事务外同样是确定的拒绝,连接可复用。
+func TestCheckViolationRejectsOnlyTheStatement(t *testing.T) {
+	ctx := context.Background()
+	violated := &mysql.MySQLError{Number: mysqlErrCheckViolated, Message: "fixture check violated"}
+	w := &writerFakeWire{execErr: violated}
+	c := writerFixture(w)
+	tx, err := c.BeginTx(ctx, driver.TxOptions{})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err = c.ExecContext(ctx, "INSERT INTO t VALUES (1)", nil); err != violated || w.rollbacks != 0 {
+		t.Fatalf("violation inside a transaction = %v (rollbacks=%d), want the original error on an open transaction", err, w.rollbacks)
+	}
+	w.execErr = nil
+	if _, err = c.ExecContext(ctx, "INSERT INTO t VALUES (2)", nil); err != nil {
+		t.Fatalf("statement after the violation = %v, want its own result", err)
+	}
+	if err = tx.Commit(); err != nil || w.commits != 1 || !c.IsValid() {
+		t.Fatalf("commit after the violation = %v (commits=%d valid=%t)", err, w.commits, c.IsValid())
+	}
+
+	c = writerFixtureWith(&writerFakeWire{execErr: violated}, Schema("schema_test@%"))
+	if _, err = c.ExecContext(ctx, "INSERT INTO t VALUES (1)", nil); err != violated || !c.IsValid() {
+		t.Fatalf("violation outside a transaction = %v (valid=%t), want the original error on a reusable connection", err, c.IsValid())
 	}
 }
 

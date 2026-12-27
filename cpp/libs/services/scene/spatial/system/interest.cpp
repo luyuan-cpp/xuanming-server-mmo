@@ -346,9 +346,7 @@ void Reconcile(entt::entity watcher, AoiListComp& list, EntryIterator it, AoiVis
 
 std::size_t InterestSystem::GetEffectiveCapacity(entt::entity watcher)
 {
-    // 三种容量/策略组件都是可选的:ScenePressureComp 由 AoiSystem::ApplyServerPressure 每秒写进各场景,
-    // 客户端期望数与场景策略生产尚未接线。缺失表示使用默认值,不补建。
-    // Client-reported desired count (per-entity).
+    // 两个容量组件都是可选的,缺失表示使用默认值,不补建(写入方见 scene_node_scene_comp.h)。
     std::size_t clientCap = kAoiListCapacityDefault;
     if (const auto* clientComp = tlsEcs.actorRegistry.try_get<AoiClientCapacityComp>(watcher))
     {
@@ -356,7 +354,6 @@ std::size_t InterestSystem::GetEffectiveCapacity(entt::entity watcher)
                                kAoiListCapacityMin, kAoiListCapacityMax);
     }
 
-    // Server pressure-adjusted ceiling (per-scene).
     std::size_t serverCap = kAoiListCapacityMax;
     if (const auto* sceneComp = tlsEcs.actorRegistry.try_get<SceneEntityComp>(watcher))
     {
@@ -374,7 +371,7 @@ std::size_t InterestSystem::GetEffectiveCapacity(entt::entity watcher)
 
 const AoiPriorityPolicy& InterestSystem::GetPriorityPolicy(entt::entity watcher)
 {
-    // ScenePriorityPolicyComp 仅是预留入口,生产不预挂;缺省即 OpenWorld 策略。
+    // 场景没挂 ScenePriorityPolicyComp 就是开放世界的权重表。
     if (const auto* sceneComp = tlsEcs.actorRegistry.try_get<SceneEntityComp>(watcher))
     {
         if (tlsEcs.sceneRegistry.valid(sceneComp->sceneEntity))

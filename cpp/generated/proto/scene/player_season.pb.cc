@@ -101,6 +101,10 @@ PROTOBUF_CONSTINIT ::google::protobuf::internal::ReflectionData
         {&::_pbi::kDescriptorMethods, &::descriptor_table_proto_2fscene_2fplayer_5fseason_2eproto, /* tracker*/ nullptr,},
         // ::ExpandSavedBuildSlotsResponse
         {&::_pbi::kDescriptorMethods, &::descriptor_table_proto_2fscene_2fplayer_5fseason_2eproto, /* tracker*/ nullptr,},
+        // ::ConfigureWuxingAffinityRequest
+        {&::_pbi::kDescriptorMethods, &::descriptor_table_proto_2fscene_2fplayer_5fseason_2eproto, /* tracker*/ nullptr,},
+        // ::ConfigureWuxingAffinityResponse
+        {&::_pbi::kDescriptorMethods, &::descriptor_table_proto_2fscene_2fplayer_5fseason_2eproto, /* tracker*/ nullptr,},
 };
 }  // namespace
 #endif
@@ -1458,11 +1462,11 @@ constexpr SavedBattleBuildBookmarkView::ParseTableT_ SavedBattleBuildBookmarkVie
     {
       PROTOBUF_FIELD_OFFSET(SavedBattleBuildBookmarkView, _impl_._has_bits_),
       0, // no _extensions_
-      14, 120,  // max_field_number, fast_idx_mask
+      16, 120,  // max_field_number, fast_idx_mask
       offsetof(ParseTableT_, field_lookup_table),
-      4294950912,  // skipmap
+      4294901760,  // skipmap
       offsetof(ParseTableT_, field_entries),
-      14,  // num_field_entries
+      16,  // num_field_entries
       0,  // num_aux_entries
       offsetof(ParseTableT_, field_names),  // no aux_entries
       class_data,
@@ -1472,7 +1476,10 @@ constexpr SavedBattleBuildBookmarkView::ParseTableT_ SavedBattleBuildBookmarkVie
       ::_pbi::TcParser::GetTable<::SavedBattleBuildBookmarkView>(),  // to_prefetch
       #endif  // PROTOBUF_PREFETCH_PARSE_TABLE
     }, {{
-      {::_pbi::TcParser::MiniParse, {}},
+      // uint32 yinyang_stance = 16;
+      {::_pbi::TcParser::FastV32S2,
+       {384, 15, 0,
+        PROTOBUF_FIELD_OFFSET(SavedBattleBuildBookmarkView, _impl_.yinyang_stance_)}},
       // uint64 bookmark_id = 1;
       {::_pbi::TcParser::SingularVarintNoZag1<::uint64_t, offsetof(SavedBattleBuildBookmarkView, _impl_.bookmark_id_), 5>(),
        {8, 5, 0,
@@ -1529,7 +1536,10 @@ constexpr SavedBattleBuildBookmarkView::ParseTableT_ SavedBattleBuildBookmarkVie
       {::_pbi::TcParser::SingularVarintNoZag1<bool, offsetof(SavedBattleBuildBookmarkView, _impl_.pin_replay_), 13>(),
        {112, 13, 0,
         PROTOBUF_FIELD_OFFSET(SavedBattleBuildBookmarkView, _impl_.pin_replay_)}},
-      {::_pbi::TcParser::MiniParse, {}},
+      // uint32 wuxing_element = 15;
+      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(SavedBattleBuildBookmarkView, _impl_.wuxing_element_), 14>(),
+       {120, 14, 0,
+        PROTOBUF_FIELD_OFFSET(SavedBattleBuildBookmarkView, _impl_.wuxing_element_)}},
     }}, {{
       65535, 65535
     }}, {{
@@ -1561,10 +1571,14 @@ constexpr SavedBattleBuildBookmarkView::ParseTableT_ SavedBattleBuildBookmarkVie
       {PROTOBUF_FIELD_OFFSET(SavedBattleBuildBookmarkView, _impl_.saved_at_ms_), _Internal::kHasBitsOffset + 12, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt64)},
       // bool pin_replay = 14;
       {PROTOBUF_FIELD_OFFSET(SavedBattleBuildBookmarkView, _impl_.pin_replay_), _Internal::kHasBitsOffset + 13, 0, (0 | ::_fl::kFcOptional | ::_fl::kBool)},
+      // uint32 wuxing_element = 15;
+      {PROTOBUF_FIELD_OFFSET(SavedBattleBuildBookmarkView, _impl_.wuxing_element_), _Internal::kHasBitsOffset + 14, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
+      // uint32 yinyang_stance = 16;
+      {PROTOBUF_FIELD_OFFSET(SavedBattleBuildBookmarkView, _impl_.yinyang_stance_), _Internal::kHasBitsOffset + 15, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
     }},
     // no aux_entries
     {{
-      "\34\0\5\0\0\22\0\0\0\0\17\0\0\0\0\0"
+      "\34\0\5\0\0\22\0\0\0\0\17\0\0\0\0\0\0\0\0\0\0\0\0\0"
       "SavedBattleBuildBookmarkView"
       "title"
       "source_player_name"
@@ -1607,7 +1621,9 @@ inline constexpr SavedBattleBuildBookmarkView::Impl_::Impl_(
         season_seal_id_{0u},
         active_pet_table_id_{0u},
         saved_at_ms_{::uint64_t{0u}},
-        pin_replay_{false} {}
+        pin_replay_{false},
+        wuxing_element_{0u},
+        yinyang_stance_{0u} {}
 
 template <typename>
 constexpr SavedBattleBuildBookmarkView::SavedBattleBuildBookmarkView(::_pbi::ConstantInitialized,
@@ -2839,6 +2855,154 @@ const ::_pbi::ClassData* DeleteBattleBuildBookmarkRequest_get_class_data() {
 }
 }  // namespace
 #endif  // PROTOBUF_CUSTOM_VTABLE
+class ConfigureWuxingAffinityRequest::_Internal {
+ public:
+  using HasBits = decltype(::std::declval<ConfigureWuxingAffinityRequest>()._impl_._has_bits_);
+  static constexpr ::int32_t kHasBitsOffset =
+      8 * PROTOBUF_FIELD_OFFSET(ConfigureWuxingAffinityRequest, _impl_._has_bits_);
+};
+
+constexpr ConfigureWuxingAffinityRequest::ParseTableT_ ConfigureWuxingAffinityRequest::InternalGenerateParseTable_(const ::_pbi::ClassData* class_data) {
+  return ParseTableT_{
+    {
+      PROTOBUF_FIELD_OFFSET(ConfigureWuxingAffinityRequest, _impl_._has_bits_),
+      0, // no _extensions_
+      2, 8,  // max_field_number, fast_idx_mask
+      offsetof(ParseTableT_, field_lookup_table),
+      4294967292,  // skipmap
+      offsetof(ParseTableT_, field_entries),
+      2,  // num_field_entries
+      0,  // num_aux_entries
+      offsetof(ParseTableT_, field_names),  // no aux_entries
+      class_data,
+      nullptr,  // post_loop_handler
+      ::_pbi::TcParser::GenericFallback,  // fallback
+      #ifdef PROTOBUF_PREFETCH_PARSE_TABLE
+      ::_pbi::TcParser::GetTable<::ConfigureWuxingAffinityRequest>(),  // to_prefetch
+      #endif  // PROTOBUF_PREFETCH_PARSE_TABLE
+    }, {{
+      // uint32 yinyang_stance = 2;
+      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(ConfigureWuxingAffinityRequest, _impl_.yinyang_stance_), 1>(),
+       {16, 1, 0,
+        PROTOBUF_FIELD_OFFSET(ConfigureWuxingAffinityRequest, _impl_.yinyang_stance_)}},
+      // uint32 wuxing_element = 1;
+      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(ConfigureWuxingAffinityRequest, _impl_.wuxing_element_), 0>(),
+       {8, 0, 0,
+        PROTOBUF_FIELD_OFFSET(ConfigureWuxingAffinityRequest, _impl_.wuxing_element_)}},
+    }}, {{
+      65535, 65535
+    }}, {{
+      // uint32 wuxing_element = 1;
+      {PROTOBUF_FIELD_OFFSET(ConfigureWuxingAffinityRequest, _impl_.wuxing_element_), _Internal::kHasBitsOffset + 0, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
+      // uint32 yinyang_stance = 2;
+      {PROTOBUF_FIELD_OFFSET(ConfigureWuxingAffinityRequest, _impl_.yinyang_stance_), _Internal::kHasBitsOffset + 1, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
+    }},
+    // no aux_entries
+    {{
+    }},
+  };
+}
+
+
+inline constexpr ConfigureWuxingAffinityRequest::Impl_::Impl_(
+    [[maybe_unused]] ::google::protobuf::internal::InternalVisibility visibility,
+    ::_pbi::ConstantInitialized) noexcept
+      : _cached_size_{0},
+        wuxing_element_{0u},
+        yinyang_stance_{0u} {}
+
+template <typename>
+constexpr ConfigureWuxingAffinityRequest::ConfigureWuxingAffinityRequest(::_pbi::ConstantInitialized,
+                       const ::_pbi::ClassData* PROTOBUF_NONNULL class_data)
+    : ::google::protobuf::Message(
+#if defined(PROTOBUF_CUSTOM_VTABLE)
+          class_data
+#endif  // PROTOBUF_CUSTOM_VTABLE
+          ),
+      _impl_(internal_visibility(), ::_pbi::ConstantInitialized()) {
+}
+inline void* PROTOBUF_NONNULL ConfigureWuxingAffinityRequest::PlacementNew_(
+    const void* PROTOBUF_NONNULL, void* PROTOBUF_NONNULL mem,
+    ::google::protobuf::Arena* PROTOBUF_NULLABLE arena) {
+  return ::new (mem) ConfigureWuxingAffinityRequest(arena);
+}
+constexpr auto ConfigureWuxingAffinityRequest::InternalNewImpl_() {
+  return ::google::protobuf::internal::MessageCreator::ZeroInit(sizeof(ConfigureWuxingAffinityRequest), alignof(ConfigureWuxingAffinityRequest));
+}
+constexpr auto ConfigureWuxingAffinityRequest::InternalGenerateClassData_(
+    const MessageLite& prototype,
+    const ::google::protobuf::internal::TcParseTableBase* tc_table) {
+  return ::google::protobuf::internal::ClassDataFull{
+      ::google::protobuf::internal::ClassData{
+          &prototype,
+#ifndef PROTOBUF_MESSAGE_GLOBALS
+          &_table_.header,
+#else
+          tc_table,
+#endif
+          nullptr,  // IsInitialized
+          &ConfigureWuxingAffinityRequest::MergeImpl,
+          ::google::protobuf::Message::GetNewImpl<ConfigureWuxingAffinityRequest>(),
+#if defined(PROTOBUF_CUSTOM_VTABLE)
+          &ConfigureWuxingAffinityRequest::SharedDtor,
+          ::google::protobuf::Message::GetClearImpl<ConfigureWuxingAffinityRequest>(), &ConfigureWuxingAffinityRequest::ByteSizeLong,
+              &ConfigureWuxingAffinityRequest::_InternalSerialize,
+#endif  // PROTOBUF_CUSTOM_VTABLE
+          PROTOBUF_FIELD_OFFSET(ConfigureWuxingAffinityRequest, _impl_._cached_size_),
+          false,
+      },
+#ifdef PROTOBUF_MESSAGE_GLOBALS
+      &file_reflection_data[36],
+#else   // !PROTOBUF_MESSAGE_GLOBALS
+      &::_pbi::kDescriptorMethods,
+      &descriptor_table_proto_2fscene_2fplayer_5fseason_2eproto,
+      nullptr,  // tracker
+#endif  // PROTOBUF_MESSAGE_GLOBALS
+  };
+}
+struct ConfigureWuxingAffinityRequestGlobalsTypeInternal : ::_pbi::MessageGlobalsBase {
+  constexpr ConfigureWuxingAffinityRequestGlobalsTypeInternal()
+      :
+#ifndef PROTOBUF_MESSAGE_GLOBALS
+        _default(::_pbi::ConstantInitialized{},
+                 ConfigureWuxingAffinityRequest_class_data_.base())
+#else   // !PROTOBUF_MESSAGE_GLOBALS
+        MessageGlobalsBase(ConfigureWuxingAffinityRequest::InternalGenerateClassData_(
+            _default, &ConfigureWuxingAffinityRequest_globals_._table.header)),
+        _default(::_pbi::ConstantInitialized{}, GetClassData()),
+        _table(::_pbi::PrivateAccess::GenerateParseTable<ConfigureWuxingAffinityRequest>(
+            GetClassData()))
+#endif  // PROTOBUF_MESSAGE_GLOBALS
+  {
+  }
+  ~ConfigureWuxingAffinityRequestGlobalsTypeInternal() {}
+  union {
+    alignas(::_pbi::kMaxMessageAlignment) ConfigureWuxingAffinityRequest _default;
+  };
+#ifdef PROTOBUF_MESSAGE_GLOBALS
+  decltype(::_pbi::PrivateAccess::GenerateParseTable<ConfigureWuxingAffinityRequest>(
+      ::std::declval<const ::_pbi::ClassData*>())) _table;
+#endif
+};
+#ifdef PROTOBUF_MESSAGE_GLOBALS
+static_assert(PROTOBUF_FIELD_OFFSET(ConfigureWuxingAffinityRequestGlobalsTypeInternal, _default) ==
+              ::_pbi::MessageGlobalsBase::OffsetToDefault());
+#endif  // PROTOBUF_MESSAGE_GLOBALS
+
+PROTOBUF_ATTRIBUTE_NO_DESTROY PROTOBUF_CONSTINIT
+    PROTOBUF_ATTRIBUTE_INIT_PRIORITY1 PROTOBUF_MESSAGE_GLOBALS_CONST ConfigureWuxingAffinityRequestGlobalsTypeInternal ConfigureWuxingAffinityRequest_globals_
+        PROTOBUF_MESSAGE_GLOBALS_SECTION(.data.rel.ro);
+#if defined(PROTOBUF_CUSTOM_VTABLE)
+namespace {
+const ::_pbi::ClassData* ConfigureWuxingAffinityRequest_get_class_data() {
+#ifdef PROTOBUF_MESSAGE_GLOBALS
+  return ConfigureWuxingAffinityRequest_globals_.GetClassData();
+#else
+  return ConfigureWuxingAffinityRequest_class_data_.base();
+#endif  // PROTOBUF_MESSAGE_GLOBALS
+}
+}  // namespace
+#endif  // PROTOBUF_CUSTOM_VTABLE
 class ChooseWuxingRealmBranchRequest::_Internal {
  public:
   using HasBits = decltype(::std::declval<ChooseWuxingRealmBranchRequest>()._impl_._has_bits_);
@@ -3687,11 +3851,11 @@ constexpr SeasonStateSnapshot::ParseTableT_ SeasonStateSnapshot::InternalGenerat
     {
       PROTOBUF_FIELD_OFFSET(SeasonStateSnapshot, _impl_._has_bits_),
       0, // no _extensions_
-      42, 248,  // max_field_number, fast_idx_mask
+      48, 248,  // max_field_number, fast_idx_mask
       offsetof(ParseTableT_, field_lookup_table),
       24,  // skipmap
       offsetof(ParseTableT_, field_entries),
-      40,  // num_field_entries
+      46,  // num_field_entries
       5,  // num_aux_entries
       offsetof(ParseTableT_, aux_entries),
       class_data,
@@ -3822,7 +3986,7 @@ constexpr SeasonStateSnapshot::ParseTableT_ SeasonStateSnapshot::InternalGenerat
         PROTOBUF_FIELD_OFFSET(SeasonStateSnapshot, _impl_.equipped_formation_id_)}},
     }}, {{
       33, 0, 1,
-      64512, 30,
+      0, 30,
       65535, 65535
     }}, {{
       // bool available = 1;
@@ -3905,6 +4069,18 @@ constexpr SeasonStateSnapshot::ParseTableT_ SeasonStateSnapshot::InternalGenerat
       {PROTOBUF_FIELD_OFFSET(SeasonStateSnapshot, _impl_.max_saved_build_capacity_), _Internal::kHasBitsOffset + 39, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
       // uint64 next_saved_build_expand_price_diamond = 42;
       {PROTOBUF_FIELD_OFFSET(SeasonStateSnapshot, _impl_.next_saved_build_expand_price_diamond_), _Internal::kHasBitsOffset + 38, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt64)},
+      // uint32 wuxing_element = 43;
+      {PROTOBUF_FIELD_OFFSET(SeasonStateSnapshot, _impl_.wuxing_element_), _Internal::kHasBitsOffset + 40, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
+      // uint32 yinyang_stance = 44;
+      {PROTOBUF_FIELD_OFFSET(SeasonStateSnapshot, _impl_.yinyang_stance_), _Internal::kHasBitsOffset + 41, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
+      // uint32 unlocked_wuxing_mask = 45;
+      {PROTOBUF_FIELD_OFFSET(SeasonStateSnapshot, _impl_.unlocked_wuxing_mask_), _Internal::kHasBitsOffset + 42, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
+      // uint64 wuxing_unlock_cost_gold = 46;
+      {PROTOBUF_FIELD_OFFSET(SeasonStateSnapshot, _impl_.wuxing_unlock_cost_gold_), _Internal::kHasBitsOffset + 43, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt64)},
+      // uint32 wuxing_free_below_level = 47;
+      {PROTOBUF_FIELD_OFFSET(SeasonStateSnapshot, _impl_.wuxing_free_below_level_), _Internal::kHasBitsOffset + 45, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
+      // uint64 gold_with_bind_balance = 48;
+      {PROTOBUF_FIELD_OFFSET(SeasonStateSnapshot, _impl_.gold_with_bind_balance_), _Internal::kHasBitsOffset + 44, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt64)},
     }},
     {{
         #ifndef PROTOBUF_MESSAGE_GLOBALS
@@ -4006,7 +4182,13 @@ inline constexpr SeasonStateSnapshot::Impl_::Impl_(
         retro_honor_target_explicit_{false},
         saved_build_capacity_{0u},
         next_saved_build_expand_price_diamond_{::uint64_t{0u}},
-        max_saved_build_capacity_{0u} {}
+        max_saved_build_capacity_{0u},
+        wuxing_element_{0u},
+        yinyang_stance_{0u},
+        unlocked_wuxing_mask_{0u},
+        wuxing_unlock_cost_gold_{::uint64_t{0u}},
+        gold_with_bind_balance_{::uint64_t{0u}},
+        wuxing_free_below_level_{0u} {}
 
 template <typename>
 constexpr SeasonStateSnapshot::SeasonStateSnapshot(::_pbi::ConstantInitialized,
@@ -6069,6 +6251,195 @@ const ::_pbi::ClassData* EquipSeasonSealResponse_get_class_data() {
 }
 }  // namespace
 #endif  // PROTOBUF_CUSTOM_VTABLE
+class ConfigureWuxingAffinityResponse::_Internal {
+ public:
+  using HasBits = decltype(::std::declval<ConfigureWuxingAffinityResponse>()._impl_._has_bits_);
+  static constexpr ::int32_t kHasBitsOffset =
+      8 * PROTOBUF_FIELD_OFFSET(ConfigureWuxingAffinityResponse, _impl_._has_bits_);
+};
+
+constexpr ConfigureWuxingAffinityResponse::ParseTableT_ ConfigureWuxingAffinityResponse::InternalGenerateParseTable_(const ::_pbi::ClassData* class_data) {
+  return ParseTableT_{
+    {
+      PROTOBUF_FIELD_OFFSET(ConfigureWuxingAffinityResponse, _impl_._has_bits_),
+      0, // no _extensions_
+      6, 56,  // max_field_number, fast_idx_mask
+      offsetof(ParseTableT_, field_lookup_table),
+      4294967232,  // skipmap
+      offsetof(ParseTableT_, field_entries),
+      6,  // num_field_entries
+      2,  // num_aux_entries
+      offsetof(ParseTableT_, aux_entries),
+      class_data,
+      nullptr,  // post_loop_handler
+      ::_pbi::TcParser::GenericFallback,  // fallback
+      #ifdef PROTOBUF_PREFETCH_PARSE_TABLE
+      ::_pbi::TcParser::GetTable<::ConfigureWuxingAffinityResponse>(),  // to_prefetch
+      #endif  // PROTOBUF_PREFETCH_PARSE_TABLE
+    }, {{
+      {::_pbi::TcParser::MiniParse, {}},
+      // .TipInfoMessage error_message = 1;
+      {::_pbi::TcParser::FastMtS1,
+       {10, 0, 0,
+        PROTOBUF_FIELD_OFFSET(ConfigureWuxingAffinityResponse, _impl_.error_message_)}},
+      // uint32 wuxing_element = 2;
+      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(ConfigureWuxingAffinityResponse, _impl_.wuxing_element_), 2>(),
+       {16, 2, 0,
+        PROTOBUF_FIELD_OFFSET(ConfigureWuxingAffinityResponse, _impl_.wuxing_element_)}},
+      // uint32 yinyang_stance = 3;
+      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(ConfigureWuxingAffinityResponse, _impl_.yinyang_stance_), 3>(),
+       {24, 3, 0,
+        PROTOBUF_FIELD_OFFSET(ConfigureWuxingAffinityResponse, _impl_.yinyang_stance_)}},
+      // uint32 unlocked_wuxing_mask = 4;
+      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(ConfigureWuxingAffinityResponse, _impl_.unlocked_wuxing_mask_), 5>(),
+       {32, 5, 0,
+        PROTOBUF_FIELD_OFFSET(ConfigureWuxingAffinityResponse, _impl_.unlocked_wuxing_mask_)}},
+      // uint64 gold_spent = 5;
+      {::_pbi::TcParser::SingularVarintNoZag1<::uint64_t, offsetof(ConfigureWuxingAffinityResponse, _impl_.gold_spent_), 4>(),
+       {40, 4, 0,
+        PROTOBUF_FIELD_OFFSET(ConfigureWuxingAffinityResponse, _impl_.gold_spent_)}},
+      // .SeasonStateSnapshot state = 6;
+      {::_pbi::TcParser::FastMtS1,
+       {50, 1, 1,
+        PROTOBUF_FIELD_OFFSET(ConfigureWuxingAffinityResponse, _impl_.state_)}},
+      {::_pbi::TcParser::MiniParse, {}},
+    }}, {{
+      65535, 65535
+    }}, {{
+      // .TipInfoMessage error_message = 1;
+      {PROTOBUF_FIELD_OFFSET(ConfigureWuxingAffinityResponse, _impl_.error_message_), _Internal::kHasBitsOffset + 0, 0, (0 | ::_fl::kFcOptional | ::_fl::kMessage | ::_fl::kTvTable)},
+      // uint32 wuxing_element = 2;
+      {PROTOBUF_FIELD_OFFSET(ConfigureWuxingAffinityResponse, _impl_.wuxing_element_), _Internal::kHasBitsOffset + 2, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
+      // uint32 yinyang_stance = 3;
+      {PROTOBUF_FIELD_OFFSET(ConfigureWuxingAffinityResponse, _impl_.yinyang_stance_), _Internal::kHasBitsOffset + 3, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
+      // uint32 unlocked_wuxing_mask = 4;
+      {PROTOBUF_FIELD_OFFSET(ConfigureWuxingAffinityResponse, _impl_.unlocked_wuxing_mask_), _Internal::kHasBitsOffset + 5, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
+      // uint64 gold_spent = 5;
+      {PROTOBUF_FIELD_OFFSET(ConfigureWuxingAffinityResponse, _impl_.gold_spent_), _Internal::kHasBitsOffset + 4, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt64)},
+      // .SeasonStateSnapshot state = 6;
+      {PROTOBUF_FIELD_OFFSET(ConfigureWuxingAffinityResponse, _impl_.state_), _Internal::kHasBitsOffset + 1, 1, (0 | ::_fl::kFcOptional | ::_fl::kMessage | ::_fl::kTvTable)},
+    }},
+    {{
+        #ifndef PROTOBUF_MESSAGE_GLOBALS
+        {::_pbi::TcParser::GetTable<::TipInfoMessage>()},
+        #else
+        {::_pbi::FieldAuxMessageGlobals(), &::TipInfoMessage_globals_},
+        #endif
+        #ifndef PROTOBUF_MESSAGE_GLOBALS
+        {::_pbi::TcParser::GetTable<::SeasonStateSnapshot>()},
+        #else
+        {::_pbi::FieldAuxMessageGlobals(), &::SeasonStateSnapshot_globals_},
+        #endif
+    }},
+    {{
+    }},
+  };
+}
+
+
+inline constexpr ConfigureWuxingAffinityResponse::Impl_::Impl_(
+    [[maybe_unused]] ::google::protobuf::internal::InternalVisibility visibility,
+    ::_pbi::ConstantInitialized) noexcept
+      : _cached_size_{0},
+        error_message_{nullptr},
+        state_{nullptr},
+        wuxing_element_{0u},
+        yinyang_stance_{0u},
+        gold_spent_{::uint64_t{0u}},
+        unlocked_wuxing_mask_{0u} {}
+
+template <typename>
+constexpr ConfigureWuxingAffinityResponse::ConfigureWuxingAffinityResponse(::_pbi::ConstantInitialized,
+                       const ::_pbi::ClassData* PROTOBUF_NONNULL class_data)
+    : ::google::protobuf::Message(
+#if defined(PROTOBUF_CUSTOM_VTABLE)
+          class_data
+#endif  // PROTOBUF_CUSTOM_VTABLE
+          ),
+      _impl_(internal_visibility(), ::_pbi::ConstantInitialized()) {
+}
+inline void* PROTOBUF_NONNULL ConfigureWuxingAffinityResponse::PlacementNew_(
+    const void* PROTOBUF_NONNULL, void* PROTOBUF_NONNULL mem,
+    ::google::protobuf::Arena* PROTOBUF_NULLABLE arena) {
+  return ::new (mem) ConfigureWuxingAffinityResponse(arena);
+}
+constexpr auto ConfigureWuxingAffinityResponse::InternalNewImpl_() {
+  return ::google::protobuf::internal::MessageCreator::ZeroInit(sizeof(ConfigureWuxingAffinityResponse), alignof(ConfigureWuxingAffinityResponse));
+}
+constexpr auto ConfigureWuxingAffinityResponse::InternalGenerateClassData_(
+    const MessageLite& prototype,
+    const ::google::protobuf::internal::TcParseTableBase* tc_table) {
+  return ::google::protobuf::internal::ClassDataFull{
+      ::google::protobuf::internal::ClassData{
+          &prototype,
+#ifndef PROTOBUF_MESSAGE_GLOBALS
+          &_table_.header,
+#else
+          tc_table,
+#endif
+          nullptr,  // IsInitialized
+          &ConfigureWuxingAffinityResponse::MergeImpl,
+          ::google::protobuf::Message::GetNewImpl<ConfigureWuxingAffinityResponse>(),
+#if defined(PROTOBUF_CUSTOM_VTABLE)
+          &ConfigureWuxingAffinityResponse::SharedDtor,
+          ::google::protobuf::Message::GetClearImpl<ConfigureWuxingAffinityResponse>(), &ConfigureWuxingAffinityResponse::ByteSizeLong,
+              &ConfigureWuxingAffinityResponse::_InternalSerialize,
+#endif  // PROTOBUF_CUSTOM_VTABLE
+          PROTOBUF_FIELD_OFFSET(ConfigureWuxingAffinityResponse, _impl_._cached_size_),
+          false,
+      },
+#ifdef PROTOBUF_MESSAGE_GLOBALS
+      &file_reflection_data[37],
+#else   // !PROTOBUF_MESSAGE_GLOBALS
+      &::_pbi::kDescriptorMethods,
+      &descriptor_table_proto_2fscene_2fplayer_5fseason_2eproto,
+      nullptr,  // tracker
+#endif  // PROTOBUF_MESSAGE_GLOBALS
+  };
+}
+struct ConfigureWuxingAffinityResponseGlobalsTypeInternal : ::_pbi::MessageGlobalsBase {
+  constexpr ConfigureWuxingAffinityResponseGlobalsTypeInternal()
+      :
+#ifndef PROTOBUF_MESSAGE_GLOBALS
+        _default(::_pbi::ConstantInitialized{},
+                 ConfigureWuxingAffinityResponse_class_data_.base())
+#else   // !PROTOBUF_MESSAGE_GLOBALS
+        MessageGlobalsBase(ConfigureWuxingAffinityResponse::InternalGenerateClassData_(
+            _default, &ConfigureWuxingAffinityResponse_globals_._table.header)),
+        _default(::_pbi::ConstantInitialized{}, GetClassData()),
+        _table(::_pbi::PrivateAccess::GenerateParseTable<ConfigureWuxingAffinityResponse>(
+            GetClassData()))
+#endif  // PROTOBUF_MESSAGE_GLOBALS
+  {
+  }
+  ~ConfigureWuxingAffinityResponseGlobalsTypeInternal() {}
+  union {
+    alignas(::_pbi::kMaxMessageAlignment) ConfigureWuxingAffinityResponse _default;
+  };
+#ifdef PROTOBUF_MESSAGE_GLOBALS
+  decltype(::_pbi::PrivateAccess::GenerateParseTable<ConfigureWuxingAffinityResponse>(
+      ::std::declval<const ::_pbi::ClassData*>())) _table;
+#endif
+};
+#ifdef PROTOBUF_MESSAGE_GLOBALS
+static_assert(PROTOBUF_FIELD_OFFSET(ConfigureWuxingAffinityResponseGlobalsTypeInternal, _default) ==
+              ::_pbi::MessageGlobalsBase::OffsetToDefault());
+#endif  // PROTOBUF_MESSAGE_GLOBALS
+
+PROTOBUF_ATTRIBUTE_NO_DESTROY PROTOBUF_CONSTINIT
+    PROTOBUF_ATTRIBUTE_INIT_PRIORITY1 PROTOBUF_MESSAGE_GLOBALS_CONST ConfigureWuxingAffinityResponseGlobalsTypeInternal ConfigureWuxingAffinityResponse_globals_
+        PROTOBUF_MESSAGE_GLOBALS_SECTION(.data.rel.ro);
+#if defined(PROTOBUF_CUSTOM_VTABLE)
+namespace {
+const ::_pbi::ClassData* ConfigureWuxingAffinityResponse_get_class_data() {
+#ifdef PROTOBUF_MESSAGE_GLOBALS
+  return ConfigureWuxingAffinityResponse_globals_.GetClassData();
+#else
+  return ConfigureWuxingAffinityResponse_class_data_.base();
+#endif  // PROTOBUF_MESSAGE_GLOBALS
+}
+}  // namespace
+#endif  // PROTOBUF_CUSTOM_VTABLE
 class ChooseWuxingRealmBranchResponse::_Internal {
  public:
   using HasBits = decltype(::std::declval<ChooseWuxingRealmBranchResponse>()._impl_._has_bits_);
@@ -6665,7 +7036,7 @@ const ::uint32_t
         2,
         0x081, // bitmap
         PROTOBUF_FIELD_OFFSET(::SeasonStateSnapshot, _impl_._has_bits_),
-        43, // hasbit index offset
+        49, // hasbit index offset
         PROTOBUF_FIELD_OFFSET(::SeasonStateSnapshot, _impl_.available_),
         PROTOBUF_FIELD_OFFSET(::SeasonStateSnapshot, _impl_.unavailable_reason_),
         PROTOBUF_FIELD_OFFSET(::SeasonStateSnapshot, _impl_.season_id_),
@@ -6706,6 +7077,12 @@ const ::uint32_t
         PROTOBUF_FIELD_OFFSET(::SeasonStateSnapshot, _impl_.saved_build_capacity_),
         PROTOBUF_FIELD_OFFSET(::SeasonStateSnapshot, _impl_.max_saved_build_capacity_),
         PROTOBUF_FIELD_OFFSET(::SeasonStateSnapshot, _impl_.next_saved_build_expand_price_diamond_),
+        PROTOBUF_FIELD_OFFSET(::SeasonStateSnapshot, _impl_.wuxing_element_),
+        PROTOBUF_FIELD_OFFSET(::SeasonStateSnapshot, _impl_.yinyang_stance_),
+        PROTOBUF_FIELD_OFFSET(::SeasonStateSnapshot, _impl_.unlocked_wuxing_mask_),
+        PROTOBUF_FIELD_OFFSET(::SeasonStateSnapshot, _impl_.wuxing_unlock_cost_gold_),
+        PROTOBUF_FIELD_OFFSET(::SeasonStateSnapshot, _impl_.wuxing_free_below_level_),
+        PROTOBUF_FIELD_OFFSET(::SeasonStateSnapshot, _impl_.gold_with_bind_balance_),
         17,
         2,
         5,
@@ -6746,9 +7123,15 @@ const ::uint32_t
         37,
         39,
         38,
+        40,
+        41,
+        42,
+        43,
+        45,
+        44,
         0x081, // bitmap
         PROTOBUF_FIELD_OFFSET(::SavedBattleBuildBookmarkView, _impl_._has_bits_),
-        17, // hasbit index offset
+        19, // hasbit index offset
         PROTOBUF_FIELD_OFFSET(::SavedBattleBuildBookmarkView, _impl_.bookmark_id_),
         PROTOBUF_FIELD_OFFSET(::SavedBattleBuildBookmarkView, _impl_.title_),
         PROTOBUF_FIELD_OFFSET(::SavedBattleBuildBookmarkView, _impl_.source_battle_id_),
@@ -6763,6 +7146,8 @@ const ::uint32_t
         PROTOBUF_FIELD_OFFSET(::SavedBattleBuildBookmarkView, _impl_.wuxing_sigil_ids_),
         PROTOBUF_FIELD_OFFSET(::SavedBattleBuildBookmarkView, _impl_.saved_at_ms_),
         PROTOBUF_FIELD_OFFSET(::SavedBattleBuildBookmarkView, _impl_.pin_replay_),
+        PROTOBUF_FIELD_OFFSET(::SavedBattleBuildBookmarkView, _impl_.wuxing_element_),
+        PROTOBUF_FIELD_OFFSET(::SavedBattleBuildBookmarkView, _impl_.yinyang_stance_),
         5,
         2,
         6,
@@ -6777,6 +7162,8 @@ const ::uint32_t
         1,
         12,
         13,
+        14,
+        15,
         0x081, // bitmap
         PROTOBUF_FIELD_OFFSET(::EquipWuxingFormationRequest, _impl_._has_bits_),
         4, // hasbit index offset
@@ -7071,6 +7458,28 @@ const ::uint32_t
         4,
         5,
         1,
+        0x081, // bitmap
+        PROTOBUF_FIELD_OFFSET(::ConfigureWuxingAffinityRequest, _impl_._has_bits_),
+        5, // hasbit index offset
+        PROTOBUF_FIELD_OFFSET(::ConfigureWuxingAffinityRequest, _impl_.wuxing_element_),
+        PROTOBUF_FIELD_OFFSET(::ConfigureWuxingAffinityRequest, _impl_.yinyang_stance_),
+        0,
+        1,
+        0x081, // bitmap
+        PROTOBUF_FIELD_OFFSET(::ConfigureWuxingAffinityResponse, _impl_._has_bits_),
+        9, // hasbit index offset
+        PROTOBUF_FIELD_OFFSET(::ConfigureWuxingAffinityResponse, _impl_.error_message_),
+        PROTOBUF_FIELD_OFFSET(::ConfigureWuxingAffinityResponse, _impl_.wuxing_element_),
+        PROTOBUF_FIELD_OFFSET(::ConfigureWuxingAffinityResponse, _impl_.yinyang_stance_),
+        PROTOBUF_FIELD_OFFSET(::ConfigureWuxingAffinityResponse, _impl_.unlocked_wuxing_mask_),
+        PROTOBUF_FIELD_OFFSET(::ConfigureWuxingAffinityResponse, _impl_.gold_spent_),
+        PROTOBUF_FIELD_OFFSET(::ConfigureWuxingAffinityResponse, _impl_.state_),
+        0,
+        2,
+        3,
+        5,
+        4,
+        1,
 };
 
 static const ::_pbi::MigrationSchema
@@ -7080,37 +7489,39 @@ static const ::_pbi::MigrationSchema
         {58, sizeof(::SeasonHonorView)},
         {77, sizeof(::SeasonWeeklyAffixView)},
         {86, sizeof(::SeasonStateSnapshot)},
-        {169, sizeof(::SavedBattleBuildBookmarkView)},
-        {200, sizeof(::EquipWuxingFormationRequest)},
-        {205, sizeof(::EquipWuxingFormationResponse)},
-        {214, sizeof(::WuxingTowerLeaderboardEntry)},
-        {237, sizeof(::WuxingTowerStateSnapshot)},
-        {300, sizeof(::GetWuxingTowerStateRequest)},
-        {301, sizeof(::GetWuxingTowerStateResponse)},
-        {308, sizeof(::StartWuxingTowerRunRequest)},
-        {317, sizeof(::StartWuxingTowerRunResponse)},
-        {324, sizeof(::PickWuxingTowerSigilRequest)},
-        {331, sizeof(::PickWuxingTowerSigilResponse)},
-        {338, sizeof(::AbandonWuxingTowerRunRequest)},
-        {343, sizeof(::AbandonWuxingTowerRunResponse)},
-        {350, sizeof(::ChooseWuxingRealmBranchRequest)},
-        {357, sizeof(::ChooseWuxingRealmBranchResponse)},
-        {364, sizeof(::ResolveWuxingRealmEventRequest)},
-        {373, sizeof(::ResolveWuxingRealmEventResponse)},
-        {382, sizeof(::SaveBattleBuildBookmarkRequest)},
-        {387, sizeof(::SaveBattleBuildBookmarkResponse)},
-        {396, sizeof(::DeleteBattleBuildBookmarkRequest)},
-        {401, sizeof(::DeleteBattleBuildBookmarkResponse)},
-        {408, sizeof(::GetSeasonStateRequest)},
-        {409, sizeof(::GetSeasonStateResponse)},
-        {416, sizeof(::EquipSeasonSealRequest)},
-        {423, sizeof(::EquipSeasonSealResponse)},
-        {430, sizeof(::CatchupSeasonSealRequest)},
-        {443, sizeof(::CatchupSeasonSealResponse)},
-        {456, sizeof(::SetRetroHonorTargetRequest)},
-        {461, sizeof(::SetRetroHonorTargetResponse)},
-        {468, sizeof(::ExpandSavedBuildSlotsRequest)},
-        {477, sizeof(::ExpandSavedBuildSlotsResponse)},
+        {181, sizeof(::SavedBattleBuildBookmarkView)},
+        {216, sizeof(::EquipWuxingFormationRequest)},
+        {221, sizeof(::EquipWuxingFormationResponse)},
+        {230, sizeof(::WuxingTowerLeaderboardEntry)},
+        {253, sizeof(::WuxingTowerStateSnapshot)},
+        {316, sizeof(::GetWuxingTowerStateRequest)},
+        {317, sizeof(::GetWuxingTowerStateResponse)},
+        {324, sizeof(::StartWuxingTowerRunRequest)},
+        {333, sizeof(::StartWuxingTowerRunResponse)},
+        {340, sizeof(::PickWuxingTowerSigilRequest)},
+        {347, sizeof(::PickWuxingTowerSigilResponse)},
+        {354, sizeof(::AbandonWuxingTowerRunRequest)},
+        {359, sizeof(::AbandonWuxingTowerRunResponse)},
+        {366, sizeof(::ChooseWuxingRealmBranchRequest)},
+        {373, sizeof(::ChooseWuxingRealmBranchResponse)},
+        {380, sizeof(::ResolveWuxingRealmEventRequest)},
+        {389, sizeof(::ResolveWuxingRealmEventResponse)},
+        {398, sizeof(::SaveBattleBuildBookmarkRequest)},
+        {403, sizeof(::SaveBattleBuildBookmarkResponse)},
+        {412, sizeof(::DeleteBattleBuildBookmarkRequest)},
+        {417, sizeof(::DeleteBattleBuildBookmarkResponse)},
+        {424, sizeof(::GetSeasonStateRequest)},
+        {425, sizeof(::GetSeasonStateResponse)},
+        {432, sizeof(::EquipSeasonSealRequest)},
+        {439, sizeof(::EquipSeasonSealResponse)},
+        {446, sizeof(::CatchupSeasonSealRequest)},
+        {459, sizeof(::CatchupSeasonSealResponse)},
+        {472, sizeof(::SetRetroHonorTargetRequest)},
+        {477, sizeof(::SetRetroHonorTargetResponse)},
+        {484, sizeof(::ExpandSavedBuildSlotsRequest)},
+        {493, sizeof(::ExpandSavedBuildSlotsResponse)},
+        {510, sizeof(::ConfigureWuxingAffinityRequest)},
+        {517, sizeof(::ConfigureWuxingAffinityResponse)},
 };
 static const ::_pbi::MessageGlobalsBase* PROTOBUF_NONNULL const
     file_message_globals[] = {
@@ -7150,6 +7561,8 @@ static const ::_pbi::MessageGlobalsBase* PROTOBUF_NONNULL const
         &::SetRetroHonorTargetResponse_globals_,
         &::ExpandSavedBuildSlotsRequest_globals_,
         &::ExpandSavedBuildSlotsResponse_globals_,
+        &::ConfigureWuxingAffinityRequest_globals_,
+        &::ConfigureWuxingAffinityResponse_globals_,
 };
 const char descriptor_table_protodef_proto_2fscene_2fplayer_5fseason_2eproto[] ABSL_ATTRIBUTE_SECTION_VARIABLE(
     protodesc_cold) = {
@@ -7183,7 +7596,7 @@ const char descriptor_table_protodef_proto_2fscene_2fplayer_5fseason_2eproto[] A
     "w\022\022\n\nweek_index\030\001 \001(\r\022\020\n\010affix_id\030\002 \001(\r\022"
     "\034\n\024recommended_seal_ids\030\006 \003(\rJ\004\010\003\020\004J\004\010\004\020"
     "\005J\004\010\005\020\006R\004nameR\013descriptionR\014strategy_tip"
-    "\"\303\t\n\023SeasonStateSnapshot\022\021\n\tavailable\030\001 "
+    "\"\363\n\n\023SeasonStateSnapshot\022\021\n\tavailable\030\001 "
     "\001(\010\022\032\n\022unavailable_reason\030\002 \001(\t\022\021\n\tseaso"
     "n_id\030\003 \001(\r\022\024\n\014starts_at_ms\030\006 \001(\004\022\022\n\nends"
     "_at_ms\030\007 \001(\004\022\025\n\rserver_now_ms\030\010 \001(\004\022\030\n\020e"
@@ -7212,150 +7625,165 @@ const char descriptor_table_protodef_proto_2fscene_2fplayer_5fseason_2eproto[] A
     "retro_honor_target_explicit\030\' \001(\010\022\034\n\024sav"
     "ed_build_capacity\030( \001(\r\022 \n\030max_saved_bui"
     "ld_capacity\030) \001(\r\022-\n%next_saved_build_ex"
-    "pand_price_diamond\030* \001(\004J\004\010\004\020\005J\004\010\005\020\006R\013se"
-    "ason_nameR\013season_desc\"\344\002\n\034SavedBattleBu"
-    "ildBookmarkView\022\023\n\013bookmark_id\030\001 \001(\004\022\r\n\005"
-    "title\030\002 \001(\t\022\030\n\020source_battle_id\030\003 \001(\004\022\030\n"
-    "\020source_player_id\030\004 \001(\004\022\032\n\022source_player"
-    "_name\030\005 \001(\t\022\020\n\010class_id\030\006 \001(\r\022\024\n\014formati"
-    "on_id\030\007 \001(\r\022\026\n\016season_seal_id\030\010 \001(\r\022\033\n\023a"
-    "ctive_pet_table_id\030\t \001(\r\022\027\n\017active_pet_n"
-    "ame\030\n \001(\t\022\027\n\017skill_table_ids\030\013 \003(\r\022\030\n\020wu"
-    "xing_sigil_ids\030\014 \003(\r\022\023\n\013saved_at_ms\030\r \001("
-    "\004\022\022\n\npin_replay\030\016 \001(\010\"3\n\033EquipWuxingForm"
-    "ationRequest\022\024\n\014formation_id\030\001 \001(\r\"\212\001\n\034E"
-    "quipWuxingFormationResponse\022&\n\rerror_mes"
-    "sage\030\001 \001(\0132\017.TipInfoMessage\022\035\n\025equipped_"
-    "formation_id\030\002 \001(\r\022#\n\005state\030\003 \001(\0132\024.Seas"
-    "onStateSnapshot\"\356\001\n\033WuxingTowerLeaderboa"
-    "rdEntry\022\014\n\004rank\030\001 \001(\r\022\021\n\tplayer_id\030\002 \001(\004"
-    "\022\023\n\013player_name\030\003 \001(\t\022\022\n\nbest_floor\030\004 \001("
-    "\r\022\023\n\013best_rounds\030\005 \001(\r\022\024\n\014formation_id\030\006"
-    " \001(\r\022\021\n\tsigil_ids\030\007 \003(\r\022\027\n\017use_free_pres"
-    "et\030\010 \001(\010\022\031\n\021resonance_element\030\t \001(\r\022\023\n\013a"
-    "chieved_ms\030\n \001(\004\"\373\006\n\030WuxingTowerStateSna"
-    "pshot\022\020\n\010week_key\030\001 \001(\r\022\022\n\nrun_active\030\002 "
-    "\001(\010\022\016\n\006run_id\030\003 \001(\004\022\025\n\rcurrent_floor\030\004 \001"
-    "(\r\022\022\n\nmax_floors\030\005 \001(\r\022 \n\030current_floor_"
-    "dungeon_id\030\006 \001(\r\022%\n\035current_floor_leylin"
-    "e_element\030\007 \001(\r\022\030\n\020run_total_rounds\030\010 \001("
-    "\r\022\030\n\020active_sigil_ids\030\t \003(\r\022\037\n\027pending_o"
-    "ffer_sigil_ids\030\n \003(\r\022\033\n\023weekly_cleared_m"
-    "ask\030\013 \001(\r\022\031\n\021weekly_best_floor\030\014 \001(\r\022\032\n\022"
-    "weekly_best_rounds\030\r \001(\r\022\020\n\010revision\030\016 \001"
-    "(\004\0228\n\022weekly_leaderboard\030\017 \003(\0132\034.WuxingT"
-    "owerLeaderboardEntry\022\024\n\014run_week_key\030\020 \001"
-    "(\r\022\025\n\rrealm_version\030\021 \001(\r\022\027\n\017use_free_pr"
-    "eset\030\022 \001(\010\022\033\n\023character_preset_id\030\023 \001(\r\022"
-    "\025\n\rpet_preset_id\030\024 \001(\r\022\031\n\021current_node_k"
-    "ind\030\025 \001(\r\022\032\n\022pending_event_kind\030\026 \001(\r\022 \n"
-    "\030active_resonance_element\030\027 \001(\r\022\031\n\021route"
-    "_choice_mask\030\030 \001(\r\022\030\n\020best_rounds_self\030\031"
-    " \001(\r\022\032\n\022best_rounds_preset\030\032 \001(\r\022 \n\030week"
-    "ly_best_floor_preset\030\033 \001(\r\022!\n\031weekly_bes"
-    "t_rounds_preset\030\034 \001(\r\022\?\n\031weekly_leaderbo"
-    "ard_preset\030\035 \003(\0132\034.WuxingTowerLeaderboar"
-    "dEntry\022\026\n\016ad_reroll_used\030\036 \001(\010\"\034\n\032GetWux"
-    "ingTowerStateRequest\"o\n\033GetWuxingTowerSt"
-    "ateResponse\022&\n\rerror_message\030\001 \001(\0132\017.Tip"
-    "InfoMessage\022(\n\005state\030\002 \001(\0132\031.WuxingTower"
-    "StateSnapshot\"i\n\032StartWuxingTowerRunRequ"
-    "est\022\027\n\017use_free_preset\030\001 \001(\010\022\033\n\023characte"
-    "r_preset_id\030\002 \001(\r\022\025\n\rpet_preset_id\030\003 \001(\r"
-    "\"o\n\033StartWuxingTowerRunResponse\022&\n\rerror"
-    "_message\030\001 \001(\0132\017.TipInfoMessage\022(\n\005state"
-    "\030\002 \001(\0132\031.WuxingTowerStateSnapshot\"H\n\033Pic"
-    "kWuxingTowerSigilRequest\022\027\n\017expected_run"
-    "_id\030\001 \001(\004\022\020\n\010sigil_id\030\002 \001(\r\"p\n\034PickWuxin"
-    "gTowerSigilResponse\022&\n\rerror_message\030\001 \001"
-    "(\0132\017.TipInfoMessage\022(\n\005state\030\002 \001(\0132\031.Wux"
-    "ingTowerStateSnapshot\"7\n\034AbandonWuxingTo"
-    "werRunRequest\022\027\n\017expected_run_id\030\001 \001(\004\"q"
-    "\n\035AbandonWuxingTowerRunResponse\022&\n\rerror"
-    "_message\030\001 \001(\0132\017.TipInfoMessage\022(\n\005state"
-    "\030\002 \001(\0132\031.WuxingTowerStateSnapshot\"I\n\036Cho"
-    "oseWuxingRealmBranchRequest\022\027\n\017expected_"
-    "run_id\030\001 \001(\004\022\016\n\006branch\030\002 \001(\r\"s\n\037ChooseWu"
-    "xingRealmBranchResponse\022&\n\rerror_message"
-    "\030\001 \001(\0132\017.TipInfoMessage\022(\n\005state\030\002 \001(\0132\031"
-    ".WuxingTowerStateSnapshot\"g\n\036ResolveWuxi"
-    "ngRealmEventRequest\022\027\n\017expected_run_id\030\001"
-    " \001(\004\022\024\n\014option_index\030\002 \001(\r\022\026\n\016target_boo"
-    "n_id\030\003 \001(\r\"\214\001\n\037ResolveWuxingRealmEventRe"
-    "sponse\022&\n\rerror_message\030\001 \001(\0132\017.TipInfoM"
-    "essage\022(\n\005state\030\002 \001(\0132\031.WuxingTowerState"
-    "Snapshot\022\027\n\017granted_boon_id\030\003 \001(\r\"Q\n\036Sav"
-    "eBattleBuildBookmarkRequest\022/\n\010bookmark\030"
-    "\001 \001(\0132\035.SavedBattleBuildBookmarkView\"\255\001\n"
-    "\037SaveBattleBuildBookmarkResponse\022&\n\rerro"
-    "r_message\030\001 \001(\0132\017.TipInfoMessage\022,\n\005save"
-    "d\030\002 \001(\0132\035.SavedBattleBuildBookmarkView\0224"
-    "\n\rall_bookmarks\030\003 \003(\0132\035.SavedBattleBuild"
-    "BookmarkView\"7\n DeleteBattleBuildBookmar"
-    "kRequest\022\023\n\013bookmark_id\030\001 \001(\004\"\201\001\n!Delete"
-    "BattleBuildBookmarkResponse\022&\n\rerror_mes"
-    "sage\030\001 \001(\0132\017.TipInfoMessage\0224\n\rall_bookm"
-    "arks\030\002 \003(\0132\035.SavedBattleBuildBookmarkVie"
-    "w\"\027\n\025GetSeasonStateRequest\"e\n\026GetSeasonS"
-    "tateResponse\022&\n\rerror_message\030\001 \001(\0132\017.Ti"
-    "pInfoMessage\022#\n\005state\030\002 \001(\0132\024.SeasonStat"
-    "eSnapshot\"<\n\026EquipSeasonSealRequest\022\021\n\ts"
-    "eason_id\030\001 \001(\r\022\017\n\007seal_id\030\002 \001(\r\"f\n\027Equip"
-    "SeasonSealResponse\022&\n\rerror_message\030\001 \001("
-    "\0132\017.TipInfoMessage\022#\n\005state\030\002 \001(\0132\024.Seas"
-    "onStateSnapshot\"\235\001\n\030CatchupSeasonSealReq"
-    "uest\022\031\n\021client_request_id\030\001 \001(\004\022\021\n\tseaso"
-    "n_id\030\002 \001(\r\022\025\n\rpoints_to_buy\030\003 \001(\r\022\036\n\026exp"
-    "ected_currency_type\030\004 \001(\r\022\034\n\024expected_to"
-    "tal_price\030\005 \001(\004\"\250\001\n\031CatchupSeasonSealRes"
-    "ponse\022&\n\rerror_message\030\001 \001(\0132\017.TipInfoMe"
-    "ssage\022#\n\005state\030\002 \001(\0132\024.SeasonStateSnapsh"
-    "ot\022\020\n\010replayed\030\003 \001(\010\022\024\n\014added_points\030\004 \001"
-    "(\r\022\026\n\016spent_currency\030\005 \001(\004\"/\n\032SetRetroHo"
-    "norTargetRequest\022\021\n\tseason_id\030\001 \001(\r\"j\n\033S"
-    "etRetroHonorTargetResponse\022&\n\rerror_mess"
-    "age\030\001 \001(\0132\017.TipInfoMessage\022#\n\005state\030\002 \001("
-    "\0132\024.SeasonStateSnapshot\"t\n\034ExpandSavedBu"
-    "ildSlotsRequest\022\031\n\021client_request_id\030\001 \001"
-    "(\004\022\031\n\021expected_capacity\030\002 \001(\r\022\036\n\026expecte"
-    "d_price_diamond\030\003 \001(\004\"\332\001\n\035ExpandSavedBui"
-    "ldSlotsResponse\022&\n\rerror_message\030\001 \001(\0132\017"
-    ".TipInfoMessage\022\020\n\010replayed\030\002 \001(\010\022\024\n\014new"
-    "_capacity\030\003 \001(\r\022\024\n\014max_capacity\030\004 \001(\r\022\025\n"
-    "\rspent_diamond\030\005 \001(\004\022\027\n\017diamond_balance\030"
-    "\006 \001(\004\022#\n\005state\030\007 \001(\0132\024.SeasonStateSnapsh"
-    "ot2\310\t\n\027SceneSeasonClientPlayer\022A\n\016GetSea"
-    "sonState\022\026.GetSeasonStateRequest\032\027.GetSe"
-    "asonStateResponse\022D\n\017EquipSeasonSeal\022\027.E"
-    "quipSeasonSealRequest\032\030.EquipSeasonSealR"
-    "esponse\022J\n\021CatchupSeasonSeal\022\031.CatchupSe"
-    "asonSealRequest\032\032.CatchupSeasonSealRespo"
-    "nse\022S\n\024EquipWuxingFormation\022\034.EquipWuxin"
-    "gFormationRequest\032\035.EquipWuxingFormation"
-    "Response\022P\n\023GetWuxingTowerState\022\033.GetWux"
-    "ingTowerStateRequest\032\034.GetWuxingTowerSta"
-    "teResponse\022P\n\023StartWuxingTowerRun\022\033.Star"
-    "tWuxingTowerRunRequest\032\034.StartWuxingTowe"
-    "rRunResponse\022S\n\024PickWuxingTowerSigil\022\034.P"
-    "ickWuxingTowerSigilRequest\032\035.PickWuxingT"
-    "owerSigilResponse\022V\n\025AbandonWuxingTowerR"
-    "un\022\035.AbandonWuxingTowerRunRequest\032\036.Aban"
-    "donWuxingTowerRunResponse\022\\\n\027SaveBattleB"
-    "uildBookmark\022\037.SaveBattleBuildBookmarkRe"
-    "quest\032 .SaveBattleBuildBookmarkResponse\022"
-    "b\n\031DeleteBattleBuildBookmark\022!.DeleteBat"
-    "tleBuildBookmarkRequest\032\".DeleteBattleBu"
-    "ildBookmarkResponse\022P\n\023SetRetroHonorTarg"
-    "et\022\033.SetRetroHonorTargetRequest\032\034.SetRet"
-    "roHonorTargetResponse\022\\\n\027ChooseWuxingRea"
-    "lmBranch\022\037.ChooseWuxingRealmBranchReques"
-    "t\032 .ChooseWuxingRealmBranchResponse\022\\\n\027R"
-    "esolveWuxingRealmEvent\022\037.ResolveWuxingRe"
-    "almEventRequest\032 .ResolveWuxingRealmEven"
-    "tResponse\022V\n\025ExpandSavedBuildSlots\022\035.Exp"
-    "andSavedBuildSlotsRequest\032\036.ExpandSavedB"
-    "uildSlotsResponse\032\n\200\250\303\001\001\210\250\303\001\001B\016Z\005scene\200\001"
-    "\001\230\324a\003b\006proto3"
+    "pand_price_diamond\030* \001(\004\022\026\n\016wuxing_eleme"
+    "nt\030+ \001(\r\022\026\n\016yinyang_stance\030, \001(\r\022\034\n\024unlo"
+    "cked_wuxing_mask\030- \001(\r\022\037\n\027wuxing_unlock_"
+    "cost_gold\030. \001(\004\022\037\n\027wuxing_free_below_lev"
+    "el\030/ \001(\r\022\036\n\026gold_with_bind_balance\0300 \001(\004"
+    "J\004\010\004\020\005J\004\010\005\020\006R\013season_nameR\013season_desc\"\224"
+    "\003\n\034SavedBattleBuildBookmarkView\022\023\n\013bookm"
+    "ark_id\030\001 \001(\004\022\r\n\005title\030\002 \001(\t\022\030\n\020source_ba"
+    "ttle_id\030\003 \001(\004\022\030\n\020source_player_id\030\004 \001(\004\022"
+    "\032\n\022source_player_name\030\005 \001(\t\022\020\n\010class_id\030"
+    "\006 \001(\r\022\024\n\014formation_id\030\007 \001(\r\022\026\n\016season_se"
+    "al_id\030\010 \001(\r\022\033\n\023active_pet_table_id\030\t \001(\r"
+    "\022\027\n\017active_pet_name\030\n \001(\t\022\027\n\017skill_table"
+    "_ids\030\013 \003(\r\022\030\n\020wuxing_sigil_ids\030\014 \003(\r\022\023\n\013"
+    "saved_at_ms\030\r \001(\004\022\022\n\npin_replay\030\016 \001(\010\022\026\n"
+    "\016wuxing_element\030\017 \001(\r\022\026\n\016yinyang_stance\030"
+    "\020 \001(\r\"3\n\033EquipWuxingFormationRequest\022\024\n\014"
+    "formation_id\030\001 \001(\r\"\212\001\n\034EquipWuxingFormat"
+    "ionResponse\022&\n\rerror_message\030\001 \001(\0132\017.Tip"
+    "InfoMessage\022\035\n\025equipped_formation_id\030\002 \001"
+    "(\r\022#\n\005state\030\003 \001(\0132\024.SeasonStateSnapshot\""
+    "\356\001\n\033WuxingTowerLeaderboardEntry\022\014\n\004rank\030"
+    "\001 \001(\r\022\021\n\tplayer_id\030\002 \001(\004\022\023\n\013player_name\030"
+    "\003 \001(\t\022\022\n\nbest_floor\030\004 \001(\r\022\023\n\013best_rounds"
+    "\030\005 \001(\r\022\024\n\014formation_id\030\006 \001(\r\022\021\n\tsigil_id"
+    "s\030\007 \003(\r\022\027\n\017use_free_preset\030\010 \001(\010\022\031\n\021reso"
+    "nance_element\030\t \001(\r\022\023\n\013achieved_ms\030\n \001(\004"
+    "\"\373\006\n\030WuxingTowerStateSnapshot\022\020\n\010week_ke"
+    "y\030\001 \001(\r\022\022\n\nrun_active\030\002 \001(\010\022\016\n\006run_id\030\003 "
+    "\001(\004\022\025\n\rcurrent_floor\030\004 \001(\r\022\022\n\nmax_floors"
+    "\030\005 \001(\r\022 \n\030current_floor_dungeon_id\030\006 \001(\r"
+    "\022%\n\035current_floor_leyline_element\030\007 \001(\r\022"
+    "\030\n\020run_total_rounds\030\010 \001(\r\022\030\n\020active_sigi"
+    "l_ids\030\t \003(\r\022\037\n\027pending_offer_sigil_ids\030\n"
+    " \003(\r\022\033\n\023weekly_cleared_mask\030\013 \001(\r\022\031\n\021wee"
+    "kly_best_floor\030\014 \001(\r\022\032\n\022weekly_best_roun"
+    "ds\030\r \001(\r\022\020\n\010revision\030\016 \001(\004\0228\n\022weekly_lea"
+    "derboard\030\017 \003(\0132\034.WuxingTowerLeaderboardE"
+    "ntry\022\024\n\014run_week_key\030\020 \001(\r\022\025\n\rrealm_vers"
+    "ion\030\021 \001(\r\022\027\n\017use_free_preset\030\022 \001(\010\022\033\n\023ch"
+    "aracter_preset_id\030\023 \001(\r\022\025\n\rpet_preset_id"
+    "\030\024 \001(\r\022\031\n\021current_node_kind\030\025 \001(\r\022\032\n\022pen"
+    "ding_event_kind\030\026 \001(\r\022 \n\030active_resonanc"
+    "e_element\030\027 \001(\r\022\031\n\021route_choice_mask\030\030 \001"
+    "(\r\022\030\n\020best_rounds_self\030\031 \001(\r\022\032\n\022best_rou"
+    "nds_preset\030\032 \001(\r\022 \n\030weekly_best_floor_pr"
+    "eset\030\033 \001(\r\022!\n\031weekly_best_rounds_preset\030"
+    "\034 \001(\r\022\?\n\031weekly_leaderboard_preset\030\035 \003(\013"
+    "2\034.WuxingTowerLeaderboardEntry\022\026\n\016ad_rer"
+    "oll_used\030\036 \001(\010\"\034\n\032GetWuxingTowerStateReq"
+    "uest\"o\n\033GetWuxingTowerStateResponse\022&\n\re"
+    "rror_message\030\001 \001(\0132\017.TipInfoMessage\022(\n\005s"
+    "tate\030\002 \001(\0132\031.WuxingTowerStateSnapshot\"i\n"
+    "\032StartWuxingTowerRunRequest\022\027\n\017use_free_"
+    "preset\030\001 \001(\010\022\033\n\023character_preset_id\030\002 \001("
+    "\r\022\025\n\rpet_preset_id\030\003 \001(\r\"o\n\033StartWuxingT"
+    "owerRunResponse\022&\n\rerror_message\030\001 \001(\0132\017"
+    ".TipInfoMessage\022(\n\005state\030\002 \001(\0132\031.WuxingT"
+    "owerStateSnapshot\"H\n\033PickWuxingTowerSigi"
+    "lRequest\022\027\n\017expected_run_id\030\001 \001(\004\022\020\n\010sig"
+    "il_id\030\002 \001(\r\"p\n\034PickWuxingTowerSigilRespo"
+    "nse\022&\n\rerror_message\030\001 \001(\0132\017.TipInfoMess"
+    "age\022(\n\005state\030\002 \001(\0132\031.WuxingTowerStateSna"
+    "pshot\"7\n\034AbandonWuxingTowerRunRequest\022\027\n"
+    "\017expected_run_id\030\001 \001(\004\"q\n\035AbandonWuxingT"
+    "owerRunResponse\022&\n\rerror_message\030\001 \001(\0132\017"
+    ".TipInfoMessage\022(\n\005state\030\002 \001(\0132\031.WuxingT"
+    "owerStateSnapshot\"I\n\036ChooseWuxingRealmBr"
+    "anchRequest\022\027\n\017expected_run_id\030\001 \001(\004\022\016\n\006"
+    "branch\030\002 \001(\r\"s\n\037ChooseWuxingRealmBranchR"
+    "esponse\022&\n\rerror_message\030\001 \001(\0132\017.TipInfo"
+    "Message\022(\n\005state\030\002 \001(\0132\031.WuxingTowerStat"
+    "eSnapshot\"g\n\036ResolveWuxingRealmEventRequ"
+    "est\022\027\n\017expected_run_id\030\001 \001(\004\022\024\n\014option_i"
+    "ndex\030\002 \001(\r\022\026\n\016target_boon_id\030\003 \001(\r\"\214\001\n\037R"
+    "esolveWuxingRealmEventResponse\022&\n\rerror_"
+    "message\030\001 \001(\0132\017.TipInfoMessage\022(\n\005state\030"
+    "\002 \001(\0132\031.WuxingTowerStateSnapshot\022\027\n\017gran"
+    "ted_boon_id\030\003 \001(\r\"Q\n\036SaveBattleBuildBook"
+    "markRequest\022/\n\010bookmark\030\001 \001(\0132\035.SavedBat"
+    "tleBuildBookmarkView\"\255\001\n\037SaveBattleBuild"
+    "BookmarkResponse\022&\n\rerror_message\030\001 \001(\0132"
+    "\017.TipInfoMessage\022,\n\005saved\030\002 \001(\0132\035.SavedB"
+    "attleBuildBookmarkView\0224\n\rall_bookmarks\030"
+    "\003 \003(\0132\035.SavedBattleBuildBookmarkView\"7\n "
+    "DeleteBattleBuildBookmarkRequest\022\023\n\013book"
+    "mark_id\030\001 \001(\004\"\201\001\n!DeleteBattleBuildBookm"
+    "arkResponse\022&\n\rerror_message\030\001 \001(\0132\017.Tip"
+    "InfoMessage\0224\n\rall_bookmarks\030\002 \003(\0132\035.Sav"
+    "edBattleBuildBookmarkView\"\027\n\025GetSeasonSt"
+    "ateRequest\"e\n\026GetSeasonStateResponse\022&\n\r"
+    "error_message\030\001 \001(\0132\017.TipInfoMessage\022#\n\005"
+    "state\030\002 \001(\0132\024.SeasonStateSnapshot\"<\n\026Equ"
+    "ipSeasonSealRequest\022\021\n\tseason_id\030\001 \001(\r\022\017"
+    "\n\007seal_id\030\002 \001(\r\"f\n\027EquipSeasonSealRespon"
+    "se\022&\n\rerror_message\030\001 \001(\0132\017.TipInfoMessa"
+    "ge\022#\n\005state\030\002 \001(\0132\024.SeasonStateSnapshot\""
+    "\235\001\n\030CatchupSeasonSealRequest\022\031\n\021client_r"
+    "equest_id\030\001 \001(\004\022\021\n\tseason_id\030\002 \001(\r\022\025\n\rpo"
+    "ints_to_buy\030\003 \001(\r\022\036\n\026expected_currency_t"
+    "ype\030\004 \001(\r\022\034\n\024expected_total_price\030\005 \001(\004\""
+    "\250\001\n\031CatchupSeasonSealResponse\022&\n\rerror_m"
+    "essage\030\001 \001(\0132\017.TipInfoMessage\022#\n\005state\030\002"
+    " \001(\0132\024.SeasonStateSnapshot\022\020\n\010replayed\030\003"
+    " \001(\010\022\024\n\014added_points\030\004 \001(\r\022\026\n\016spent_curr"
+    "ency\030\005 \001(\004\"/\n\032SetRetroHonorTargetRequest"
+    "\022\021\n\tseason_id\030\001 \001(\r\"j\n\033SetRetroHonorTarg"
+    "etResponse\022&\n\rerror_message\030\001 \001(\0132\017.TipI"
+    "nfoMessage\022#\n\005state\030\002 \001(\0132\024.SeasonStateS"
+    "napshot\"t\n\034ExpandSavedBuildSlotsRequest\022"
+    "\031\n\021client_request_id\030\001 \001(\004\022\031\n\021expected_c"
+    "apacity\030\002 \001(\r\022\036\n\026expected_price_diamond\030"
+    "\003 \001(\004\"\332\001\n\035ExpandSavedBuildSlotsResponse\022"
+    "&\n\rerror_message\030\001 \001(\0132\017.TipInfoMessage\022"
+    "\020\n\010replayed\030\002 \001(\010\022\024\n\014new_capacity\030\003 \001(\r\022"
+    "\024\n\014max_capacity\030\004 \001(\r\022\025\n\rspent_diamond\030\005"
+    " \001(\004\022\027\n\017diamond_balance\030\006 \001(\004\022#\n\005state\030\007"
+    " \001(\0132\024.SeasonStateSnapshot\"P\n\036ConfigureW"
+    "uxingAffinityRequest\022\026\n\016wuxing_element\030\001"
+    " \001(\r\022\026\n\016yinyang_stance\030\002 \001(\r\"\320\001\n\037Configu"
+    "reWuxingAffinityResponse\022&\n\rerror_messag"
+    "e\030\001 \001(\0132\017.TipInfoMessage\022\026\n\016wuxing_eleme"
+    "nt\030\002 \001(\r\022\026\n\016yinyang_stance\030\003 \001(\r\022\034\n\024unlo"
+    "cked_wuxing_mask\030\004 \001(\r\022\022\n\ngold_spent\030\005 \001"
+    "(\004\022#\n\005state\030\006 \001(\0132\024.SeasonStateSnapshot2"
+    "\246\n\n\027SceneSeasonClientPlayer\022A\n\016GetSeason"
+    "State\022\026.GetSeasonStateRequest\032\027.GetSeaso"
+    "nStateResponse\022D\n\017EquipSeasonSeal\022\027.Equi"
+    "pSeasonSealRequest\032\030.EquipSeasonSealResp"
+    "onse\022J\n\021CatchupSeasonSeal\022\031.CatchupSeaso"
+    "nSealRequest\032\032.CatchupSeasonSealResponse"
+    "\022S\n\024EquipWuxingFormation\022\034.EquipWuxingFo"
+    "rmationRequest\032\035.EquipWuxingFormationRes"
+    "ponse\022P\n\023GetWuxingTowerState\022\033.GetWuxing"
+    "TowerStateRequest\032\034.GetWuxingTowerStateR"
+    "esponse\022P\n\023StartWuxingTowerRun\022\033.StartWu"
+    "xingTowerRunRequest\032\034.StartWuxingTowerRu"
+    "nResponse\022S\n\024PickWuxingTowerSigil\022\034.Pick"
+    "WuxingTowerSigilRequest\032\035.PickWuxingTowe"
+    "rSigilResponse\022V\n\025AbandonWuxingTowerRun\022"
+    "\035.AbandonWuxingTowerRunRequest\032\036.Abandon"
+    "WuxingTowerRunResponse\022\\\n\027SaveBattleBuil"
+    "dBookmark\022\037.SaveBattleBuildBookmarkReque"
+    "st\032 .SaveBattleBuildBookmarkResponse\022b\n\031"
+    "DeleteBattleBuildBookmark\022!.DeleteBattle"
+    "BuildBookmarkRequest\032\".DeleteBattleBuild"
+    "BookmarkResponse\022P\n\023SetRetroHonorTarget\022"
+    "\033.SetRetroHonorTargetRequest\032\034.SetRetroH"
+    "onorTargetResponse\022\\\n\027ChooseWuxingRealmB"
+    "ranch\022\037.ChooseWuxingRealmBranchRequest\032 "
+    ".ChooseWuxingRealmBranchResponse\022\\\n\027Reso"
+    "lveWuxingRealmEvent\022\037.ResolveWuxingRealm"
+    "EventRequest\032 .ResolveWuxingRealmEventRe"
+    "sponse\022V\n\025ExpandSavedBuildSlots\022\035.Expand"
+    "SavedBuildSlotsRequest\032\036.ExpandSavedBuil"
+    "dSlotsResponse\022\\\n\027ConfigureWuxingAffinit"
+    "y\022\037.ConfigureWuxingAffinityRequest\032 .Con"
+    "figureWuxingAffinityResponse\032\n\200\250\303\001\001\210\250\303\001\001"
+    "B\016Z\005scene\200\001\001\230\324a\003b\006proto3"
 };
 static const ::_pbi::DescriptorTable* PROTOBUF_NONNULL const
     descriptor_table_proto_2fscene_2fplayer_5fseason_2eproto_deps[2] = {
@@ -7366,13 +7794,13 @@ static ::absl::once_flag descriptor_table_proto_2fscene_2fplayer_5fseason_2eprot
 PROTOBUF_CONSTINIT const ::_pbi::DescriptorTable descriptor_table_proto_2fscene_2fplayer_5fseason_2eproto = {
     false,
     false,
-    8093,
+    8704,
     descriptor_table_protodef_proto_2fscene_2fplayer_5fseason_2eproto,
     "proto/scene/player_season.proto",
     &descriptor_table_proto_2fscene_2fplayer_5fseason_2eproto_once,
     descriptor_table_proto_2fscene_2fplayer_5fseason_2eproto_deps,
     2,
-    36,
+    38,
     schemas,
     file_message_globals,
     TableStruct_proto_2fscene_2fplayer_5fseason_2eproto::offsets,
@@ -9129,9 +9557,9 @@ SeasonStateSnapshot::SeasonStateSnapshot(
                offsetof(Impl_, season_term_),
            reinterpret_cast<const char*>(&from._impl_) +
                offsetof(Impl_, season_term_),
-           offsetof(Impl_, max_saved_build_capacity_) -
+           offsetof(Impl_, wuxing_free_below_level_) -
                offsetof(Impl_, season_term_) +
-               sizeof(Impl_::max_saved_build_capacity_));
+               sizeof(Impl_::wuxing_free_below_level_));
 
   // @@protoc_insertion_point(copy_constructor:SeasonStateSnapshot)
 }
@@ -9173,9 +9601,9 @@ inline void SeasonStateSnapshot::SharedCtor(::_pb::Arena* PROTOBUF_NULLABLE aren
   ::memset(reinterpret_cast<char*>(&_impl_) +
                offsetof(Impl_, weekly_affix_),
            0,
-           offsetof(Impl_, max_saved_build_capacity_) -
+           offsetof(Impl_, wuxing_free_below_level_) -
                offsetof(Impl_, weekly_affix_) +
-               sizeof(Impl_::max_saved_build_capacity_));
+               sizeof(Impl_::wuxing_free_below_level_));
 }
 SeasonStateSnapshot::~SeasonStateSnapshot() {
   // @@protoc_insertion_point(destructor:SeasonStateSnapshot)
@@ -9277,6 +9705,11 @@ PROTOBUF_NOINLINE void SeasonStateSnapshot::Clear() {
     ::memset(&_impl_.season_term_, 0, static_cast<::size_t>(
         reinterpret_cast<char*>(&_impl_.max_saved_build_capacity_) -
         reinterpret_cast<char*>(&_impl_.season_term_)) + sizeof(_impl_.max_saved_build_capacity_));
+  }
+  if (BatchCheckHasBit(cached_has_bits, 0x00003f00U)) {
+    ::memset(&_impl_.wuxing_element_, 0, static_cast<::size_t>(
+        reinterpret_cast<char*>(&_impl_.wuxing_free_below_level_) -
+        reinterpret_cast<char*>(&_impl_.wuxing_element_)) + sizeof(_impl_.wuxing_free_below_level_));
   }
   _impl_._has_bits_.Clear();
   _internal_metadata_.Clear<::google::protobuf::UnknownFieldSet>();
@@ -9678,6 +10111,60 @@ PROTOBUF_NOINLINE void SeasonStateSnapshot::Clear() {
     }
   }
 
+  // uint32 wuxing_element = 43;
+  if (CheckHasBit(cached_has_bits, 0x00000100U)) {
+    if (this_._internal_wuxing_element() != 0) {
+      target = stream->EnsureSpace(target);
+      target = ::_pbi::WireFormatLite::WriteUInt32ToArray(
+          43, this_._internal_wuxing_element(), target);
+    }
+  }
+
+  // uint32 yinyang_stance = 44;
+  if (CheckHasBit(cached_has_bits, 0x00000200U)) {
+    if (this_._internal_yinyang_stance() != 0) {
+      target = stream->EnsureSpace(target);
+      target = ::_pbi::WireFormatLite::WriteUInt32ToArray(
+          44, this_._internal_yinyang_stance(), target);
+    }
+  }
+
+  // uint32 unlocked_wuxing_mask = 45;
+  if (CheckHasBit(cached_has_bits, 0x00000400U)) {
+    if (this_._internal_unlocked_wuxing_mask() != 0) {
+      target = stream->EnsureSpace(target);
+      target = ::_pbi::WireFormatLite::WriteUInt32ToArray(
+          45, this_._internal_unlocked_wuxing_mask(), target);
+    }
+  }
+
+  // uint64 wuxing_unlock_cost_gold = 46;
+  if (CheckHasBit(cached_has_bits, 0x00000800U)) {
+    if (this_._internal_wuxing_unlock_cost_gold() != 0) {
+      target = stream->EnsureSpace(target);
+      target = ::_pbi::WireFormatLite::WriteUInt64ToArray(
+          46, this_._internal_wuxing_unlock_cost_gold(), target);
+    }
+  }
+
+  // uint32 wuxing_free_below_level = 47;
+  if (CheckHasBit(cached_has_bits, 0x00002000U)) {
+    if (this_._internal_wuxing_free_below_level() != 0) {
+      target = stream->EnsureSpace(target);
+      target = ::_pbi::WireFormatLite::WriteUInt32ToArray(
+          47, this_._internal_wuxing_free_below_level(), target);
+    }
+  }
+
+  // uint64 gold_with_bind_balance = 48;
+  if (CheckHasBit(cached_has_bits, 0x00001000U)) {
+    if (this_._internal_gold_with_bind_balance() != 0) {
+      target = stream->EnsureSpace(target);
+      target = ::_pbi::WireFormatLite::WriteUInt64ToArray(
+          48, this_._internal_gold_with_bind_balance(), target);
+    }
+  }
+
   if (ABSL_PREDICT_FALSE(this_._internal_metadata_.have_unknown_fields())) {
     target =
         ::_pbi::WireFormat::InternalSerializeUnknownFieldsToArray(
@@ -9988,6 +10475,50 @@ PROTOBUF_NOINLINE void SeasonStateSnapshot::Clear() {
       }
     }
   }
+  if (BatchCheckHasBit(cached_has_bits, 0x00003f00U)) {
+    // uint32 wuxing_element = 43;
+    if (CheckHasBit(cached_has_bits, 0x00000100U)) {
+      if (this_._internal_wuxing_element() != 0) {
+        total_size += 2 + ::_pbi::WireFormatLite::UInt32Size(
+                                        this_._internal_wuxing_element());
+      }
+    }
+    // uint32 yinyang_stance = 44;
+    if (CheckHasBit(cached_has_bits, 0x00000200U)) {
+      if (this_._internal_yinyang_stance() != 0) {
+        total_size += 2 + ::_pbi::WireFormatLite::UInt32Size(
+                                        this_._internal_yinyang_stance());
+      }
+    }
+    // uint32 unlocked_wuxing_mask = 45;
+    if (CheckHasBit(cached_has_bits, 0x00000400U)) {
+      if (this_._internal_unlocked_wuxing_mask() != 0) {
+        total_size += 2 + ::_pbi::WireFormatLite::UInt32Size(
+                                        this_._internal_unlocked_wuxing_mask());
+      }
+    }
+    // uint64 wuxing_unlock_cost_gold = 46;
+    if (CheckHasBit(cached_has_bits, 0x00000800U)) {
+      if (this_._internal_wuxing_unlock_cost_gold() != 0) {
+        total_size += 2 + ::_pbi::WireFormatLite::UInt64Size(
+                                        this_._internal_wuxing_unlock_cost_gold());
+      }
+    }
+    // uint64 gold_with_bind_balance = 48;
+    if (CheckHasBit(cached_has_bits, 0x00001000U)) {
+      if (this_._internal_gold_with_bind_balance() != 0) {
+        total_size += 2 + ::_pbi::WireFormatLite::UInt64Size(
+                                        this_._internal_gold_with_bind_balance());
+      }
+    }
+    // uint32 wuxing_free_below_level = 47;
+    if (CheckHasBit(cached_has_bits, 0x00002000U)) {
+      if (this_._internal_wuxing_free_below_level() != 0) {
+        total_size += 2 + ::_pbi::WireFormatLite::UInt32Size(
+                                        this_._internal_wuxing_free_below_level());
+      }
+    }
+  }
   return this_.MaybeComputeUnknownFieldsSize(total_size,
                                              &this_._impl_._cached_size_);
 }
@@ -10228,6 +10759,38 @@ void SeasonStateSnapshot::MergeImpl(::google::protobuf::MessageLite& to_msg,
       }
     }
   }
+  if (BatchCheckHasBit(cached_has_bits, 0x00003f00U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000100U)) {
+      if (from._internal_wuxing_element() != 0) {
+        _this->_impl_.wuxing_element_ = from._impl_.wuxing_element_;
+      }
+    }
+    if (CheckHasBit(cached_has_bits, 0x00000200U)) {
+      if (from._internal_yinyang_stance() != 0) {
+        _this->_impl_.yinyang_stance_ = from._impl_.yinyang_stance_;
+      }
+    }
+    if (CheckHasBit(cached_has_bits, 0x00000400U)) {
+      if (from._internal_unlocked_wuxing_mask() != 0) {
+        _this->_impl_.unlocked_wuxing_mask_ = from._impl_.unlocked_wuxing_mask_;
+      }
+    }
+    if (CheckHasBit(cached_has_bits, 0x00000800U)) {
+      if (from._internal_wuxing_unlock_cost_gold() != 0) {
+        _this->_impl_.wuxing_unlock_cost_gold_ = from._impl_.wuxing_unlock_cost_gold_;
+      }
+    }
+    if (CheckHasBit(cached_has_bits, 0x00001000U)) {
+      if (from._internal_gold_with_bind_balance() != 0) {
+        _this->_impl_.gold_with_bind_balance_ = from._impl_.gold_with_bind_balance_;
+      }
+    }
+    if (CheckHasBit(cached_has_bits, 0x00002000U)) {
+      if (from._internal_wuxing_free_below_level() != 0) {
+        _this->_impl_.wuxing_free_below_level_ = from._impl_.wuxing_free_below_level_;
+      }
+    }
+  }
   _this->_impl_._has_bits_.Or(from._impl_._has_bits_);
   _this->_internal_metadata_.MergeFrom<::google::protobuf::UnknownFieldSet>(
       from._internal_metadata_);
@@ -10261,8 +10824,8 @@ void SeasonStateSnapshot::InternalSwap(SeasonStateSnapshot* PROTOBUF_RESTRICT PR
   _impl_.saved_builds_.InternalSwap(&other->_impl_.saved_builds_);
   _impl_.honors_.InternalSwap(&other->_impl_.honors_);
   ::google::protobuf::internal::memswap<
-      PROTOBUF_FIELD_OFFSET(SeasonStateSnapshot, _impl_.max_saved_build_capacity_)
-      + sizeof(SeasonStateSnapshot::_impl_.max_saved_build_capacity_)
+      PROTOBUF_FIELD_OFFSET(SeasonStateSnapshot, _impl_.wuxing_free_below_level_)
+      + sizeof(SeasonStateSnapshot::_impl_.wuxing_free_below_level_)
       - PROTOBUF_FIELD_OFFSET(SeasonStateSnapshot, _impl_.weekly_affix_)>(
           reinterpret_cast<char*>(&_impl_.weekly_affix_),
           reinterpret_cast<char*>(&other->_impl_.weekly_affix_));
@@ -10326,9 +10889,9 @@ SavedBattleBuildBookmarkView::SavedBattleBuildBookmarkView(
                offsetof(Impl_, bookmark_id_),
            reinterpret_cast<const char*>(&from._impl_) +
                offsetof(Impl_, bookmark_id_),
-           offsetof(Impl_, pin_replay_) -
+           offsetof(Impl_, yinyang_stance_) -
                offsetof(Impl_, bookmark_id_) +
-               sizeof(Impl_::pin_replay_));
+               sizeof(Impl_::yinyang_stance_));
 
   // @@protoc_insertion_point(copy_constructor:SavedBattleBuildBookmarkView)
 }
@@ -10357,9 +10920,9 @@ inline void SavedBattleBuildBookmarkView::SharedCtor(::_pb::Arena* PROTOBUF_NULL
   ::memset(reinterpret_cast<char*>(&_impl_) +
                offsetof(Impl_, bookmark_id_),
            0,
-           offsetof(Impl_, pin_replay_) -
+           offsetof(Impl_, yinyang_stance_) -
                offsetof(Impl_, bookmark_id_) +
-               sizeof(Impl_::pin_replay_));
+               sizeof(Impl_::yinyang_stance_));
 }
 SavedBattleBuildBookmarkView::~SavedBattleBuildBookmarkView() {
   // @@protoc_insertion_point(destructor:SavedBattleBuildBookmarkView)
@@ -10434,10 +10997,10 @@ PROTOBUF_NOINLINE void SavedBattleBuildBookmarkView::Clear() {
         reinterpret_cast<char*>(&_impl_.source_player_id_) -
         reinterpret_cast<char*>(&_impl_.bookmark_id_)) + sizeof(_impl_.source_player_id_));
   }
-  if (BatchCheckHasBit(cached_has_bits, 0x00003f00U)) {
+  if (BatchCheckHasBit(cached_has_bits, 0x0000ff00U)) {
     ::memset(&_impl_.class_id_, 0, static_cast<::size_t>(
-        reinterpret_cast<char*>(&_impl_.pin_replay_) -
-        reinterpret_cast<char*>(&_impl_.class_id_)) + sizeof(_impl_.pin_replay_));
+        reinterpret_cast<char*>(&_impl_.yinyang_stance_) -
+        reinterpret_cast<char*>(&_impl_.class_id_)) + sizeof(_impl_.yinyang_stance_));
   }
   _impl_._has_bits_.Clear();
   _internal_metadata_.Clear<::google::protobuf::UnknownFieldSet>();
@@ -10595,6 +11158,24 @@ PROTOBUF_NOINLINE void SavedBattleBuildBookmarkView::Clear() {
     }
   }
 
+  // uint32 wuxing_element = 15;
+  if (CheckHasBit(cached_has_bits, 0x00004000U)) {
+    if (this_._internal_wuxing_element() != 0) {
+      target = stream->EnsureSpace(target);
+      target = ::_pbi::WireFormatLite::WriteUInt32ToArray(
+          15, this_._internal_wuxing_element(), target);
+    }
+  }
+
+  // uint32 yinyang_stance = 16;
+  if (CheckHasBit(cached_has_bits, 0x00008000U)) {
+    if (this_._internal_yinyang_stance() != 0) {
+      target = stream->EnsureSpace(target);
+      target = ::_pbi::WireFormatLite::WriteUInt32ToArray(
+          16, this_._internal_yinyang_stance(), target);
+    }
+  }
+
   if (ABSL_PREDICT_FALSE(this_._internal_metadata_.have_unknown_fields())) {
     target =
         ::_pbi::WireFormat::InternalSerializeUnknownFieldsToArray(
@@ -10678,7 +11259,7 @@ PROTOBUF_NOINLINE void SavedBattleBuildBookmarkView::Clear() {
       }
     }
   }
-  if (BatchCheckHasBit(cached_has_bits, 0x00003f00U)) {
+  if (BatchCheckHasBit(cached_has_bits, 0x0000ff00U)) {
     // uint32 class_id = 6;
     if (CheckHasBit(cached_has_bits, 0x00000100U)) {
       if (this_._internal_class_id() != 0) {
@@ -10718,6 +11299,20 @@ PROTOBUF_NOINLINE void SavedBattleBuildBookmarkView::Clear() {
     if (CheckHasBit(cached_has_bits, 0x00002000U)) {
       if (this_._internal_pin_replay() != 0) {
         total_size += 2;
+      }
+    }
+    // uint32 wuxing_element = 15;
+    if (CheckHasBit(cached_has_bits, 0x00004000U)) {
+      if (this_._internal_wuxing_element() != 0) {
+        total_size += ::_pbi::WireFormatLite::UInt32SizePlusOne(
+            this_._internal_wuxing_element());
+      }
+    }
+    // uint32 yinyang_stance = 16;
+    if (CheckHasBit(cached_has_bits, 0x00008000U)) {
+      if (this_._internal_yinyang_stance() != 0) {
+        total_size += 2 + ::_pbi::WireFormatLite::UInt32Size(
+                                        this_._internal_yinyang_stance());
       }
     }
   }
@@ -10788,7 +11383,7 @@ void SavedBattleBuildBookmarkView::MergeImpl(::google::protobuf::MessageLite& to
       }
     }
   }
-  if (BatchCheckHasBit(cached_has_bits, 0x00003f00U)) {
+  if (BatchCheckHasBit(cached_has_bits, 0x0000ff00U)) {
     if (CheckHasBit(cached_has_bits, 0x00000100U)) {
       if (from._internal_class_id() != 0) {
         _this->_impl_.class_id_ = from._impl_.class_id_;
@@ -10819,6 +11414,16 @@ void SavedBattleBuildBookmarkView::MergeImpl(::google::protobuf::MessageLite& to
         _this->_impl_.pin_replay_ = from._impl_.pin_replay_;
       }
     }
+    if (CheckHasBit(cached_has_bits, 0x00004000U)) {
+      if (from._internal_wuxing_element() != 0) {
+        _this->_impl_.wuxing_element_ = from._impl_.wuxing_element_;
+      }
+    }
+    if (CheckHasBit(cached_has_bits, 0x00008000U)) {
+      if (from._internal_yinyang_stance() != 0) {
+        _this->_impl_.yinyang_stance_ = from._impl_.yinyang_stance_;
+      }
+    }
   }
   _this->_impl_._has_bits_[0] |= cached_has_bits;
   _this->_internal_metadata_.MergeFrom<::google::protobuf::UnknownFieldSet>(
@@ -10845,8 +11450,8 @@ void SavedBattleBuildBookmarkView::InternalSwap(SavedBattleBuildBookmarkView* PR
   ::_pbi::ArenaStringPtr::InternalSwap(&_impl_.source_player_name_, &other->_impl_.source_player_name_, arena);
   ::_pbi::ArenaStringPtr::InternalSwap(&_impl_.active_pet_name_, &other->_impl_.active_pet_name_, arena);
   ::google::protobuf::internal::memswap<
-      PROTOBUF_FIELD_OFFSET(SavedBattleBuildBookmarkView, _impl_.pin_replay_)
-      + sizeof(SavedBattleBuildBookmarkView::_impl_.pin_replay_)
+      PROTOBUF_FIELD_OFFSET(SavedBattleBuildBookmarkView, _impl_.yinyang_stance_)
+      + sizeof(SavedBattleBuildBookmarkView::_impl_.yinyang_stance_)
       - PROTOBUF_FIELD_OFFSET(SavedBattleBuildBookmarkView, _impl_.bookmark_id_)>(
           reinterpret_cast<char*>(&_impl_.bookmark_id_),
           reinterpret_cast<char*>(&other->_impl_.bookmark_id_));
@@ -18974,6 +19579,589 @@ void ExpandSavedBuildSlotsResponse::InternalSwap(ExpandSavedBuildSlotsResponse* 
 }
 // ===================================================================
 
+ConfigureWuxingAffinityRequest::ConfigureWuxingAffinityRequest(::google::protobuf::Arena* PROTOBUF_NULLABLE arena)
+#if defined(PROTOBUF_CUSTOM_VTABLE)
+    : ::google::protobuf::Message(arena, ConfigureWuxingAffinityRequest_get_class_data()) {
+#else   // PROTOBUF_CUSTOM_VTABLE
+    : ::google::protobuf::Message(arena) {
+#endif  // PROTOBUF_CUSTOM_VTABLE
+  SharedCtor(arena);
+  // @@protoc_insertion_point(arena_constructor:ConfigureWuxingAffinityRequest)
+}
+ConfigureWuxingAffinityRequest::ConfigureWuxingAffinityRequest(
+    ::google::protobuf::Arena* PROTOBUF_NULLABLE arena, const ConfigureWuxingAffinityRequest& from)
+#if defined(PROTOBUF_CUSTOM_VTABLE)
+    : ::google::protobuf::Message(arena, ConfigureWuxingAffinityRequest_get_class_data()),
+#else   // PROTOBUF_CUSTOM_VTABLE
+    : ::google::protobuf::Message(arena),
+#endif  // PROTOBUF_CUSTOM_VTABLE
+      _impl_(from._impl_) {
+  _internal_metadata_.MergeFrom<::google::protobuf::UnknownFieldSet>(
+      from._internal_metadata_);
+}
+PROTOBUF_NDEBUG_INLINE ConfigureWuxingAffinityRequest::Impl_::Impl_(
+    [[maybe_unused]] ::google::protobuf::internal::InternalVisibility visibility,
+    [[maybe_unused]] ::google::protobuf::Arena* PROTOBUF_NULLABLE arena)
+      : _cached_size_{0} {}
+
+inline void ConfigureWuxingAffinityRequest::SharedCtor(::_pb::Arena* PROTOBUF_NULLABLE arena) {
+  new (&_impl_) Impl_(internal_visibility(), arena);
+  ::memset(reinterpret_cast<char*>(&_impl_) +
+               offsetof(Impl_, wuxing_element_),
+           0,
+           offsetof(Impl_, yinyang_stance_) -
+               offsetof(Impl_, wuxing_element_) +
+               sizeof(Impl_::yinyang_stance_));
+}
+ConfigureWuxingAffinityRequest::~ConfigureWuxingAffinityRequest() {
+  // @@protoc_insertion_point(destructor:ConfigureWuxingAffinityRequest)
+  SharedDtor(*this);
+}
+inline void ConfigureWuxingAffinityRequest::SharedDtor(MessageLite& self) {
+  ConfigureWuxingAffinityRequest& this_ = static_cast<ConfigureWuxingAffinityRequest&>(self);
+  if constexpr (::_pbi::DebugHardenCheckHasBitConsistency()) {
+    this_.CheckHasBitConsistency();
+  }
+  this_._internal_metadata_.Delete<::google::protobuf::UnknownFieldSet>();
+  ABSL_DCHECK(this_.GetArena() == nullptr);
+  this_._impl_.~Impl_();
+}
+
+#ifndef PROTOBUF_MESSAGE_GLOBALS
+PROTOBUF_CONSTINIT PROTOBUF_ATTRIBUTE_INIT_PRIORITY1 const
+    ::google::protobuf::internal::ClassDataFull ConfigureWuxingAffinityRequest_class_data_ =
+        ConfigureWuxingAffinityRequest::InternalGenerateClassData_(ConfigureWuxingAffinityRequest_globals_._default);
+
+PROTOBUF_ATTRIBUTE_WEAK const ::google::protobuf::internal::ClassData* PROTOBUF_NONNULL
+ConfigureWuxingAffinityRequest::GetClassData() const {
+  ::google::protobuf::internal::PrefetchToLocalCache(&ConfigureWuxingAffinityRequest_class_data_);
+  ::google::protobuf::internal::PrefetchToLocalCache(ConfigureWuxingAffinityRequest_class_data_.tc_table);
+  return ConfigureWuxingAffinityRequest_class_data_.base();
+}
+#else
+PROTOBUF_ATTRIBUTE_WEAK const ::google::protobuf::internal::ClassData* PROTOBUF_NONNULL
+ConfigureWuxingAffinityRequest::GetClassData() const {
+  ::google::protobuf::internal::PrefetchToLocalCache(&ConfigureWuxingAffinityRequest_globals_);
+  ::google::protobuf::internal::PrefetchToLocalCache(
+      ::google::protobuf::internal::MessageGlobalsBase::ToParseTableBase(&ConfigureWuxingAffinityRequest_globals_));
+  return ConfigureWuxingAffinityRequest_globals_.GetClassData();
+}
+#endif  // !PROTOBUF_MESSAGE_GLOBALS
+#ifndef PROTOBUF_MESSAGE_GLOBALS
+PROTOBUF_CONSTINIT
+PROTOBUF_ATTRIBUTE_INIT_PRIORITY1 const ConfigureWuxingAffinityRequest::ParseTableT_
+    ConfigureWuxingAffinityRequest::_table_ =
+        ConfigureWuxingAffinityRequest::InternalGenerateParseTable_(ConfigureWuxingAffinityRequest_class_data_.base());
+#endif  // !PROTOBUF_MESSAGE_GLOBALS
+PROTOBUF_NOINLINE void ConfigureWuxingAffinityRequest::Clear() {
+// @@protoc_insertion_point(message_clear_start:ConfigureWuxingAffinityRequest)
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  ::uint32_t cached_has_bits = 0;
+  // Prevent compiler warnings about cached_has_bits being unused
+  (void) cached_has_bits;
+
+  cached_has_bits = _impl_._has_bits_[0];
+  if (BatchCheckHasBit(cached_has_bits, 0x00000003U)) {
+    ::memset(&_impl_.wuxing_element_, 0, static_cast<::size_t>(
+        reinterpret_cast<char*>(&_impl_.yinyang_stance_) -
+        reinterpret_cast<char*>(&_impl_.wuxing_element_)) + sizeof(_impl_.yinyang_stance_));
+  }
+  _impl_._has_bits_.Clear();
+  _internal_metadata_.Clear<::google::protobuf::UnknownFieldSet>();
+}
+
+#if defined(PROTOBUF_CUSTOM_VTABLE)
+::uint8_t* PROTOBUF_NONNULL ConfigureWuxingAffinityRequest::_InternalSerialize(
+    const ::google::protobuf::MessageLite& base, ::uint8_t* PROTOBUF_NONNULL target,
+    ::google::protobuf::io::EpsCopyOutputStream* PROTOBUF_NONNULL stream) {
+  const ConfigureWuxingAffinityRequest& this_ = static_cast<const ConfigureWuxingAffinityRequest&>(base);
+#else   // PROTOBUF_CUSTOM_VTABLE
+::uint8_t* PROTOBUF_NONNULL ConfigureWuxingAffinityRequest::_InternalSerialize(
+    ::uint8_t* PROTOBUF_NONNULL target,
+    ::google::protobuf::io::EpsCopyOutputStream* PROTOBUF_NONNULL stream) const {
+  const ConfigureWuxingAffinityRequest& this_ = *this;
+#endif  // PROTOBUF_CUSTOM_VTABLE
+  if constexpr (::_pbi::DebugHardenCheckHasBitConsistency()) {
+    this_.CheckHasBitConsistency();
+  }
+  // @@protoc_insertion_point(serialize_to_array_start:ConfigureWuxingAffinityRequest)
+  ::uint32_t cached_has_bits = 0;
+  (void)cached_has_bits;
+
+  cached_has_bits = this_._impl_._has_bits_[0];
+  // uint32 wuxing_element = 1;
+  if (CheckHasBit(cached_has_bits, 0x00000001U)) {
+    if (this_._internal_wuxing_element() != 0) {
+      target = stream->EnsureSpace(target);
+      target = ::_pbi::WireFormatLite::WriteUInt32ToArray(
+          1, this_._internal_wuxing_element(), target);
+    }
+  }
+
+  // uint32 yinyang_stance = 2;
+  if (CheckHasBit(cached_has_bits, 0x00000002U)) {
+    if (this_._internal_yinyang_stance() != 0) {
+      target = stream->EnsureSpace(target);
+      target = ::_pbi::WireFormatLite::WriteUInt32ToArray(
+          2, this_._internal_yinyang_stance(), target);
+    }
+  }
+
+  if (ABSL_PREDICT_FALSE(this_._internal_metadata_.have_unknown_fields())) {
+    target =
+        ::_pbi::WireFormat::InternalSerializeUnknownFieldsToArray(
+            this_._internal_metadata_.unknown_fields<::google::protobuf::UnknownFieldSet>(::google::protobuf::UnknownFieldSet::default_instance), target, stream);
+  }
+  // @@protoc_insertion_point(serialize_to_array_end:ConfigureWuxingAffinityRequest)
+  return target;
+}
+
+#if defined(PROTOBUF_CUSTOM_VTABLE)
+::size_t ConfigureWuxingAffinityRequest::ByteSizeLong(const MessageLite& base) {
+  const ConfigureWuxingAffinityRequest& this_ = static_cast<const ConfigureWuxingAffinityRequest&>(base);
+#else   // PROTOBUF_CUSTOM_VTABLE
+::size_t ConfigureWuxingAffinityRequest::ByteSizeLong() const {
+  const ConfigureWuxingAffinityRequest& this_ = *this;
+#endif  // PROTOBUF_CUSTOM_VTABLE
+  // @@protoc_insertion_point(message_byte_size_start:ConfigureWuxingAffinityRequest)
+  ::size_t total_size = 0;
+
+  ::uint32_t cached_has_bits = 0;
+  // Prevent compiler warnings about cached_has_bits being unused
+  (void)cached_has_bits;
+
+  ::_pbi::Prefetch5LinesFrom7Lines(&this_);
+  cached_has_bits = this_._impl_._has_bits_[0];
+  if (BatchCheckHasBit(cached_has_bits, 0x00000003U)) {
+    // uint32 wuxing_element = 1;
+    if (CheckHasBit(cached_has_bits, 0x00000001U)) {
+      if (this_._internal_wuxing_element() != 0) {
+        total_size += ::_pbi::WireFormatLite::UInt32SizePlusOne(
+            this_._internal_wuxing_element());
+      }
+    }
+    // uint32 yinyang_stance = 2;
+    if (CheckHasBit(cached_has_bits, 0x00000002U)) {
+      if (this_._internal_yinyang_stance() != 0) {
+        total_size += ::_pbi::WireFormatLite::UInt32SizePlusOne(
+            this_._internal_yinyang_stance());
+      }
+    }
+  }
+  return this_.MaybeComputeUnknownFieldsSize(total_size,
+                                             &this_._impl_._cached_size_);
+}
+
+void ConfigureWuxingAffinityRequest::MergeImpl(::google::protobuf::MessageLite& to_msg,
+                      const ::google::protobuf::MessageLite& from_msg) {
+   auto* const _this = static_cast<ConfigureWuxingAffinityRequest*>(&to_msg);
+  auto& from = static_cast<const ConfigureWuxingAffinityRequest&>(from_msg);
+  if constexpr (::_pbi::DebugHardenCheckHasBitConsistency()) {
+    from.CheckHasBitConsistency();
+  }
+  // @@protoc_insertion_point(class_specific_merge_from_start:ConfigureWuxingAffinityRequest)
+  ABSL_DCHECK_NE(&from, _this);
+  ::uint32_t cached_has_bits = 0;
+  (void)cached_has_bits;
+
+  cached_has_bits = from._impl_._has_bits_[0];
+  if (BatchCheckHasBit(cached_has_bits, 0x00000003U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000001U)) {
+      if (from._internal_wuxing_element() != 0) {
+        _this->_impl_.wuxing_element_ = from._impl_.wuxing_element_;
+      }
+    }
+    if (CheckHasBit(cached_has_bits, 0x00000002U)) {
+      if (from._internal_yinyang_stance() != 0) {
+        _this->_impl_.yinyang_stance_ = from._impl_.yinyang_stance_;
+      }
+    }
+  }
+  _this->_impl_._has_bits_[0] |= cached_has_bits;
+  _this->_internal_metadata_.MergeFrom<::google::protobuf::UnknownFieldSet>(
+      from._internal_metadata_);
+}
+
+void ConfigureWuxingAffinityRequest::CopyFrom(const ConfigureWuxingAffinityRequest& from) {
+  // @@protoc_insertion_point(class_specific_copy_from_start:ConfigureWuxingAffinityRequest)
+  if (&from == this) return;
+  Clear();
+  MergeFrom(from);
+}
+
+
+void ConfigureWuxingAffinityRequest::InternalSwap(ConfigureWuxingAffinityRequest* PROTOBUF_RESTRICT PROTOBUF_NONNULL other) {
+  using ::std::swap;
+  _internal_metadata_.InternalSwap(&other->_internal_metadata_);
+  swap(_impl_._has_bits_[0], other->_impl_._has_bits_[0]);
+  ::google::protobuf::internal::memswap<
+      PROTOBUF_FIELD_OFFSET(ConfigureWuxingAffinityRequest, _impl_.yinyang_stance_)
+      + sizeof(ConfigureWuxingAffinityRequest::_impl_.yinyang_stance_)
+      - PROTOBUF_FIELD_OFFSET(ConfigureWuxingAffinityRequest, _impl_.wuxing_element_)>(
+          reinterpret_cast<char*>(&_impl_.wuxing_element_),
+          reinterpret_cast<char*>(&other->_impl_.wuxing_element_));
+}
+
+::google::protobuf::Metadata ConfigureWuxingAffinityRequest::GetMetadata() const {
+  return ::google::protobuf::Message::GetMetadataImpl(GetClassData()->full());
+}
+// ===================================================================
+
+void ConfigureWuxingAffinityResponse::clear_error_message() {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  if (_impl_.error_message_ != nullptr) _impl_.error_message_->Clear();
+  ClearHasBit(_impl_._has_bits_[0], 0x00000001U);
+}
+ConfigureWuxingAffinityResponse::ConfigureWuxingAffinityResponse(::google::protobuf::Arena* PROTOBUF_NULLABLE arena)
+#if defined(PROTOBUF_CUSTOM_VTABLE)
+    : ::google::protobuf::Message(arena, ConfigureWuxingAffinityResponse_get_class_data()) {
+#else   // PROTOBUF_CUSTOM_VTABLE
+    : ::google::protobuf::Message(arena) {
+#endif  // PROTOBUF_CUSTOM_VTABLE
+  SharedCtor(arena);
+  // @@protoc_insertion_point(arena_constructor:ConfigureWuxingAffinityResponse)
+}
+PROTOBUF_NDEBUG_INLINE ConfigureWuxingAffinityResponse::Impl_::Impl_(
+    [[maybe_unused]] ::google::protobuf::internal::InternalVisibility visibility,
+    [[maybe_unused]] ::google::protobuf::Arena* PROTOBUF_NULLABLE arena, const Impl_& from,
+    [[maybe_unused]] const ::ConfigureWuxingAffinityResponse& from_msg)
+      : _has_bits_{from._has_bits_},
+        _cached_size_{0} {}
+
+ConfigureWuxingAffinityResponse::ConfigureWuxingAffinityResponse(
+    ::google::protobuf::Arena* PROTOBUF_NULLABLE arena,
+    const ConfigureWuxingAffinityResponse& from)
+#if defined(PROTOBUF_CUSTOM_VTABLE)
+    : ::google::protobuf::Message(arena, ConfigureWuxingAffinityResponse_get_class_data()) {
+
+#else   // PROTOBUF_CUSTOM_VTABLE
+    : ::google::protobuf::Message(arena) {
+#endif  // PROTOBUF_CUSTOM_VTABLE
+  ConfigureWuxingAffinityResponse* const _this = this;
+  (void)_this;
+  _internal_metadata_.MergeFrom<::google::protobuf::UnknownFieldSet>(
+      from._internal_metadata_);
+  new (&_impl_) Impl_(internal_visibility(), arena, from._impl_, from);
+  ::uint32_t cached_has_bits = _impl_._has_bits_[0];
+  _impl_.error_message_ = (CheckHasBit(cached_has_bits, 0x00000001U))
+                ? ::google::protobuf::Message::CopyConstruct(arena, *from._impl_.error_message_)
+                : nullptr;
+  _impl_.state_ = (CheckHasBit(cached_has_bits, 0x00000002U))
+                ? ::google::protobuf::Message::CopyConstruct(arena, *from._impl_.state_)
+                : nullptr;
+  ::memcpy(reinterpret_cast<char*>(&_impl_) +
+               offsetof(Impl_, wuxing_element_),
+           reinterpret_cast<const char*>(&from._impl_) +
+               offsetof(Impl_, wuxing_element_),
+           offsetof(Impl_, unlocked_wuxing_mask_) -
+               offsetof(Impl_, wuxing_element_) +
+               sizeof(Impl_::unlocked_wuxing_mask_));
+
+  // @@protoc_insertion_point(copy_constructor:ConfigureWuxingAffinityResponse)
+}
+PROTOBUF_NDEBUG_INLINE ConfigureWuxingAffinityResponse::Impl_::Impl_(
+    [[maybe_unused]] ::google::protobuf::internal::InternalVisibility visibility,
+    [[maybe_unused]] ::google::protobuf::Arena* PROTOBUF_NULLABLE arena)
+      : _cached_size_{0} {}
+
+inline void ConfigureWuxingAffinityResponse::SharedCtor(::_pb::Arena* PROTOBUF_NULLABLE arena) {
+  new (&_impl_) Impl_(internal_visibility(), arena);
+  ::memset(reinterpret_cast<char*>(&_impl_) +
+               offsetof(Impl_, error_message_),
+           0,
+           offsetof(Impl_, unlocked_wuxing_mask_) -
+               offsetof(Impl_, error_message_) +
+               sizeof(Impl_::unlocked_wuxing_mask_));
+}
+ConfigureWuxingAffinityResponse::~ConfigureWuxingAffinityResponse() {
+  // @@protoc_insertion_point(destructor:ConfigureWuxingAffinityResponse)
+  SharedDtor(*this);
+}
+inline void ConfigureWuxingAffinityResponse::SharedDtor(MessageLite& self) {
+  ConfigureWuxingAffinityResponse& this_ = static_cast<ConfigureWuxingAffinityResponse&>(self);
+  if constexpr (::_pbi::DebugHardenCheckHasBitConsistency()) {
+    this_.CheckHasBitConsistency();
+  }
+  this_._internal_metadata_.Delete<::google::protobuf::UnknownFieldSet>();
+  ABSL_DCHECK(this_.GetArena() == nullptr);
+  delete this_._impl_.error_message_;
+  delete this_._impl_.state_;
+  this_._impl_.~Impl_();
+}
+
+#ifndef PROTOBUF_MESSAGE_GLOBALS
+PROTOBUF_CONSTINIT PROTOBUF_ATTRIBUTE_INIT_PRIORITY1 const
+    ::google::protobuf::internal::ClassDataFull ConfigureWuxingAffinityResponse_class_data_ =
+        ConfigureWuxingAffinityResponse::InternalGenerateClassData_(ConfigureWuxingAffinityResponse_globals_._default);
+
+PROTOBUF_ATTRIBUTE_WEAK const ::google::protobuf::internal::ClassData* PROTOBUF_NONNULL
+ConfigureWuxingAffinityResponse::GetClassData() const {
+  ::google::protobuf::internal::PrefetchToLocalCache(&ConfigureWuxingAffinityResponse_class_data_);
+  ::google::protobuf::internal::PrefetchToLocalCache(ConfigureWuxingAffinityResponse_class_data_.tc_table);
+  return ConfigureWuxingAffinityResponse_class_data_.base();
+}
+#else
+PROTOBUF_ATTRIBUTE_WEAK const ::google::protobuf::internal::ClassData* PROTOBUF_NONNULL
+ConfigureWuxingAffinityResponse::GetClassData() const {
+  ::google::protobuf::internal::PrefetchToLocalCache(&ConfigureWuxingAffinityResponse_globals_);
+  ::google::protobuf::internal::PrefetchToLocalCache(
+      ::google::protobuf::internal::MessageGlobalsBase::ToParseTableBase(&ConfigureWuxingAffinityResponse_globals_));
+  return ConfigureWuxingAffinityResponse_globals_.GetClassData();
+}
+#endif  // !PROTOBUF_MESSAGE_GLOBALS
+#ifndef PROTOBUF_MESSAGE_GLOBALS
+PROTOBUF_CONSTINIT
+PROTOBUF_ATTRIBUTE_INIT_PRIORITY1 const ConfigureWuxingAffinityResponse::ParseTableT_
+    ConfigureWuxingAffinityResponse::_table_ =
+        ConfigureWuxingAffinityResponse::InternalGenerateParseTable_(ConfigureWuxingAffinityResponse_class_data_.base());
+#endif  // !PROTOBUF_MESSAGE_GLOBALS
+PROTOBUF_NOINLINE void ConfigureWuxingAffinityResponse::Clear() {
+// @@protoc_insertion_point(message_clear_start:ConfigureWuxingAffinityResponse)
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  ::uint32_t cached_has_bits = 0;
+  // Prevent compiler warnings about cached_has_bits being unused
+  (void) cached_has_bits;
+
+  cached_has_bits = _impl_._has_bits_[0];
+  if (BatchCheckHasBit(cached_has_bits, 0x00000003U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000001U)) {
+      ABSL_DCHECK(_impl_.error_message_ != nullptr);
+      _impl_.error_message_->Clear();
+    }
+    if (CheckHasBit(cached_has_bits, 0x00000002U)) {
+      ABSL_DCHECK(_impl_.state_ != nullptr);
+      _impl_.state_->Clear();
+    }
+  }
+  if (BatchCheckHasBit(cached_has_bits, 0x0000003cU)) {
+    ::memset(&_impl_.wuxing_element_, 0, static_cast<::size_t>(
+        reinterpret_cast<char*>(&_impl_.unlocked_wuxing_mask_) -
+        reinterpret_cast<char*>(&_impl_.wuxing_element_)) + sizeof(_impl_.unlocked_wuxing_mask_));
+  }
+  _impl_._has_bits_.Clear();
+  _internal_metadata_.Clear<::google::protobuf::UnknownFieldSet>();
+}
+
+#if defined(PROTOBUF_CUSTOM_VTABLE)
+::uint8_t* PROTOBUF_NONNULL ConfigureWuxingAffinityResponse::_InternalSerialize(
+    const ::google::protobuf::MessageLite& base, ::uint8_t* PROTOBUF_NONNULL target,
+    ::google::protobuf::io::EpsCopyOutputStream* PROTOBUF_NONNULL stream) {
+  const ConfigureWuxingAffinityResponse& this_ = static_cast<const ConfigureWuxingAffinityResponse&>(base);
+#else   // PROTOBUF_CUSTOM_VTABLE
+::uint8_t* PROTOBUF_NONNULL ConfigureWuxingAffinityResponse::_InternalSerialize(
+    ::uint8_t* PROTOBUF_NONNULL target,
+    ::google::protobuf::io::EpsCopyOutputStream* PROTOBUF_NONNULL stream) const {
+  const ConfigureWuxingAffinityResponse& this_ = *this;
+#endif  // PROTOBUF_CUSTOM_VTABLE
+  if constexpr (::_pbi::DebugHardenCheckHasBitConsistency()) {
+    this_.CheckHasBitConsistency();
+  }
+  // @@protoc_insertion_point(serialize_to_array_start:ConfigureWuxingAffinityResponse)
+  ::uint32_t cached_has_bits = 0;
+  (void)cached_has_bits;
+
+  cached_has_bits = this_._impl_._has_bits_[0];
+  // .TipInfoMessage error_message = 1;
+  if (CheckHasBit(cached_has_bits, 0x00000001U)) {
+    target = ::google::protobuf::internal::WireFormatLite::InternalWriteMessage(
+        1, *this_._impl_.error_message_, this_._impl_.error_message_->GetCachedSize(), target,
+        stream);
+  }
+
+  // uint32 wuxing_element = 2;
+  if (CheckHasBit(cached_has_bits, 0x00000004U)) {
+    if (this_._internal_wuxing_element() != 0) {
+      target = stream->EnsureSpace(target);
+      target = ::_pbi::WireFormatLite::WriteUInt32ToArray(
+          2, this_._internal_wuxing_element(), target);
+    }
+  }
+
+  // uint32 yinyang_stance = 3;
+  if (CheckHasBit(cached_has_bits, 0x00000008U)) {
+    if (this_._internal_yinyang_stance() != 0) {
+      target = stream->EnsureSpace(target);
+      target = ::_pbi::WireFormatLite::WriteUInt32ToArray(
+          3, this_._internal_yinyang_stance(), target);
+    }
+  }
+
+  // uint32 unlocked_wuxing_mask = 4;
+  if (CheckHasBit(cached_has_bits, 0x00000020U)) {
+    if (this_._internal_unlocked_wuxing_mask() != 0) {
+      target = stream->EnsureSpace(target);
+      target = ::_pbi::WireFormatLite::WriteUInt32ToArray(
+          4, this_._internal_unlocked_wuxing_mask(), target);
+    }
+  }
+
+  // uint64 gold_spent = 5;
+  if (CheckHasBit(cached_has_bits, 0x00000010U)) {
+    if (this_._internal_gold_spent() != 0) {
+      target = stream->EnsureSpace(target);
+      target = ::_pbi::WireFormatLite::WriteUInt64ToArray(
+          5, this_._internal_gold_spent(), target);
+    }
+  }
+
+  // .SeasonStateSnapshot state = 6;
+  if (CheckHasBit(cached_has_bits, 0x00000002U)) {
+    target = ::google::protobuf::internal::WireFormatLite::InternalWriteMessage(
+        6, *this_._impl_.state_, this_._impl_.state_->GetCachedSize(), target,
+        stream);
+  }
+
+  if (ABSL_PREDICT_FALSE(this_._internal_metadata_.have_unknown_fields())) {
+    target =
+        ::_pbi::WireFormat::InternalSerializeUnknownFieldsToArray(
+            this_._internal_metadata_.unknown_fields<::google::protobuf::UnknownFieldSet>(::google::protobuf::UnknownFieldSet::default_instance), target, stream);
+  }
+  // @@protoc_insertion_point(serialize_to_array_end:ConfigureWuxingAffinityResponse)
+  return target;
+}
+
+#if defined(PROTOBUF_CUSTOM_VTABLE)
+::size_t ConfigureWuxingAffinityResponse::ByteSizeLong(const MessageLite& base) {
+  const ConfigureWuxingAffinityResponse& this_ = static_cast<const ConfigureWuxingAffinityResponse&>(base);
+#else   // PROTOBUF_CUSTOM_VTABLE
+::size_t ConfigureWuxingAffinityResponse::ByteSizeLong() const {
+  const ConfigureWuxingAffinityResponse& this_ = *this;
+#endif  // PROTOBUF_CUSTOM_VTABLE
+  // @@protoc_insertion_point(message_byte_size_start:ConfigureWuxingAffinityResponse)
+  ::size_t total_size = 0;
+
+  ::uint32_t cached_has_bits = 0;
+  // Prevent compiler warnings about cached_has_bits being unused
+  (void)cached_has_bits;
+
+  ::_pbi::Prefetch5LinesFrom7Lines(&this_);
+  cached_has_bits = this_._impl_._has_bits_[0];
+  if (BatchCheckHasBit(cached_has_bits, 0x0000003fU)) {
+    // .TipInfoMessage error_message = 1;
+    if (CheckHasBit(cached_has_bits, 0x00000001U)) {
+      total_size += 1 +
+                    ::google::protobuf::internal::WireFormatLite::MessageSize(*this_._impl_.error_message_);
+    }
+    // .SeasonStateSnapshot state = 6;
+    if (CheckHasBit(cached_has_bits, 0x00000002U)) {
+      total_size += 1 +
+                    ::google::protobuf::internal::WireFormatLite::MessageSize(*this_._impl_.state_);
+    }
+    // uint32 wuxing_element = 2;
+    if (CheckHasBit(cached_has_bits, 0x00000004U)) {
+      if (this_._internal_wuxing_element() != 0) {
+        total_size += ::_pbi::WireFormatLite::UInt32SizePlusOne(
+            this_._internal_wuxing_element());
+      }
+    }
+    // uint32 yinyang_stance = 3;
+    if (CheckHasBit(cached_has_bits, 0x00000008U)) {
+      if (this_._internal_yinyang_stance() != 0) {
+        total_size += ::_pbi::WireFormatLite::UInt32SizePlusOne(
+            this_._internal_yinyang_stance());
+      }
+    }
+    // uint64 gold_spent = 5;
+    if (CheckHasBit(cached_has_bits, 0x00000010U)) {
+      if (this_._internal_gold_spent() != 0) {
+        total_size += ::_pbi::WireFormatLite::UInt64SizePlusOne(
+            this_._internal_gold_spent());
+      }
+    }
+    // uint32 unlocked_wuxing_mask = 4;
+    if (CheckHasBit(cached_has_bits, 0x00000020U)) {
+      if (this_._internal_unlocked_wuxing_mask() != 0) {
+        total_size += ::_pbi::WireFormatLite::UInt32SizePlusOne(
+            this_._internal_unlocked_wuxing_mask());
+      }
+    }
+  }
+  return this_.MaybeComputeUnknownFieldsSize(total_size,
+                                             &this_._impl_._cached_size_);
+}
+
+void ConfigureWuxingAffinityResponse::MergeImpl(::google::protobuf::MessageLite& to_msg,
+                      const ::google::protobuf::MessageLite& from_msg) {
+   auto* const _this = static_cast<ConfigureWuxingAffinityResponse*>(&to_msg);
+  auto& from = static_cast<const ConfigureWuxingAffinityResponse&>(from_msg);
+  if constexpr (::_pbi::DebugHardenCheckHasBitConsistency()) {
+    from.CheckHasBitConsistency();
+  }
+  ::google::protobuf::Arena* arena = _this->GetArena();
+  // @@protoc_insertion_point(class_specific_merge_from_start:ConfigureWuxingAffinityResponse)
+  ABSL_DCHECK_NE(&from, _this);
+  ::uint32_t cached_has_bits = 0;
+  (void)cached_has_bits;
+
+  cached_has_bits = from._impl_._has_bits_[0];
+  if (BatchCheckHasBit(cached_has_bits, 0x0000003fU)) {
+    if (CheckHasBit(cached_has_bits, 0x00000001U)) {
+      ABSL_DCHECK(from._impl_.error_message_ != nullptr);
+      if (_this->_impl_.error_message_ == nullptr) {
+        _this->_impl_.error_message_ = ::google::protobuf::Message::CopyConstruct(arena, *from._impl_.error_message_);
+      } else {
+        _this->_impl_.error_message_->MergeFrom(*from._impl_.error_message_);
+      }
+    }
+    if (CheckHasBit(cached_has_bits, 0x00000002U)) {
+      ABSL_DCHECK(from._impl_.state_ != nullptr);
+      if (_this->_impl_.state_ == nullptr) {
+        _this->_impl_.state_ = ::google::protobuf::Message::CopyConstruct(arena, *from._impl_.state_);
+      } else {
+        _this->_impl_.state_->MergeFrom(*from._impl_.state_);
+      }
+    }
+    if (CheckHasBit(cached_has_bits, 0x00000004U)) {
+      if (from._internal_wuxing_element() != 0) {
+        _this->_impl_.wuxing_element_ = from._impl_.wuxing_element_;
+      }
+    }
+    if (CheckHasBit(cached_has_bits, 0x00000008U)) {
+      if (from._internal_yinyang_stance() != 0) {
+        _this->_impl_.yinyang_stance_ = from._impl_.yinyang_stance_;
+      }
+    }
+    if (CheckHasBit(cached_has_bits, 0x00000010U)) {
+      if (from._internal_gold_spent() != 0) {
+        _this->_impl_.gold_spent_ = from._impl_.gold_spent_;
+      }
+    }
+    if (CheckHasBit(cached_has_bits, 0x00000020U)) {
+      if (from._internal_unlocked_wuxing_mask() != 0) {
+        _this->_impl_.unlocked_wuxing_mask_ = from._impl_.unlocked_wuxing_mask_;
+      }
+    }
+  }
+  _this->_impl_._has_bits_[0] |= cached_has_bits;
+  _this->_internal_metadata_.MergeFrom<::google::protobuf::UnknownFieldSet>(
+      from._internal_metadata_);
+}
+
+void ConfigureWuxingAffinityResponse::CopyFrom(const ConfigureWuxingAffinityResponse& from) {
+  // @@protoc_insertion_point(class_specific_copy_from_start:ConfigureWuxingAffinityResponse)
+  if (&from == this) return;
+  Clear();
+  MergeFrom(from);
+}
+
+
+void ConfigureWuxingAffinityResponse::InternalSwap(ConfigureWuxingAffinityResponse* PROTOBUF_RESTRICT PROTOBUF_NONNULL other) {
+  using ::std::swap;
+  _internal_metadata_.InternalSwap(&other->_internal_metadata_);
+  swap(_impl_._has_bits_[0], other->_impl_._has_bits_[0]);
+  ::google::protobuf::internal::memswap<
+      PROTOBUF_FIELD_OFFSET(ConfigureWuxingAffinityResponse, _impl_.unlocked_wuxing_mask_)
+      + sizeof(ConfigureWuxingAffinityResponse::_impl_.unlocked_wuxing_mask_)
+      - PROTOBUF_FIELD_OFFSET(ConfigureWuxingAffinityResponse, _impl_.error_message_)>(
+          reinterpret_cast<char*>(&_impl_.error_message_),
+          reinterpret_cast<char*>(&other->_impl_.error_message_));
+}
+
+::google::protobuf::Metadata ConfigureWuxingAffinityResponse::GetMetadata() const {
+  return ::google::protobuf::Message::GetMetadataImpl(GetClassData()->full());
+}
+// ===================================================================
+
 const ::google::protobuf::ServiceDescriptor* PROTOBUF_NONNULL SceneSeasonClientPlayer::descriptor() {
   ::google::protobuf::internal::AssignDescriptors(&descriptor_table_proto_2fscene_2fplayer_5fseason_2eproto);
   return file_level_service_descriptors_proto_2fscene_2fplayer_5fseason_2eproto[0];
@@ -19081,6 +20269,13 @@ void SceneSeasonClientPlayer::ExpandSavedBuildSlots(::google::protobuf::RpcContr
   controller->SetFailed("Method ExpandSavedBuildSlots() not implemented.");
   done->Run();
 }
+void SceneSeasonClientPlayer::ConfigureWuxingAffinity(::google::protobuf::RpcController* PROTOBUF_NULLABLE controller,
+                         const ::ConfigureWuxingAffinityRequest* PROTOBUF_NONNULL,
+                         ::ConfigureWuxingAffinityResponse* PROTOBUF_NONNULL,
+                         ::google::protobuf::Closure* PROTOBUF_NULLABLE done) {
+  controller->SetFailed("Method ConfigureWuxingAffinity() not implemented.");
+  done->Run();
+}
 
 void SceneSeasonClientPlayer::CallMethod(
     const ::google::protobuf::MethodDescriptor* PROTOBUF_NONNULL method,
@@ -19145,6 +20340,10 @@ void SceneSeasonClientPlayer::CallMethod(
       this->ExpandSavedBuildSlots(controller, ::google::protobuf::DownCastMessage<::ExpandSavedBuildSlotsRequest>(request),
                    ::google::protobuf::DownCastMessage<::ExpandSavedBuildSlotsResponse>(response), done);
       break;
+    case 14:
+      this->ConfigureWuxingAffinity(controller, ::google::protobuf::DownCastMessage<::ConfigureWuxingAffinityRequest>(request),
+                   ::google::protobuf::DownCastMessage<::ConfigureWuxingAffinityResponse>(response), done);
+      break;
 
     default:
       ABSL_LOG(FATAL) << "Bad method index; this should never happen.";
@@ -19184,6 +20383,8 @@ const ::google::protobuf::Message& SceneSeasonClientPlayer::GetRequestPrototype(
       return ::ResolveWuxingRealmEventRequest::default_instance();
     case 13:
       return ::ExpandSavedBuildSlotsRequest::default_instance();
+    case 14:
+      return ::ConfigureWuxingAffinityRequest::default_instance();
 
     default:
       ABSL_LOG(FATAL) << "Bad method index; this should never happen.";
@@ -19224,6 +20425,8 @@ const ::google::protobuf::Message& SceneSeasonClientPlayer::GetResponsePrototype
       return ::ResolveWuxingRealmEventResponse::default_instance();
     case 13:
       return ::ExpandSavedBuildSlotsResponse::default_instance();
+    case 14:
+      return ::ConfigureWuxingAffinityResponse::default_instance();
 
     default:
       ABSL_LOG(FATAL) << "Bad method index; this should never happen.";
@@ -19341,6 +20544,13 @@ void SceneSeasonClientPlayer_Stub::ExpandSavedBuildSlots(
     const ::ExpandSavedBuildSlotsRequest* PROTOBUF_NONNULL request, ::ExpandSavedBuildSlotsResponse* PROTOBUF_NONNULL response,
     ::google::protobuf::Closure* PROTOBUF_NULLABLE done) {
   channel_->CallMethod(descriptor()->method(13), controller,
+                       request, response, done);
+}
+void SceneSeasonClientPlayer_Stub::ConfigureWuxingAffinity(
+    ::google::protobuf::RpcController* PROTOBUF_NULLABLE controller,
+    const ::ConfigureWuxingAffinityRequest* PROTOBUF_NONNULL request, ::ConfigureWuxingAffinityResponse* PROTOBUF_NONNULL response,
+    ::google::protobuf::Closure* PROTOBUF_NULLABLE done) {
+  channel_->CallMethod(descriptor()->method(14), controller,
                        request, response, done);
 }
 // @@protoc_insertion_point(namespace_scope)

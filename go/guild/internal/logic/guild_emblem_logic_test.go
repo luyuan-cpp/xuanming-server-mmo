@@ -2,33 +2,51 @@ package logic
 
 import (
 	"context"
+	"os"
+	"path/filepath"
 	"testing"
 
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
+	"google.golang.org/protobuf/proto"
 
-	"guild/internal/constants"
 	"guild/internal/data"
+	assetpb "proto/common/asset"
 	pb "proto/guild"
 	scenepb "proto/scene"
 	"shared/assetop"
+	"shared/generated/table"
 )
 
-func TestGuildEmblemPricingMatrix(t *testing.T) {
-	_, ok := constants.GuildEmblemPriceDiamond(0)
-	require.False(t, ok)
-	_, ok = constants.GuildEmblemPriceDiamond(7)
-	require.False(t, ok)
-	for id := uint32(1); id <= 3; id++ {
-		p, ok := constants.GuildEmblemPriceDiamond(id)
-		require.True(t, ok)
-		require.Equal(t, uint64(180), p)
+// TestGuildEmblemPricesComeFromTable:报价只认 GuildEmblem 表,下发时按编号排;0 号默认帮徽与表里没有的编号都不可买。
+func TestGuildEmblemPricesComeFromTable(t *testing.T) {
+	orig := table.GuildEmblemTableManagerInstance
+	t.Cleanup(func() { table.GuildEmblemTableManagerInstance = orig })
+	table.GuildEmblemTableManagerInstance = table.NewGuildEmblemTableManager()
+	assert.Empty(t, guildEmblemPrices(), "没加载配表时一枚都不卖")
+
+	dir := t.TempDir()
+	require.NoError(t, os.WriteFile(filepath.Join(dir, "guildemblem.json"),
+		[]byte(`{"data":[{"id":2,"price_diamond":250},{"id":1,"price_diamond":190}]}`), 0o600))
+	require.NoError(t, table.GuildEmblemTableManagerInstance.Load(dir, false))
+	assert.Equal(t, []uint64{190, 250}, guildEmblemPrices())
+	price, ok := guildEmblemPrice(2)
+	assert.True(t, ok)
+	assert.Equal(t, uint64(250), price)
+	for _, id := range []uint32{0, 3} {
+		_, ok := guildEmblemPrice(id)
+		assert.False(t, ok, "emblem %d", id)
 	}
-	for id := uint32(4); id <= 6; id++ {
-		p, ok := constants.GuildEmblemPriceDiamond(id)
-		require.True(t, ok)
-		require.Equal(t, uint64(300), p)
-	}
+}
+
+// TestChargedDiamondReadsOrderPayload:重放报的是下单那一刻的价,与表里的现价无关。
+func TestChargedDiamondReadsOrderPayload(t *testing.T) {
+	payload, err := proto.Marshal(&assetpb.AssetBundle{Currencies: []*assetpb.CurrencyAmount{
+		{CurrencyType: currencyTypeRealDiamond, Amount: 180},
+	}})
+	require.NoError(t, err)
+	assert.Equal(t, uint64(180), chargedDiamond(data.AssetOpRow{OpID: 1, Payload: payload}))
+	assert.Zero(t, chargedDiamond(data.AssetOpRow{OpID: 2}), "载荷缺失只影响展示,不让重放失败")
 }
 
 // ── 买断终结之后告诉谁(afterEmblemUnlockFinalized / fanOutEmblemChanged;不连库)──────────────

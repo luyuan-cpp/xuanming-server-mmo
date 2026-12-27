@@ -337,6 +337,38 @@ void TurnBattleEngine::EquipmentBreakShields(BattleActorState& source, BattleAct
             }
         }
     }
+    if (const uint32_t stanceBreakBps = ActorAffinityStance(source).shieldBreakBonusBps; stanceBreakBps > 0u) {
+        const uint64_t before = equipbattle::FloorBps(damage, accumulated);
+        accumulated += stanceBreakBps;
+        uint64_t left = equipbattle::FloorBps(damage, accumulated) - before, removed = 0;
+        for (const auto id : shields) {
+            if (left == 0) break;
+            const int buffIndex = FindBuffIndex(target, id); if (buffIndex < 0) continue;
+            const auto saved = target.buffs(buffIndex);
+            const uint64_t part = std::min(left, saved.remaining_capacity());
+            if (part == 0) continue;
+            left -= part; removed += part;
+            target.mutable_buffs(buffIndex)->set_remaining_capacity(saved.remaining_capacity() - part);
+            auto* event = AppendEvent(result, BATTLE_EVENT_SHIELD, source.actor_id(), target.actor_id());
+            event->set_buff_table_id(saved.buff_table_id()); event->set_buff_instance_id(id);
+            event->set_absorbed(part); event->set_shield_after(saved.remaining_capacity() - part);
+            if (part == saved.remaining_capacity()) RemoveConfiguredBuff(target, id, result);
+        }
+        if (left > 0) {
+            const uint64_t earthBroken = AbsorbTournamentEarthShield(target.actor_id(), left);
+            if (earthBroken > 0) {
+                removed += earthBroken;
+                const auto remIt = leylineEarthShieldByActor.find(target.actor_id());
+                const uint64_t earthAfter = remIt != leylineEarthShieldByActor.end() ? remIt->second.remaining : 0ULL;
+                auto* event = AppendEvent(result, BATTLE_EVENT_SHIELD, source.actor_id(), target.actor_id());
+                event->set_absorbed(earthBroken);
+                event->set_shield_after(earthAfter);
+            }
+        }
+        if (removed > 0 && source.actor_type() == BATTLE_ACTOR_TYPE_PLAYER) {
+            shieldBreakPlayers.insert(source.actor_id());
+        }
+    }
 }
 
 double TurnBattleEngine::EquipmentOutgoingHeal(const BattleActorState& source) const {
@@ -489,6 +521,9 @@ bool TurnBattleEngine::EquipmentControlRoll(BattleActorState& caster, BattleActo
     }
     const bool primary = normal && context.primaryTargetId == target.actor_id() && primaryBuff == row.id();
     double hit = Value(caster.equipment_effects().ailment_hit_bps(), kind) + petcultivation::HitBps(caster, kind);
+    if (kind <= 6 && row.battle_op() == static_cast<uint32_t>(BattleEffectOp::Control)) {
+        hit += ActorAffinityStance(caster).controlHitBps;
+    }
     double resist = Value(target.equipment_effects().ailment_resist_bps(), kind) + petcultivation::ResistBps(target, kind);
     const auto& combat = target.combat();
     switch (static_cast<BattleStateKind>(kind)) {

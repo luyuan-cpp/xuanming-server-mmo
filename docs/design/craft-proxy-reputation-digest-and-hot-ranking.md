@@ -31,6 +31,7 @@
 
 ### 2.2 跨节点/离线共享待回账台账与 24h 热榜（Redis 同槽原子计数）
 - 复用既有控制面/同区共享 Redis 同槽 hash tag，新增伴随 Hash 键：
+  - `<zone>` 是宗师的归属区，合过服的取最终区；不是节点所在的区（2026-12-25 起，本节的热榜桶同此）。做客的宗师记到他自己那个区，做客期间不取，回家再取；合服后源区没取走的由最终区的节点搬过来。见 [跨节点/离线名匠代打](craft-proxy-offline-and-support-enhance.md) §9。
   - C++：`craft_proxy_reputation:{ctl:<zone>}`（`PlayerCraftSystem::ProxyReputationLedgerKey(zoneId)`）
   - Java：`<ns>:world:{z:<zone>}:craft-proxy-reputation`（`RedisKeys.craftProxyReputation(zoneId)`，与 `craftProxyStalls(zoneId)` 同槽）
 - 每位宗师 `M` 对应以下独立字段，**全部使用 Redis `HINCRBY` 原子增减**，杜绝多场景节点并发下单覆盖丢数：
@@ -85,7 +86,7 @@
 - 回账变成异步：`GetSkillCraftingState` 触发的那次回账，结果要等取走的应答（通常 1 毫秒级）之后才进存档，这一次回包里可能还看不到；在线宗师每 5 秒的刷新与登录时也会回账，所以多数时候打开工坊前已经回完。
 - 取走之后、存档提交之前进程崩溃，这一批口碑丢失（与改动前「排了存盘就扣 Redis」相同）；取走的应答丢了（断连）同样可能丢一批。只影响展示，接受。
 - Redis 断连期间不回账（取不了），断连期间本节点记下而没能写进 Redis 的增量，下一次整表刷新覆盖镜像时消失（改动前就如此）。
-- Java 版 `CraftProxyStallDirectory.drainPendingReputation` 仍是「镜像数额入账 + 事后 `HINCRBY` 负值」，同节点在途刷新有 `localReputationMutationSeq` 兜，跨节点陈旧镜像照样可能重复，登记 Java 仓 `PARITY.md` 待做。
+- Java 版已改成同一做法（2026-12-25，未编译）：`CraftProxyStallDirectory.TAKE_REPUTATION_LUA` 与 C++ 的取走脚本同文，应答丢了不入账，宗师已离开或入账失败就还回去。
 
 ### 2.6 热榜改成真正的近 24 小时：按小时分桶(2026-11-27,C++ 与 Python 已落码未编译)
 
@@ -122,7 +123,7 @@
   - `ProxyHotRankingWritesCurrentHourBucketInsteadOfLedgerFields`：钉键名，并校验写的是当前小时桶、待回账表不再出现 `:24o` / `:24s`；
   - `ProxyHotRankingRefreshCountsLast24HourBucketsAndKeepsMirrorWhenUnknown`：钉 24 个桶键的区间；一单在第 23 个小时后仍在窗口里、第 24 个小时出窗；读取结果未知时保留旧镜像。
   - Lua 本身的求和由 Python 双生体用例与真实 Redis 验证覆盖。
-- Java 版热榜仍是累计，登记 Java 仓 `PARITY.md` 待做。
+- Java 版已改成同一做法（2026-12-25，未编译）：键 `<ns>:world:{z:<zone>}:craft-proxy-hot:<UTC 小时>`，每桶 25 小时过期，24 桶在 Redis 端求和。
 
 ---
 
@@ -141,8 +142,8 @@
 | 潜在风险 | 缓解防线 |
 |---|---|
 | 多场景节点同时有买家给同一离线宗师下单导致计数覆盖丢单 | 全链路改用 Redis `HINCRBY` 原子增量，禁止整包 `HSET` 覆盖待回账字段 |
-| 宗师回账存盘失败导致口碑丢失 | C++：先原子取走再入账，排不上存盘就回滚存档、把取走的数额原样还回台账（§2.5）；Java/Python：在 `commit`/存盘成功回调后扣减。取走之后、提交之前崩溃丢这一批展示口碑，接受 |
-| 本节点镜像过时（在途整表刷新、跨节点换线）导致同一批口碑记两次 | C++：回账数额只认 Redis 上一次脚本执行里读出并删除的值，镜像只当提示（§2.5，r2-craft#4）；Java 待做 |
+| 宗师回账存盘失败导致口碑丢失 | C++：先原子取走再入账，排不上存盘就回滚存档、把取走的数额原样还回台账（§2.5）；Java 同（2026-12-25）；Python：在 `commit`/存盘成功回调后扣减。取走之后、提交之前崩溃丢这一批展示口碑，接受 |
+| 本节点镜像过时（在途整表刷新、跨节点换线）导致同一批口碑记两次 | C++：回账数额只认 Redis 上一次脚本执行里读出并删除的值，镜像只当提示（§2.5，r2-craft#4）；Java 同（2026-12-25） |
 | 重复进入界面或刷新导致重复弹出离线战报或重复扣除 pending | `AckCraftProxyDigest` 持久清零 `unread_proxy_digest_*` 且天然幂等；同一宗师的取走至多一次在途，入账期间不重入 |
 | Redis 重启/清空导致永久口碑丢失或负值下溢 | 永久累计值存于角色 DB `PlayerCraftComp`；pending 仅作增量中转，读取时钳制 `>= 0` 永不下溢 |
 | 极品数/单数整数溢出 | 全路径饱和加法（`uint32_max` / `uint64_max` 封顶） |

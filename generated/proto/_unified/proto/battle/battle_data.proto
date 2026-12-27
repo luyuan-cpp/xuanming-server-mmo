@@ -130,6 +130,10 @@ message BattlePlayerSnapshot {
   uint32 worn_formal_equip_count = 39;
   // 玩家开局客观入场修为基准分（由 scene 按角色等级白板底线夹取后现算，不含束修折算；主城不设战力榜，仅作以弱胜强反杀与最低修为破关标尺）。
   uint32 entry_power_score = 40;
+  // 玩家本局生效的本命五行（0=未启用/公平预设，1金/2木/3水/4火/5土；由 scene 在 PrepareBattle 从 PlayerSeasonComp 权威冻结）。
+  uint32 wuxing_element = 41;
+  // 玩家本局生效的阴阳攻守拨片（0=未启用/公平预设，1=阳势·攻破招，2=阴势·守化劲）。
+  uint32 yinyang_stance = 42;
 }
 
 // ---- 宝宝战斗快照:与主人同队、独立行动的战斗单位(设计文档 player-pet.md §5)----
@@ -249,6 +253,10 @@ message BattleActorState {
   // 仅本人与本人宝宝可见:此刻不可施放的主动技能 -> 原因(skill_table_ids 里不在本表的即可施放)。
   // 由节点在脱敏后按收信人回填(TurnBattleEngine::FillSkillCastStateForViewer)。
   map<uint32, eBattleSkillBlockReason> skill_block_reasons = 51;
+  // 本局生效本命五行（0=未启用/公平预设，1金/2木/3水/4火/5土；敌我与观战可见）。
+  uint32 wuxing_element = 52;
+  // 本局生效阴阳攻守拨片（0=未启用/公平预设，1=阳势，2=阴势；敌我与观战可见）。
+  uint32 yinyang_stance = 53;
 }
 
 // 法宝按物品实例记录次数；死亡不刷新已用次数，仅清除待用补偿。
@@ -837,11 +845,11 @@ message TournamentBattleContext {
 message WuxingTowerBattleContext {
   uint32 week_key = 1;                             // 开局冻结轮次周键
   uint64 run_id = 2;                               // 开战冻结轮次 ID
-  uint32 floor = 3;                                // 当前挑战关数（V2 为 1..6；V1 为 1..10）
+  uint32 floor = 3;                                // 当前挑战关数（1..6）
   TournamentLeylineElement leyline_element = 4;    // 本关环境五行灵脉（1..5）
-  repeated uint32 active_sigil_ids = 5;            // 本轮已选局内奇策/符印（V2:601..643, V1:101..503）
-  uint32 realm_version = 6;                        // 2=V2 五行奇策轻肉鸽秘境；0/1=V1 爬塔
-  uint32 node_kind = 7;                            // V2 节点类型（1=普通战, 2=精英强敌, 3=终局首领）
+  repeated uint32 active_sigil_ids = 5;            // 本轮已选局内奇策（601..643）；带了没登记过的 ID 拒绝开战
+  uint32 realm_version = 6;                        // 玩法规则版本，只认 2；别的值拒绝开战
+  uint32 node_kind = 7;                            // 节点类型（1=普通战, 2=精英强敌, 3=终局首领）
   bool use_free_preset = 8;                        // true=公平 3x3 试炼模式；false=本人流派
   uint32 active_resonance_element = 9;             // 集齐 >=3 枚同系奇策触发的五行共鸣（0=无, 1..5）
 }
@@ -886,6 +894,7 @@ message BattleActorBuildSummary {
   repeated uint32 skill_table_ids = 12;
   repeated uint32 wuxing_sigil_ids = 13;
   bool used_free_preset = 14;
+  uint32 yinyang_stance = 15;                      // 1=阳势，2=阴势（公平预设或未启用为 0）
 }
 
 // ---- 江湖恩怨·天墉生死状开局冻结上下文(docs/design/battle-jianghu-grudge-duel-bounty-v1.md) ----

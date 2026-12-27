@@ -670,7 +670,7 @@ func (s *Store) rolloverGrantHonors(ctx context.Context, season *pb.MatchRankedS
 	return s.finishRolloverStage(ctx, season.SeasonId, RolloverStageStandingsKeyed, RolloverStageHonorsGranted)
 }
 
-// rolloverReleaseReplays 放掉本季问道名局给代表战报加的引用,没有别人引用的正文随之删除;放完关季。
+// rolloverReleaseReplays 放掉本季问道名局、以弱胜强神局给战报加的引用,没有别人引用的正文随之删除;放完关季。
 func (s *Store) rolloverReleaseReplays(ctx context.Context, season *pb.MatchRankedSeasonRecord) (bool, error) {
 	more, err := s.rolloverPage(ctx, season.SeasonId, RolloverStageHonorsGranted, func(tx *sql.Tx, at *rolloverProgress) (bool, error) {
 		rows, err := tx.QueryContext(ctx,
@@ -706,11 +706,11 @@ func (s *Store) rolloverReleaseReplays(ctx context.Context, season *pb.MatchRank
 	if err != nil || more {
 		return more, err
 	}
-	_, err = s.rolloverPage(ctx, season.SeasonId, RolloverStageHonorsGranted, func(tx *sql.Tx, _ *rolloverProgress) (bool, error) {
-		return false, releaseSeasonUnderdogReplaysTx(ctx, tx, season.SeasonId)
+	more, err = s.rolloverPage(ctx, season.SeasonId, RolloverStageHonorsGranted, func(tx *sql.Tx, _ *rolloverProgress) (bool, error) {
+		return releaseSeasonUnderdogReplaysTx(ctx, tx, season.SeasonId)
 	})
-	if err != nil {
-		return false, err
+	if err != nil || more {
+		return more, err
 	}
 	res, err := s.DB.ExecContext(ctx, "UPDATE match_ranked_season SET state=?,rollover_stage=?,updated_ms="+fenceNowMsSQL+" WHERE season_id=? AND rollover_stage=?",
 		uint32(pb.RankedSeasonState_RANKED_SEASON_STATE_CLOSED), RolloverStageDone, season.SeasonId, RolloverStageHonorsGranted)

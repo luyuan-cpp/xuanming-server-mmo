@@ -22,20 +22,20 @@ public static partial class RewardedadslotTableReflection {
   static RewardedadslotTableReflection() {
     byte[] descriptorData = global::System.Convert.FromBase64String(
         string.Concat(
-          "ChpyZXdhcmRlZGFkc2xvdF90YWJsZS5wcm90byKPAgoTUmV3YXJkZWRBZFNs",
+          "ChpyZXdhcmRlZGFkc2xvdF90YWJsZS5wcm90byKQAgoTUmV3YXJkZWRBZFNs",
           "b3RUYWJsZRIKCgJpZBgBIAEoDRIPCgdlbmFibGVkGAIgASgNEhEKCW1pbl9s",
-          "ZXZlbBgDIAEoDRITCgtkYWlseV9saW1pdBgEIAEoDRIUCgxjb29sZG93bl9z",
-          "ZWMYBSABKA0SFQoNbWluX3dhdGNoX3NlYxgGIAEoDRIXCg9zZXNzaW9uX3R0",
-          "bF9zZWMYByABKA0SFQoNY3VycmVuY3lfdHlwZRgIIAEoDRIVCg1yZXdhcmRf",
-          "YW1vdW50GAkgASgEEhMKC3JlcXVpcmVfc3N2GAogASgNEhUKDXBsYXRmb3Jt",
-          "X21hc2sYCyABKA0SEwoLcmV3YXJkX2tpbmQYDCABKA0iPQoXUmV3YXJkZWRB",
-          "ZFNsb3RUYWJsZURhdGESIgoEZGF0YRgBIAMoCzIULlJld2FyZGVkQWRTbG90",
-          "VGFibGVCRQoOY29tLmdhbWUudGFibGVCHVJld2FyZGVkQWRTbG90VGFibGVP",
-          "dXRlckNsYXNzUAFaEmdlbmVyYXRlZC9wYi90YWJsZWIGcHJvdG8z"));
+          "ZXZlbBgDIAEoDRIUCgx3ZWVrbHlfbGltaXQYBCABKA0SFAoMY29vbGRvd25f",
+          "c2VjGAUgASgNEhUKDW1pbl93YXRjaF9zZWMYBiABKA0SFwoPc2Vzc2lvbl90",
+          "dGxfc2VjGAcgASgNEhUKDWN1cnJlbmN5X3R5cGUYCCABKA0SFQoNcmV3YXJk",
+          "X2Ftb3VudBgJIAEoBBITCgtyZXF1aXJlX3NzdhgKIAEoDRIVCg1wbGF0Zm9y",
+          "bV9tYXNrGAsgASgNEhMKC3Jld2FyZF9raW5kGAwgASgNIj0KF1Jld2FyZGVk",
+          "QWRTbG90VGFibGVEYXRhEiIKBGRhdGEYASADKAsyFC5SZXdhcmRlZEFkU2xv",
+          "dFRhYmxlQkUKDmNvbS5nYW1lLnRhYmxlQh1SZXdhcmRlZEFkU2xvdFRhYmxl",
+          "T3V0ZXJDbGFzc1ABWhJnZW5lcmF0ZWQvcGIvdGFibGViBnByb3RvMw=="));
     descriptor = pbr::FileDescriptor.FromGeneratedCode(descriptorData,
         new pbr::FileDescriptor[] { },
         new pbr::GeneratedClrTypeInfo(null, null, new pbr::GeneratedClrTypeInfo[] {
-          new pbr::GeneratedClrTypeInfo(typeof(global::RewardedAdSlotTable), global::RewardedAdSlotTable.Parser, new[]{ "Id", "Enabled", "MinLevel", "DailyLimit", "CooldownSec", "MinWatchSec", "SessionTtlSec", "CurrencyType", "RewardAmount", "RequireSsv", "PlatformMask", "RewardKind" }, null, null, null, null),
+          new pbr::GeneratedClrTypeInfo(typeof(global::RewardedAdSlotTable), global::RewardedAdSlotTable.Parser, new[]{ "Id", "Enabled", "MinLevel", "WeeklyLimit", "CooldownSec", "MinWatchSec", "SessionTtlSec", "CurrencyType", "RewardAmount", "RequireSsv", "PlatformMask", "RewardKind" }, null, null, null, null),
           new pbr::GeneratedClrTypeInfo(typeof(global::RewardedAdSlotTableData), global::RewardedAdSlotTableData.Parser, new[]{ "Data" }, null, null, null, null)
         }));
   }
@@ -81,7 +81,7 @@ public sealed partial class RewardedAdSlotTable : pb::IMessage<RewardedAdSlotTab
     id_ = other.id_;
     enabled_ = other.enabled_;
     minLevel_ = other.minLevel_;
-    dailyLimit_ = other.dailyLimit_;
+    weeklyLimit_ = other.weeklyLimit_;
     cooldownSec_ = other.cooldownSec_;
     minWatchSec_ = other.minWatchSec_;
     sessionTtlSec_ = other.sessionTtlSec_;
@@ -135,15 +135,15 @@ public sealed partial class RewardedAdSlotTable : pb::IMessage<RewardedAdSlotTab
     }
   }
 
-  /// <summary>Field number for the "daily_limit" field.</summary>
-  public const int DailyLimitFieldNumber = 4;
-  private uint dailyLimit_;
+  /// <summary>Field number for the "weekly_limit" field.</summary>
+  public const int WeeklyLimitFieldNumber = 4;
+  private uint weeklyLimit_;
   [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
   [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
-  public uint DailyLimit {
-    get { return dailyLimit_; }
+  public uint WeeklyLimit {
+    get { return weeklyLimit_; }
     set {
-      dailyLimit_ = value;
+      weeklyLimit_ = value;
     }
   }
 
@@ -261,7 +261,7 @@ public sealed partial class RewardedAdSlotTable : pb::IMessage<RewardedAdSlotTab
     if (Id != other.Id) return false;
     if (Enabled != other.Enabled) return false;
     if (MinLevel != other.MinLevel) return false;
-    if (DailyLimit != other.DailyLimit) return false;
+    if (WeeklyLimit != other.WeeklyLimit) return false;
     if (CooldownSec != other.CooldownSec) return false;
     if (MinWatchSec != other.MinWatchSec) return false;
     if (SessionTtlSec != other.SessionTtlSec) return false;
@@ -280,7 +280,7 @@ public sealed partial class RewardedAdSlotTable : pb::IMessage<RewardedAdSlotTab
     if (Id != 0) hash ^= Id.GetHashCode();
     if (Enabled != 0) hash ^= Enabled.GetHashCode();
     if (MinLevel != 0) hash ^= MinLevel.GetHashCode();
-    if (DailyLimit != 0) hash ^= DailyLimit.GetHashCode();
+    if (WeeklyLimit != 0) hash ^= WeeklyLimit.GetHashCode();
     if (CooldownSec != 0) hash ^= CooldownSec.GetHashCode();
     if (MinWatchSec != 0) hash ^= MinWatchSec.GetHashCode();
     if (SessionTtlSec != 0) hash ^= SessionTtlSec.GetHashCode();
@@ -319,9 +319,9 @@ public sealed partial class RewardedAdSlotTable : pb::IMessage<RewardedAdSlotTab
       output.WriteRawTag(24);
       output.WriteUInt32(MinLevel);
     }
-    if (DailyLimit != 0) {
+    if (WeeklyLimit != 0) {
       output.WriteRawTag(32);
-      output.WriteUInt32(DailyLimit);
+      output.WriteUInt32(WeeklyLimit);
     }
     if (CooldownSec != 0) {
       output.WriteRawTag(40);
@@ -377,9 +377,9 @@ public sealed partial class RewardedAdSlotTable : pb::IMessage<RewardedAdSlotTab
       output.WriteRawTag(24);
       output.WriteUInt32(MinLevel);
     }
-    if (DailyLimit != 0) {
+    if (WeeklyLimit != 0) {
       output.WriteRawTag(32);
-      output.WriteUInt32(DailyLimit);
+      output.WriteUInt32(WeeklyLimit);
     }
     if (CooldownSec != 0) {
       output.WriteRawTag(40);
@@ -432,8 +432,8 @@ public sealed partial class RewardedAdSlotTable : pb::IMessage<RewardedAdSlotTab
     if (MinLevel != 0) {
       size += 1 + pb::CodedOutputStream.ComputeUInt32Size(MinLevel);
     }
-    if (DailyLimit != 0) {
-      size += 1 + pb::CodedOutputStream.ComputeUInt32Size(DailyLimit);
+    if (WeeklyLimit != 0) {
+      size += 1 + pb::CodedOutputStream.ComputeUInt32Size(WeeklyLimit);
     }
     if (CooldownSec != 0) {
       size += 1 + pb::CodedOutputStream.ComputeUInt32Size(CooldownSec);
@@ -480,8 +480,8 @@ public sealed partial class RewardedAdSlotTable : pb::IMessage<RewardedAdSlotTab
     if (other.MinLevel != 0) {
       MinLevel = other.MinLevel;
     }
-    if (other.DailyLimit != 0) {
-      DailyLimit = other.DailyLimit;
+    if (other.WeeklyLimit != 0) {
+      WeeklyLimit = other.WeeklyLimit;
     }
     if (other.CooldownSec != 0) {
       CooldownSec = other.CooldownSec;
@@ -539,7 +539,7 @@ public sealed partial class RewardedAdSlotTable : pb::IMessage<RewardedAdSlotTab
           break;
         }
         case 32: {
-          DailyLimit = input.ReadUInt32();
+          WeeklyLimit = input.ReadUInt32();
           break;
         }
         case 40: {
@@ -606,7 +606,7 @@ public sealed partial class RewardedAdSlotTable : pb::IMessage<RewardedAdSlotTab
           break;
         }
         case 32: {
-          DailyLimit = input.ReadUInt32();
+          WeeklyLimit = input.ReadUInt32();
           break;
         }
         case 40: {

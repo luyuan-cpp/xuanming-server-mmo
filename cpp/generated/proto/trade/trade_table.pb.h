@@ -1220,7 +1220,6 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED TradeSellerReviewRecord final : pub
 
   // accessors -------------------------------------------------------
   enum : int {
-    kOrderIdFieldNumber = 2,
     kBuyerAccountFieldNumber = 6,
     kBuyerIpFieldNumber = 7,
     kBuyerDeviceIdFieldNumber = 8,
@@ -1231,22 +1230,8 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED TradeSellerReviewRecord final : pub
     kRatingFieldNumber = 9,
     kCountedForScoreFieldNumber = 10,
     kCreatedMsFieldNumber = 12,
+    kCommerceIdFieldNumber = 13,
   };
-  // string order_id = 2;
-  void clear_order_id() ;
-  [[nodiscard]] const ::std::string& order_id() const;
-  template <typename Arg_ = const ::std::string&, typename... Args_>
-  void set_order_id(Arg_&& arg, Args_... args);
-  ::std::string* PROTOBUF_NONNULL mutable_order_id();
-  [[nodiscard]] ::std::string* PROTOBUF_NULLABLE release_order_id();
-  void set_allocated_order_id(::std::string* PROTOBUF_NULLABLE value);
-
-  private:
-  const ::std::string& _internal_order_id() const;
-  PROTOBUF_ALWAYS_INLINE void _internal_set_order_id(const ::std::string& value);
-  ::std::string* PROTOBUF_NONNULL _internal_mutable_order_id();
-
-  public:
   // string buyer_account = 6;
   void clear_buyer_account() ;
   [[nodiscard]] const ::std::string& buyer_account() const;
@@ -1367,12 +1352,22 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED TradeSellerReviewRecord final : pub
   void _internal_set_created_ms(::uint64_t value);
 
   public:
+  // uint64 commerce_id = 13;
+  void clear_commerce_id() ;
+  [[nodiscard]] ::uint64_t commerce_id() const;
+  void set_commerce_id(::uint64_t value);
+
+  private:
+  ::uint64_t _internal_commerce_id() const;
+  void _internal_set_commerce_id(::uint64_t value);
+
+  public:
   // @@protoc_insertion_point(class_scope:trade.TradeSellerReviewRecord)
  private:
   class _Internal;
   using ParseTableT_ =
       ::google::protobuf::internal::TcParseTable<4, 11,
-                          0, 97,
+                          0, 89,
                           2>;
   static constexpr ParseTableT_ InternalGenerateParseTable_(
       const ::google::protobuf::internal::ClassData* PROTOBUF_NONNULL class_data);
@@ -1400,7 +1395,6 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED TradeSellerReviewRecord final : pub
         const TradeSellerReviewRecord& from_msg);
     ::google::protobuf::internal::HasBits<1> _has_bits_;
     ::google::protobuf::internal::CachedSize _cached_size_;
-    ::google::protobuf::internal::ArenaStringPtr order_id_;
     ::google::protobuf::internal::ArenaStringPtr buyer_account_;
     ::google::protobuf::internal::ArenaStringPtr buyer_ip_;
     ::google::protobuf::internal::ArenaStringPtr buyer_device_id_;
@@ -1411,6 +1405,7 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED TradeSellerReviewRecord final : pub
     ::uint32_t rating_;
     bool counted_for_score_;
     ::uint64_t created_ms_;
+    ::uint64_t commerce_id_;
     PROTOBUF_TSAN_DECLARE_MEMBER
   };
   union { Impl_ _impl_; };
@@ -14611,75 +14606,11 @@ inline void TradeSellerCreditRecord::set_allocated_cleared_credit_json(::std::st
 
 // TradeSellerReviewRecord
 
-// string order_id = 2;
-inline void TradeSellerReviewRecord::clear_order_id() {
-  ::google::protobuf::internal::TSanWrite(&_impl_);
-  _impl_.order_id_.ClearToEmpty();
-  ClearHasBit(_impl_._has_bits_[0], 0x00000001U);
-}
-inline const ::std::string& TradeSellerReviewRecord::order_id() const
-    ABSL_ATTRIBUTE_LIFETIME_BOUND {
-  // @@protoc_insertion_point(field_get:trade.TradeSellerReviewRecord.order_id)
-  return _internal_order_id();
-}
-template <typename Arg_, typename... Args_>
-PROTOBUF_ALWAYS_INLINE void TradeSellerReviewRecord::set_order_id(Arg_&& arg, Args_... args) {
-  ::google::protobuf::internal::TSanWrite(&_impl_);
-  SetHasBit(_impl_._has_bits_[0], 0x00000001U);
-  _impl_.order_id_.Set(static_cast<Arg_&&>(arg), args..., GetArena());
-  // @@protoc_insertion_point(field_set:trade.TradeSellerReviewRecord.order_id)
-}
-inline ::std::string* PROTOBUF_NONNULL TradeSellerReviewRecord::mutable_order_id()
-    ABSL_ATTRIBUTE_LIFETIME_BOUND {
-  SetHasBit(_impl_._has_bits_[0], 0x00000001U);
-  ::std::string* _s = _internal_mutable_order_id();
-  // @@protoc_insertion_point(field_mutable:trade.TradeSellerReviewRecord.order_id)
-  return _s;
-}
-inline const ::std::string& TradeSellerReviewRecord::_internal_order_id() const {
-  ::google::protobuf::internal::TSanRead(&_impl_);
-  return _impl_.order_id_.Get();
-}
-inline void TradeSellerReviewRecord::_internal_set_order_id(const ::std::string& value) {
-  ::google::protobuf::internal::TSanWrite(&_impl_);
-  _impl_.order_id_.Set(value, GetArena());
-}
-inline ::std::string* PROTOBUF_NONNULL TradeSellerReviewRecord::_internal_mutable_order_id() {
-  ::google::protobuf::internal::TSanWrite(&_impl_);
-  return _impl_.order_id_.Mutable( GetArena());
-}
-inline ::std::string* PROTOBUF_NULLABLE TradeSellerReviewRecord::release_order_id() {
-  ::google::protobuf::internal::TSanWrite(&_impl_);
-  // @@protoc_insertion_point(field_release:trade.TradeSellerReviewRecord.order_id)
-  if (!CheckHasBit(_impl_._has_bits_[0], 0x00000001U)) {
-    return nullptr;
-  }
-  ClearHasBit(_impl_._has_bits_[0], 0x00000001U);
-  auto* released = _impl_.order_id_.Release();
-  if (::google::protobuf::internal::DebugHardenForceCopyDefaultString()) {
-    _impl_.order_id_.Set("", GetArena());
-  }
-  return released;
-}
-inline void TradeSellerReviewRecord::set_allocated_order_id(::std::string* PROTOBUF_NULLABLE value) {
-  ::google::protobuf::internal::TSanWrite(&_impl_);
-  if (value != nullptr) {
-    SetHasBit(_impl_._has_bits_[0], 0x00000001U);
-  } else {
-    ClearHasBit(_impl_._has_bits_[0], 0x00000001U);
-  }
-  _impl_.order_id_.SetAllocated(value, GetArena());
-  if (::google::protobuf::internal::DebugHardenForceCopyDefaultString() && _impl_.order_id_.IsDefault()) {
-    _impl_.order_id_.Set("", GetArena());
-  }
-  // @@protoc_insertion_point(field_set_allocated:trade.TradeSellerReviewRecord.order_id)
-}
-
 // uint64 seller_player_id = 3;
 inline void TradeSellerReviewRecord::clear_seller_player_id() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.seller_player_id_ = ::uint64_t{0u};
-  ClearHasBit(_impl_._has_bits_[0], 0x00000020U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00000010U);
 }
 inline ::uint64_t TradeSellerReviewRecord::seller_player_id() const {
   // @@protoc_insertion_point(field_get:trade.TradeSellerReviewRecord.seller_player_id)
@@ -14687,7 +14618,7 @@ inline ::uint64_t TradeSellerReviewRecord::seller_player_id() const {
 }
 inline void TradeSellerReviewRecord::set_seller_player_id(::uint64_t value) {
   _internal_set_seller_player_id(value);
-  SetHasBit(_impl_._has_bits_[0], 0x00000020U);
+  SetHasBit(_impl_._has_bits_[0], 0x00000010U);
   // @@protoc_insertion_point(field_set:trade.TradeSellerReviewRecord.seller_player_id)
 }
 inline ::uint64_t TradeSellerReviewRecord::_internal_seller_player_id() const {
@@ -14703,7 +14634,7 @@ inline void TradeSellerReviewRecord::_internal_set_seller_player_id(::uint64_t v
 inline void TradeSellerReviewRecord::clear_seller_owner_revision() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.seller_owner_revision_ = ::uint64_t{0u};
-  ClearHasBit(_impl_._has_bits_[0], 0x00000040U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00000020U);
 }
 inline ::uint64_t TradeSellerReviewRecord::seller_owner_revision() const {
   // @@protoc_insertion_point(field_get:trade.TradeSellerReviewRecord.seller_owner_revision)
@@ -14711,7 +14642,7 @@ inline ::uint64_t TradeSellerReviewRecord::seller_owner_revision() const {
 }
 inline void TradeSellerReviewRecord::set_seller_owner_revision(::uint64_t value) {
   _internal_set_seller_owner_revision(value);
-  SetHasBit(_impl_._has_bits_[0], 0x00000040U);
+  SetHasBit(_impl_._has_bits_[0], 0x00000020U);
   // @@protoc_insertion_point(field_set:trade.TradeSellerReviewRecord.seller_owner_revision)
 }
 inline ::uint64_t TradeSellerReviewRecord::_internal_seller_owner_revision() const {
@@ -14727,7 +14658,7 @@ inline void TradeSellerReviewRecord::_internal_set_seller_owner_revision(::uint6
 inline void TradeSellerReviewRecord::clear_buyer_player_id() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.buyer_player_id_ = ::uint64_t{0u};
-  ClearHasBit(_impl_._has_bits_[0], 0x00000080U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00000040U);
 }
 inline ::uint64_t TradeSellerReviewRecord::buyer_player_id() const {
   // @@protoc_insertion_point(field_get:trade.TradeSellerReviewRecord.buyer_player_id)
@@ -14735,7 +14666,7 @@ inline ::uint64_t TradeSellerReviewRecord::buyer_player_id() const {
 }
 inline void TradeSellerReviewRecord::set_buyer_player_id(::uint64_t value) {
   _internal_set_buyer_player_id(value);
-  SetHasBit(_impl_._has_bits_[0], 0x00000080U);
+  SetHasBit(_impl_._has_bits_[0], 0x00000040U);
   // @@protoc_insertion_point(field_set:trade.TradeSellerReviewRecord.buyer_player_id)
 }
 inline ::uint64_t TradeSellerReviewRecord::_internal_buyer_player_id() const {
@@ -14751,7 +14682,7 @@ inline void TradeSellerReviewRecord::_internal_set_buyer_player_id(::uint64_t va
 inline void TradeSellerReviewRecord::clear_buyer_account() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.buyer_account_.ClearToEmpty();
-  ClearHasBit(_impl_._has_bits_[0], 0x00000002U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00000001U);
 }
 inline const ::std::string& TradeSellerReviewRecord::buyer_account() const
     ABSL_ATTRIBUTE_LIFETIME_BOUND {
@@ -14761,13 +14692,13 @@ inline const ::std::string& TradeSellerReviewRecord::buyer_account() const
 template <typename Arg_, typename... Args_>
 PROTOBUF_ALWAYS_INLINE void TradeSellerReviewRecord::set_buyer_account(Arg_&& arg, Args_... args) {
   ::google::protobuf::internal::TSanWrite(&_impl_);
-  SetHasBit(_impl_._has_bits_[0], 0x00000002U);
+  SetHasBit(_impl_._has_bits_[0], 0x00000001U);
   _impl_.buyer_account_.Set(static_cast<Arg_&&>(arg), args..., GetArena());
   // @@protoc_insertion_point(field_set:trade.TradeSellerReviewRecord.buyer_account)
 }
 inline ::std::string* PROTOBUF_NONNULL TradeSellerReviewRecord::mutable_buyer_account()
     ABSL_ATTRIBUTE_LIFETIME_BOUND {
-  SetHasBit(_impl_._has_bits_[0], 0x00000002U);
+  SetHasBit(_impl_._has_bits_[0], 0x00000001U);
   ::std::string* _s = _internal_mutable_buyer_account();
   // @@protoc_insertion_point(field_mutable:trade.TradeSellerReviewRecord.buyer_account)
   return _s;
@@ -14787,10 +14718,10 @@ inline ::std::string* PROTOBUF_NONNULL TradeSellerReviewRecord::_internal_mutabl
 inline ::std::string* PROTOBUF_NULLABLE TradeSellerReviewRecord::release_buyer_account() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   // @@protoc_insertion_point(field_release:trade.TradeSellerReviewRecord.buyer_account)
-  if (!CheckHasBit(_impl_._has_bits_[0], 0x00000002U)) {
+  if (!CheckHasBit(_impl_._has_bits_[0], 0x00000001U)) {
     return nullptr;
   }
-  ClearHasBit(_impl_._has_bits_[0], 0x00000002U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00000001U);
   auto* released = _impl_.buyer_account_.Release();
   if (::google::protobuf::internal::DebugHardenForceCopyDefaultString()) {
     _impl_.buyer_account_.Set("", GetArena());
@@ -14800,9 +14731,9 @@ inline ::std::string* PROTOBUF_NULLABLE TradeSellerReviewRecord::release_buyer_a
 inline void TradeSellerReviewRecord::set_allocated_buyer_account(::std::string* PROTOBUF_NULLABLE value) {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   if (value != nullptr) {
-    SetHasBit(_impl_._has_bits_[0], 0x00000002U);
+    SetHasBit(_impl_._has_bits_[0], 0x00000001U);
   } else {
-    ClearHasBit(_impl_._has_bits_[0], 0x00000002U);
+    ClearHasBit(_impl_._has_bits_[0], 0x00000001U);
   }
   _impl_.buyer_account_.SetAllocated(value, GetArena());
   if (::google::protobuf::internal::DebugHardenForceCopyDefaultString() && _impl_.buyer_account_.IsDefault()) {
@@ -14815,7 +14746,7 @@ inline void TradeSellerReviewRecord::set_allocated_buyer_account(::std::string* 
 inline void TradeSellerReviewRecord::clear_buyer_ip() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.buyer_ip_.ClearToEmpty();
-  ClearHasBit(_impl_._has_bits_[0], 0x00000004U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00000002U);
 }
 inline const ::std::string& TradeSellerReviewRecord::buyer_ip() const
     ABSL_ATTRIBUTE_LIFETIME_BOUND {
@@ -14825,13 +14756,13 @@ inline const ::std::string& TradeSellerReviewRecord::buyer_ip() const
 template <typename Arg_, typename... Args_>
 PROTOBUF_ALWAYS_INLINE void TradeSellerReviewRecord::set_buyer_ip(Arg_&& arg, Args_... args) {
   ::google::protobuf::internal::TSanWrite(&_impl_);
-  SetHasBit(_impl_._has_bits_[0], 0x00000004U);
+  SetHasBit(_impl_._has_bits_[0], 0x00000002U);
   _impl_.buyer_ip_.Set(static_cast<Arg_&&>(arg), args..., GetArena());
   // @@protoc_insertion_point(field_set:trade.TradeSellerReviewRecord.buyer_ip)
 }
 inline ::std::string* PROTOBUF_NONNULL TradeSellerReviewRecord::mutable_buyer_ip()
     ABSL_ATTRIBUTE_LIFETIME_BOUND {
-  SetHasBit(_impl_._has_bits_[0], 0x00000004U);
+  SetHasBit(_impl_._has_bits_[0], 0x00000002U);
   ::std::string* _s = _internal_mutable_buyer_ip();
   // @@protoc_insertion_point(field_mutable:trade.TradeSellerReviewRecord.buyer_ip)
   return _s;
@@ -14851,10 +14782,10 @@ inline ::std::string* PROTOBUF_NONNULL TradeSellerReviewRecord::_internal_mutabl
 inline ::std::string* PROTOBUF_NULLABLE TradeSellerReviewRecord::release_buyer_ip() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   // @@protoc_insertion_point(field_release:trade.TradeSellerReviewRecord.buyer_ip)
-  if (!CheckHasBit(_impl_._has_bits_[0], 0x00000004U)) {
+  if (!CheckHasBit(_impl_._has_bits_[0], 0x00000002U)) {
     return nullptr;
   }
-  ClearHasBit(_impl_._has_bits_[0], 0x00000004U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00000002U);
   auto* released = _impl_.buyer_ip_.Release();
   if (::google::protobuf::internal::DebugHardenForceCopyDefaultString()) {
     _impl_.buyer_ip_.Set("", GetArena());
@@ -14864,9 +14795,9 @@ inline ::std::string* PROTOBUF_NULLABLE TradeSellerReviewRecord::release_buyer_i
 inline void TradeSellerReviewRecord::set_allocated_buyer_ip(::std::string* PROTOBUF_NULLABLE value) {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   if (value != nullptr) {
-    SetHasBit(_impl_._has_bits_[0], 0x00000004U);
+    SetHasBit(_impl_._has_bits_[0], 0x00000002U);
   } else {
-    ClearHasBit(_impl_._has_bits_[0], 0x00000004U);
+    ClearHasBit(_impl_._has_bits_[0], 0x00000002U);
   }
   _impl_.buyer_ip_.SetAllocated(value, GetArena());
   if (::google::protobuf::internal::DebugHardenForceCopyDefaultString() && _impl_.buyer_ip_.IsDefault()) {
@@ -14879,7 +14810,7 @@ inline void TradeSellerReviewRecord::set_allocated_buyer_ip(::std::string* PROTO
 inline void TradeSellerReviewRecord::clear_buyer_device_id() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.buyer_device_id_.ClearToEmpty();
-  ClearHasBit(_impl_._has_bits_[0], 0x00000008U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00000004U);
 }
 inline const ::std::string& TradeSellerReviewRecord::buyer_device_id() const
     ABSL_ATTRIBUTE_LIFETIME_BOUND {
@@ -14889,13 +14820,13 @@ inline const ::std::string& TradeSellerReviewRecord::buyer_device_id() const
 template <typename Arg_, typename... Args_>
 PROTOBUF_ALWAYS_INLINE void TradeSellerReviewRecord::set_buyer_device_id(Arg_&& arg, Args_... args) {
   ::google::protobuf::internal::TSanWrite(&_impl_);
-  SetHasBit(_impl_._has_bits_[0], 0x00000008U);
+  SetHasBit(_impl_._has_bits_[0], 0x00000004U);
   _impl_.buyer_device_id_.Set(static_cast<Arg_&&>(arg), args..., GetArena());
   // @@protoc_insertion_point(field_set:trade.TradeSellerReviewRecord.buyer_device_id)
 }
 inline ::std::string* PROTOBUF_NONNULL TradeSellerReviewRecord::mutable_buyer_device_id()
     ABSL_ATTRIBUTE_LIFETIME_BOUND {
-  SetHasBit(_impl_._has_bits_[0], 0x00000008U);
+  SetHasBit(_impl_._has_bits_[0], 0x00000004U);
   ::std::string* _s = _internal_mutable_buyer_device_id();
   // @@protoc_insertion_point(field_mutable:trade.TradeSellerReviewRecord.buyer_device_id)
   return _s;
@@ -14915,10 +14846,10 @@ inline ::std::string* PROTOBUF_NONNULL TradeSellerReviewRecord::_internal_mutabl
 inline ::std::string* PROTOBUF_NULLABLE TradeSellerReviewRecord::release_buyer_device_id() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   // @@protoc_insertion_point(field_release:trade.TradeSellerReviewRecord.buyer_device_id)
-  if (!CheckHasBit(_impl_._has_bits_[0], 0x00000008U)) {
+  if (!CheckHasBit(_impl_._has_bits_[0], 0x00000004U)) {
     return nullptr;
   }
-  ClearHasBit(_impl_._has_bits_[0], 0x00000008U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00000004U);
   auto* released = _impl_.buyer_device_id_.Release();
   if (::google::protobuf::internal::DebugHardenForceCopyDefaultString()) {
     _impl_.buyer_device_id_.Set("", GetArena());
@@ -14928,9 +14859,9 @@ inline ::std::string* PROTOBUF_NULLABLE TradeSellerReviewRecord::release_buyer_d
 inline void TradeSellerReviewRecord::set_allocated_buyer_device_id(::std::string* PROTOBUF_NULLABLE value) {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   if (value != nullptr) {
-    SetHasBit(_impl_._has_bits_[0], 0x00000008U);
+    SetHasBit(_impl_._has_bits_[0], 0x00000004U);
   } else {
-    ClearHasBit(_impl_._has_bits_[0], 0x00000008U);
+    ClearHasBit(_impl_._has_bits_[0], 0x00000004U);
   }
   _impl_.buyer_device_id_.SetAllocated(value, GetArena());
   if (::google::protobuf::internal::DebugHardenForceCopyDefaultString() && _impl_.buyer_device_id_.IsDefault()) {
@@ -14943,7 +14874,7 @@ inline void TradeSellerReviewRecord::set_allocated_buyer_device_id(::std::string
 inline void TradeSellerReviewRecord::clear_rating() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.rating_ = 0u;
-  ClearHasBit(_impl_._has_bits_[0], 0x00000100U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00000080U);
 }
 inline ::uint32_t TradeSellerReviewRecord::rating() const {
   // @@protoc_insertion_point(field_get:trade.TradeSellerReviewRecord.rating)
@@ -14951,7 +14882,7 @@ inline ::uint32_t TradeSellerReviewRecord::rating() const {
 }
 inline void TradeSellerReviewRecord::set_rating(::uint32_t value) {
   _internal_set_rating(value);
-  SetHasBit(_impl_._has_bits_[0], 0x00000100U);
+  SetHasBit(_impl_._has_bits_[0], 0x00000080U);
   // @@protoc_insertion_point(field_set:trade.TradeSellerReviewRecord.rating)
 }
 inline ::uint32_t TradeSellerReviewRecord::_internal_rating() const {
@@ -14967,7 +14898,7 @@ inline void TradeSellerReviewRecord::_internal_set_rating(::uint32_t value) {
 inline void TradeSellerReviewRecord::clear_counted_for_score() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.counted_for_score_ = false;
-  ClearHasBit(_impl_._has_bits_[0], 0x00000200U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00000100U);
 }
 inline bool TradeSellerReviewRecord::counted_for_score() const {
   // @@protoc_insertion_point(field_get:trade.TradeSellerReviewRecord.counted_for_score)
@@ -14975,7 +14906,7 @@ inline bool TradeSellerReviewRecord::counted_for_score() const {
 }
 inline void TradeSellerReviewRecord::set_counted_for_score(bool value) {
   _internal_set_counted_for_score(value);
-  SetHasBit(_impl_._has_bits_[0], 0x00000200U);
+  SetHasBit(_impl_._has_bits_[0], 0x00000100U);
   // @@protoc_insertion_point(field_set:trade.TradeSellerReviewRecord.counted_for_score)
 }
 inline bool TradeSellerReviewRecord::_internal_counted_for_score() const {
@@ -14991,7 +14922,7 @@ inline void TradeSellerReviewRecord::_internal_set_counted_for_score(bool value)
 inline void TradeSellerReviewRecord::clear_comment() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.comment_.ClearToEmpty();
-  ClearHasBit(_impl_._has_bits_[0], 0x00000010U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00000008U);
 }
 inline const ::std::string& TradeSellerReviewRecord::comment() const
     ABSL_ATTRIBUTE_LIFETIME_BOUND {
@@ -15001,13 +14932,13 @@ inline const ::std::string& TradeSellerReviewRecord::comment() const
 template <typename Arg_, typename... Args_>
 PROTOBUF_ALWAYS_INLINE void TradeSellerReviewRecord::set_comment(Arg_&& arg, Args_... args) {
   ::google::protobuf::internal::TSanWrite(&_impl_);
-  SetHasBit(_impl_._has_bits_[0], 0x00000010U);
+  SetHasBit(_impl_._has_bits_[0], 0x00000008U);
   _impl_.comment_.Set(static_cast<Arg_&&>(arg), args..., GetArena());
   // @@protoc_insertion_point(field_set:trade.TradeSellerReviewRecord.comment)
 }
 inline ::std::string* PROTOBUF_NONNULL TradeSellerReviewRecord::mutable_comment()
     ABSL_ATTRIBUTE_LIFETIME_BOUND {
-  SetHasBit(_impl_._has_bits_[0], 0x00000010U);
+  SetHasBit(_impl_._has_bits_[0], 0x00000008U);
   ::std::string* _s = _internal_mutable_comment();
   // @@protoc_insertion_point(field_mutable:trade.TradeSellerReviewRecord.comment)
   return _s;
@@ -15027,10 +14958,10 @@ inline ::std::string* PROTOBUF_NONNULL TradeSellerReviewRecord::_internal_mutabl
 inline ::std::string* PROTOBUF_NULLABLE TradeSellerReviewRecord::release_comment() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   // @@protoc_insertion_point(field_release:trade.TradeSellerReviewRecord.comment)
-  if (!CheckHasBit(_impl_._has_bits_[0], 0x00000010U)) {
+  if (!CheckHasBit(_impl_._has_bits_[0], 0x00000008U)) {
     return nullptr;
   }
-  ClearHasBit(_impl_._has_bits_[0], 0x00000010U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00000008U);
   auto* released = _impl_.comment_.Release();
   if (::google::protobuf::internal::DebugHardenForceCopyDefaultString()) {
     _impl_.comment_.Set("", GetArena());
@@ -15040,9 +14971,9 @@ inline ::std::string* PROTOBUF_NULLABLE TradeSellerReviewRecord::release_comment
 inline void TradeSellerReviewRecord::set_allocated_comment(::std::string* PROTOBUF_NULLABLE value) {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   if (value != nullptr) {
-    SetHasBit(_impl_._has_bits_[0], 0x00000010U);
+    SetHasBit(_impl_._has_bits_[0], 0x00000008U);
   } else {
-    ClearHasBit(_impl_._has_bits_[0], 0x00000010U);
+    ClearHasBit(_impl_._has_bits_[0], 0x00000008U);
   }
   _impl_.comment_.SetAllocated(value, GetArena());
   if (::google::protobuf::internal::DebugHardenForceCopyDefaultString() && _impl_.comment_.IsDefault()) {
@@ -15055,7 +14986,7 @@ inline void TradeSellerReviewRecord::set_allocated_comment(::std::string* PROTOB
 inline void TradeSellerReviewRecord::clear_created_ms() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.created_ms_ = ::uint64_t{0u};
-  ClearHasBit(_impl_._has_bits_[0], 0x00000400U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00000200U);
 }
 inline ::uint64_t TradeSellerReviewRecord::created_ms() const {
   // @@protoc_insertion_point(field_get:trade.TradeSellerReviewRecord.created_ms)
@@ -15063,7 +14994,7 @@ inline ::uint64_t TradeSellerReviewRecord::created_ms() const {
 }
 inline void TradeSellerReviewRecord::set_created_ms(::uint64_t value) {
   _internal_set_created_ms(value);
-  SetHasBit(_impl_._has_bits_[0], 0x00000400U);
+  SetHasBit(_impl_._has_bits_[0], 0x00000200U);
   // @@protoc_insertion_point(field_set:trade.TradeSellerReviewRecord.created_ms)
 }
 inline ::uint64_t TradeSellerReviewRecord::_internal_created_ms() const {
@@ -15073,6 +15004,30 @@ inline ::uint64_t TradeSellerReviewRecord::_internal_created_ms() const {
 inline void TradeSellerReviewRecord::_internal_set_created_ms(::uint64_t value) {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.created_ms_ = value;
+}
+
+// uint64 commerce_id = 13;
+inline void TradeSellerReviewRecord::clear_commerce_id() {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.commerce_id_ = ::uint64_t{0u};
+  ClearHasBit(_impl_._has_bits_[0], 0x00000400U);
+}
+inline ::uint64_t TradeSellerReviewRecord::commerce_id() const {
+  // @@protoc_insertion_point(field_get:trade.TradeSellerReviewRecord.commerce_id)
+  return _internal_commerce_id();
+}
+inline void TradeSellerReviewRecord::set_commerce_id(::uint64_t value) {
+  _internal_set_commerce_id(value);
+  SetHasBit(_impl_._has_bits_[0], 0x00000400U);
+  // @@protoc_insertion_point(field_set:trade.TradeSellerReviewRecord.commerce_id)
+}
+inline ::uint64_t TradeSellerReviewRecord::_internal_commerce_id() const {
+  ::google::protobuf::internal::TSanRead(&_impl_);
+  return _impl_.commerce_id_;
+}
+inline void TradeSellerReviewRecord::_internal_set_commerce_id(::uint64_t value) {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.commerce_id_ = value;
 }
 
 // -------------------------------------------------------------------

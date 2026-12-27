@@ -445,22 +445,22 @@ func TestTiDBRmbCancelRejectedMeansTransferWon(t *testing.T) {
 	require.Equal(t, dir.TransferCalls[0], dir.TransferCalls[1], "重放用同一 tx_id")
 }
 
-// 过户提交之后、结案之前,前任用这名角色写过的评价分批抹掉账号、地址、设备与评语,订单号与评分留着;
+// 过户提交之后、结案之前,前任用这名角色写过的评价分批抹掉账号、地址、设备与评语,合同号与评分留着;
 // 新主人已经写的、别人写的不动。信用档案在结案那一笔里换成新主人的。
 func TestTiDBRmbRoleTransferForgetsTheFormerOwnersReviews(t *testing.T) {
 	s, dir, probe := rmbRuntime(t)
 	s.Credits = &SellerCreditService{Store: &SQLSellerCreditStore{Engine: s.Engine}}
 	r, _ := rmbCharacterInDelivery(t, s, dir, probe)
-	db, orders := s.Engine.Repo.DB, 0
+	db, contractID := s.Engine.Repo.DB, 0
 	review := func(buyer uint64, account string, count int) {
 		t.Helper()
 		rows, args := make([]string, 0, count), make([]any, 0, 3*count)
 		for range count {
-			orders++
+			contractID++
 			rows = append(rows, "(?,12,1,?,?,'192.0.2.11','dev-11',1,1,'good',1)")
-			args = append(args, fmt.Sprintf("commerce:%d", orders), buyer, account)
+			args = append(args, contractID, buyer, account)
 		}
-		_, err := db.Exec("INSERT INTO trade_seller_review (order_id,seller_player_id,seller_owner_revision,buyer_player_id,buyer_account,buyer_ip,buyer_device_id,rating,counted_for_score,comment,created_ms) VALUES "+strings.Join(rows, ","), args...)
+		_, err := db.Exec("INSERT INTO trade_seller_review (commerce_id,seller_player_id,seller_owner_revision,buyer_player_id,buyer_account,buyer_ip,buyer_device_id,rating,counted_for_score,comment,created_ms) VALUES "+strings.Join(rows, ","), args...)
 		require.NoError(t, err)
 	}
 	const former = rolefence.PurgeBatchRows + 1 // 一批抹不完

@@ -22,18 +22,19 @@ public static partial class MissionTableReflection {
   static MissionTableReflection() {
     byte[] descriptorData = global::System.Convert.FromBase64String(
         string.Concat(
-          "ChNtaXNzaW9uX3RhYmxlLnByb3RvItABCgxNaXNzaW9uVGFibGUSCgoCaWQY",
+          "ChNtaXNzaW9uX3RhYmxlLnByb3RvIvMBCgxNaXNzaW9uVGFibGUSCgoCaWQY",
           "ASABKA0SFAoMY29uZGl0aW9uX2lkGAIgAygNEhQKDG1pc3Npb25fdHlwZRgD",
           "IAEoDRIYChBtaXNzaW9uX3N1Yl90eXBlGAQgASgNEhcKD2NvbmRpdGlvbl9v",
           "cmRlchgFIAEoDRITCgthdXRvX3Jld2FyZBgGIAEoDRIRCglyZXdhcmRfaWQY",
           "ByABKA0SFwoPbmV4dF9taXNzaW9uX2lkGAggAygNEhQKDHRhcmdldF9jb3Vu",
-          "dBgJIAMoDSIvChBNaXNzaW9uVGFibGVEYXRhEhsKBGRhdGEYASADKAsyDS5N",
-          "aXNzaW9uVGFibGVCPgoOY29tLmdhbWUudGFibGVCFk1pc3Npb25UYWJsZU91",
-          "dGVyQ2xhc3NQAVoSZ2VuZXJhdGVkL3BiL3RhYmxlYgZwcm90bzM="));
+          "dBgJIAMoDRIMCgRuYW1lGAogASgJEhMKC2Rlc2NyaXB0aW9uGAsgASgJIi8K",
+          "EE1pc3Npb25UYWJsZURhdGESGwoEZGF0YRgBIAMoCzINLk1pc3Npb25UYWJs",
+          "ZUI+Cg5jb20uZ2FtZS50YWJsZUIWTWlzc2lvblRhYmxlT3V0ZXJDbGFzc1AB",
+          "WhJnZW5lcmF0ZWQvcGIvdGFibGViBnByb3RvMw=="));
     descriptor = pbr::FileDescriptor.FromGeneratedCode(descriptorData,
         new pbr::FileDescriptor[] { },
         new pbr::GeneratedClrTypeInfo(null, null, new pbr::GeneratedClrTypeInfo[] {
-          new pbr::GeneratedClrTypeInfo(typeof(global::MissionTable), global::MissionTable.Parser, new[]{ "Id", "ConditionId", "MissionType", "MissionSubType", "ConditionOrder", "AutoReward", "RewardId", "NextMissionId", "TargetCount" }, null, null, null, null),
+          new pbr::GeneratedClrTypeInfo(typeof(global::MissionTable), global::MissionTable.Parser, new[]{ "Id", "ConditionId", "MissionType", "MissionSubType", "ConditionOrder", "AutoReward", "RewardId", "NextMissionId", "TargetCount", "Name", "Description" }, null, null, null, null),
           new pbr::GeneratedClrTypeInfo(typeof(global::MissionTableData), global::MissionTableData.Parser, new[]{ "Data" }, null, null, null, null)
         }));
   }
@@ -85,6 +86,8 @@ public sealed partial class MissionTable : pb::IMessage<MissionTable>
     rewardId_ = other.rewardId_;
     nextMissionId_ = other.nextMissionId_.Clone();
     targetCount_ = other.targetCount_.Clone();
+    name_ = other.name_;
+    description_ = other.description_;
     _unknownFields = pb::UnknownFieldSet.Clone(other._unknownFields);
   }
 
@@ -199,6 +202,30 @@ public sealed partial class MissionTable : pb::IMessage<MissionTable>
     get { return targetCount_; }
   }
 
+  /// <summary>Field number for the "name" field.</summary>
+  public const int NameFieldNumber = 10;
+  private string name_ = "";
+  [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+  [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+  public string Name {
+    get { return name_; }
+    set {
+      name_ = pb::ProtoPreconditions.CheckNotNull(value, "value");
+    }
+  }
+
+  /// <summary>Field number for the "description" field.</summary>
+  public const int DescriptionFieldNumber = 11;
+  private string description_ = "";
+  [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+  [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+  public string Description {
+    get { return description_; }
+    set {
+      description_ = pb::ProtoPreconditions.CheckNotNull(value, "value");
+    }
+  }
+
   [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
   [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
   public override bool Equals(object other) {
@@ -223,6 +250,8 @@ public sealed partial class MissionTable : pb::IMessage<MissionTable>
     if (RewardId != other.RewardId) return false;
     if(!nextMissionId_.Equals(other.nextMissionId_)) return false;
     if(!targetCount_.Equals(other.targetCount_)) return false;
+    if (Name != other.Name) return false;
+    if (Description != other.Description) return false;
     return Equals(_unknownFields, other._unknownFields);
   }
 
@@ -239,6 +268,8 @@ public sealed partial class MissionTable : pb::IMessage<MissionTable>
     if (RewardId != 0) hash ^= RewardId.GetHashCode();
     hash ^= nextMissionId_.GetHashCode();
     hash ^= targetCount_.GetHashCode();
+    if (Name.Length != 0) hash ^= Name.GetHashCode();
+    if (Description.Length != 0) hash ^= Description.GetHashCode();
     if (_unknownFields != null) {
       hash ^= _unknownFields.GetHashCode();
     }
@@ -284,6 +315,14 @@ public sealed partial class MissionTable : pb::IMessage<MissionTable>
     }
     nextMissionId_.WriteTo(output, _repeated_nextMissionId_codec);
     targetCount_.WriteTo(output, _repeated_targetCount_codec);
+    if (Name.Length != 0) {
+      output.WriteRawTag(82);
+      output.WriteString(Name);
+    }
+    if (Description.Length != 0) {
+      output.WriteRawTag(90);
+      output.WriteString(Description);
+    }
     if (_unknownFields != null) {
       _unknownFields.WriteTo(output);
     }
@@ -321,6 +360,14 @@ public sealed partial class MissionTable : pb::IMessage<MissionTable>
     }
     nextMissionId_.WriteTo(ref output, _repeated_nextMissionId_codec);
     targetCount_.WriteTo(ref output, _repeated_targetCount_codec);
+    if (Name.Length != 0) {
+      output.WriteRawTag(82);
+      output.WriteString(Name);
+    }
+    if (Description.Length != 0) {
+      output.WriteRawTag(90);
+      output.WriteString(Description);
+    }
     if (_unknownFields != null) {
       _unknownFields.WriteTo(ref output);
     }
@@ -352,6 +399,12 @@ public sealed partial class MissionTable : pb::IMessage<MissionTable>
     }
     size += nextMissionId_.CalculateSize(_repeated_nextMissionId_codec);
     size += targetCount_.CalculateSize(_repeated_targetCount_codec);
+    if (Name.Length != 0) {
+      size += 1 + pb::CodedOutputStream.ComputeStringSize(Name);
+    }
+    if (Description.Length != 0) {
+      size += 1 + pb::CodedOutputStream.ComputeStringSize(Description);
+    }
     if (_unknownFields != null) {
       size += _unknownFields.CalculateSize();
     }
@@ -385,6 +438,12 @@ public sealed partial class MissionTable : pb::IMessage<MissionTable>
     }
     nextMissionId_.Add(other.nextMissionId_);
     targetCount_.Add(other.targetCount_);
+    if (other.Name.Length != 0) {
+      Name = other.Name;
+    }
+    if (other.Description.Length != 0) {
+      Description = other.Description;
+    }
     _unknownFields = pb::UnknownFieldSet.MergeFrom(_unknownFields, other._unknownFields);
   }
 
@@ -443,6 +502,14 @@ public sealed partial class MissionTable : pb::IMessage<MissionTable>
           targetCount_.AddEntriesFrom(input, _repeated_targetCount_codec);
           break;
         }
+        case 82: {
+          Name = input.ReadString();
+          break;
+        }
+        case 90: {
+          Description = input.ReadString();
+          break;
+        }
       }
     }
   #endif
@@ -499,6 +566,14 @@ public sealed partial class MissionTable : pb::IMessage<MissionTable>
         case 74:
         case 72: {
           targetCount_.AddEntriesFrom(ref input, _repeated_targetCount_codec);
+          break;
+        }
+        case 82: {
+          Name = input.ReadString();
+          break;
+        }
+        case 90: {
+          Description = input.ReadString();
           break;
         }
       }

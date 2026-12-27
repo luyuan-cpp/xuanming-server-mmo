@@ -1,0 +1,18 @@
+
+syntax = "proto3";
+
+option go_package = "generated/pb/table";
+
+option java_package = "com.game.table";
+option java_outer_classname = "GuildEmblemTableOuterClass";
+option java_multiple_files = true;
+
+
+message GuildEmblemTable {
+	uint32 id = 1;
+	uint64 price_diamond = 2;
+}
+
+message GuildEmblemTableData {
+	repeated GuildEmblemTable data = 1;
+}

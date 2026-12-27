@@ -253,6 +253,13 @@ set(SOURCE_FILES
     code/festivalbeasttier_table.cpp
     proto/festivalbeastactivity_table.pb.cc
     proto/festivalbeasttier_table.pb.cc
+    code/worldtiderule_table.cpp
+    code/worldtiderule_table_fk.cpp
+    proto/worldtiderule_table.pb.cc
+    code/utilityexpandrule_table.cpp
+    proto/utilityexpandrule_table.pb.cc
+    code/guildemblem_table.cpp
+    proto/guildemblem_table.pb.cc
     code/equipartifact_table.cpp
     code/equipv1affix_table.cpp
     code/equipv1affix_table_fk.cpp

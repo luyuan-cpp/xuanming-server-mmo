@@ -37,12 +37,15 @@
 # 与 robot_9215(成员)在 zone_a 另建帮会跑 捐献 → 升级 → 兑换,通过打印 GUILD_ECONOMY_SMOKE_OK mode=full|degraded。
 #   额外前置:guild 的 AssetOp.Enabled=true(关着时经济写 RPC 一律回 kGuildAssetPending);scene 为 dev 运行模式、
 #   GM 客户端消息放行(cpp/nodes/gate/SECURITY.md §3);robot_9214 / 9215 首次在 zone_a 建角。
-#   次数按玩家按游戏日(UTC+8 05:00)记、解散清不掉:同一游戏日首跑为 full,再跑为 degraded(只断言拒绝类)。
+#   捐献次数按玩家按周(UTC+8 周一 05:00 切周)记、解散清不掉:同一周首跑为 full,再跑为 degraded(只断言拒绝类)。
 #   冒烟门禁(tools/scripts/smoke_gate.ps1)每次给经济段和活动段换新账号,所以每次都是 full;跑成 degraded 它按没验成判红。
 #
 # 活动段(activities: true,帮会二期 B6a-cli / B6b-cli,robot/guild_activity_smoke.go):经济段之后由 activity_accounts 的四个账号
 # (依次为帮主 A、成员 B / C / D)在 zone_a 另建帮会跑 元宵灯会 / 中秋团圆(docs/design/guild-phase2/06-activities.md §6.44 的 S1–S8),
 # trial: true 时接着跑同道历练(S9–S15)。
+#   两个开关现在都关着:三个活动在 GuildActivity 表里停用了(反「上班」整改,docs/planning/anti-chore-remediation-v1.md A2),开着必定红在 S1。
+#   重新启用活动时,先按当时的配表改 robot/guild_activity_smoke.go 的期望常量(下面写的物品奖励来自已退役的旧奖励),再打开开关;
+#   开关和表对不上,tools/scripts/tests/smoke_gate.tests.ps1「帮会活动」会红。
 # 通过打印 GUILD_SMOKE_ACTIVITIES_OK guild_id=…;失败打印 GUILD_SMOKE_ACTIVITIES_FAIL step=Sx reason=…,退出码 1。
 #   额外前置:
 #   a. robot_9216 / 9217 / 9218 / 9219 首次在 zone_a 建角(同第 4 条:归属区映射在建角时登记)。
@@ -97,9 +100,9 @@ guild_smoke:
   economy: true # 经济段
   economy_leader: robot_9214 # 帮主;必须与 economy_member 不同
   economy_member: robot_9215 # 成员
-  activities: true # 活动段(灯会 / 团圆,S1–S8)
+  activities: false # 活动段(灯会 / 团圆,S1–S8);活动在配表里停用期间关着
   activity_accounts: [robot_9216, robot_9217, robot_9218, robot_9219] # 帮主 A、成员 B / C / D;必须四个且互不相同
-  trial: true # 同道历练段(S9–S15);guild 没配历练依赖(MatchRpc / 历练结果消费)时改 false
+  trial: false # 同道历练段(S9–S15);历练在配表里停用期间关着,guild 没配历练依赖(MatchRpc / 历练结果消费)时也要关
   war: true # 帮战段(W0–W6);guild 没配历练依赖时同样改 false
   war_accounts: [robot_9220, robot_9221] # 攻方帮主、守方帮主;必须两个且不同
 

@@ -7073,11 +7073,11 @@ constexpr BattleActorBuildSummary::ParseTableT_ BattleActorBuildSummary::Interna
     {
       PROTOBUF_FIELD_OFFSET(BattleActorBuildSummary, _impl_._has_bits_),
       0, // no _extensions_
-      14, 120,  // max_field_number, fast_idx_mask
+      15, 120,  // max_field_number, fast_idx_mask
       offsetof(ParseTableT_, field_lookup_table),
-      4294950912,  // skipmap
+      4294934528,  // skipmap
       offsetof(ParseTableT_, field_entries),
-      14,  // num_field_entries
+      15,  // num_field_entries
       0,  // num_aux_entries
       offsetof(ParseTableT_, field_names),  // no aux_entries
       class_data,
@@ -7144,7 +7144,10 @@ constexpr BattleActorBuildSummary::ParseTableT_ BattleActorBuildSummary::Interna
       {::_pbi::TcParser::SingularVarintNoZag1<bool, offsetof(BattleActorBuildSummary, _impl_.used_free_preset_), 13>(),
        {112, 13, 0,
         PROTOBUF_FIELD_OFFSET(BattleActorBuildSummary, _impl_.used_free_preset_)}},
-      {::_pbi::TcParser::MiniParse, {}},
+      // uint32 yinyang_stance = 15;
+      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(BattleActorBuildSummary, _impl_.yinyang_stance_), 14>(),
+       {120, 14, 0,
+        PROTOBUF_FIELD_OFFSET(BattleActorBuildSummary, _impl_.yinyang_stance_)}},
     }}, {{
       65535, 65535
     }}, {{
@@ -7176,6 +7179,8 @@ constexpr BattleActorBuildSummary::ParseTableT_ BattleActorBuildSummary::Interna
       {PROTOBUF_FIELD_OFFSET(BattleActorBuildSummary, _impl_.wuxing_sigil_ids_), _Internal::kHasBitsOffset + 1, 0, (0 | ::_fl::kFcRepeated | ::_fl::kPackedUInt32)},
       // bool used_free_preset = 14;
       {PROTOBUF_FIELD_OFFSET(BattleActorBuildSummary, _impl_.used_free_preset_), _Internal::kHasBitsOffset + 13, 0, (0 | ::_fl::kFcOptional | ::_fl::kBool)},
+      // uint32 yinyang_stance = 15;
+      {PROTOBUF_FIELD_OFFSET(BattleActorBuildSummary, _impl_.yinyang_stance_), _Internal::kHasBitsOffset + 14, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
     }},
     // no aux_entries
     {{
@@ -7219,7 +7224,8 @@ inline constexpr BattleActorBuildSummary::Impl_::Impl_(
         season_seal_id_{0u},
         active_pet_table_id_{0u},
         active_pet_element_{0u},
-        used_free_preset_{false} {}
+        used_free_preset_{false},
+        yinyang_stance_{0u} {}
 
 template <typename>
 constexpr BattleActorBuildSummary::BattleActorBuildSummary(::_pbi::ConstantInitialized,
@@ -10078,11 +10084,11 @@ constexpr BattlePlayerSnapshot::ParseTableT_ BattlePlayerSnapshot::InternalGener
     {
       PROTOBUF_FIELD_OFFSET(BattlePlayerSnapshot, _impl_._has_bits_),
       0, // no _extensions_
-      40, 248,  // max_field_number, fast_idx_mask
+      42, 248,  // max_field_number, fast_idx_mask
       offsetof(ParseTableT_, field_lookup_table),
       0,  // skipmap
       offsetof(ParseTableT_, field_entries),
-      40,  // num_field_entries
+      42,  // num_field_entries
       12,  // num_aux_entries
       offsetof(ParseTableT_, aux_entries),
       class_data,
@@ -10216,7 +10222,7 @@ constexpr BattlePlayerSnapshot::ParseTableT_ BattlePlayerSnapshot::InternalGener
       {::_pbi::TcParser::MiniParse, {}},
     }}, {{
       33, 0, 1,
-      65280, 32,
+      64512, 32,
       65535, 65535
     }}, {{
       // uint64 player_id = 1;
@@ -10299,6 +10305,10 @@ constexpr BattlePlayerSnapshot::ParseTableT_ BattlePlayerSnapshot::InternalGener
       {PROTOBUF_FIELD_OFFSET(BattlePlayerSnapshot, _impl_.worn_formal_equip_count_), _Internal::kHasBitsOffset + 38, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
       // uint32 entry_power_score = 40;
       {PROTOBUF_FIELD_OFFSET(BattlePlayerSnapshot, _impl_.entry_power_score_), _Internal::kHasBitsOffset + 39, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
+      // uint32 wuxing_element = 41;
+      {PROTOBUF_FIELD_OFFSET(BattlePlayerSnapshot, _impl_.wuxing_element_), _Internal::kHasBitsOffset + 40, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
+      // uint32 yinyang_stance = 42;
+      {PROTOBUF_FIELD_OFFSET(BattlePlayerSnapshot, _impl_.yinyang_stance_), _Internal::kHasBitsOffset + 41, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
     }},
     {{
         #ifndef PROTOBUF_MESSAGE_GLOBALS
@@ -10449,7 +10459,9 @@ inline constexpr BattlePlayerSnapshot::Impl_::Impl_(
         entrance_victory_skin_id_{0u},
         afk_hosting_until_ms_{::uint64_t{0u}},
         worn_formal_equip_count_{0u},
-        entry_power_score_{0u} {}
+        entry_power_score_{0u},
+        wuxing_element_{0u},
+        yinyang_stance_{0u} {}
 
 template <typename>
 constexpr BattlePlayerSnapshot::BattlePlayerSnapshot(::_pbi::ConstantInitialized,
@@ -10555,11 +10567,11 @@ constexpr BattleActorState::ParseTableT_ BattleActorState::InternalGenerateParse
     {
       PROTOBUF_FIELD_OFFSET(BattleActorState, _impl_._has_bits_),
       0, // no _extensions_
-      51, 248,  // max_field_number, fast_idx_mask
+      53, 248,  // max_field_number, fast_idx_mask
       offsetof(ParseTableT_, field_lookup_table),
       0,  // skipmap
       offsetof(ParseTableT_, field_entries),
-      51,  // num_field_entries
+      53,  // num_field_entries
       14,  // num_aux_entries
       offsetof(ParseTableT_, aux_entries),
       class_data,
@@ -10694,7 +10706,7 @@ constexpr BattleActorState::ParseTableT_ BattleActorState::InternalGenerateParse
     }}, {{
       33, 0, 2,
       0, 32,
-      65528, 48,
+      65504, 48,
       65535, 65535
     }}, {{
       // uint64 actor_id = 1;
@@ -10799,6 +10811,10 @@ constexpr BattleActorState::ParseTableT_ BattleActorState::InternalGenerateParse
       {PROTOBUF_FIELD_OFFSET(BattleActorState, _impl_.entrance_victory_skin_id_), _Internal::kHasBitsOffset + 50, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
       // map<uint32, .eBattleSkillBlockReason> skill_block_reasons = 51;
       {PROTOBUF_FIELD_OFFSET(BattleActorState, _impl_.skill_block_reasons_), _Internal::kHasBitsOffset + 37, 13, (0 | ::_fl::kFcRepeated | ::_fl::kMap)},
+      // uint32 wuxing_element = 52;
+      {PROTOBUF_FIELD_OFFSET(BattleActorState, _impl_.wuxing_element_), _Internal::kHasBitsOffset + 51, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
+      // uint32 yinyang_stance = 53;
+      {PROTOBUF_FIELD_OFFSET(BattleActorState, _impl_.yinyang_stance_), _Internal::kHasBitsOffset + 52, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
     }},
     {{
         #ifndef PROTOBUF_MESSAGE_GLOBALS
@@ -10967,7 +10983,9 @@ inline constexpr BattleActorState::Impl_::Impl_(
         charging_skill_id_{0u},
         win_streak_{0u},
         formation_skin_id_{0u},
-        entrance_victory_skin_id_{0u} {}
+        entrance_victory_skin_id_{0u},
+        wuxing_element_{0u},
+        yinyang_stance_{0u} {}
 
 template <typename>
 constexpr BattleActorState::BattleActorState(::_pbi::ConstantInitialized,
@@ -11149,7 +11167,7 @@ const ::uint32_t
         1,
         0x081, // bitmap
         PROTOBUF_FIELD_OFFSET(::BattlePlayerSnapshot, _impl_._has_bits_),
-        43, // hasbit index offset
+        45, // hasbit index offset
         PROTOBUF_FIELD_OFFSET(::BattlePlayerSnapshot, _impl_.player_id_),
         PROTOBUF_FIELD_OFFSET(::BattlePlayerSnapshot, _impl_.player_name_),
         PROTOBUF_FIELD_OFFSET(::BattlePlayerSnapshot, _impl_.level_),
@@ -11190,6 +11208,8 @@ const ::uint32_t
         PROTOBUF_FIELD_OFFSET(::BattlePlayerSnapshot, _impl_.afk_hosting_until_ms_),
         PROTOBUF_FIELD_OFFSET(::BattlePlayerSnapshot, _impl_.worn_formal_equip_count_),
         PROTOBUF_FIELD_OFFSET(::BattlePlayerSnapshot, _impl_.entry_power_score_),
+        PROTOBUF_FIELD_OFFSET(::BattlePlayerSnapshot, _impl_.wuxing_element_),
+        PROTOBUF_FIELD_OFFSET(::BattlePlayerSnapshot, _impl_.yinyang_stance_),
         14,
         6,
         17,
@@ -11230,6 +11250,8 @@ const ::uint32_t
         37,
         38,
         39,
+        40,
+        41,
         0x081, // bitmap
         PROTOBUF_FIELD_OFFSET(::BattlePetSnapshot_SkillRanksEntry_DoNotUse, _impl_._has_bits_),
         5, // hasbit index offset
@@ -11320,7 +11342,7 @@ const ::uint32_t
         1,
         0x081, // bitmap
         PROTOBUF_FIELD_OFFSET(::BattleActorState, _impl_._has_bits_),
-        54, // hasbit index offset
+        56, // hasbit index offset
         PROTOBUF_FIELD_OFFSET(::BattleActorState, _impl_.actor_id_),
         PROTOBUF_FIELD_OFFSET(::BattleActorState, _impl_.actor_type_),
         PROTOBUF_FIELD_OFFSET(::BattleActorState, _impl_.team_index_),
@@ -11372,6 +11394,8 @@ const ::uint32_t
         PROTOBUF_FIELD_OFFSET(::BattleActorState, _impl_.formation_skin_id_),
         PROTOBUF_FIELD_OFFSET(::BattleActorState, _impl_.entrance_victory_skin_id_),
         PROTOBUF_FIELD_OFFSET(::BattleActorState, _impl_.skill_block_reasons_),
+        PROTOBUF_FIELD_OFFSET(::BattleActorState, _impl_.wuxing_element_),
+        PROTOBUF_FIELD_OFFSET(::BattleActorState, _impl_.yinyang_stance_),
         7,
         8,
         9,
@@ -11423,6 +11447,8 @@ const ::uint32_t
         49,
         50,
         37,
+        51,
+        52,
         0x081, // bitmap
         PROTOBUF_FIELD_OFFSET(::BattleArtifactState, _impl_._has_bits_),
         9, // hasbit index offset
@@ -12176,7 +12202,7 @@ const ::uint32_t
         9,
         0x081, // bitmap
         PROTOBUF_FIELD_OFFSET(::BattleActorBuildSummary, _impl_._has_bits_),
-        17, // hasbit index offset
+        18, // hasbit index offset
         PROTOBUF_FIELD_OFFSET(::BattleActorBuildSummary, _impl_.player_id_),
         PROTOBUF_FIELD_OFFSET(::BattleActorBuildSummary, _impl_.name_),
         PROTOBUF_FIELD_OFFSET(::BattleActorBuildSummary, _impl_.team_index_),
@@ -12191,6 +12217,7 @@ const ::uint32_t
         PROTOBUF_FIELD_OFFSET(::BattleActorBuildSummary, _impl_.skill_table_ids_),
         PROTOBUF_FIELD_OFFSET(::BattleActorBuildSummary, _impl_.wuxing_sigil_ids_),
         PROTOBUF_FIELD_OFFSET(::BattleActorBuildSummary, _impl_.used_free_preset_),
+        PROTOBUF_FIELD_OFFSET(::BattleActorBuildSummary, _impl_.yinyang_stance_),
         4,
         2,
         5,
@@ -12205,6 +12232,7 @@ const ::uint32_t
         0,
         1,
         13,
+        14,
         0x081, // bitmap
         PROTOBUF_FIELD_OFFSET(::JianghuDuelBattleContext, _impl_._has_bits_),
         17, // hasbit index offset
@@ -12301,51 +12329,51 @@ static const ::_pbi::MigrationSchema
         {65, sizeof(::BattlePlayerSnapshot_SkillRanksEntry_DoNotUse)},
         {72, sizeof(::BattlePlayerSnapshot_EquippedSkillVfxEntry_DoNotUse)},
         {79, sizeof(::BattlePlayerSnapshot)},
-        {162, sizeof(::BattlePetSnapshot_SkillRanksEntry_DoNotUse)},
-        {169, sizeof(::BattlePetSnapshot)},
-        {208, sizeof(::BattleActorState_SkillCooldownRoundsEntry_DoNotUse)},
-        {215, sizeof(::BattleActorState_SkillRanksEntry_DoNotUse)},
-        {222, sizeof(::BattleActorState_AbilityUseCountsEntry_DoNotUse)},
-        {229, sizeof(::BattleActorState_RoundEffectUsageEntry_DoNotUse)},
-        {236, sizeof(::BattleActorState_EquippedSkillVfxEntry_DoNotUse)},
-        {243, sizeof(::BattleActorState_SkillBlockReasonsEntry_DoNotUse)},
-        {250, sizeof(::BattleActorState)},
-        {355, sizeof(::BattleArtifactState)},
-        {370, sizeof(::BattleAction)},
-        {383, sizeof(::BattleEventItem)},
-        {440, sizeof(::BattleSurrenderVoteState)},
-        {461, sizeof(::BattlePrepSealOption)},
-        {468, sizeof(::BattlePrepPetOption)},
-        {491, sizeof(::BattlePrepPlayerState)},
-        {514, sizeof(::RankedRivalryEncounter)},
-        {529, sizeof(::BattlePrepState)},
-        {566, sizeof(::BattleTacticalPing)},
-        {577, sizeof(::BattleMonsterDefeat)},
-        {584, sizeof(::BattleCurrencyGain)},
-        {591, sizeof(::BattleRandomItemReward)},
-        {600, sizeof(::BattleRewardProfile)},
-        {615, sizeof(::BattleRewardConfig)},
-        {620, sizeof(::BattleSettlementData)},
-        {747, sizeof(::BattlePetSettlementData)},
-        {760, sizeof(::GuildWarBattleContext)},
-        {785, sizeof(::FestivalBeastBattleContext)},
-        {834, sizeof(::BattleActivityContext)},
-        {855, sizeof(::RankedPresetSelection)},
-        {862, sizeof(::RankedMemberLoadout)},
-        {869, sizeof(::RankedMatchContext_MemberWinStreaksEntry_DoNotUse)},
-        {876, sizeof(::RankedMatchContext)},
-        {907, sizeof(::BattleParticipationFact)},
-        {920, sizeof(::TrialBattleContext)},
-        {937, sizeof(::BattleTrialJournalFacts)},
-        {1010, sizeof(::TournamentBattleContext)},
-        {1045, sizeof(::WuxingTowerBattleContext)},
-        {1066, sizeof(::WuxingTowerSettlementEcho)},
-        {1083, sizeof(::CustomDuelRules)},
-        {1106, sizeof(::BattleActorBuildSummary)},
-        {1137, sizeof(::JianghuDuelBattleContext)},
-        {1168, sizeof(::TacticalPuzzleEnemySpec)},
-        {1181, sizeof(::TacticalPuzzleSpec)},
-        {1206, sizeof(::TacticalPuzzleBattleContext)},
+        {166, sizeof(::BattlePetSnapshot_SkillRanksEntry_DoNotUse)},
+        {173, sizeof(::BattlePetSnapshot)},
+        {212, sizeof(::BattleActorState_SkillCooldownRoundsEntry_DoNotUse)},
+        {219, sizeof(::BattleActorState_SkillRanksEntry_DoNotUse)},
+        {226, sizeof(::BattleActorState_AbilityUseCountsEntry_DoNotUse)},
+        {233, sizeof(::BattleActorState_RoundEffectUsageEntry_DoNotUse)},
+        {240, sizeof(::BattleActorState_EquippedSkillVfxEntry_DoNotUse)},
+        {247, sizeof(::BattleActorState_SkillBlockReasonsEntry_DoNotUse)},
+        {254, sizeof(::BattleActorState)},
+        {363, sizeof(::BattleArtifactState)},
+        {378, sizeof(::BattleAction)},
+        {391, sizeof(::BattleEventItem)},
+        {448, sizeof(::BattleSurrenderVoteState)},
+        {469, sizeof(::BattlePrepSealOption)},
+        {476, sizeof(::BattlePrepPetOption)},
+        {499, sizeof(::BattlePrepPlayerState)},
+        {522, sizeof(::RankedRivalryEncounter)},
+        {537, sizeof(::BattlePrepState)},
+        {574, sizeof(::BattleTacticalPing)},
+        {585, sizeof(::BattleMonsterDefeat)},
+        {592, sizeof(::BattleCurrencyGain)},
+        {599, sizeof(::BattleRandomItemReward)},
+        {608, sizeof(::BattleRewardProfile)},
+        {623, sizeof(::BattleRewardConfig)},
+        {628, sizeof(::BattleSettlementData)},
+        {755, sizeof(::BattlePetSettlementData)},
+        {768, sizeof(::GuildWarBattleContext)},
+        {793, sizeof(::FestivalBeastBattleContext)},
+        {842, sizeof(::BattleActivityContext)},
+        {863, sizeof(::RankedPresetSelection)},
+        {870, sizeof(::RankedMemberLoadout)},
+        {877, sizeof(::RankedMatchContext_MemberWinStreaksEntry_DoNotUse)},
+        {884, sizeof(::RankedMatchContext)},
+        {915, sizeof(::BattleParticipationFact)},
+        {928, sizeof(::TrialBattleContext)},
+        {945, sizeof(::BattleTrialJournalFacts)},
+        {1018, sizeof(::TournamentBattleContext)},
+        {1053, sizeof(::WuxingTowerBattleContext)},
+        {1074, sizeof(::WuxingTowerSettlementEcho)},
+        {1091, sizeof(::CustomDuelRules)},
+        {1114, sizeof(::BattleActorBuildSummary)},
+        {1147, sizeof(::JianghuDuelBattleContext)},
+        {1178, sizeof(::TacticalPuzzleEnemySpec)},
+        {1191, sizeof(::TacticalPuzzleSpec)},
+        {1216, sizeof(::TacticalPuzzleBattleContext)},
 };
 static const ::_pbi::MessageGlobalsBase* PROTOBUF_NONNULL const
     file_message_globals[] = {
@@ -12429,7 +12457,7 @@ const char descriptor_table_protodef_proto_2fbattle_2fbattle_5fdata_2eproto[] AB
     "#\n\026outgoing_heal_snapshot\030\024 \001(\001H\000\210\001\001B\031\n\027"
     "_outgoing_heal_snapshot\"7\n\017BattleItemEnt"
     "ry\022\025\n\ritem_table_id\030\001 \001(\r\022\r\n\005count\030\002 \001(\004"
-    "\"\330\n\n\024BattlePlayerSnapshot\022\021\n\tplayer_id\030\001"
+    "\"\210\013\n\024BattlePlayerSnapshot\022\021\n\tplayer_id\030\001"
     " \001(\004\022\023\n\013player_name\030\002 \001(\t\022\r\n\005level\030\003 \001(\r"
     "\022,\n\017base_attributes\030\004 \001(\0132\023.BaseAttribut"
     "esComp\022\022\n\nmax_health\030\005 \001(\004\022\020\n\010max_mana\030\006"
@@ -12460,330 +12488,333 @@ const char descriptor_table_protodef_proto_2fbattle_2fbattle_5fdata_2eproto[] AB
     "ntrance_victory_skin_id\030$ \001(\r\022\026\n\016offline"
     "_hosted\030% \001(\010\022\034\n\024afk_hosting_until_ms\030& "
     "\001(\004\022\037\n\027worn_formal_equip_count\030\' \001(\r\022\031\n\021"
-    "entry_power_score\030( \001(\r\0321\n\017SkillRanksEnt"
-    "ry\022\013\n\003key\030\001 \001(\r\022\r\n\005value\030\002 \001(\r:\0028\001\0327\n\025Eq"
-    "uippedSkillVfxEntry\022\013\n\003key\030\001 \001(\r\022\r\n\005valu"
-    "e\030\002 \001(\r:\0028\001\"\250\004\n\021BattlePetSnapshot\022\016\n\006pet"
-    "_id\030\001 \001(\004\022\027\n\017owner_player_id\030\002 \001(\004\022\020\n\010pe"
-    "t_name\030\003 \001(\t\022\024\n\014pet_table_id\030\004 \001(\r\022\r\n\005le"
-    "vel\030\005 \001(\r\022,\n\017base_attributes\030\006 \001(\0132\023.Bas"
-    "eAttributesComp\022\022\n\nmax_health\030\007 \001(\004\022\020\n\010m"
-    "ax_mana\030\010 \001(\004\022\027\n\017physical_attack\030\t \001(\004\022\024"
-    "\n\014magic_attack\030\n \001(\004\022\017\n\007defense\030\013 \001(\004\022\027\n"
-    "\017skill_table_ids\030\014 \003(\r\0227\n\013skill_ranks\030\r "
-    "\003(\0132\".BattlePetSnapshot.SkillRanksEntry\022"
-    "/\n\017pet_cultivation\030\016 \001(\0132\026.PetCultivatio"
-    "nEffects\022\035\n\025competitive_temporary\030\017 \001(\010\022"
-    "\033\n\023combat_pet_table_id\030\020 \001(\r\022\023\n\013cosmetic"
-    "_id\030\021 \001(\r\022\030\n\020cosmetic_art_key\030\022 \001(\t\0321\n\017S"
-    "killRanksEntry\022\013\n\003key\030\001 \001(\r\022\r\n\005value\030\002 \001"
-    "(\r:\0028\001\"\310\017\n\020BattleActorState\022\020\n\010actor_id\030"
-    "\001 \001(\004\022%\n\nactor_type\030\002 \001(\0162\021.eBattleActor"
-    "Type\022\022\n\nteam_index\030\003 \001(\r\022\014\n\004name\030\004 \001(\t\022\r"
-    "\n\005level\030\005 \001(\r\022\'\n\nattributes\030\006 \001(\0132\023.Base"
-    "AttributesComp\022\022\n\nmax_health\030\007 \001(\004\022\020\n\010ma"
-    "x_mana\030\010 \001(\004\022\017\n\007is_dead\030\t \001(\010\022\024\n\014is_defe"
-    "nding\030\n \001(\010\022\014\n\004fled\030\013 \001(\010\022\037\n\005buffs\030\014 \003(\013"
-    "2\020.BattleBuffEntry\022\027\n\017skill_table_ids\030\r "
-    "\003(\r\022\030\n\020monster_table_id\030\016 \001(\r\022I\n\025skill_c"
-    "ooldown_rounds\030\017 \003(\0132*.BattleActorState."
-    "SkillCooldownRoundsEntry\022\017\n\007is_auto\030\020 \001("
-    "\010\022\026\n\016formation_slot\030\021 \001(\r\022\027\n\017physical_at"
-    "tack\030\022 \001(\004\022\024\n\014magic_attack\030\023 \001(\004\022\017\n\007defe"
-    "nse\030\024 \001(\004\022\027\n\017owner_player_id\030\025 \001(\004\022\024\n\014pe"
-    "t_table_id\030\026 \001(\r\022\016\n\006pet_id\030\027 \001(\004\022\025\n\rappe"
-    "arance_id\030\030 \001(\t\022\020\n\010class_id\030\031 \001(\r\022\016\n\006gen"
-    "der\030\032 \001(\r\022!\n\006combat\030\033 \001(\0132\021.CombatAttrib"
-    "utes\0226\n\013skill_ranks\030\034 \003(\0132!.BattleActorS"
-    "tate.SkillRanksEntry\022\034\n\024capture_pet_tabl"
-    "e_id\030\035 \001(\r\022\035\n\025captured_by_player_id\030\036 \001("
-    "\004\022\031\n\021capture_min_level\030\037 \001(\r\022C\n\022ability_"
-    "use_counts\030  \003(\0132\'.BattleActorState.Abil"
-    "ityUseCountsEntry\022\026\n\016runtime_skills\030! \003("
-    "\r\022\034\n\024withdraw_until_round\030\" \001(\r\022C\n\022round"
-    "_effect_usage\030# \003(\0132\'.BattleActorState.R"
-    "oundEffectUsageEntry\022,\n\021equipment_effect"
-    "s\030$ \001(\0132\021.EquipmentEffects\022-\n\017artifact_s"
-    "tates\030% \003(\0132\024.BattleArtifactState\022\030\n\020ent"
-    "ry_max_health\030& \001(\004\022\026\n\016entry_max_mana\030\' "
-    "\001(\004\022/\n\017pet_cultivation\030) \001(\0132\026.PetCultiv"
-    "ationEffects\022.\n\017support_effects\030( \001(\0132\025."
-    "SupportEffectSummary\022\035\n\025competitive_temp"
-    "orary\030* \001(\010\022\017\n\007is_boss\030+ \001(\010\022/\n\021season_s"
-    "eal_state\030, \001(\0132\024.BattleArtifactState\022\031\n"
-    "\021charging_skill_id\030- \001(\r\022\034\n\024pet_cosmetic"
-    "_art_key\030. \001(\t\022C\n\022equipped_skill_vfx\030/ \003"
-    "(\0132\'.BattleActorState.EquippedSkillVfxEn"
-    "try\022\022\n\nwin_streak\0300 \001(\r\022\031\n\021formation_ski"
-    "n_id\0301 \001(\r\022 \n\030entrance_victory_skin_id\0302"
-    " \001(\r\022E\n\023skill_block_reasons\0303 \003(\0132(.Batt"
-    "leActorState.SkillBlockReasonsEntry\032:\n\030S"
-    "killCooldownRoundsEntry\022\013\n\003key\030\001 \001(\r\022\r\n\005"
-    "value\030\002 \001(\r:\0028\001\0321\n\017SkillRanksEntry\022\013\n\003ke"
-    "y\030\001 \001(\r\022\r\n\005value\030\002 \001(\r:\0028\001\0327\n\025AbilityUse"
-    "CountsEntry\022\013\n\003key\030\001 \001(\r\022\r\n\005value\030\002 \001(\r:"
-    "\0028\001\0327\n\025RoundEffectUsageEntry\022\013\n\003key\030\001 \001("
-    "\r\022\r\n\005value\030\002 \001(\004:\0028\001\0327\n\025EquippedSkillVfx"
-    "Entry\022\013\n\003key\030\001 \001(\r\022\r\n\005value\030\002 \001(\r:\0028\001\032R\n"
-    "\026SkillBlockReasonsEntry\022\013\n\003key\030\001 \001(\r\022\'\n\005"
-    "value\030\002 \001(\0162\030.eBattleSkillBlockReason:\0028"
-    "\001\"\250\001\n\023BattleArtifactState\022\017\n\007item_id\030\001 \001"
-    "(\004\022\022\n\nused_count\030\002 \001(\r\022\032\n\022last_trigger_r"
-    "ound\030\003 \001(\r\022\033\n\023round_trigger_count\030\004 \001(\r\022"
-    "\034\n\024pending_ailment_kind\030\005 \001(\r\022\025\n\rpending"
-    "_round\030\006 \001(\r\"\220\001\n\014BattleAction\022\'\n\013action_"
-    "type\030\001 \001(\0162\022.eBattleActionType\022\026\n\016skill_"
-    "table_id\030\002 \001(\r\022\021\n\ttarget_id\030\003 \001(\004\022\025\n\rite"
-    "m_table_id\030\004 \001(\r\022\025\n\rsummon_pet_id\030\005 \001(\004\""
-    "\254\005\n\017BattleEventItem\022%\n\nevent_type\030\001 \001(\0162"
-    "\021.eBattleEventType\022\021\n\tsource_id\030\002 \001(\004\022\021\n"
-    "\ttarget_id\030\003 \001(\004\022\026\n\016skill_table_id\030\004 \001(\r"
-    "\022\025\n\rbuff_table_id\030\005 \001(\r\022\r\n\005value\030\006 \001(\004\022\023"
-    "\n\013is_critical\030\007 \001(\010\022\017\n\007success\030\010 \001(\010\022\033\n\023"
-    "target_health_after\030\t \001(\004\022\025\n\ritem_table_"
-    "id\030\n \001(\r\022\020\n\010group_id\030\013 \001(\r\022\021\n\thit_index\030"
-    "\014 \001(\r\022\031\n\021target_mana_after\030\r \001(\004\022!\n\010hit_"
-    "kind\030\016 \001(\0162\017.eBattleHitKind\022\027\n\nmana_delt"
-    "a\030\017 \001(\022H\000\210\001\001\022\030\n\020buff_instance_id\030\020 \001(\004\022\020"
-    "\n\010absorbed\030\021 \001(\004\022\024\n\014shield_after\030\022 \001(\004\022\037"
-    "\n\027target_max_health_after\030\023 \001(\004\022\025\n\rdamag"
-    "e_origin\030\024 \001(\r\022\025\n\rinstigator_id\030\025 \001(\004\022\030\n"
-    "\020artifact_item_id\030\026 \001(\004\022\032\n\022artifact_effe"
-    "ct_id\030\027 \001(\r\022\026\n\016season_seal_id\030\030 \001(\r\022\025\n\rm"
-    "echanic_kind\030\031 \001(\r\022\031\n\021is_splash_reduced\030"
-    "\032 \001(\010\022\030\n\020is_primary_focus\030\033 \001(\010B\r\n\013_mana"
-    "_delta\"\346\001\n\030BattleSurrenderVoteState\022\016\n\006a"
-    "ctive\030\001 \001(\010\022\022\n\nteam_index\030\002 \001(\r\022\033\n\023initi"
-    "ator_player_id\030\003 \001(\004\022\027\n\017initiated_round\030"
-    "\004 \001(\r\022\031\n\021agreed_player_ids\030\005 \003(\004\022\027\n\017requ"
-    "ired_agrees\030\006 \001(\r\022\032\n\022next_allowed_round\030"
-    "\007 \001(\r\022\020\n\010rejected\030\010 \001(\010\022\016\n\006passed\030\t \001(\010\""
-    "F\n\024BattlePrepSealOption\022\017\n\007seal_id\030\001 \001(\r"
-    "\022\021\n\teffect_id\030\002 \001(\rJ\004\010\003\020\004R\004name\"\330\001\n\023Batt"
-    "lePrepPetOption\022\016\n\006pet_id\030\001 \001(\004\022\024\n\014pet_t"
-    "able_id\030\002 \001(\r\022\020\n\010pet_name\030\003 \001(\t\022\r\n\005level"
-    "\030\004 \001(\r\022\022\n\nmax_health\030\005 \001(\004\022\r\n\005speed\030\006 \001("
-    "\004\022\027\n\017physical_attack\030\007 \001(\004\022\024\n\014magic_atta"
-    "ck\030\010 \001(\004\022\017\n\007defense\030\t \001(\004\022\027\n\017skill_table"
-    "_ids\030\n \003(\r\"\242\002\n\025BattlePrepPlayerState\022\021\n\t"
-    "player_id\030\001 \001(\004\022\022\n\nteam_index\030\002 \001(\r\022\030\n\020s"
-    "elected_seal_id\030\003 \001(\r\022\027\n\017selected_pet_id"
-    "\030\004 \001(\004\022\035\n\025selected_pet_table_id\030\005 \001(\r\022\031\n"
-    "\021selected_pet_name\030\006 \001(\t\022\r\n\005ready\030\007 \001(\010\022"
-    "\037\n\027nominated_ban_skill_ids\030\010 \003(\r\022\"\n\032nomi"
-    "nated_protect_skill_id\030\t \001(\r\022!\n\031nominate"
-    "d_clone_skill_ids\030\n \003(\r\"\215\001\n\026RankedRivalr"
-    "yEncounter\022\021\n\tplayer_id\030\001 \001(\004\022\023\n\013opponen"
-    "t_id\030\002 \001(\004\022\025\n\ropponent_name\030\003 \001(\t\022\014\n\004win"
-    "s\030\004 \001(\r\022\016\n\006losses\030\005 \001(\r\022\026\n\016revenge_targe"
-    "t\030\006 \001(\010\"\224\005\n\017BattlePrepState\022\016\n\006active\030\001 "
-    "\001(\010\022\023\n\013deadline_ms\030\002 \001(\004\022\030\n\020duration_sec"
-    "onds\030\003 \001(\r\0223\n\024self_available_seals\030\004 \003(\013"
-    "2\025.BattlePrepSealOption\0221\n\023self_availabl"
-    "e_pets\030\005 \003(\0132\024.BattlePrepPetOption\022+\n\013te"
-    "am_states\030\006 \003(\0132\026.BattlePrepPlayerState\022"
-    " \n\030skill_ban_slots_per_team\030\007 \001(\r\022\037\n\027ban"
-    "_candidate_skill_ids\030\010 \003(\r\022$\n\034team_effec"
-    "tive_ban_skill_ids\030\t \003(\r\022/\n\016self_rivalri"
-    "es\030\n \003(\0132\027.RankedRivalryEncounter\022$\n\034ski"
-    "ll_protect_slots_per_team\030\013 \001(\r\022)\n!team_"
-    "effective_protected_skill_id\030\014 \001(\r\022#\n\033te"
-    "ammate_equipped_skill_ids\030\r \003(\r\022-\n\020skill"
-    "_clone_rule\030\016 \001(\0162\023.SkillCloneRuleKind\022#"
-    "\n\033clone_vote_slots_per_player\030\017 \001(\r\022!\n\031c"
-    "lone_candidate_skill_ids\030\020 \003(\r\022&\n\036team_e"
-    "ffective_clone_skill_ids\030\021 \003(\r\"{\n\022Battle"
-    "TacticalPing\022\030\n\020sender_player_id\030\001 \001(\004\022\027"
-    "\n\017target_actor_id\030\002 \001(\004\022\035\n\004kind\030\003 \001(\0162\017."
-    "BattlePingKind\022\023\n\013round_index\030\004 \001(\r\"\?\n\023B"
-    "attleMonsterDefeat\022\031\n\021monster_config_id\030"
-    "\001 \001(\r\022\r\n\005count\030\002 \001(\r\";\n\022BattleCurrencyGa"
-    "in\022\025\n\rcurrency_type\030\001 \001(\r\022\016\n\006amount\030\002 \001("
-    "\004\"N\n\026BattleRandomItemReward\022\025\n\ritem_tabl"
-    "e_id\030\001 \001(\r\022\r\n\005count\030\002 \001(\r\022\016\n\006weight\030\003 \001("
-    "\r\"\303\001\n\023BattleRewardProfile\022\030\n\020battle_conf"
-    "ig_id\030\001 \001(\r\022\024\n\014strategy_key\030\002 \001(\t\022\020\n\010exp"
-    "_gain\030\003 \001(\004\022\'\n\ncurrencies\030\004 \003(\0132\023.Battle"
-    "CurrencyGain\022\022\n\nitem_draws\030\005 \001(\r\022-\n\014rand"
-    "om_items\030\006 \003(\0132\027.BattleRandomItemReward\""
-    "<\n\022BattleRewardConfig\022&\n\010profiles\030\001 \003(\0132"
-    "\024.BattleRewardProfile\"\375\016\n\024BattleSettleme"
-    "ntData\022\021\n\tbattle_id\030\001 \001(\004\022\021\n\tplayer_id\030\002"
-    " \001(\004\022 \n\007outcome\030\003 \001(\0162\017.eBattleOutcome\022\031"
-    "\n\021player_team_index\030\004 \001(\r\022\016\n\006health\030\005 \001("
-    "\004\022\014\n\004mana\030\006 \001(\004\022\020\n\010exp_gain\030\007 \001(\004\022\021\n\tgol"
-    "d_gain\030\010 \001(\004\022(\n\016items_consumed\030\t \003(\0132\020.B"
-    "attleItemEntry\022&\n\014items_gained\030\n \003(\0132\020.B"
-    "attleItemEntry\022\017\n\007is_dead\030\013 \001(\010\022\014\n\004fled\030"
-    "\014 \001(\010\022\024\n\014total_rounds\030\r \001(\r\022&\n\004pets\030\016 \003("
-    "\0132\030.BattlePetSettlementData\022/\n\021defeated_"
-    "monsters\030\017 \003(\0132\024.BattleMonsterDefeat\022+\n\016"
-    "currency_gains\030\020 \003(\0132\023.BattleCurrencyGai"
-    "n\022\026\n\016finished_at_ms\030\021 \001(\004\022\022\n\nmatch_mode\030"
-    "\022 \001(\r\022\030\n\020battle_config_id\030\023 \001(\r\022\036\n\026captu"
-    "red_pet_table_ids\030\024 \003(\r\022\032\n\022competitive_r"
-    "anked\030\025 \001(\010\022\021\n\tseason_id\030\026 \001(\r\022\033\n\023ranked"
-    "_rule_version\030\027 \001(\r\022\024\n\014participated\030\030 \001("
-    "\010\022-\n\013trial_facts\030\031 \001(\0132\030.BattleTrialJour"
-    "nalFacts\022\034\n\024manual_action_rounds\030\032 \001(\r\022%"
-    "\n\035effective_combat_contribution\030\033 \001(\010\022\031\n"
-    "\021battle_difficulty\030\034 \001(\r\022\027\n\017boss_trial_k"
-    "ind\030\035 \001(\r\022\027\n\017use_free_preset\030\036 \001(\010\0223\n\016fe"
-    "stival_beast\030\037 \001(\0132\033.FestivalBeastBattle"
-    "Context\022\023\n\013surrendered\030  \001(\010\022\032\n\022total_da"
-    "mage_dealt\030! \001(\004\022\032\n\022total_healing_done\030\""
-    " \001(\004\022\035\n\025total_controls_landed\030# \001(\r\0224\n\020t"
-    "ower_settlement\030$ \001(\0132\032.WuxingTowerSettl"
-    "ementEcho\022\"\n\032primary_focus_damage_dealt\030"
-    "% \001(\004\022\034\n\024total_shield_granted\030& \001(\004\022\034\n\024t"
-    "otal_dispels_landed\030\' \001(\r\022\024\n\014damage_take"
-    "n\030( \001(\004\022,\n\016highlight_kind\030) \001(\0162\024.Battle"
-    "HighlightKind\022\035\n\025ended_opponent_streak\030*"
-    " \001(\r\022\026\n\016revenged_rival\030+ \001(\010\022\036\n\026revenged"
-    "_opponent_name\030, \001(\t\022\033\n\023revenged_wins_af"
-    "ter\030- \001(\r\022\035\n\025revenged_losses_after\030. \001(\r"
-    "\022\034\n\024final_season_seal_id\030/ \001(\r\022\034\n\024starte"
-    "r_pet_table_id\0300 \001(\r\022\026\n\016core_skill_ids\0301"
-    " \003(\r\022\033\n\023player_display_name\0302 \001(\t\022/\n\014jia"
-    "nghu_duel\0303 \001(\0132\031.JianghuDuelBattleConte"
-    "xt\022&\n\036season_seal_contribution_value\0304 \001"
-    "(\004\022!\n\031season_seal_trigger_count\0305 \001(\r\022#\n"
-    "\033season_seal_resonance_count\0306 \001(\r\022\033\n\023re"
-    "match_opponent_id\0307 \001(\004\022\035\n\025rematch_oppon"
-    "ent_name\0308 \001(\t\022=\n\027tactical_puzzle_contex"
-    "t\0309 \001(\0132\034.TacticalPuzzleBattleContext\022\022\n"
-    "\nmax_health\030: \001(\004\022\031\n\021entry_power_score\030;"
-    " \001(\r\022 \n\030opponent_avg_power_score\030< \001(\r\022\034"
-    "\n\024underdog_deficit_pct\030= \001(\r\022\037\n\027worn_for"
-    "mal_equip_count\030> \001(\r\"l\n\027BattlePetSettle"
-    "mentData\022\016\n\006pet_id\030\001 \001(\004\022\016\n\006health\030\002 \001(\004"
-    "\022\014\n\004mana\030\003 \001(\004\022\017\n\007is_dead\030\004 \001(\010\022\022\n\nmax_h"
-    "ealth\030\005 \001(\004\"\263\002\n\025GuildWarBattleContext\022\017\n"
-    "\007zone_id\030\001 \001(\r\022\031\n\021attacker_guild_id\030\002 \001("
-    "\004\022\031\n\021defender_guild_id\030\003 \001(\004\022\022\n\nleyline_"
-    "id\030\004 \001(\r\022\027\n\017war_battle_kind\030\005 \001(\r\022\021\n\tbou"
-    "nty_id\030\006 \001(\004\022\033\n\023attacker_player_ids\030\010 \003("
-    "\004\022\033\n\023defender_player_ids\030\t \003(\004\022\032\n\022gold_l"
-    "eyline_bonus\030\n \001(\010\022\025\n\rrivalry_bonus\030\013 \001("
-    "\010\022\032\n\022frenzy_start_round\030\r \001(\rJ\004\010\007\020\010J\004\010\014\020"
-    "\r\"\352\004\n\032FestivalBeastBattleContext\022\034\n\024acti"
-    "vity_instance_id\030\001 \001(\r\022\027\n\017config_revisio"
-    "n\030\002 \001(\r\022\027\n\017reward_identity\030\003 \001(\t\022!\n\031rewa"
-    "rd_definition_version\030\004 \001(\r\022\033\n\023reward_pe"
-    "t_table_id\030\005 \001(\r\022\025\n\rrequired_wins\030\006 \001(\r\022"
-    "\025\n\rlocked_pet_id\030\007 \001(\004\022\032\n\022locked_owner_l"
-    "evel\030\010 \001(\r\022\017\n\007tier_id\030\t \001(\r\022\023\n\013round_lim"
-    "it\030\n \001(\r\022\024\n\014cycle_rounds\030\013 \001(\r\022\031\n\021first_"
-    "heavy_round\030\014 \001(\r\022\035\n\025telegraph_lead_roun"
-    "ds\030\r \001(\r\022\034\n\024heavy_damage_percent\030\016 \001(\r\022\021"
-    "\n\tboss_name\030\017 \001(\t\022\023\n\013boss_health\030\020 \001(\004\022\034"
-    "\n\024boss_physical_attack\030\021 \001(\004\022\024\n\014boss_def"
-    "ense\030\022 \001(\004\022\027\n\017boss_resistance\030\023 \001(\004\022\022\n\nb"
-    "oss_speed\030\024 \001(\004\022\035\n\025effective_start_at_ms"
-    "\030\025 \001(\004\022\033\n\023effective_end_at_ms\030\026 \001(\004\022\031\n\021c"
-    "lient_request_id\030\027 \001(\t\"\250\002\n\025BattleActivit"
-    "yContext\022\"\n\004kind\030\001 \001(\0162\024.eBattleActivity"
-    "Kind\022\020\n\010guild_id\030\002 \001(\004\022\023\n\013activity_id\030\003 "
-    "\001(\r\022\022\n\nperiod_key\030\004 \001(\r\022\033\n\023initiator_pla"
-    "yer_id\030\005 \001(\004\022\030\n\020guild_period_key\030\006 \001(\r\022\031"
-    "\n\021launch_request_id\030\007 \001(\004\0223\n\016festival_be"
-    "ast\030\010 \001(\0132\033.FestivalBeastBattleContext\022)"
-    "\n\tguild_war\030\t \001(\0132\026.GuildWarBattleContex"
-    "t\"K\n\025RankedPresetSelection\022\033\n\023character_"
-    "preset_id\030\001 \001(\r\022\025\n\rpet_preset_id\030\002 \001(\r\"Q"
-    "\n\023RankedMemberLoadout\022\021\n\tplayer_id\030\001 \001(\004"
-    "\022\'\n\007presets\030\002 \001(\0132\026.RankedPresetSelectio"
-    "n\"\231\004\n\022RankedMatchContext\022\021\n\tseason_id\030\001 "
-    "\001(\r\022\022\n\nseason_key\030\002 \001(\t\022\027\n\017rank_generati"
-    "on\030\003 \001(\004\022\024\n\014rule_version\030\004 \001(\r\022\021\n\tteam_s"
-    "ize\030\005 \001(\r\022\032\n\022config_fingerprint\030\006 \001(\t\022%\n"
-    "\007members\030\007 \003(\0132\024.RankedMemberLoadout\022\027\n\017"
-    "use_free_preset\030\010 \001(\010\022E\n\022member_win_stre"
-    "aks\030\t \003(\0132).RankedMatchContext.MemberWin"
-    "StreaksEntry\022 \n\030skill_ban_slots_per_team"
-    "\030\n \001(\r\0223\n\022rivalry_encounters\030\013 \003(\0132\027.Ran"
-    "kedRivalryEncounter\022\035\n\025allow_public_spec"
-    "tate\030\014 \001(\010\022\031\n\021peak_rating_centi\030\r \001(\003\022-\n"
-    "\020skill_clone_rule\030\016 \001(\0162\023.SkillCloneRule"
-    "Kind\0327\n\025MemberWinStreaksEntry\022\013\n\003key\030\001 \001"
-    "(\004\022\r\n\005value\030\002 \001(\r:\0028\001\"\240\001\n\027BattleParticip"
-    "ationFact\022\021\n\tplayer_id\030\001 \001(\004\022\024\n\014entered_"
-    "room\030\002 \001(\010\022\036\n\026manual_action_accepted\030\003 \001"
-    "(\010\022\035\n\025explicit_auto_enabled\030\004 \001(\010\022\035\n\025no_"
-    "action_opportunity\030\005 \001(\010\"\317\001\n\022TrialBattle"
-    "Context\022\030\n\020journal_entry_id\030\001 \001(\r\022\032\n\022tri"
-    "al_rule_version\030\002 \001(\r\022\021\n\tseason_id\030\003 \001(\r"
-    "\022\036\n\026guard_monster_table_id\030\004 \001(\r\022\034\n\024guar"
-    "d_stance_buff_id\030\005 \001(\r\022\032\n\022challenge_vow_"
-    "mask\030\006 \001(\r\022\026\n\016restraint_tier\030\007 \001(\r\"\222\t\n\027B"
-    "attleTrialJournalFacts\022\030\n\020journal_entry_"
-    "id\030\001 \001(\r\022\032\n\022trial_rule_version\030\002 \001(\r\022\033\n\023"
-    "initial_human_count\030\003 \001(\r\022\021\n\tseason_id\030\004"
-    " \001(\r\022\035\n\025self_or_pet_ever_died\030\005 \001(\010\022\035\n\025b"
-    "oss_guard_heal_total\030\006 \001(\004\022\036\n\026guard_stan"
-    "ce_dispelled\030\007 \001(\010\022)\n!team_dealt_physica"
-    "l_direct_damage\030\010 \001(\010\022&\n\036team_dealt_magi"
-    "c_direct_damage\030\t \001(\010\022\026\n\016guard_survived\030"
-    "\n \001(\010\022#\n\033self_triggered_shield_break\030\013 \001"
-    "(\010\0223\n+self_triggered_anti_control_or_sea"
-    "son_skill\030\014 \001(\010\022\031\n\021used_pet_table_id\030\r \001"
-    "(\r\022 \n\030used_artifact_effect_ids\030\016 \003(\r\022\033\n\023"
-    "used_season_seal_id\030\017 \001(\r\022\026\n\016teammate_na"
-    "mes\030\020 \003(\t\022\'\n\037boss_wind_hit_unprotected_d"
-    "eath\030\021 \001(\010\022\'\n\037dealt_yang_bell_physical_d"
-    "amage\030\022 \001(\010\022#\n\033dealt_yin_drum_magic_dama"
-    "ge\030\023 \001(\010\022\034\n\024finished_in_ebb_tide\030\024 \001(\010\022\032"
-    "\n\022cleave_parry_count\030\025 \001(\r\022%\n\035heal_inter"
-    "rupt_backlash_count\030\026 \001(\r\022\032\n\022stance_brea"
-    "k_count\030\027 \001(\r\022 \n\030all_self_cleaves_parrie"
-    "d\030\030 \001(\010\022)\n!self_parried_cleave_at_least_"
-    "once\030\031 \001(\010\022\032\n\022challenge_vow_mask\030\032 \001(\r\022\036"
-    "\n\026self_cast_season_skill\030\033 \001(\010\022\'\n\037self_t"
-    "riggered_season_resonance\030\034 \001(\010\022\"\n\032self_"
-    "season_resonance_mask\030\035 \001(\r\022\026\n\016restraint"
-    "_tier\030\036 \001(\r\022\031\n\021entry_power_score\030\037 \001(\r\022\027"
-    "\n\017boss_max_health\030  \001(\004\022 \n\030died_to_unpar"
-    "ried_cleave\030! \001(\010\022%\n\035hit_by_unbroken_bar"
-    "rier_blast\030\" \001(\010\022\035\n\025ally_controlled_turn"
-    "s\030# \001(\r\"\216\003\n\027TournamentBattleContext\022\021\n\ts"
-    "eason_id\030\001 \001(\r\022\020\n\010match_id\030\002 \001(\004\022\017\n\007best"
-    "_of\030\003 \001(\r\022\022\n\ngame_index\030\004 \001(\r\022\016\n\006wins_a\030"
-    "\005 \001(\r\022\016\n\006wins_b\030\006 \001(\r\0222\n\017leyline_element"
-    "\030\007 \001(\0162\031.TournamentLeylineElement\022\022\n\nsqu"
-    "ad_a_id\030\010 \001(\004\022\024\n\014squad_a_name\030\t \001(\t\022\022\n\ns"
-    "quad_b_id\030\n \001(\004\022\024\n\014squad_b_name\030\013 \001(\t\022\031\n"
-    "\021squad_a_emblem_id\030\014 \001(\r\022\031\n\021squad_b_embl"
-    "em_id\030\r \001(\r\022\021\n\tis_warmup\030\016 \001(\010\022\026\n\016is_thi"
-    "rd_place\030\017 \001(\010\022 \n\030skill_ban_slots_per_te"
-    "am\030\020 \001(\r\"\376\001\n\030WuxingTowerBattleContext\022\020\n"
-    "\010week_key\030\001 \001(\r\022\016\n\006run_id\030\002 \001(\004\022\r\n\005floor"
-    "\030\003 \001(\r\0222\n\017leyline_element\030\004 \001(\0162\031.Tourna"
-    "mentLeylineElement\022\030\n\020active_sigil_ids\030\005"
-    " \003(\r\022\025\n\rrealm_version\030\006 \001(\r\022\021\n\tnode_kind"
-    "\030\007 \001(\r\022\027\n\017use_free_preset\030\010 \001(\010\022 \n\030activ"
-    "e_resonance_element\030\t \001(\r\"\245\001\n\031WuxingTowe"
-    "rSettlementEcho\022\020\n\010week_key\030\001 \001(\r\022\016\n\006run"
-    "_id\030\002 \001(\004\022\r\n\005floor\030\003 \001(\r\022\024\n\014total_rounds"
-    "\030\004 \001(\r\022\025\n\rrealm_version\030\005 \001(\r\022\021\n\tnode_ki"
-    "nd\030\006 \001(\r\022\027\n\017use_free_preset\030\007 \001(\010\"\342\002\n\017Cu"
-    "stomDuelRules\022\027\n\017use_free_preset\030\001 \001(\010\022 "
-    "\n\030enable_polarity_rotation\030\002 \001(\010\022\034\n\024roun"
-    "d_limit_override\030\003 \001(\r\022\032\n\022ban_control_sk"
-    "ills\030\004 \001(\010\022\035\n\025allow_public_spectate\030\005 \001("
-    "\010\022&\n\036challenger_character_preset_id\030\006 \001("
-    "\r\022 \n\030challenger_pet_preset_id\030\007 \001(\r\022 \n\030s"
-    "kill_ban_slots_per_team\030\010 \001(\r\022 \n\030rematch"
-    "_source_battle_id\030\t \001(\004\022-\n\020skill_clone_r"
-    "ule\030\n \001(\0162\023.SkillCloneRuleKind\"\324\002\n\027Battl"
-    "eActorBuildSummary\022\021\n\tplayer_id\030\001 \001(\004\022\014\n"
-    "\004name\030\002 \001(\t\022\022\n\nteam_index\030\003 \001(\r\022\020\n\010class"
-    "_id\030\004 \001(\r\022\r\n\005level\030\005 \001(\r\022\024\n\014formation_id"
-    "\030\006 \001(\r\022\026\n\016wuxing_element\030\007 \001(\r\022\026\n\016season"
-    "_seal_id\030\010 \001(\r\022\033\n\023active_pet_table_id\030\t "
-    "\001(\r\022\027\n\017active_pet_name\030\n \001(\t\022\032\n\022active_p"
-    "et_element\030\013 \001(\r\022\027\n\017skill_table_ids\030\014 \003("
-    "\r\022\030\n\020wuxing_sigil_ids\030\r \003(\r\022\030\n\020used_free"
-    "_preset\030\016 \001(\010\"\250\003\n\030JianghuDuelBattleConte"
+    "entry_power_score\030( \001(\r\022\026\n\016wuxing_elemen"
+    "t\030) \001(\r\022\026\n\016yinyang_stance\030* \001(\r\0321\n\017Skill"
+    "RanksEntry\022\013\n\003key\030\001 \001(\r\022\r\n\005value\030\002 \001(\r:\002"
+    "8\001\0327\n\025EquippedSkillVfxEntry\022\013\n\003key\030\001 \001(\r"
+    "\022\r\n\005value\030\002 \001(\r:\0028\001\"\250\004\n\021BattlePetSnapsho"
+    "t\022\016\n\006pet_id\030\001 \001(\004\022\027\n\017owner_player_id\030\002 \001"
+    "(\004\022\020\n\010pet_name\030\003 \001(\t\022\024\n\014pet_table_id\030\004 \001"
+    "(\r\022\r\n\005level\030\005 \001(\r\022,\n\017base_attributes\030\006 \001"
+    "(\0132\023.BaseAttributesComp\022\022\n\nmax_health\030\007 "
+    "\001(\004\022\020\n\010max_mana\030\010 \001(\004\022\027\n\017physical_attack"
+    "\030\t \001(\004\022\024\n\014magic_attack\030\n \001(\004\022\017\n\007defense\030"
+    "\013 \001(\004\022\027\n\017skill_table_ids\030\014 \003(\r\0227\n\013skill_"
+    "ranks\030\r \003(\0132\".BattlePetSnapshot.SkillRan"
+    "ksEntry\022/\n\017pet_cultivation\030\016 \001(\0132\026.PetCu"
+    "ltivationEffects\022\035\n\025competitive_temporar"
+    "y\030\017 \001(\010\022\033\n\023combat_pet_table_id\030\020 \001(\r\022\023\n\013"
+    "cosmetic_id\030\021 \001(\r\022\030\n\020cosmetic_art_key\030\022 "
+    "\001(\t\0321\n\017SkillRanksEntry\022\013\n\003key\030\001 \001(\r\022\r\n\005v"
+    "alue\030\002 \001(\r:\0028\001\"\370\017\n\020BattleActorState\022\020\n\010a"
+    "ctor_id\030\001 \001(\004\022%\n\nactor_type\030\002 \001(\0162\021.eBat"
+    "tleActorType\022\022\n\nteam_index\030\003 \001(\r\022\014\n\004name"
+    "\030\004 \001(\t\022\r\n\005level\030\005 \001(\r\022\'\n\nattributes\030\006 \001("
+    "\0132\023.BaseAttributesComp\022\022\n\nmax_health\030\007 \001"
+    "(\004\022\020\n\010max_mana\030\010 \001(\004\022\017\n\007is_dead\030\t \001(\010\022\024\n"
+    "\014is_defending\030\n \001(\010\022\014\n\004fled\030\013 \001(\010\022\037\n\005buf"
+    "fs\030\014 \003(\0132\020.BattleBuffEntry\022\027\n\017skill_tabl"
+    "e_ids\030\r \003(\r\022\030\n\020monster_table_id\030\016 \001(\r\022I\n"
+    "\025skill_cooldown_rounds\030\017 \003(\0132*.BattleAct"
+    "orState.SkillCooldownRoundsEntry\022\017\n\007is_a"
+    "uto\030\020 \001(\010\022\026\n\016formation_slot\030\021 \001(\r\022\027\n\017phy"
+    "sical_attack\030\022 \001(\004\022\024\n\014magic_attack\030\023 \001(\004"
+    "\022\017\n\007defense\030\024 \001(\004\022\027\n\017owner_player_id\030\025 \001"
+    "(\004\022\024\n\014pet_table_id\030\026 \001(\r\022\016\n\006pet_id\030\027 \001(\004"
+    "\022\025\n\rappearance_id\030\030 \001(\t\022\020\n\010class_id\030\031 \001("
+    "\r\022\016\n\006gender\030\032 \001(\r\022!\n\006combat\030\033 \001(\0132\021.Comb"
+    "atAttributes\0226\n\013skill_ranks\030\034 \003(\0132!.Batt"
+    "leActorState.SkillRanksEntry\022\034\n\024capture_"
+    "pet_table_id\030\035 \001(\r\022\035\n\025captured_by_player"
+    "_id\030\036 \001(\004\022\031\n\021capture_min_level\030\037 \001(\r\022C\n\022"
+    "ability_use_counts\030  \003(\0132\'.BattleActorSt"
+    "ate.AbilityUseCountsEntry\022\026\n\016runtime_ski"
+    "lls\030! \003(\r\022\034\n\024withdraw_until_round\030\" \001(\r\022"
+    "C\n\022round_effect_usage\030# \003(\0132\'.BattleActo"
+    "rState.RoundEffectUsageEntry\022,\n\021equipmen"
+    "t_effects\030$ \001(\0132\021.EquipmentEffects\022-\n\017ar"
+    "tifact_states\030% \003(\0132\024.BattleArtifactStat"
+    "e\022\030\n\020entry_max_health\030& \001(\004\022\026\n\016entry_max"
+    "_mana\030\' \001(\004\022/\n\017pet_cultivation\030) \001(\0132\026.P"
+    "etCultivationEffects\022.\n\017support_effects\030"
+    "( \001(\0132\025.SupportEffectSummary\022\035\n\025competit"
+    "ive_temporary\030* \001(\010\022\017\n\007is_boss\030+ \001(\010\022/\n\021"
+    "season_seal_state\030, \001(\0132\024.BattleArtifact"
+    "State\022\031\n\021charging_skill_id\030- \001(\r\022\034\n\024pet_"
+    "cosmetic_art_key\030. \001(\t\022C\n\022equipped_skill"
+    "_vfx\030/ \003(\0132\'.BattleActorState.EquippedSk"
+    "illVfxEntry\022\022\n\nwin_streak\0300 \001(\r\022\031\n\021forma"
+    "tion_skin_id\0301 \001(\r\022 \n\030entrance_victory_s"
+    "kin_id\0302 \001(\r\022E\n\023skill_block_reasons\0303 \003("
+    "\0132(.BattleActorState.SkillBlockReasonsEn"
+    "try\022\026\n\016wuxing_element\0304 \001(\r\022\026\n\016yinyang_s"
+    "tance\0305 \001(\r\032:\n\030SkillCooldownRoundsEntry\022"
+    "\013\n\003key\030\001 \001(\r\022\r\n\005value\030\002 \001(\r:\0028\001\0321\n\017Skill"
+    "RanksEntry\022\013\n\003key\030\001 \001(\r\022\r\n\005value\030\002 \001(\r:\002"
+    "8\001\0327\n\025AbilityUseCountsEntry\022\013\n\003key\030\001 \001(\r"
+    "\022\r\n\005value\030\002 \001(\r:\0028\001\0327\n\025RoundEffectUsageE"
+    "ntry\022\013\n\003key\030\001 \001(\r\022\r\n\005value\030\002 \001(\004:\0028\001\0327\n\025"
+    "EquippedSkillVfxEntry\022\013\n\003key\030\001 \001(\r\022\r\n\005va"
+    "lue\030\002 \001(\r:\0028\001\032R\n\026SkillBlockReasonsEntry\022"
+    "\013\n\003key\030\001 \001(\r\022\'\n\005value\030\002 \001(\0162\030.eBattleSki"
+    "llBlockReason:\0028\001\"\250\001\n\023BattleArtifactStat"
+    "e\022\017\n\007item_id\030\001 \001(\004\022\022\n\nused_count\030\002 \001(\r\022\032"
+    "\n\022last_trigger_round\030\003 \001(\r\022\033\n\023round_trig"
+    "ger_count\030\004 \001(\r\022\034\n\024pending_ailment_kind\030"
+    "\005 \001(\r\022\025\n\rpending_round\030\006 \001(\r\"\220\001\n\014BattleA"
+    "ction\022\'\n\013action_type\030\001 \001(\0162\022.eBattleActi"
+    "onType\022\026\n\016skill_table_id\030\002 \001(\r\022\021\n\ttarget"
+    "_id\030\003 \001(\004\022\025\n\ritem_table_id\030\004 \001(\r\022\025\n\rsumm"
+    "on_pet_id\030\005 \001(\004\"\254\005\n\017BattleEventItem\022%\n\ne"
+    "vent_type\030\001 \001(\0162\021.eBattleEventType\022\021\n\tso"
+    "urce_id\030\002 \001(\004\022\021\n\ttarget_id\030\003 \001(\004\022\026\n\016skil"
+    "l_table_id\030\004 \001(\r\022\025\n\rbuff_table_id\030\005 \001(\r\022"
+    "\r\n\005value\030\006 \001(\004\022\023\n\013is_critical\030\007 \001(\010\022\017\n\007s"
+    "uccess\030\010 \001(\010\022\033\n\023target_health_after\030\t \001("
+    "\004\022\025\n\ritem_table_id\030\n \001(\r\022\020\n\010group_id\030\013 \001"
+    "(\r\022\021\n\thit_index\030\014 \001(\r\022\031\n\021target_mana_aft"
+    "er\030\r \001(\004\022!\n\010hit_kind\030\016 \001(\0162\017.eBattleHitK"
+    "ind\022\027\n\nmana_delta\030\017 \001(\022H\000\210\001\001\022\030\n\020buff_ins"
+    "tance_id\030\020 \001(\004\022\020\n\010absorbed\030\021 \001(\004\022\024\n\014shie"
+    "ld_after\030\022 \001(\004\022\037\n\027target_max_health_afte"
+    "r\030\023 \001(\004\022\025\n\rdamage_origin\030\024 \001(\r\022\025\n\rinstig"
+    "ator_id\030\025 \001(\004\022\030\n\020artifact_item_id\030\026 \001(\004\022"
+    "\032\n\022artifact_effect_id\030\027 \001(\r\022\026\n\016season_se"
+    "al_id\030\030 \001(\r\022\025\n\rmechanic_kind\030\031 \001(\r\022\031\n\021is"
+    "_splash_reduced\030\032 \001(\010\022\030\n\020is_primary_focu"
+    "s\030\033 \001(\010B\r\n\013_mana_delta\"\346\001\n\030BattleSurrend"
+    "erVoteState\022\016\n\006active\030\001 \001(\010\022\022\n\nteam_inde"
+    "x\030\002 \001(\r\022\033\n\023initiator_player_id\030\003 \001(\004\022\027\n\017"
+    "initiated_round\030\004 \001(\r\022\031\n\021agreed_player_i"
+    "ds\030\005 \003(\004\022\027\n\017required_agrees\030\006 \001(\r\022\032\n\022nex"
+    "t_allowed_round\030\007 \001(\r\022\020\n\010rejected\030\010 \001(\010\022"
+    "\016\n\006passed\030\t \001(\010\"F\n\024BattlePrepSealOption\022"
+    "\017\n\007seal_id\030\001 \001(\r\022\021\n\teffect_id\030\002 \001(\rJ\004\010\003\020"
+    "\004R\004name\"\330\001\n\023BattlePrepPetOption\022\016\n\006pet_i"
+    "d\030\001 \001(\004\022\024\n\014pet_table_id\030\002 \001(\r\022\020\n\010pet_nam"
+    "e\030\003 \001(\t\022\r\n\005level\030\004 \001(\r\022\022\n\nmax_health\030\005 \001"
+    "(\004\022\r\n\005speed\030\006 \001(\004\022\027\n\017physical_attack\030\007 \001"
+    "(\004\022\024\n\014magic_attack\030\010 \001(\004\022\017\n\007defense\030\t \001("
+    "\004\022\027\n\017skill_table_ids\030\n \003(\r\"\242\002\n\025BattlePre"
+    "pPlayerState\022\021\n\tplayer_id\030\001 \001(\004\022\022\n\nteam_"
+    "index\030\002 \001(\r\022\030\n\020selected_seal_id\030\003 \001(\r\022\027\n"
+    "\017selected_pet_id\030\004 \001(\004\022\035\n\025selected_pet_t"
+    "able_id\030\005 \001(\r\022\031\n\021selected_pet_name\030\006 \001(\t"
+    "\022\r\n\005ready\030\007 \001(\010\022\037\n\027nominated_ban_skill_i"
+    "ds\030\010 \003(\r\022\"\n\032nominated_protect_skill_id\030\t"
+    " \001(\r\022!\n\031nominated_clone_skill_ids\030\n \003(\r\""
+    "\215\001\n\026RankedRivalryEncounter\022\021\n\tplayer_id\030"
+    "\001 \001(\004\022\023\n\013opponent_id\030\002 \001(\004\022\025\n\ropponent_n"
+    "ame\030\003 \001(\t\022\014\n\004wins\030\004 \001(\r\022\016\n\006losses\030\005 \001(\r\022"
+    "\026\n\016revenge_target\030\006 \001(\010\"\224\005\n\017BattlePrepSt"
+    "ate\022\016\n\006active\030\001 \001(\010\022\023\n\013deadline_ms\030\002 \001(\004"
+    "\022\030\n\020duration_seconds\030\003 \001(\r\0223\n\024self_avail"
+    "able_seals\030\004 \003(\0132\025.BattlePrepSealOption\022"
+    "1\n\023self_available_pets\030\005 \003(\0132\024.BattlePre"
+    "pPetOption\022+\n\013team_states\030\006 \003(\0132\026.Battle"
+    "PrepPlayerState\022 \n\030skill_ban_slots_per_t"
+    "eam\030\007 \001(\r\022\037\n\027ban_candidate_skill_ids\030\010 \003"
+    "(\r\022$\n\034team_effective_ban_skill_ids\030\t \003(\r"
+    "\022/\n\016self_rivalries\030\n \003(\0132\027.RankedRivalry"
+    "Encounter\022$\n\034skill_protect_slots_per_tea"
+    "m\030\013 \001(\r\022)\n!team_effective_protected_skil"
+    "l_id\030\014 \001(\r\022#\n\033teammate_equipped_skill_id"
+    "s\030\r \003(\r\022-\n\020skill_clone_rule\030\016 \001(\0162\023.Skil"
+    "lCloneRuleKind\022#\n\033clone_vote_slots_per_p"
+    "layer\030\017 \001(\r\022!\n\031clone_candidate_skill_ids"
+    "\030\020 \003(\r\022&\n\036team_effective_clone_skill_ids"
+    "\030\021 \003(\r\"{\n\022BattleTacticalPing\022\030\n\020sender_p"
+    "layer_id\030\001 \001(\004\022\027\n\017target_actor_id\030\002 \001(\004\022"
+    "\035\n\004kind\030\003 \001(\0162\017.BattlePingKind\022\023\n\013round_"
+    "index\030\004 \001(\r\"\?\n\023BattleMonsterDefeat\022\031\n\021mo"
+    "nster_config_id\030\001 \001(\r\022\r\n\005count\030\002 \001(\r\";\n\022"
+    "BattleCurrencyGain\022\025\n\rcurrency_type\030\001 \001("
+    "\r\022\016\n\006amount\030\002 \001(\004\"N\n\026BattleRandomItemRew"
+    "ard\022\025\n\ritem_table_id\030\001 \001(\r\022\r\n\005count\030\002 \001("
+    "\r\022\016\n\006weight\030\003 \001(\r\"\303\001\n\023BattleRewardProfil"
+    "e\022\030\n\020battle_config_id\030\001 \001(\r\022\024\n\014strategy_"
+    "key\030\002 \001(\t\022\020\n\010exp_gain\030\003 \001(\004\022\'\n\ncurrencie"
+    "s\030\004 \003(\0132\023.BattleCurrencyGain\022\022\n\nitem_dra"
+    "ws\030\005 \001(\r\022-\n\014random_items\030\006 \003(\0132\027.BattleR"
+    "andomItemReward\"<\n\022BattleRewardConfig\022&\n"
+    "\010profiles\030\001 \003(\0132\024.BattleRewardProfile\"\375\016"
+    "\n\024BattleSettlementData\022\021\n\tbattle_id\030\001 \001("
+    "\004\022\021\n\tplayer_id\030\002 \001(\004\022 \n\007outcome\030\003 \001(\0162\017."
+    "eBattleOutcome\022\031\n\021player_team_index\030\004 \001("
+    "\r\022\016\n\006health\030\005 \001(\004\022\014\n\004mana\030\006 \001(\004\022\020\n\010exp_g"
+    "ain\030\007 \001(\004\022\021\n\tgold_gain\030\010 \001(\004\022(\n\016items_co"
+    "nsumed\030\t \003(\0132\020.BattleItemEntry\022&\n\014items_"
+    "gained\030\n \003(\0132\020.BattleItemEntry\022\017\n\007is_dea"
+    "d\030\013 \001(\010\022\014\n\004fled\030\014 \001(\010\022\024\n\014total_rounds\030\r "
+    "\001(\r\022&\n\004pets\030\016 \003(\0132\030.BattlePetSettlementD"
+    "ata\022/\n\021defeated_monsters\030\017 \003(\0132\024.BattleM"
+    "onsterDefeat\022+\n\016currency_gains\030\020 \003(\0132\023.B"
+    "attleCurrencyGain\022\026\n\016finished_at_ms\030\021 \001("
+    "\004\022\022\n\nmatch_mode\030\022 \001(\r\022\030\n\020battle_config_i"
+    "d\030\023 \001(\r\022\036\n\026captured_pet_table_ids\030\024 \003(\r\022"
+    "\032\n\022competitive_ranked\030\025 \001(\010\022\021\n\tseason_id"
+    "\030\026 \001(\r\022\033\n\023ranked_rule_version\030\027 \001(\r\022\024\n\014p"
+    "articipated\030\030 \001(\010\022-\n\013trial_facts\030\031 \001(\0132\030"
+    ".BattleTrialJournalFacts\022\034\n\024manual_actio"
+    "n_rounds\030\032 \001(\r\022%\n\035effective_combat_contr"
+    "ibution\030\033 \001(\010\022\031\n\021battle_difficulty\030\034 \001(\r"
+    "\022\027\n\017boss_trial_kind\030\035 \001(\r\022\027\n\017use_free_pr"
+    "eset\030\036 \001(\010\0223\n\016festival_beast\030\037 \001(\0132\033.Fes"
+    "tivalBeastBattleContext\022\023\n\013surrendered\030 "
+    " \001(\010\022\032\n\022total_damage_dealt\030! \001(\004\022\032\n\022tota"
+    "l_healing_done\030\" \001(\004\022\035\n\025total_controls_l"
+    "anded\030# \001(\r\0224\n\020tower_settlement\030$ \001(\0132\032."
+    "WuxingTowerSettlementEcho\022\"\n\032primary_foc"
+    "us_damage_dealt\030% \001(\004\022\034\n\024total_shield_gr"
+    "anted\030& \001(\004\022\034\n\024total_dispels_landed\030\' \001("
+    "\r\022\024\n\014damage_taken\030( \001(\004\022,\n\016highlight_kin"
+    "d\030) \001(\0162\024.BattleHighlightKind\022\035\n\025ended_o"
+    "pponent_streak\030* \001(\r\022\026\n\016revenged_rival\030+"
+    " \001(\010\022\036\n\026revenged_opponent_name\030, \001(\t\022\033\n\023"
+    "revenged_wins_after\030- \001(\r\022\035\n\025revenged_lo"
+    "sses_after\030. \001(\r\022\034\n\024final_season_seal_id"
+    "\030/ \001(\r\022\034\n\024starter_pet_table_id\0300 \001(\r\022\026\n\016"
+    "core_skill_ids\0301 \003(\r\022\033\n\023player_display_n"
+    "ame\0302 \001(\t\022/\n\014jianghu_duel\0303 \001(\0132\031.Jiangh"
+    "uDuelBattleContext\022&\n\036season_seal_contri"
+    "bution_value\0304 \001(\004\022!\n\031season_seal_trigge"
+    "r_count\0305 \001(\r\022#\n\033season_seal_resonance_c"
+    "ount\0306 \001(\r\022\033\n\023rematch_opponent_id\0307 \001(\004\022"
+    "\035\n\025rematch_opponent_name\0308 \001(\t\022=\n\027tactic"
+    "al_puzzle_context\0309 \001(\0132\034.TacticalPuzzle"
+    "BattleContext\022\022\n\nmax_health\030: \001(\004\022\031\n\021ent"
+    "ry_power_score\030; \001(\r\022 \n\030opponent_avg_pow"
+    "er_score\030< \001(\r\022\034\n\024underdog_deficit_pct\030="
+    " \001(\r\022\037\n\027worn_formal_equip_count\030> \001(\r\"l\n"
+    "\027BattlePetSettlementData\022\016\n\006pet_id\030\001 \001(\004"
+    "\022\016\n\006health\030\002 \001(\004\022\014\n\004mana\030\003 \001(\004\022\017\n\007is_dea"
+    "d\030\004 \001(\010\022\022\n\nmax_health\030\005 \001(\004\"\263\002\n\025GuildWar"
+    "BattleContext\022\017\n\007zone_id\030\001 \001(\r\022\031\n\021attack"
+    "er_guild_id\030\002 \001(\004\022\031\n\021defender_guild_id\030\003"
+    " \001(\004\022\022\n\nleyline_id\030\004 \001(\r\022\027\n\017war_battle_k"
+    "ind\030\005 \001(\r\022\021\n\tbounty_id\030\006 \001(\004\022\033\n\023attacker"
+    "_player_ids\030\010 \003(\004\022\033\n\023defender_player_ids"
+    "\030\t \003(\004\022\032\n\022gold_leyline_bonus\030\n \001(\010\022\025\n\rri"
+    "valry_bonus\030\013 \001(\010\022\032\n\022frenzy_start_round\030"
+    "\r \001(\rJ\004\010\007\020\010J\004\010\014\020\r\"\352\004\n\032FestivalBeastBattl"
+    "eContext\022\034\n\024activity_instance_id\030\001 \001(\r\022\027"
+    "\n\017config_revision\030\002 \001(\r\022\027\n\017reward_identi"
+    "ty\030\003 \001(\t\022!\n\031reward_definition_version\030\004 "
+    "\001(\r\022\033\n\023reward_pet_table_id\030\005 \001(\r\022\025\n\rrequ"
+    "ired_wins\030\006 \001(\r\022\025\n\rlocked_pet_id\030\007 \001(\004\022\032"
+    "\n\022locked_owner_level\030\010 \001(\r\022\017\n\007tier_id\030\t "
+    "\001(\r\022\023\n\013round_limit\030\n \001(\r\022\024\n\014cycle_rounds"
+    "\030\013 \001(\r\022\031\n\021first_heavy_round\030\014 \001(\r\022\035\n\025tel"
+    "egraph_lead_rounds\030\r \001(\r\022\034\n\024heavy_damage"
+    "_percent\030\016 \001(\r\022\021\n\tboss_name\030\017 \001(\t\022\023\n\013bos"
+    "s_health\030\020 \001(\004\022\034\n\024boss_physical_attack\030\021"
+    " \001(\004\022\024\n\014boss_defense\030\022 \001(\004\022\027\n\017boss_resis"
+    "tance\030\023 \001(\004\022\022\n\nboss_speed\030\024 \001(\004\022\035\n\025effec"
+    "tive_start_at_ms\030\025 \001(\004\022\033\n\023effective_end_"
+    "at_ms\030\026 \001(\004\022\031\n\021client_request_id\030\027 \001(\t\"\250"
+    "\002\n\025BattleActivityContext\022\"\n\004kind\030\001 \001(\0162\024"
+    ".eBattleActivityKind\022\020\n\010guild_id\030\002 \001(\004\022\023"
+    "\n\013activity_id\030\003 \001(\r\022\022\n\nperiod_key\030\004 \001(\r\022"
+    "\033\n\023initiator_player_id\030\005 \001(\004\022\030\n\020guild_pe"
+    "riod_key\030\006 \001(\r\022\031\n\021launch_request_id\030\007 \001("
+    "\004\0223\n\016festival_beast\030\010 \001(\0132\033.FestivalBeas"
+    "tBattleContext\022)\n\tguild_war\030\t \001(\0132\026.Guil"
+    "dWarBattleContext\"K\n\025RankedPresetSelecti"
+    "on\022\033\n\023character_preset_id\030\001 \001(\r\022\025\n\rpet_p"
+    "reset_id\030\002 \001(\r\"Q\n\023RankedMemberLoadout\022\021\n"
+    "\tplayer_id\030\001 \001(\004\022\'\n\007presets\030\002 \001(\0132\026.Rank"
+    "edPresetSelection\"\231\004\n\022RankedMatchContext"
+    "\022\021\n\tseason_id\030\001 \001(\r\022\022\n\nseason_key\030\002 \001(\t\022"
+    "\027\n\017rank_generation\030\003 \001(\004\022\024\n\014rule_version"
+    "\030\004 \001(\r\022\021\n\tteam_size\030\005 \001(\r\022\032\n\022config_fing"
+    "erprint\030\006 \001(\t\022%\n\007members\030\007 \003(\0132\024.RankedM"
+    "emberLoadout\022\027\n\017use_free_preset\030\010 \001(\010\022E\n"
+    "\022member_win_streaks\030\t \003(\0132).RankedMatchC"
+    "ontext.MemberWinStreaksEntry\022 \n\030skill_ba"
+    "n_slots_per_team\030\n \001(\r\0223\n\022rivalry_encoun"
+    "ters\030\013 \003(\0132\027.RankedRivalryEncounter\022\035\n\025a"
+    "llow_public_spectate\030\014 \001(\010\022\031\n\021peak_ratin"
+    "g_centi\030\r \001(\003\022-\n\020skill_clone_rule\030\016 \001(\0162"
+    "\023.SkillCloneRuleKind\0327\n\025MemberWinStreaks"
+    "Entry\022\013\n\003key\030\001 \001(\004\022\r\n\005value\030\002 \001(\r:\0028\001\"\240\001"
+    "\n\027BattleParticipationFact\022\021\n\tplayer_id\030\001"
+    " \001(\004\022\024\n\014entered_room\030\002 \001(\010\022\036\n\026manual_act"
+    "ion_accepted\030\003 \001(\010\022\035\n\025explicit_auto_enab"
+    "led\030\004 \001(\010\022\035\n\025no_action_opportunity\030\005 \001(\010"
+    "\"\317\001\n\022TrialBattleContext\022\030\n\020journal_entry"
+    "_id\030\001 \001(\r\022\032\n\022trial_rule_version\030\002 \001(\r\022\021\n"
+    "\tseason_id\030\003 \001(\r\022\036\n\026guard_monster_table_"
+    "id\030\004 \001(\r\022\034\n\024guard_stance_buff_id\030\005 \001(\r\022\032"
+    "\n\022challenge_vow_mask\030\006 \001(\r\022\026\n\016restraint_"
+    "tier\030\007 \001(\r\"\222\t\n\027BattleTrialJournalFacts\022\030"
+    "\n\020journal_entry_id\030\001 \001(\r\022\032\n\022trial_rule_v"
+    "ersion\030\002 \001(\r\022\033\n\023initial_human_count\030\003 \001("
+    "\r\022\021\n\tseason_id\030\004 \001(\r\022\035\n\025self_or_pet_ever"
+    "_died\030\005 \001(\010\022\035\n\025boss_guard_heal_total\030\006 \001"
+    "(\004\022\036\n\026guard_stance_dispelled\030\007 \001(\010\022)\n!te"
+    "am_dealt_physical_direct_damage\030\010 \001(\010\022&\n"
+    "\036team_dealt_magic_direct_damage\030\t \001(\010\022\026\n"
+    "\016guard_survived\030\n \001(\010\022#\n\033self_triggered_"
+    "shield_break\030\013 \001(\010\0223\n+self_triggered_ant"
+    "i_control_or_season_skill\030\014 \001(\010\022\031\n\021used_"
+    "pet_table_id\030\r \001(\r\022 \n\030used_artifact_effe"
+    "ct_ids\030\016 \003(\r\022\033\n\023used_season_seal_id\030\017 \001("
+    "\r\022\026\n\016teammate_names\030\020 \003(\t\022\'\n\037boss_wind_h"
+    "it_unprotected_death\030\021 \001(\010\022\'\n\037dealt_yang"
+    "_bell_physical_damage\030\022 \001(\010\022#\n\033dealt_yin"
+    "_drum_magic_damage\030\023 \001(\010\022\034\n\024finished_in_"
+    "ebb_tide\030\024 \001(\010\022\032\n\022cleave_parry_count\030\025 \001"
+    "(\r\022%\n\035heal_interrupt_backlash_count\030\026 \001("
+    "\r\022\032\n\022stance_break_count\030\027 \001(\r\022 \n\030all_sel"
+    "f_cleaves_parried\030\030 \001(\010\022)\n!self_parried_"
+    "cleave_at_least_once\030\031 \001(\010\022\032\n\022challenge_"
+    "vow_mask\030\032 \001(\r\022\036\n\026self_cast_season_skill"
+    "\030\033 \001(\010\022\'\n\037self_triggered_season_resonanc"
+    "e\030\034 \001(\010\022\"\n\032self_season_resonance_mask\030\035 "
+    "\001(\r\022\026\n\016restraint_tier\030\036 \001(\r\022\031\n\021entry_pow"
+    "er_score\030\037 \001(\r\022\027\n\017boss_max_health\030  \001(\004\022"
+    " \n\030died_to_unparried_cleave\030! \001(\010\022%\n\035hit"
+    "_by_unbroken_barrier_blast\030\" \001(\010\022\035\n\025ally"
+    "_controlled_turns\030# \001(\r\"\216\003\n\027TournamentBa"
+    "ttleContext\022\021\n\tseason_id\030\001 \001(\r\022\020\n\010match_"
+    "id\030\002 \001(\004\022\017\n\007best_of\030\003 \001(\r\022\022\n\ngame_index\030"
+    "\004 \001(\r\022\016\n\006wins_a\030\005 \001(\r\022\016\n\006wins_b\030\006 \001(\r\0222\n"
+    "\017leyline_element\030\007 \001(\0162\031.TournamentLeyli"
+    "neElement\022\022\n\nsquad_a_id\030\010 \001(\004\022\024\n\014squad_a"
+    "_name\030\t \001(\t\022\022\n\nsquad_b_id\030\n \001(\004\022\024\n\014squad"
+    "_b_name\030\013 \001(\t\022\031\n\021squad_a_emblem_id\030\014 \001(\r"
+    "\022\031\n\021squad_b_emblem_id\030\r \001(\r\022\021\n\tis_warmup"
+    "\030\016 \001(\010\022\026\n\016is_third_place\030\017 \001(\010\022 \n\030skill_"
+    "ban_slots_per_team\030\020 \001(\r\"\376\001\n\030WuxingTower"
+    "BattleContext\022\020\n\010week_key\030\001 \001(\r\022\016\n\006run_i"
+    "d\030\002 \001(\004\022\r\n\005floor\030\003 \001(\r\0222\n\017leyline_elemen"
+    "t\030\004 \001(\0162\031.TournamentLeylineElement\022\030\n\020ac"
+    "tive_sigil_ids\030\005 \003(\r\022\025\n\rrealm_version\030\006 "
+    "\001(\r\022\021\n\tnode_kind\030\007 \001(\r\022\027\n\017use_free_prese"
+    "t\030\010 \001(\010\022 \n\030active_resonance_element\030\t \001("
+    "\r\"\245\001\n\031WuxingTowerSettlementEcho\022\020\n\010week_"
+    "key\030\001 \001(\r\022\016\n\006run_id\030\002 \001(\004\022\r\n\005floor\030\003 \001(\r"
+    "\022\024\n\014total_rounds\030\004 \001(\r\022\025\n\rrealm_version\030"
+    "\005 \001(\r\022\021\n\tnode_kind\030\006 \001(\r\022\027\n\017use_free_pre"
+    "set\030\007 \001(\010\"\342\002\n\017CustomDuelRules\022\027\n\017use_fre"
+    "e_preset\030\001 \001(\010\022 \n\030enable_polarity_rotati"
+    "on\030\002 \001(\010\022\034\n\024round_limit_override\030\003 \001(\r\022\032"
+    "\n\022ban_control_skills\030\004 \001(\010\022\035\n\025allow_publ"
+    "ic_spectate\030\005 \001(\010\022&\n\036challenger_characte"
+    "r_preset_id\030\006 \001(\r\022 \n\030challenger_pet_pres"
+    "et_id\030\007 \001(\r\022 \n\030skill_ban_slots_per_team\030"
+    "\010 \001(\r\022 \n\030rematch_source_battle_id\030\t \001(\004\022"
+    "-\n\020skill_clone_rule\030\n \001(\0162\023.SkillCloneRu"
+    "leKind\"\354\002\n\027BattleActorBuildSummary\022\021\n\tpl"
+    "ayer_id\030\001 \001(\004\022\014\n\004name\030\002 \001(\t\022\022\n\nteam_inde"
+    "x\030\003 \001(\r\022\020\n\010class_id\030\004 \001(\r\022\r\n\005level\030\005 \001(\r"
+    "\022\024\n\014formation_id\030\006 \001(\r\022\026\n\016wuxing_element"
+    "\030\007 \001(\r\022\026\n\016season_seal_id\030\010 \001(\r\022\033\n\023active"
+    "_pet_table_id\030\t \001(\r\022\027\n\017active_pet_name\030\n"
+    " \001(\t\022\032\n\022active_pet_element\030\013 \001(\r\022\027\n\017skil"
+    "l_table_ids\030\014 \003(\r\022\030\n\020wuxing_sigil_ids\030\r "
+    "\003(\r\022\030\n\020used_free_preset\030\016 \001(\010\022\026\n\016yinyang"
+    "_stance\030\017 \001(\r\"\250\003\n\030JianghuDuelBattleConte"
     "xt\022\026\n\016duel_invite_id\030\001 \001(\004\022\021\n\twrit_tier\030"
     "\002 \001(\r\022\035\n\025challenger_captain_id\030\003 \001(\004\022\037\n\027"
     "challenger_captain_name\030\004 \001(\t\022\031\n\021target_"
@@ -12906,7 +12937,7 @@ static ::absl::once_flag descriptor_table_proto_2fbattle_2fbattle_5fdata_2eproto
 PROTOBUF_CONSTINIT const ::_pbi::DescriptorTable descriptor_table_proto_2fbattle_2fbattle_5fdata_2eproto = {
     false,
     false,
-    19530,
+    19650,
     descriptor_table_protodef_proto_2fbattle_2fbattle_5fdata_2eproto,
     "proto/battle/battle_data.proto",
     &descriptor_table_proto_2fbattle_2fbattle_5fdata_2eproto_once,
@@ -14426,9 +14457,9 @@ BattlePlayerSnapshot::BattlePlayerSnapshot(
                offsetof(Impl_, minor_play_deadline_ms_),
            reinterpret_cast<const char*>(&from._impl_) +
                offsetof(Impl_, minor_play_deadline_ms_),
-           offsetof(Impl_, entry_power_score_) -
+           offsetof(Impl_, yinyang_stance_) -
                offsetof(Impl_, minor_play_deadline_ms_) +
-               sizeof(Impl_::entry_power_score_));
+               sizeof(Impl_::yinyang_stance_));
 
   // @@protoc_insertion_point(copy_constructor:BattlePlayerSnapshot)
 }
@@ -14492,9 +14523,9 @@ inline void BattlePlayerSnapshot::SharedCtor(::_pb::Arena* PROTOBUF_NULLABLE are
   ::memset(reinterpret_cast<char*>(&_impl_) +
                offsetof(Impl_, minor_play_deadline_ms_),
            0,
-           offsetof(Impl_, entry_power_score_) -
+           offsetof(Impl_, yinyang_stance_) -
                offsetof(Impl_, minor_play_deadline_ms_) +
-               sizeof(Impl_::entry_power_score_));
+               sizeof(Impl_::yinyang_stance_));
 }
 BattlePlayerSnapshot::~BattlePlayerSnapshot() {
   // @@protoc_insertion_point(destructor:BattlePlayerSnapshot)
@@ -14629,6 +14660,11 @@ PROTOBUF_NOINLINE void BattlePlayerSnapshot::Clear() {
     ::memset(&_impl_.minor_play_deadline_ms_, 0, static_cast<::size_t>(
         reinterpret_cast<char*>(&_impl_.entry_power_score_) -
         reinterpret_cast<char*>(&_impl_.minor_play_deadline_ms_)) + sizeof(_impl_.entry_power_score_));
+  }
+  if (BatchCheckHasBit(cached_has_bits, 0x00000300U)) {
+    ::memset(&_impl_.wuxing_element_, 0, static_cast<::size_t>(
+        reinterpret_cast<char*>(&_impl_.yinyang_stance_) -
+        reinterpret_cast<char*>(&_impl_.wuxing_element_)) + sizeof(_impl_.yinyang_stance_));
   }
   _impl_._has_bits_.Clear();
   _internal_metadata_.Clear<::google::protobuf::UnknownFieldSet>();
@@ -15059,6 +15095,24 @@ PROTOBUF_NOINLINE void BattlePlayerSnapshot::Clear() {
     }
   }
 
+  // uint32 wuxing_element = 41;
+  if (CheckHasBit(cached_has_bits, 0x00000100U)) {
+    if (this_._internal_wuxing_element() != 0) {
+      target = stream->EnsureSpace(target);
+      target = ::_pbi::WireFormatLite::WriteUInt32ToArray(
+          41, this_._internal_wuxing_element(), target);
+    }
+  }
+
+  // uint32 yinyang_stance = 42;
+  if (CheckHasBit(cached_has_bits, 0x00000200U)) {
+    if (this_._internal_yinyang_stance() != 0) {
+      target = stream->EnsureSpace(target);
+      target = ::_pbi::WireFormatLite::WriteUInt32ToArray(
+          42, this_._internal_yinyang_stance(), target);
+    }
+  }
+
   if (ABSL_PREDICT_FALSE(this_._internal_metadata_.have_unknown_fields())) {
     target =
         ::_pbi::WireFormat::InternalSerializeUnknownFieldsToArray(
@@ -15368,6 +15422,22 @@ PROTOBUF_NOINLINE void BattlePlayerSnapshot::Clear() {
       }
     }
   }
+  if (BatchCheckHasBit(cached_has_bits, 0x00000300U)) {
+    // uint32 wuxing_element = 41;
+    if (CheckHasBit(cached_has_bits, 0x00000100U)) {
+      if (this_._internal_wuxing_element() != 0) {
+        total_size += 2 + ::_pbi::WireFormatLite::UInt32Size(
+                                        this_._internal_wuxing_element());
+      }
+    }
+    // uint32 yinyang_stance = 42;
+    if (CheckHasBit(cached_has_bits, 0x00000200U)) {
+      if (this_._internal_yinyang_stance() != 0) {
+        total_size += 2 + ::_pbi::WireFormatLite::UInt32Size(
+                                        this_._internal_yinyang_stance());
+      }
+    }
+  }
   return this_.MaybeComputeUnknownFieldsSize(total_size,
                                              &this_._impl_._cached_size_);
 }
@@ -15618,6 +15688,18 @@ void BattlePlayerSnapshot::MergeImpl(::google::protobuf::MessageLite& to_msg,
       }
     }
   }
+  if (BatchCheckHasBit(cached_has_bits, 0x00000300U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000100U)) {
+      if (from._internal_wuxing_element() != 0) {
+        _this->_impl_.wuxing_element_ = from._impl_.wuxing_element_;
+      }
+    }
+    if (CheckHasBit(cached_has_bits, 0x00000200U)) {
+      if (from._internal_yinyang_stance() != 0) {
+        _this->_impl_.yinyang_stance_ = from._impl_.yinyang_stance_;
+      }
+    }
+  }
   _this->_impl_._has_bits_.Or(from._impl_._has_bits_);
   _this->_internal_metadata_.MergeFrom<::google::protobuf::UnknownFieldSet>(
       from._internal_metadata_);
@@ -15656,8 +15738,8 @@ void BattlePlayerSnapshot::InternalSwap(BattlePlayerSnapshot* PROTOBUF_RESTRICT 
   _impl_.skill_ranks_.InternalSwap(&other->_impl_.skill_ranks_);
   _impl_.equipped_skill_vfx_.InternalSwap(&other->_impl_.equipped_skill_vfx_);
   ::google::protobuf::internal::memswap<
-      PROTOBUF_FIELD_OFFSET(BattlePlayerSnapshot, _impl_.entry_power_score_)
-      + sizeof(BattlePlayerSnapshot::_impl_.entry_power_score_)
+      PROTOBUF_FIELD_OFFSET(BattlePlayerSnapshot, _impl_.yinyang_stance_)
+      + sizeof(BattlePlayerSnapshot::_impl_.yinyang_stance_)
       - PROTOBUF_FIELD_OFFSET(BattlePlayerSnapshot, _impl_.minor_play_deadline_ms_)>(
           reinterpret_cast<char*>(&_impl_.minor_play_deadline_ms_),
           reinterpret_cast<char*>(&other->_impl_.minor_play_deadline_ms_));
@@ -16797,9 +16879,9 @@ BattleActorState::BattleActorState(
                offsetof(Impl_, entry_max_health_),
            reinterpret_cast<const char*>(&from._impl_) +
                offsetof(Impl_, entry_max_health_),
-           offsetof(Impl_, entrance_victory_skin_id_) -
+           offsetof(Impl_, yinyang_stance_) -
                offsetof(Impl_, entry_max_health_) +
-               sizeof(Impl_::entrance_victory_skin_id_));
+               sizeof(Impl_::yinyang_stance_));
 
   // @@protoc_insertion_point(copy_constructor:BattleActorState)
 }
@@ -16874,9 +16956,9 @@ inline void BattleActorState::SharedCtor(::_pb::Arena* PROTOBUF_NULLABLE arena) 
   ::memset(reinterpret_cast<char*>(&_impl_) +
                offsetof(Impl_, equipment_effects_),
            0,
-           offsetof(Impl_, entrance_victory_skin_id_) -
+           offsetof(Impl_, yinyang_stance_) -
                offsetof(Impl_, equipment_effects_) +
-               sizeof(Impl_::entrance_victory_skin_id_));
+               sizeof(Impl_::yinyang_stance_));
 }
 BattleActorState::~BattleActorState() {
   // @@protoc_insertion_point(destructor:BattleActorState)
@@ -17026,10 +17108,10 @@ PROTOBUF_NOINLINE void BattleActorState::Clear() {
         reinterpret_cast<char*>(&_impl_.charging_skill_id_) -
         reinterpret_cast<char*>(&_impl_.entry_max_health_)) + sizeof(_impl_.charging_skill_id_));
   }
-  if (BatchCheckHasBit(cached_has_bits, 0x00070000U)) {
+  if (BatchCheckHasBit(cached_has_bits, 0x001f0000U)) {
     ::memset(&_impl_.win_streak_, 0, static_cast<::size_t>(
-        reinterpret_cast<char*>(&_impl_.entrance_victory_skin_id_) -
-        reinterpret_cast<char*>(&_impl_.win_streak_)) + sizeof(_impl_.entrance_victory_skin_id_));
+        reinterpret_cast<char*>(&_impl_.yinyang_stance_) -
+        reinterpret_cast<char*>(&_impl_.win_streak_)) + sizeof(_impl_.yinyang_stance_));
   }
   _impl_._has_bits_.Clear();
   _internal_metadata_.Clear<::google::protobuf::UnknownFieldSet>();
@@ -17603,6 +17685,24 @@ PROTOBUF_NOINLINE void BattleActorState::Clear() {
     }
   }
 
+  // uint32 wuxing_element = 52;
+  if (CheckHasBit(cached_has_bits, 0x00080000U)) {
+    if (this_._internal_wuxing_element() != 0) {
+      target = stream->EnsureSpace(target);
+      target = ::_pbi::WireFormatLite::WriteUInt32ToArray(
+          52, this_._internal_wuxing_element(), target);
+    }
+  }
+
+  // uint32 yinyang_stance = 53;
+  if (CheckHasBit(cached_has_bits, 0x00100000U)) {
+    if (this_._internal_yinyang_stance() != 0) {
+      target = stream->EnsureSpace(target);
+      target = ::_pbi::WireFormatLite::WriteUInt32ToArray(
+          53, this_._internal_yinyang_stance(), target);
+    }
+  }
+
   if (ABSL_PREDICT_FALSE(this_._internal_metadata_.have_unknown_fields())) {
     target =
         ::_pbi::WireFormat::InternalSerializeUnknownFieldsToArray(
@@ -17977,7 +18077,7 @@ PROTOBUF_NOINLINE void BattleActorState::Clear() {
       }
     }
   }
-  if (BatchCheckHasBit(cached_has_bits, 0x00070000U)) {
+  if (BatchCheckHasBit(cached_has_bits, 0x001f0000U)) {
     // uint32 win_streak = 48;
     if (CheckHasBit(cached_has_bits, 0x00010000U)) {
       if (this_._internal_win_streak() != 0) {
@@ -17997,6 +18097,20 @@ PROTOBUF_NOINLINE void BattleActorState::Clear() {
       if (this_._internal_entrance_victory_skin_id() != 0) {
         total_size += 2 + ::_pbi::WireFormatLite::UInt32Size(
                                         this_._internal_entrance_victory_skin_id());
+      }
+    }
+    // uint32 wuxing_element = 52;
+    if (CheckHasBit(cached_has_bits, 0x00080000U)) {
+      if (this_._internal_wuxing_element() != 0) {
+        total_size += 2 + ::_pbi::WireFormatLite::UInt32Size(
+                                        this_._internal_wuxing_element());
+      }
+    }
+    // uint32 yinyang_stance = 53;
+    if (CheckHasBit(cached_has_bits, 0x00100000U)) {
+      if (this_._internal_yinyang_stance() != 0) {
+        total_size += 2 + ::_pbi::WireFormatLite::UInt32Size(
+                                        this_._internal_yinyang_stance());
       }
     }
   }
@@ -18285,7 +18399,7 @@ void BattleActorState::MergeImpl(::google::protobuf::MessageLite& to_msg,
       }
     }
   }
-  if (BatchCheckHasBit(cached_has_bits, 0x00070000U)) {
+  if (BatchCheckHasBit(cached_has_bits, 0x001f0000U)) {
     if (CheckHasBit(cached_has_bits, 0x00010000U)) {
       if (from._internal_win_streak() != 0) {
         _this->_impl_.win_streak_ = from._impl_.win_streak_;
@@ -18299,6 +18413,16 @@ void BattleActorState::MergeImpl(::google::protobuf::MessageLite& to_msg,
     if (CheckHasBit(cached_has_bits, 0x00040000U)) {
       if (from._internal_entrance_victory_skin_id() != 0) {
         _this->_impl_.entrance_victory_skin_id_ = from._impl_.entrance_victory_skin_id_;
+      }
+    }
+    if (CheckHasBit(cached_has_bits, 0x00080000U)) {
+      if (from._internal_wuxing_element() != 0) {
+        _this->_impl_.wuxing_element_ = from._impl_.wuxing_element_;
+      }
+    }
+    if (CheckHasBit(cached_has_bits, 0x00100000U)) {
+      if (from._internal_yinyang_stance() != 0) {
+        _this->_impl_.yinyang_stance_ = from._impl_.yinyang_stance_;
       }
     }
   }
@@ -18342,8 +18466,8 @@ void BattleActorState::InternalSwap(BattleActorState* PROTOBUF_RESTRICT PROTOBUF
   _impl_.skill_block_reasons_.InternalSwap(&other->_impl_.skill_block_reasons_);
   ::_pbi::ArenaStringPtr::InternalSwap(&_impl_.pet_cosmetic_art_key_, &other->_impl_.pet_cosmetic_art_key_, arena);
   ::google::protobuf::internal::memswap<
-      PROTOBUF_FIELD_OFFSET(BattleActorState, _impl_.entrance_victory_skin_id_)
-      + sizeof(BattleActorState::_impl_.entrance_victory_skin_id_)
+      PROTOBUF_FIELD_OFFSET(BattleActorState, _impl_.yinyang_stance_)
+      + sizeof(BattleActorState::_impl_.yinyang_stance_)
       - PROTOBUF_FIELD_OFFSET(BattleActorState, _impl_.equipment_effects_)>(
           reinterpret_cast<char*>(&_impl_.equipment_effects_),
           reinterpret_cast<char*>(&other->_impl_.equipment_effects_));
@@ -32233,9 +32357,9 @@ BattleActorBuildSummary::BattleActorBuildSummary(
                offsetof(Impl_, player_id_),
            reinterpret_cast<const char*>(&from._impl_) +
                offsetof(Impl_, player_id_),
-           offsetof(Impl_, used_free_preset_) -
+           offsetof(Impl_, yinyang_stance_) -
                offsetof(Impl_, player_id_) +
-               sizeof(Impl_::used_free_preset_));
+               sizeof(Impl_::yinyang_stance_));
 
   // @@protoc_insertion_point(copy_constructor:BattleActorBuildSummary)
 }
@@ -32263,9 +32387,9 @@ inline void BattleActorBuildSummary::SharedCtor(::_pb::Arena* PROTOBUF_NULLABLE 
   ::memset(reinterpret_cast<char*>(&_impl_) +
                offsetof(Impl_, player_id_),
            0,
-           offsetof(Impl_, used_free_preset_) -
+           offsetof(Impl_, yinyang_stance_) -
                offsetof(Impl_, player_id_) +
-               sizeof(Impl_::used_free_preset_));
+               sizeof(Impl_::yinyang_stance_));
 }
 BattleActorBuildSummary::~BattleActorBuildSummary() {
   // @@protoc_insertion_point(destructor:BattleActorBuildSummary)
@@ -32336,10 +32460,10 @@ PROTOBUF_NOINLINE void BattleActorBuildSummary::Clear() {
         reinterpret_cast<char*>(&_impl_.level_) -
         reinterpret_cast<char*>(&_impl_.player_id_)) + sizeof(_impl_.level_));
   }
-  if (BatchCheckHasBit(cached_has_bits, 0x00003f00U)) {
+  if (BatchCheckHasBit(cached_has_bits, 0x00007f00U)) {
     ::memset(&_impl_.formation_id_, 0, static_cast<::size_t>(
-        reinterpret_cast<char*>(&_impl_.used_free_preset_) -
-        reinterpret_cast<char*>(&_impl_.formation_id_)) + sizeof(_impl_.used_free_preset_));
+        reinterpret_cast<char*>(&_impl_.yinyang_stance_) -
+        reinterpret_cast<char*>(&_impl_.formation_id_)) + sizeof(_impl_.yinyang_stance_));
   }
   _impl_._has_bits_.Clear();
   _internal_metadata_.Clear<::google::protobuf::UnknownFieldSet>();
@@ -32496,6 +32620,15 @@ PROTOBUF_NOINLINE void BattleActorBuildSummary::Clear() {
     }
   }
 
+  // uint32 yinyang_stance = 15;
+  if (CheckHasBit(cached_has_bits, 0x00004000U)) {
+    if (this_._internal_yinyang_stance() != 0) {
+      target = stream->EnsureSpace(target);
+      target = ::_pbi::WireFormatLite::WriteUInt32ToArray(
+          15, this_._internal_yinyang_stance(), target);
+    }
+  }
+
   if (ABSL_PREDICT_FALSE(this_._internal_metadata_.have_unknown_fields())) {
     target =
         ::_pbi::WireFormat::InternalSerializeUnknownFieldsToArray(
@@ -32579,7 +32712,7 @@ PROTOBUF_NOINLINE void BattleActorBuildSummary::Clear() {
       }
     }
   }
-  if (BatchCheckHasBit(cached_has_bits, 0x00003f00U)) {
+  if (BatchCheckHasBit(cached_has_bits, 0x00007f00U)) {
     // uint32 formation_id = 6;
     if (CheckHasBit(cached_has_bits, 0x00000100U)) {
       if (this_._internal_formation_id() != 0) {
@@ -32619,6 +32752,13 @@ PROTOBUF_NOINLINE void BattleActorBuildSummary::Clear() {
     if (CheckHasBit(cached_has_bits, 0x00002000U)) {
       if (this_._internal_used_free_preset() != 0) {
         total_size += 2;
+      }
+    }
+    // uint32 yinyang_stance = 15;
+    if (CheckHasBit(cached_has_bits, 0x00004000U)) {
+      if (this_._internal_yinyang_stance() != 0) {
+        total_size += ::_pbi::WireFormatLite::UInt32SizePlusOne(
+            this_._internal_yinyang_stance());
       }
     }
   }
@@ -32685,7 +32825,7 @@ void BattleActorBuildSummary::MergeImpl(::google::protobuf::MessageLite& to_msg,
       }
     }
   }
-  if (BatchCheckHasBit(cached_has_bits, 0x00003f00U)) {
+  if (BatchCheckHasBit(cached_has_bits, 0x00007f00U)) {
     if (CheckHasBit(cached_has_bits, 0x00000100U)) {
       if (from._internal_formation_id() != 0) {
         _this->_impl_.formation_id_ = from._impl_.formation_id_;
@@ -32716,6 +32856,11 @@ void BattleActorBuildSummary::MergeImpl(::google::protobuf::MessageLite& to_msg,
         _this->_impl_.used_free_preset_ = from._impl_.used_free_preset_;
       }
     }
+    if (CheckHasBit(cached_has_bits, 0x00004000U)) {
+      if (from._internal_yinyang_stance() != 0) {
+        _this->_impl_.yinyang_stance_ = from._impl_.yinyang_stance_;
+      }
+    }
   }
   _this->_impl_._has_bits_[0] |= cached_has_bits;
   _this->_internal_metadata_.MergeFrom<::google::protobuf::UnknownFieldSet>(
@@ -32741,8 +32886,8 @@ void BattleActorBuildSummary::InternalSwap(BattleActorBuildSummary* PROTOBUF_RES
   ::_pbi::ArenaStringPtr::InternalSwap(&_impl_.name_, &other->_impl_.name_, arena);
   ::_pbi::ArenaStringPtr::InternalSwap(&_impl_.active_pet_name_, &other->_impl_.active_pet_name_, arena);
   ::google::protobuf::internal::memswap<
-      PROTOBUF_FIELD_OFFSET(BattleActorBuildSummary, _impl_.used_free_preset_)
-      + sizeof(BattleActorBuildSummary::_impl_.used_free_preset_)
+      PROTOBUF_FIELD_OFFSET(BattleActorBuildSummary, _impl_.yinyang_stance_)
+      + sizeof(BattleActorBuildSummary::_impl_.yinyang_stance_)
       - PROTOBUF_FIELD_OFFSET(BattleActorBuildSummary, _impl_.player_id_)>(
           reinterpret_cast<char*>(&_impl_.player_id_),
           reinterpret_cast<char*>(&other->_impl_.player_id_));

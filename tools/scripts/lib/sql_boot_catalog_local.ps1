@@ -45,9 +45,6 @@ param(
     [string]$PhysicalAuthoritySha256 = '',
     [string]$LockQualificationFile = '',
     [string]$LockQualificationSha256 = '',
-    [ValidateSet('', 'create', 'open-boot', 'migrate', 'close')][string]$JavaFixtureAction = '',
-    [string]$JavaFixtureRequestFile = '',
-    [string]$JavaFixtureRequestSha256 = '',
     # 本机多区混合拓扑（仅与 -Zones 配合）：列出按区启动的 Go 服务（其余 Go 服务按全局单实例规划），
     # -IncludeLocalGateway 允许在混合多区下签发本机单副本 gateway 授权并补齐 zone_config 行。
     [string[]]$ZoneScopedServices = @(),
@@ -1369,14 +1366,12 @@ function New-LocalSqlBootAccountSql {
         [Parameter(Mandatory)][object[]]$Prepared,
         [Parameter(Mandatory)][hashtable]$TablesBySchema,
         [Parameter(Mandatory)][hashtable]$Manifest,
-        [switch]$FreshAccountsOnly,
-        [switch]$SkipOperatorCreation
+        [switch]$FreshAccountsOnly
     )
     $templateRoot = Join-Path $RepoRoot 'deploy/sql'
     $rootAccount = ConvertTo-AuthoritySqlAccount $Settings.RootPrincipal
     $builder = [Text.StringBuilder]::new()
     foreach ($operator in @($Operators.registrar, $Operators.maintenance)) {
-        if ($SkipOperatorCreation) { continue }
         $account = ConvertTo-AuthoritySqlAccount $operator.principal
         if ($FreshAccountsOnly) { $null = $builder.AppendLine("CREATE USER $account IDENTIFIED BY '$($operator.password)';") }
         else {
@@ -2122,7 +2117,7 @@ function Get-LocalJavaFixtureControlEnvironment {
     return $envs
 }
 function New-LocalJavaFixtureBoot {
-    param($Settings,$Owner,[switch]$First)
+    param($Settings,$Owner)
     $id=New-LocalSqlBootSecret 10; $bootRoot=Join-Path $Settings.FixtureRoot "boot-$id"; $null=[IO.Directory]::CreateDirectory($bootRoot)
     $null=Invoke-LocalJavaFixturePrivateIo $Settings 'validate-directory' $bootRoot
     $schema=$Owner.schema; $identifier=ConvertTo-AuthoritySqlIdentifier $schema
@@ -2140,7 +2135,7 @@ function New-LocalJavaFixtureBoot {
     $null=Write-LocalJavaFixtureJson $Settings (Join-Path $bootRoot 'boot.owner.json') $descriptor
     $tablesResult=Invoke-LocalJavaFixtureSql $Settings "SELECT table_name FROM information_schema.tables WHERE table_schema='$schema' AND table_type='BASE TABLE'" 'query'
     $tables=@($tablesResult.rows | ForEach-Object { $_[0] } | Where-Object { $_ -cne '__java_fixture_owner' })
-    $sql=New-LocalSqlBootAccountSql -Settings $Settings -RepoRoot $Settings.RepoRoot -Operators $Owner.operators -Prepared @($prepared) -TablesBySchema @{$schema=$tables} -Manifest @{mall=@{Own=@($schema);Cross=@()}} -FreshAccountsOnly -SkipOperatorCreation:(-not $First)
+    $sql=New-LocalSqlBootAccountSql -Settings $Settings -RepoRoot $Settings.RepoRoot -Operators $Owner.operators -Prepared @($prepared) -TablesBySchema @{$schema=$tables} -Manifest @{mall=@{Own=@($schema);Cross=@()}} -FreshAccountsOnly
     Invoke-LocalJavaFixtureSource $Settings $sql ''
     $control=Get-LocalJavaFixtureControlEnvironment $Settings $Owner.operators.registrar $schema 'registrar'
     $entry=Register-LocalSqlBootInstance -Item $prepared -Tool $Settings.WriterTool -ControlEnvironment $control -PhysicalSha256 $Settings.PhysicalSha256 -PreserveInputs -FixtureIo $Settings
@@ -2231,7 +2226,7 @@ function Invoke-LocalJavaFixtureAction {
             $owner=[ordered]@{format='JAVA_OWNED_TIDB_OWNER_V1';nonce=$nonce;schema=$request.schema;endpoint=$settings.Endpoint;physicalSha256=$settings.PhysicalSha256;lockSha256=$settings.LockSha256;schemaPrincipal=$principal;writerToolSha256=$env:COMMERCE_IT_WRITER_TOOL_SHA256.ToLowerInvariant();sqlFileSurfaceSha256=$env:COMMERCE_IT_SQL_FILE_SURFACE_SHA256.ToLowerInvariant();operators=$operators}
             $ownerSha=Write-LocalJavaFixtureJson $settings $ownerPath $owner
         } else {
-            Assert-MaintenanceProperties $request @('format','nonce','root','outputFile','ownerFile','ownerSha256') @('resource')
+            Assert-MaintenanceProperties $request @('format','nonce','root','outputFile','ownerFile','ownerSha256')
             if ([IO.Path]::GetFullPath($request.ownerFile) -ine $ownerPath) { throw 'fixture只接受本例owner' }
             $ownerSha=$request.ownerSha256; $owner=Read-LocalJavaFixtureJson $settings $ownerPath $ownerSha
         }
@@ -2265,19 +2260,14 @@ function Invoke-LocalJavaFixtureAction {
             $Diagnostic.stage='mall-schema'
             Invoke-LocalJavaFixtureSource $settings ([IO.File]::ReadAllText((Join-Path $repo 'java/mall_game/src/main/resources/db/schema.sql'))) $schema
             $Diagnostic.stage='register-boot'
-            $context=New-LocalJavaFixtureBoot $settings $owner -First
-        } else {
+            $context=New-LocalJavaFixtureBoot $settings $owner
+        } elseif ($Action -ceq 'close') {
             $Diagnostic.stage='verify-owner'
             Assert-LocalJavaFixtureOwner $settings $owner
-            $Diagnostic.stage=switch ($Action) { 'open-boot' {'register-boot'} 'migrate' {'migrate'} 'close' {'retire-owned-boots'} default {'request-ownership'} }
-            if ($Action -ceq 'open-boot') { $context=New-LocalJavaFixtureBoot $settings $owner }
-            elseif ($Action -ceq 'migrate') {
-                if ($request.resource -cnotin @('db/migration/V3__catalog_admin.sql','db/migration/V4__mock_payment.sql','db/migration/V5__rmb_consignment.sql')) { throw 'fixture迁移不是已有商城事实源' }
-                Invoke-LocalJavaFixtureSource $settings ([IO.File]::ReadAllText((Join-Path $repo ('java/mall_game/src/main/resources/'+$request.resource)))) $owner.schema
-                $context=@{format='JAVA_OWNED_TIDB_CONTEXT_V1';nonce=$nonce}
-            } elseif ($Action -ceq 'close') { Close-LocalJavaFixture $settings $owner; $context=@{format='JAVA_OWNED_TIDB_CONTEXT_V1';nonce=$nonce} }
-            else { throw '未知fixture动作' }
-        }
+            $Diagnostic.stage='retire-owned-boots'
+            Close-LocalJavaFixture $settings $owner
+            $context=@{format='JAVA_OWNED_TIDB_CONTEXT_V1';nonce=$nonce}
+        } else { throw '未知fixture动作' }
         $Diagnostic.stage='write-action-output'
         $outputSha=Write-LocalJavaFixtureJson $settings $output $context
         $null=Write-LocalJavaFixtureJson $settings "$RequestFile.completed" @{nonce=$nonce;action=$Action;outputSha256=$outputSha}
@@ -2291,10 +2281,6 @@ function Invoke-LocalJavaFixtureAction {
 
 if ($MyInvocation.InvocationName -ne '.') {
     $ErrorActionPreference = 'Stop'
-    if ($JavaFixtureAction) {
-        Invoke-LocalJavaFixtureAction -Action $JavaFixtureAction -RequestFile $JavaFixtureRequestFile -RequestSha256 $JavaFixtureRequestSha256
-        return
-    }
     # 本文件在 tools/scripts/lib,仓库根往上三级,和 sql_boot_catalog_docker.ps1 同一写法。原来只退两级,直接调用时把 tools 当成了仓库根。
     $null = New-LocalSqlBootCatalog -RepoRoot ([IO.Path]::GetFullPath((Join-Path $PSScriptRoot '../../..'))) -Services $Services -Endpoint $Endpoint -Backend $Backend -Zones $Zones -Counts $Counts -PortStride $PortStride -ZonePortShift $ZonePortShift -ZonePortOffsets $ZonePortOffsets -JavaInstancePlanPath $JavaInstancePlanPath -JavaInstancePlanSha256 $JavaInstancePlanSha256 -PhysicalAuthorityFile $PhysicalAuthorityFile -PhysicalAuthoritySha256 $PhysicalAuthoritySha256 -LockQualificationFile $LockQualificationFile -LockQualificationSha256 $LockQualificationSha256 -ZoneScopedServices $ZoneScopedServices -IncludeLocalGateway:$IncludeLocalGateway
 }

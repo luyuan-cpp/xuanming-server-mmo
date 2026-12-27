@@ -155,8 +155,8 @@ func TestAuthorityTiDBNewOwnerCannotReplayOldJoinUUIDOrOldProfile(t *testing.T) 
 	require.Nil(t, replayed)
 	require.False(t, created)
 	require.ErrorIs(t, s.CommitProfile(actor, 11, profile.PlanId, profile.SessionBinding, profile.Receipts, ticket.ExpiresMs), ErrOriginalPlayer)
-	require.ErrorIs(t, s.CancelIntent(actor, 11, ticket.Ticket, ticket.RequestId), ErrOriginalPlayer)
-	require.Equal(t, before, nativeMatchSnapshot(t, s, ctx))
+	require.NoError(t, s.CancelIntent(actor, 11, ticket.Ticket, ticket.RequestId), "前主人留下的原件对现主人就是已关闭,客户端据此放下本机的旧意图")
+	require.Equal(t, before, nativeMatchSnapshot(t, s, ctx), "一条都不改")
 }
 
 // 入口归属预检(docs/design/gate-online-identity.md §9.3):不加锁读副本,只判归属。战报、作战脚本列表这些只读方法靠它核归属。

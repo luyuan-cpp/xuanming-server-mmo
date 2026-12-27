@@ -614,3 +614,4 @@
 613=MatchServiceGetBattleShareCard
 614=MatchServiceGetSharedBattleReplay
 615=MatchServiceGetOpenChallengeInvite
+616=SceneSeasonClientPlayerConfigureWuxingAffinity

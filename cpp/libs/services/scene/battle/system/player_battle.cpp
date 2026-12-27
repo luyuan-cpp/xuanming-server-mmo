@@ -116,6 +116,7 @@
 #include "table/code/pet_table.h"
 #include "table/code/attributepool_table.h"
 #include "table/code/skill_table.h"
+#include "table/code/worldtiderule_table.h"
 #include "table/proto/tip/common_error_tip.pb.h"
 
 #include "proto/common/base/common.pb.h"
@@ -1255,6 +1256,8 @@ bool PlayerBattleSystem::BuildBattleSnapshot(entt::entity player, ::BattlePlayer
 	snapshot.mutable_combat()->CopyFrom(derived.combat());
 	PlayerEquipmentV1System::CollectEffects(player, *snapshot.mutable_equipment_effects());
 	snapshot.set_formation_id(PlayerSeasonSystem::EquippedFormationId(player));
+	snapshot.set_wuxing_element(PlayerSeasonSystem::EffectiveWuxingElement(player));
+	snapshot.set_yinyang_stance(PlayerSeasonSystem::EffectiveYinYangStance(player));
 
 	snapshot.set_pet_capture_slots(PetSystem::AvailableCaptureSlots(player));
 
@@ -1592,16 +1595,15 @@ namespace
 
 bool PlayerBattleSystem::IsWorldTideActiveOnScene(uint64_t nowUnixSec, uint32_t sceneConfigId)
 {
-	// shortcut: uses default tide schedule [9000,30,34]/3600s/2400s, read WorldMapOverview snapshot if ops customizes tide schedule
-	constexpr std::array<uint32_t, 3> kTideCandidates = {9000u, 30u, 34u};
-	constexpr uint64_t kTideIntervalSec = 3600ull;
-	constexpr uint64_t kTideDurationSec = 2400ull;
-	if (sceneConfigId == 0u || (nowUnixSec % kTideIntervalSec) >= kTideDurationSec)
+	// 与 go/scene_manager 的世界地图总览读同一行时间表(WorldTideRule);缺行、没填地图或间隔为 0 = 没有灵潮。
+	const auto* rule = WorldTideRuleTableManager::Instance().FindByIdSilent(1u).first;
+	if (rule == nullptr || sceneConfigId == 0u || rule->interval_seconds() == 0u || rule->scene_ids().empty() ||
+		nowUnixSec % rule->interval_seconds() >= rule->duration_seconds())
 	{
 		return false;
 	}
-	const uint64_t roundIndex = nowUnixSec / kTideIntervalSec;
-	return kTideCandidates[roundIndex % kTideCandidates.size()] == sceneConfigId;
+	const uint64_t roundIndex = nowUnixSec / rule->interval_seconds();
+	return rule->scene_ids(static_cast<int>(roundIndex % static_cast<uint64_t>(rule->scene_ids_size()))) == sceneConfigId;
 }
 
 void PlayerBattleSystem::PrepareBattle(const ::PrepareBattleRequest& request, ::PrepareBattleResponse& response)

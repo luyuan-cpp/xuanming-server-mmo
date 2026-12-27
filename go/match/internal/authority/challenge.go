@@ -51,17 +51,17 @@ const (
 	inviteTrimBatch = 20
 
 	// 切磋的 4(已接受,等应战人退出观战)还没有结论,不删。
-	deleteSentChallengesSQL  = "DELETE FROM match_challenge_invitation WHERE challenger_player_id=? AND state<>4"
-	deleteSentDuelInvitesSQL = "DELETE FROM match_jianghu_duel_invitation WHERE challenger_captain_id=?"
+	trimSentChallengesSQL  = "DELETE FROM match_challenge_invitation WHERE challenger_player_id=? AND state<>4 AND expires_ms<? LIMIT ?"
+	trimSentDuelInvitesSQL = "DELETE FROM match_jianghu_duel_invitation WHERE challenger_captain_id=? AND expires_ms<? LIMIT ?"
 )
 
-// trimExpiredInvitesTx 删 challenger 自己过期满保留期的战书,至多一批。deleteSent 是上面两条之一;调用方已锁着他的护栏行。
-func trimExpiredInvitesTx(ctx context.Context, tx *sql.Tx, deleteSent string, challenger, stamp uint64) error {
+// trimExpiredInvitesTx 删 challenger 自己过期满保留期的战书,至多一批。trimSent 是上面两条之一;调用方已锁着他的护栏行。
+func trimExpiredInvitesTx(ctx context.Context, tx *sql.Tx, trimSent string, challenger, stamp uint64) error {
 	retentionMs := uint64(inviteRetention.Milliseconds())
 	if stamp < retentionMs {
 		return nil
 	}
-	_, err := tx.ExecContext(ctx, deleteSent+" AND expires_ms<? LIMIT ?", challenger, stamp-retentionMs, inviteTrimBatch)
+	_, err := tx.ExecContext(ctx, trimSent, challenger, stamp-retentionMs, inviteTrimBatch)
 	return err
 }
 
@@ -82,7 +82,7 @@ func (s *Store) CreateChallenge(ctx context.Context, id, challenger, target uint
 }
 
 // CreateOpenChallengeWithRules 创建不限特定应战目标的开放式 1V1 好友切磋分享票（target_player_id=0），
-// 同一发起者旧的未认领开放票自动关闭换新；首位点击应战的好友在 ChallengeForActor 中原子认领绑定。
+// 同一发起者旧的未认领开放票自动关闭换新；第一个应战成功的好友在 DecideChallenge 里认领，和接受同一个事务。
 func (s *Store) CreateOpenChallengeWithRules(ctx context.Context, id, challenger uint64, config uint32, ttlMs uint64, customRulesPayload []byte) (invitation *pb.MatchChallengeInvitationRecord, err error) {
 	if customRulesPayload == nil {
 		customRulesPayload = []byte{}
@@ -154,7 +154,7 @@ func (s *Store) CreateOpenChallengeWithRules(ctx context.Context, id, challenger
 		); txErr != nil {
 			return txErr
 		}
-		if txErr = trimExpiredInvitesTx(ctx, tx, deleteSentChallengesSQL, challenger, n); txErr != nil {
+		if txErr = trimExpiredInvitesTx(ctx, tx, trimSentChallengesSQL, challenger, n); txErr != nil {
 			return txErr
 		}
 		if txErr = tx.Commit(); txErr != nil {
@@ -263,7 +263,7 @@ func (s *Store) createChallengeOnce(ctx context.Context, id, challenger, target 
 	if err != nil {
 		return nil, err
 	}
-	if err = trimExpiredInvitesTx(ctx, tx, deleteSentChallengesSQL, challenger, n); err != nil {
+	if err = trimExpiredInvitesTx(ctx, tx, trimSentChallengesSQL, challenger, n); err != nil {
 		return nil, err
 	}
 	if err = ctx.Err(); err != nil {
@@ -273,6 +273,14 @@ func (s *Store) createChallengeOnce(ctx context.Context, id, challenger, target 
 		return nil, err
 	}
 	return invitation, nil
+}
+
+// answerOpenChallenge 开放票还没有应战人时,按来应战的人填上。只改内存里的这一份,落库在 decideChallengeOnce 里、和接受同一条 UPDATE:
+// 应战没办成(对方在排队、没有合适的机房……)票就还是开放的,别的好友接着能点。
+func answerOpenChallenge(invitation *pb.MatchChallengeInvitationRecord, actor *pb.MatchAuthorityTicketRecord) {
+	if invitation.TargetPlayerId == 0 {
+		invitation.TargetPlayerId, invitation.TargetAccount, invitation.TargetRevision = actor.PlayerId, actor.OwnerAccount, actor.OwnerRevision
+	}
 }
 
 // 非锁定预读仅用于定位固定原身份；授权在P首锁之后重新核验，Redis正文不参与。
@@ -291,54 +299,17 @@ func (s *Store) challengeForActorOnce(ctx context.Context, id, responder uint64)
 	}
 	if observed.TargetPlayerId == 0 {
 		if observed.ChallengerPlayerId == responder {
-			return nil, ErrChallengeNotTarget
+			return nil, ErrChallengeNotTarget // 自己的开放票自己不能应
 		}
-		tx, err := s.DB.BeginTx(ctx, &sql.TxOptions{Isolation: sql.LevelReadCommitted})
-		if err != nil {
-			return nil, err
+		if observed.State != challengePending {
+			return nil, ErrChallengeExpired // 发起人开了新票,这张已经作废
 		}
-		defer tx.Rollback()
-		challengerOrig, responderOrig, err := s.captureChallengeOriginals(ctx, tx, observed.ChallengerPlayerId, responder)
-		if err != nil {
-			return nil, err
-		}
-		if challengerOrig.OwnerAccount != observed.ChallengerAccount || challengerOrig.OwnerRevision != observed.ChallengerRevision {
-			return nil, ErrChallengeExpired
-		}
-		current, err := scanChallengeByID(tx.QueryRowContext(ctx, "SELECT "+challengeColumns+" FROM match_challenge_invitation WHERE challenge_id=? FOR UPDATE", id))
-		if err != nil {
-			return nil, err
-		}
-		n, err := now(ctx, tx)
-		if err != nil {
-			return nil, err
-		}
-		if current.State != challengePending || current.ExpiresMs <= n {
-			return nil, ErrChallengeExpired
-		}
-		if current.TargetPlayerId != 0 && current.TargetPlayerId != responder {
-			return nil, ErrChallengeNotTarget
-		}
-		if current.TargetPlayerId == 0 {
-			if _, err = tx.ExecContext(ctx,
-				"UPDATE match_challenge_invitation SET target_player_id=?,target_account=?,target_revision=? WHERE challenge_id=? AND target_player_id=0 AND state=?",
-				responder, responderOrig.OwnerAccount, responderOrig.OwnerRevision, id, challengePending,
-			); err != nil {
-				return nil, err
-			}
-			current.TargetPlayerId = responder
-			current.TargetAccount = responderOrig.OwnerAccount
-			current.TargetRevision = responderOrig.OwnerRevision
-		}
-		if err = tx.Commit(); err != nil {
-			return nil, err
-		}
-		return current, nil
 	}
+	actor := originalPlayer(ctx, responder)
+	answerOpenChallenge(observed, actor)
 	if observed.TargetPlayerId != responder {
 		return nil, ErrChallengeNotTarget
 	}
-	actor := originalPlayer(ctx, responder)
 	if actor.OwnerAccount != observed.TargetAccount || actor.OwnerRevision != observed.TargetRevision {
 		return nil, ErrOriginalPlayer
 	}
@@ -353,6 +324,10 @@ func (s *Store) challengeForActorOnce(ctx context.Context, id, responder uint64)
 	current, err := scanChallengeByID(tx.QueryRowContext(ctx, "SELECT "+challengeColumns+" FROM match_challenge_invitation WHERE challenge_id=?", id))
 	if err != nil {
 		return nil, err
+	}
+	answerOpenChallenge(current, actor)
+	if current.TargetPlayerId != responder {
+		return nil, ErrChallengeNotTarget // 刚被别的好友抢先应下
 	}
 	if !matchesChallengeOriginal(current, observed) {
 		return nil, ErrDirectConflict
@@ -409,6 +384,9 @@ func (s *Store) decideChallengeOnce(ctx context.Context, observed *pb.MatchChall
 	current, err := scanChallengeByID(tx.QueryRowContext(ctx, "SELECT "+challengeColumns+" FROM match_challenge_invitation WHERE challenge_id=? FOR UPDATE", observed.ChallengeId))
 	if err != nil {
 		return nil, false, err
+	}
+	if accept && current.State == challengePending {
+		answerOpenChallenge(current, actor)
 	}
 	if !matchesChallengeOriginal(current, observed) {
 		return nil, false, ErrDirectConflict
@@ -497,7 +475,8 @@ func (s *Store) decideChallengeOnce(ctx context.Context, observed *pb.MatchChall
 		if _, err = s.prepareDirectAdmissionTx(ctx, tx, key, payload, f, group, actor, nil); err != nil {
 			return nil, false, err
 		}
-		if _, err = tx.ExecContext(ctx, "UPDATE match_challenge_invitation SET state=4 WHERE challenge_id=? AND state=1", current.ChallengeId); err != nil {
+		if _, err = tx.ExecContext(ctx, "UPDATE match_challenge_invitation SET state=4,target_player_id=?,target_account=?,target_revision=? WHERE challenge_id=? AND state=1",
+			current.TargetPlayerId, current.TargetAccount, current.TargetRevision, current.ChallengeId); err != nil {
 			return nil, false, err
 		}
 		return nil, true, tx.Commit()

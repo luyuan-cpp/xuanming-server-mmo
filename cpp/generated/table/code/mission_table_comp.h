@@ -38,6 +38,14 @@ struct MissionReward_idComp {
     uint32_t value;
 };
 
+struct MissionNameComp {
+    std::string_view value;
+};
+
+struct MissionDescriptionComp {
+    std::string_view value;
+};
+
 struct MissionCondition_idComp {
     std::span<const uint32_t> values;
 };
@@ -72,6 +80,12 @@ inline MissionAuto_rewardComp MakeMissionAuto_rewardComp(const MissionTable& row
 }
 inline MissionReward_idComp MakeMissionReward_idComp(const MissionTable& row) {
     return { row.reward_id() };
+}
+inline MissionNameComp MakeMissionNameComp(const MissionTable& row) {
+    return { std::string_view(row.name()) };
+}
+inline MissionDescriptionComp MakeMissionDescriptionComp(const MissionTable& row) {
+    return { std::string_view(row.description()) };
 }
 inline MissionCondition_idComp MakeMissionCondition_idComp(const MissionTable& row) {
     const auto& rf = row.condition_id();

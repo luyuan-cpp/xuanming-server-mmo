@@ -154,6 +154,7 @@ func (f *directoryShardFixture) directory(t *testing.T, maxRoles int) *AccountDi
 	require.NoError(t, directory.ConfigurePlayerStores([]uint32{f.Storage}, PlayerStorePoolOptions{MaxOpenConn: 4, MaxIdleConn: 2}))
 	initialStorageForTest.Store(directory, f.Storage)
 	directory.ConfigureFenceCoordinator(&fakeFences{outcome: rolefence.PrepareClean})
+	directory.ConfigureRemovedRoleProjections(noProjections{})
 	t.Cleanup(func() {
 		initialStorageForTest.Delete(directory)
 		require.NoError(t, directory.Close())

@@ -159,11 +159,12 @@ func (r *Repo) Import(ctx context.Context, caller string, in *mailpb.ImportMailR
 		if e = tx.QueryRowContext(ctx, "SELECT COALESCE(SUM(recipient_count),0) FROM mail_campaign_shard WHERE sender_kind=? AND campaign_id=? AND manifest_generation=?", in.SenderKind, in.CampaignId, in.ManifestGeneration).Scan(&imported); e != nil {
 			return e
 		}
-		if imported+uint64(len(ids)) > c.ExpectedRecipientCount {
-			return ErrInvalid
-		}
+		// 先插再比总数:一片里既有别的片的人、又超出总数时,报「有人重复」,导名单的人才知道错在哪。两种都整笔回滚。
 		if e = insertCampaignRecipients(ctx, tx, in, c, ids); e != nil {
 			return e
+		}
+		if imported+uint64(len(ids)) > c.ExpectedRecipientCount {
+			return ErrInvalid
 		}
 		_, e = tx.ExecContext(ctx, "INSERT INTO mail_campaign_shard (sender_kind,campaign_id,manifest_generation,shard_index,shard_hash,recipient_count) VALUES (?,?,?,?,?,?)", in.SenderKind, in.CampaignId, in.ManifestGeneration, in.ShardIndex, hash, len(ids))
 		result.ImportedCount = uint64(len(ids))

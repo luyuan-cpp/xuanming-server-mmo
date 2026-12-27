@@ -462,6 +462,10 @@ func checkPlayerHomeZoneVsAccount(ctx context.Context, cfg runConfig) CheckResul
 
 const accountLinkageSQL = "SELECT COUNT(*),SUM(CASE WHEN a.player_id IS NULL OR LENGTH(a.account)=0 THEN 1 ELSE 0 END) FROM player_route r LEFT JOIN account_role a ON a.player_id=r.player_id WHERE r.home_zone IS NOT NULL"
 
+// friendSampleStartsSQL 取抽样起点的范围:最早是第一行,最晚是倒数第 1000 行(不足 1000 行时为 NULL,从头抽)。
+// 从更晚的地方抽只剩末尾几行,碰上一个孤儿就过 5%,整项误报成 block。
+const friendSampleStartsSQL = "SELECT MIN(player_id), (SELECT player_id FROM friend ORDER BY player_id DESC LIMIT 1 OFFSET 999) FROM friend"
+
 // checkFriendOrphans — friend.friend_player_id should be in mapping.
 // Orphan friends are visible to players as "friend not found" errors.
 // Sampled scan only — full join would be expensive on hot tables.
@@ -485,21 +489,20 @@ func checkFriendOrphans(ctx context.Context, cfg runConfig) CheckResult {
 		return r
 	}
 	// 按 player_id 主键范围随机选起点做索引范围扫描，避免 ORDER BY RAND() 触发大表全表扫描+临时排序。
-	var minPID, maxPID sql.NullInt64
-	if err := cfg.friendDB.QueryRowContext(ctx,
-		"SELECT MIN(player_id), MAX(player_id) FROM friend").Scan(&minPID, &maxPID); err != nil {
+	var firstStart, lastStart sql.NullInt64
+	if err := cfg.friendDB.QueryRowContext(ctx, friendSampleStartsSQL).Scan(&firstStart, &lastStart); err != nil {
 		r.Severity = "warn"
 		r.SampleNotes = fmt.Sprintf("sample range query failed: %v", err)
 		return r
 	}
-	if !minPID.Valid || !maxPID.Valid {
+	if !firstStart.Valid {
 		r.Severity = "info"
 		r.SampleNotes = "no rows sampled"
 		return r
 	}
-	startPID := uint64(minPID.Int64)
-	if span := uint64(maxPID.Int64 - minPID.Int64); span > 0 {
-		startPID += uint64(time.Now().UnixNano()) % (span + 1)
+	startPID := uint64(firstStart.Int64)
+	if lastStart.Valid {
+		startPID += uint64(time.Now().UnixNano()) % uint64(lastStart.Int64-firstStart.Int64+1)
 	}
 	rows, err := cfg.friendDB.QueryContext(ctx,
 		"SELECT player_id, friend_player_id FROM friend WHERE player_id >= ? ORDER BY player_id LIMIT 1000", startPID)

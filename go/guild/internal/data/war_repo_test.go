@@ -65,6 +65,9 @@ func openWarFixture(t *testing.T) warFixture {
 	return warFixture{econFixture: f, war: repo}
 }
 
+// warTestWeeklySilver 与线上配表同值:每人每周 30,000 两全额,之后 20%,45,000 封顶。
+var warTestWeeklySilver = war.WeeklySilverRule{SoftCap: 30000, DiminishedPermyriad: 2000, HardCap: 45000}
+
 func warSilverBundle(silver uint64) ([]byte, error) {
 	return proto.Marshal(&assetpb.AssetBundle{Currencies: []*assetpb.CurrencyAmount{{CurrencyType: currencytype.Gold, Amount: silver}}})
 }
@@ -128,8 +131,8 @@ func warHuntInput(battleID, hunter, defender uint64, hunterWon bool) SettleWarBa
 			HunterWon: hunterWon, TargetWon: !hunterWon, CounterKillTear: 2, NowMs: testNowMs,
 		},
 		BountyRewardOpID: warTestRewardOp, BountyRefundOpID: warTestRefundOp,
-		BuildSilverBundle: warSilverBundle,
-		LeaseUntilMs:      testNowMs + econLeaseMs, LeaseToken: battleID,
+		WeeklySilver: warTestWeeklySilver, BuildSilverBundle: warSilverBundle,
+		LeaseUntilMs: testNowMs + econLeaseMs, LeaseToken: battleID,
 	}
 }
 
@@ -536,9 +539,7 @@ func warRewardInput(t *testing.T, battleID, attacker, defender, attackerOp, defe
 	in.Record.WarBattleKind = uint32(pb.GuildWarBattleKind_GUILD_WAR_BATTLE_KIND_FIELD_ROAD)
 	in.Record.BountyId, in.BountyID, in.BountyFacts = 0, 0, war.BountyFacts{}
 	for i, opID := range []uint64{attackerOp, defenderOp} {
-		bundle, err := warSilverBundle(uint64(1000 * (i + 1)))
-		require.NoError(t, err)
-		in.PlayerCredits[i].OpID, in.PlayerCredits[i].CreditBundle = opID, bundle
+		in.PlayerCredits[i].OpID, in.PlayerCredits[i].SilverGain = opID, uint64(1000*(i+1))
 	}
 	return in
 }
@@ -557,6 +558,8 @@ func TestSettleWarBattle_FullCreditWindowDefersOnlyThatPlayer(t *testing.T) {
 	epoch := warFillCreditWindow(t, f, warTestHunter, fillOpBase)
 	maxPending := uint64(assetop.DefaultLimits.MaxPending)
 	in := warRewardInput(t, battleID, warTestHunter, warTestTarget, hunterOp, targetOp)
+	hunterBundle, err := warSilverBundle(in.PlayerCredits[0].SilverGain)
+	require.NoError(t, err)
 
 	out, err := f.war.SettleWarBattle(f.ctx, in)
 	require.NoError(t, err, "一个人的积压不挡同局其他人的结算")
@@ -568,7 +571,7 @@ func TestSettleWarBattle_FullCreditWindowDefersOnlyThatPlayer(t *testing.T) {
 	want := WarCreditOwed{
 		PlayerID: warTestHunter, OpID: hunterOp, GuildID: warTestHunterGuild,
 		Kind: pb.GuildAssetOpKind_GUILD_ASSET_OP_KIND_WAR_REWARD, TxType: rollbackpb.TransactionType_TX_GUILD_WAR_REWARD,
-		PeriodKey: warTestWeekKey, Payload: in.PlayerCredits[0].CreditBundle, SourceID: battleID, CreatedMs: testNowMs,
+		PeriodKey: warTestWeekKey, Payload: hunterBundle, SourceID: battleID, CreatedMs: testNowMs,
 	}
 	assert.Equal(t, []WarCreditOwed{want}, out.OwedCredits)
 	owed := warAllOwed(t, f)
@@ -598,7 +601,7 @@ func TestSettleWarBattle_FullCreditWindowDefersOnlyThatPlayer(t *testing.T) {
 	assert.Equal(t, maxPending+1, rec.GetSeq(), "第 17 个 seq")
 	assert.Equal(t, epoch, rec.GetStreamEpoch())
 	assert.Equal(t, warTestWeekKey, rec.GetPeriodKey())
-	assert.Equal(t, in.PlayerCredits[0].CreditBundle, rec.GetPayload(), "奖励包原样转入")
+	assert.Equal(t, hunterBundle, rec.GetPayload(), "奖励包原样转入")
 	assert.Zero(t, rec.GetLeaseUntilMs(), "不持租约")
 	assert.Equal(t, later, rec.GetNextAttemptMs(), "重投循环立刻可领")
 	assert.Empty(t, warAllOwed(t, f), "转换与删待入账行在同一事务里")
@@ -898,10 +901,10 @@ func TestSettleWarBattle_StalePlayerStateBasisConflicts(t *testing.T) {
 	basisOf := func(playerID uint64) PlayerStateBasis {
 		st, err := f.war.GetPlayerWarState(f.ctx, playerID, warTestZone, warTestWeekKey)
 		require.NoError(t, err)
-		return PlayerStateBasisOf(playerID, st)
+		return PlayerStateBasisOf(playerID, st, warTestWeekKey)
 	}
 	staleTarget := basisOf(warTestTarget)
-	assert.Equal(t, PlayerStateBasisOf(warTestTarget, nil), staleTarget, "没有个人态行按全 0 记")
+	assert.Equal(t, PlayerStateBasisOf(warTestTarget, nil, warTestWeekKey), staleTarget, "没有个人态行按全 0 记")
 
 	// 另一局先提交:目标赢了一场,连胜与保护截止都变了。
 	_, err := f.war.SettleWarBattle(f.ctx, warPlainInput(5301, pb.GuildWarBattleKind_GUILD_WAR_BATTLE_KIND_FIELD_ROAD, false))

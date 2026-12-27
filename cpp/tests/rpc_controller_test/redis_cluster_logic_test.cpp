@@ -168,6 +168,26 @@ namespace
 		EXPECT_EQ(RouteOf(Resp({"PUBLISH", "assetop:wake", "42"})).reason, RouteRejectReason::kUnknownCommand);
 	}
 
+	// 只读命令断线时没有「不知道写没写成」这回事,维护排空靠这个标记区分。标少了,一次在途的读就能让进程永远排不空;
+	// 标多了,会漏掉一次结果未知的写。
+	TEST(RedisCommandRouteTest, OnlyPlainReadsAreMarkedReadOnly)
+	{
+		for (const char* name : {"GET", "HGET", "HMGET", "HGETALL", "ZRANGE", "EXISTS", "MGET", "mget"})
+		{
+			EXPECT_TRUE(RouteOf(Resp({name, "k:{5}", "x:{5}"})).readOnly) << name;
+		}
+		EXPECT_TRUE(RouteOf(Resp({"PING"}), std::string_view("k:{5}")).readOnly);
+		for (const char* name : {"SET", "HSET", "HSETNX", "HDEL", "HINCRBY", "ZADD", "ZREM", "EXPIRE", "SPUBLISH", "DEL"})
+		{
+			const std::string formatted = Resp({name, "k:{5}", "x:{5}"});
+			const CommandRoute route = RouteOf(formatted);
+			EXPECT_EQ(route.kind, RouteKind::kSlot) << name;
+			EXPECT_FALSE(route.readOnly) << name;
+		}
+		EXPECT_FALSE(RouteOf(Resp({"EVAL", "return redis.call('GET', KEYS[1])", "1", "k:{5}"})).readOnly);
+		EXPECT_FALSE(RouteOf(Resp({"SCRIPT", "LOAD", "return 1"})).readOnly);
+	}
+
 	TEST(RedisCommandRouteTest, ControlDomainAcceptsOnlyRegisteredFamilyTags)
 	{
 		const auto route = [](const std::string& formatted, std::optional<std::string_view> routingKey = std::nullopt) {

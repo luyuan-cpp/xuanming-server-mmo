@@ -110,8 +110,9 @@ func battleReportSummary(original *battlepb.CreateBattleRequest, event *kafkapb.
 
 // writeBattleReportTx 在终局事务里写战报,调用方必须已持成局行锁并通过 validateTerminalResult。只有建房原件
 // record_replay 为真的局才写:回放合格时写正文,再给每名参战者写一条列表行,并把各自超出保留条数的最旧行挤出去。
+// 挤出的行要给正文减的引用数记进 refs(battle_id → 增减),由调用方在事务末尾一次改完。
 // 返回的错误只来自 SQL 与序列化,调用方整笔回滚;回放外壳的毛病不返回错误(BR-7)。
-func writeBattleReportTx(ctx context.Context, tx *sql.Tx, f *pb.MatchFormationRecord, event *kafkapb.BattleResultEvent, replay *battlepb.BattleReplayEnvelope, stamp uint64) (battleReportWrite, error) {
+func writeBattleReportTx(ctx context.Context, tx *sql.Tx, f *pb.MatchFormationRecord, event *kafkapb.BattleResultEvent, replay *battlepb.BattleReplayEnvelope, refs map[uint64]int64, stamp uint64) (battleReportWrite, error) {
 	original := &battlepb.CreateBattleRequest{}
 	if err := proto.Unmarshal(f.CreateRequest, original); err != nil {
 		// validateTerminalResult 已经解码核对过同一份原件,这里失败说明别处有缺陷;不为战报挡终局。
@@ -156,27 +157,22 @@ func writeBattleReportTx(ctx context.Context, tx *sql.Tx, f *pb.MatchFormationRe
 		}
 		write.stored = true
 	}
-	released := map[uint64]uint32{}
 	for _, player := range players {
 		if _, err = tx.ExecContext(ctx, "INSERT INTO match_player_battle_report(player_id,created_ms,battle_id,summary) VALUES(?,?,?,?)", player, stamp, f.BattleId, summary); err != nil {
 			return battleReportWrite{}, err
 		}
-		evicted, err := evictBattleReportsTx(ctx, tx, player, released)
+		evicted, err := evictBattleReportsTx(ctx, tx, player, refs)
 		if err != nil {
 			return battleReportWrite{}, err
 		}
 		write.evicted += evicted
 	}
-	if err = releaseBattleReportsTx(ctx, tx, released); err != nil {
-		return battleReportWrite{}, err
-	}
 	return write, nil
 }
 
-// evictBattleReportsTx 删掉这名玩家超出保留条数的最旧列表行(最多 battleReportEvictBatch 行),把被删行对应的正文记进
-// released(battle_id → 要减的引用数),返回删掉的行数。只按真正删掉的行计数:同一行若被两个事务同时看到,
-// 后一个的 DELETE 等锁之后影响 0 行,引用数不会多减。
-func evictBattleReportsTx(ctx context.Context, tx *sql.Tx, player uint64, released map[uint64]uint32) (int, error) {
+// evictBattleReportsTx 删掉这名玩家超出保留条数的最旧列表行(最多 battleReportEvictBatch 行),被删行对应的正文在 refs 里减一,
+// 返回删掉的行数。只按真正删掉的行计数:同一行若被两个事务同时看到,后一个的 DELETE 等锁之后影响 0 行,引用数不会多减。
+func evictBattleReportsTx(ctx context.Context, tx *sql.Tx, player uint64, refs map[uint64]int64) (int, error) {
 	rows, err := tx.QueryContext(ctx, "SELECT created_ms,battle_id FROM match_player_battle_report WHERE player_id=? ORDER BY created_ms DESC,battle_id DESC LIMIT ? OFFSET ?",
 		player, battleReportEvictBatch, BattleReportsKeptPerPlayer)
 	if err != nil {
@@ -206,7 +202,7 @@ func evictBattleReportsTx(ctx context.Context, tx *sql.Tx, player uint64, releas
 			return 0, err
 		}
 		if n == 1 {
-			released[v.battleID]++
+			refs[v.battleID]--
 			evicted++
 		}
 	}
@@ -229,8 +225,9 @@ func releaseBattleReportsTx(ctx context.Context, tx *sql.Tx, released map[uint64
 }
 
 // adjustBattleReportRefCountsTx 按 battle_id 升序对共享战报正文增减引用数（正数护航 pin，负数释放并在归零时删正文）。
-// 所有触碰 match_battle_report 的事务（终局挤出、删角清理、论剑名局代表局换绑、换季清理）都在事务末尾按同一
-// battle_id 升序调用本函数，从 lock-order 上杜绝死锁。
+// 所有触碰 match_battle_report 的事务（终局、签发约战帖与分享帖、删角清理、论剑名局代表局换绑、换季清理）都在事务末尾按同一
+// battle_id 升序调用本函数，从 lock-order 上杜绝死锁。一个事务只调一次：一笔里有几件事都要改引用数，先攒进同一张表；
+// 分两趟改，第二趟的 battle_id 可能比第一趟的小，次序就反了。
 func adjustBattleReportRefCountsTx(ctx context.Context, tx *sql.Tx, deltas map[uint64]int64) error {
 	if len(deltas) == 0 {
 		return nil

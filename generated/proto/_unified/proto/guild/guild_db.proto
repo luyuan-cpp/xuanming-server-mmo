@@ -581,7 +581,7 @@ message GuildWarPlayerStateRecord {
   uint32 streak_count = 7;           // 当前连胜层数
   uint32 streak_distinct_count = 8;  // 连胜期内击败的不同对手数(悬赏需 >=2)
   uint64 streak_last_opponent_id = 9;// 防同一人刷连胜
-  uint32 weekly_week_key = 10;       // 下面三列对应的 ISO 周键
+  uint32 weekly_week_key = 10;       // 按周归零的几列(11 / 12 / 13 / 18)对应的 ISO 周键
   uint64 weekly_merit = 11;          // 本人本周战功(到 GuildWarRule.dividend_min_personal_merit 才能领周箱与分红)
   uint32 milestone_claimed_mask = 12;// 本周已领里程碑位图(bit 0..3 对应档位 1..4,换帮不重置)
   uint32 dividend_claimed_count = 13;// 本周已领灵脉分红份数(上限 12,换帮不重置)
@@ -589,6 +589,9 @@ message GuildWarPlayerStateRecord {
   uint64 last_garrison_refresh_ms = 15;// 守旗刷新 60s 冷却基准
   uint64 last_track_ms = 16;         // 追杀追踪 15s 冷却基准
   uint64 updated_ms = 17;
+  // 本人本周已入账、占帮战银两周额度的银两(换帮不重置):每场基础奖励、终结连胜、破旗首功、反杀赏金、公费追杀令的赏金池。
+  // 玩家自己掏钱的追杀令赏金与退款、里程碑和灵脉分红不占。额度数值取 BattleProgressionRule 第 1 行(war.WeeklySilverRule)。
+  uint64 weekly_silver = 18;
 }
 
 // 锁序位置 17:江湖追杀令托管与生命周期。

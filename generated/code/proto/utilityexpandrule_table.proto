@@ -1,0 +1,22 @@
+
+syntax = "proto3";
+
+option go_package = "generated/pb/table";
+
+option java_package = "com.game.table";
+option java_outer_classname = "UtilityExpandRuleTableOuterClass";
+option java_multiple_files = true;
+
+
+message UtilityExpandRuleTable {
+	uint32 id = 1;
+	uint32 warehouse_expand_slots = 2;
+	uint64 warehouse_expand_price_diamond = 3;
+	uint64 pet_squad_slot_price_diamond = 4;
+	uint64 saved_build_expand_price_diamond = 5;
+	uint64 loadout_slot_price_diamond = 6;
+}
+
+message UtilityExpandRuleTableData {
+	repeated UtilityExpandRuleTable data = 1;
+}

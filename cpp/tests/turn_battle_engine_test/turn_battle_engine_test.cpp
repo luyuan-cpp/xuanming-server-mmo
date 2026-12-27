@@ -2823,6 +2823,33 @@ TEST(TurnBattleEngineTest, ItemEffectComesFromItemTableAndManaPotionRestoresMana
     EXPECT_EQ(itemEvent->target_mana_after(), 40u);  // 10 + 30
 }
 
+// 快照里的法力可以高于上限。这时喝蓝药一点不回,也不能把多出来的法力扣掉、把回复量算成天文数字。
+TEST(TurnBattleEngineTest, ManaPotionKeepsManaAboveMax) {
+    auto provider = MakeProvider();
+    auto& manaPotion = provider->AddItem(kItemManaPotion);
+    manaPotion.set_battle_usable(1);
+    manaPotion.set_battle_heal_mp(30);
+
+    TurnBattleEngine engine(provider);
+    auto request = MakeRequest(9305, turnbattle::kMatchModePveSolo, 7);
+    auto* snapshot = AddPlayer(request, kPlayerA, 0, 1000, 1000, 0, 100, 0, 500);
+    snapshot->mutable_base_attributes()->set_mana(120);
+    snapshot->set_max_mana(100);
+    auto* item = snapshot->add_items();
+    item->set_item_table_id(kItemManaPotion);
+    item->set_count(1);
+    ASSERT_TRUE(engine.Initialize(request));
+
+    EXPECT_TRUE(engine.SubmitAction(
+        kPlayerA, MakeAction(BATTLE_ACTION_ITEM, kPlayerA, 0, kItemManaPotion)));
+    const auto result = engine.ResolveCurrentRound();
+    const auto* itemEvent = FindFirstEvent(result, BATTLE_EVENT_ITEM);
+    ASSERT_NE(itemEvent, nullptr);
+    EXPECT_EQ(itemEvent->value(), 0u);
+    EXPECT_EQ(itemEvent->mana_delta(), 0);
+    EXPECT_EQ(itemEvent->target_mana_after(), 120u);
+}
+
 TEST(TurnBattleEngineTest, ValidateActionRejectsNonBattleItemAndUnknownItem) {
     auto provider = MakeProvider();
     provider->AddItem(kItemNotBattleUsable).set_battle_usable(0);  // 不是战斗消耗品

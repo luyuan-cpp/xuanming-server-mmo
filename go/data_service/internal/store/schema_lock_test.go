@@ -4,9 +4,12 @@ import (
 	"strings"
 	"testing"
 	"time"
+
+	"shared/authoritysql"
 )
 
-// 锁名带库名(不同库互不阻塞),超长时截断到 MySQL 的 64 字符上限 —— 超了 GET_LOCK 会直接报错。
+// 锁名带库名:不同库互不阻塞。超过上限的名字也一样 —— 一次迁移同时持有每一片和流水库的锁,
+// 两个库算出同一把锁就是自己等自己,等到超时。
 func TestMigrateLockName(t *testing.T) {
 	if got := migrateLockName("mmorpg_global"); got != "data_service.schema_migrate.mmorpg_global" {
 		t.Fatalf("unexpected lock name: %q", got)
@@ -14,9 +17,13 @@ func TestMigrateLockName(t *testing.T) {
 	if migrateLockName("a") == migrateLockName("b") {
 		t.Fatal("different databases must not share one migrate lock")
 	}
-	long := migrateLockName(strings.Repeat("x", 200))
-	if len(long) != maxMigrateLockNameLen || !strings.HasPrefix(long, migrateLockPrefix) {
-		t.Fatalf("an over-long name must be truncated to %d chars and keep the prefix, got %d: %q", maxMigrateLockNameLen, len(long), long)
+	overlong := strings.Repeat("x", 100)
+	long := migrateLockName(overlong + "_shard0")
+	if len(long) != authoritysql.MaxLockNameBytes || !strings.HasPrefix(long, migrateLockPrefix) {
+		t.Fatalf("an over-long name must fit %d bytes and keep the prefix, got %d: %q", authoritysql.MaxLockNameBytes, len(long), long)
+	}
+	if long == migrateLockName(overlong+"_shard1") {
+		t.Fatalf("databases that differ only at the end of a long name share one migrate lock: %q", long)
 	}
 }
 

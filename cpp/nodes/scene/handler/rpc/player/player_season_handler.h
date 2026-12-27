@@ -56,6 +56,9 @@ public:
     static void ExpandSavedBuildSlots(entt::entity player,
         const ::ExpandSavedBuildSlotsRequest* request,
         ::ExpandSavedBuildSlotsResponse* response);
+    static void ConfigureWuxingAffinity(entt::entity player,
+        const ::ConfigureWuxingAffinityRequest* request,
+        ::ConfigureWuxingAffinityResponse* response);
 
     void CallMethod(const ::google::protobuf::MethodDescriptor* method,
         entt::entity player,
@@ -188,6 +191,15 @@ public:
             ExpandSavedBuildSlots(player,
                 static_cast<const ::ExpandSavedBuildSlotsRequest*>(request),
                 static_cast<::ExpandSavedBuildSlotsResponse*>(response));
+			}
+            break;
+        case 14:
+			{
+            static_assert(std::is_same_v<decltype(std::declval<::ConfigureWuxingAffinityResponse&>().mutable_error_message()), ::TipInfoMessage*>,
+                "玩家 RPC 非 Empty 应答必须提供 TipInfoMessage error_message");
+            ConfigureWuxingAffinity(player,
+                static_cast<const ::ConfigureWuxingAffinityRequest*>(request),
+                static_cast<::ConfigureWuxingAffinityResponse*>(response));
 			}
             break;
         default:

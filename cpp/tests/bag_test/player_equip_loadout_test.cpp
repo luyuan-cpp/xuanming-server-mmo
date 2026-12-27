@@ -62,6 +62,7 @@
 #include "table/code/skill_table.h"
 #include "table/proto/tip/common_error_tip.pb.h"
 #include "table/proto/tip/equip_error_tip.pb.h"
+#include "../utility_expand_sample_table.h"
 #include "thread_context/ecs_context.h"
 
 namespace
@@ -136,6 +137,7 @@ protected:
 		AttributePoolTableManager::Instance().Load();
 		AttributeRuleTableManager::Instance().Load();
 		AttributeAllocRatioTableManager::Instance().Load();
+		utility_expand_samples::InstallPrices();
 	}
 
 	void SetUp() override

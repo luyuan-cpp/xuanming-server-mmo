@@ -8,6 +8,8 @@ import (
 	"math/rand/v2"
 	"time"
 
+	"shared/authoritysql"
+
 	"github.com/zeromicro/go-zero/core/logx"
 )
 
@@ -289,12 +291,8 @@ func (s *sqlRetentionShard) release() {
 	_ = s.conn.Close()
 }
 
-// auditRetentionLockName 是 (库, 表, 桶) 的清理锁名。GET_LOCK 的名字在整台服务器上共享、最长 64 字符
-// (maxMigrateLockNameLen):库名放最后,超长截断,口径同 migrateLockName(生产库名远短于上限)。
+// auditRetentionLockName 是 (库, 表, 桶) 的清理锁名。GET_LOCK 的名字在整台服务器上共享;库名放最后,
+// 超长时表与桶还看得出来(authoritysql.LockName)。
 func auditRetentionLockName(dbName, tableCode string, shard uint32) string {
-	name := fmt.Sprintf("%s%s.%02d.%s", auditRetentionLockPrefix, tableCode, shard, dbName)
-	if len(name) > maxMigrateLockNameLen {
-		name = name[:maxMigrateLockNameLen]
-	}
-	return name
+	return authoritysql.LockName(fmt.Sprintf("%s%s.%02d.%s", auditRetentionLockPrefix, tableCode, shard, dbName))
 }

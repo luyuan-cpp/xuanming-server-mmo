@@ -23,9 +23,9 @@ message RewardedAdSlotView {
   uint32 slot_id = 1;
   bool enabled = 2;                // 服务端结合总开关、platform_mask、角色等级算出的当前是否可用
   uint32 min_level = 3;
-  uint32 daily_limit = 4;
-  uint32 claimed_today = 5;
-  uint64 next_reset_ms = 6;        // 下次切日时间戳(UTC+8 05:00,毫秒)
+  uint32 weekly_limit = 4;
+  uint32 claimed_this_week = 5;
+  uint64 next_reset_ms = 6;        // 下次切周时间戳(UTC+8 周一 05:00,毫秒)
   uint64 cooldown_until_ms = 7;    // 冷却结束时间戳(0 = 无冷却)
   uint32 currency_type = 8;        // CurrencyType(默认 3 = CURRENCY_TYPE_BIND_GOLD)
   uint64 reward_amount = 9;

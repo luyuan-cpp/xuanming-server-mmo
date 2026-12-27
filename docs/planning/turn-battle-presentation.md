@@ -117,19 +117,17 @@ BattleScreen(已有):改为只负责命令环/回合计时/目标选择;单位�
   - 实机:`DevAutoPilot -shotDir`(开局/每回合/终局 + 0.3s 定时)+ `tools/run_crosszone_pair.ps1 -ShotDir`,真实跨区 1v1 对局 163 帧/侧,
     22 套角色精灵按 actor_id 稳定选图生效(与右上头像同哈希)。
   - 已知余项(minor):cast 脚底光晕贴画布底边被硬切;源立绘裁在 850 框内;怪物命中帧 index 4 vs 客户端默认 HitFrame 3;命令环右下安全边距;角色卡等级文字被裁。
-## 6.1 行动窗口 vs 演出时长(跨端契约,2026-12-24 负责人修订为问道式两段独立计时)
+## 6.1 行动窗口 vs 演出时长(跨端契约)
 
-每回合严格拆为前后两段独立时间,攻击演出绝不偷吃下一回合的 25 秒指令收集时间:
+2026-12-25 起改成回合三阶段:收集指令 → 本回合战斗 → 回合结束。规则、时长、协议字段和验收都以
+[battle-round-flow-and-auto-command-v1.md](battle-round-flow-and-auto-command-v1.md) 为准,这里只留演出要遵守的三条:
 
-1. **攻击演出阶段 `[now, action_window_start_ms)`**:
-   - 服务端 `ResolveRound` 按与客户端 `TurnPlan` 1.0x 拍表同构的 `TurnBattleEngine::EstimateTurnPlaybackMs` 算出本回合攻击演出时长 `playbackMs`,令下一回合指令起算时刻 `action_window_start_ms = now + playbackMs`(开局第 1 回合无上一回合演出,`playbackMs = 0`)。
-   - 客户端在攻击演出期间全程按 **1.0 倍正常速度**完整播放(手动与自动同速,组队画面完全同步,不强压 6 倍速、不跳过动画;仅后台挂起导致整回合连同指令窗口均已过期时才追帧跳过),顶部隐藏指令倒计时环。
-   - 攻击演出期间点击「自动 / 取消自动」立即切换状态并更新下一阶段窗口,但**绝不提前结算掐断当前攻击动画**。
-2. **指令收集阶段 `[action_window_start_ms, action_deadline_ms)`**:
-   - 攻击演出结束后才正式起算指令倒计时:`action_deadline_ms = action_window_start_ms + commandWindowMs`。
-   - 有人需手动出招时 `commandWindowMs = 25000ms`(首领试炼 `18000ms`),保证每次播完动画后玩家都有完整的 25 秒 / 18 秒操作时间;
-   - 全员自动时 `commandWindowMs = kAutoCommandWindowMs = 3000ms`(问道式 3→2→1 自动倒计时缓冲,看清血量后仍可点取消自动切回完整 25 秒手动窗口,不取消则 3 秒到点自动出招)。
-   - `SetAutoBattleResponse` 直接回填最新的 `action_window_start_ms` 与 `action_deadline_ms`,客户端零额外往返即时刷新顶部计时环。
+1. **照服务端的时间表播**:战斗演到 `round_end_start_ms`,回合结束停到 `action_window_start_ms`,收集指令到 `action_deadline_ms`。战斗时间平分给每次出手(`PlaybackBudget.PaceSlot`):动作短就在末尾等,长就加速,最高 6 倍。到点还没播完,直接落到结算后的状态。
+2. **不掐断正在播的动画**:开关自动、提前交指令都不改这三个时刻,没到收集阶段不开打。
+3. **时间只认服务端**:倒计时和播放节奏用状态里的 `server_time_ms` 校准(`BattleServerClock`),不看手机时钟。
+
+2026-12-24 的「两段独立计时」(服务端估演出时长,全员自动时留 3 秒倒计时)已作废,`EstimateTurnPlaybackMs` 和 `kAutoCommandWindowMs` 都删了。
+
 ## 7. 与二期并行线的关系
 
 - 服务端 §2 的 proto 增量在 `phase2-cpp-scene-battle` 线完成后再改(避免与其同时改 battle 引擎/regen)。

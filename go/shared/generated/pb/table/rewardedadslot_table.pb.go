@@ -26,7 +26,7 @@ type RewardedAdSlotTable struct {
 	Id            uint32                 `protobuf:"varint,1,opt,name=id,proto3" json:"id,omitempty"`
 	Enabled       uint32                 `protobuf:"varint,2,opt,name=enabled,proto3" json:"enabled,omitempty"`
 	MinLevel      uint32                 `protobuf:"varint,3,opt,name=min_level,json=minLevel,proto3" json:"min_level,omitempty"`
-	DailyLimit    uint32                 `protobuf:"varint,4,opt,name=daily_limit,json=dailyLimit,proto3" json:"daily_limit,omitempty"`
+	WeeklyLimit   uint32                 `protobuf:"varint,4,opt,name=weekly_limit,json=weeklyLimit,proto3" json:"weekly_limit,omitempty"`
 	CooldownSec   uint32                 `protobuf:"varint,5,opt,name=cooldown_sec,json=cooldownSec,proto3" json:"cooldown_sec,omitempty"`
 	MinWatchSec   uint32                 `protobuf:"varint,6,opt,name=min_watch_sec,json=minWatchSec,proto3" json:"min_watch_sec,omitempty"`
 	SessionTtlSec uint32                 `protobuf:"varint,7,opt,name=session_ttl_sec,json=sessionTtlSec,proto3" json:"session_ttl_sec,omitempty"`
@@ -90,9 +90,9 @@ func (x *RewardedAdSlotTable) GetMinLevel() uint32 {
 	return 0
 }
 
-func (x *RewardedAdSlotTable) GetDailyLimit() uint32 {
+func (x *RewardedAdSlotTable) GetWeeklyLimit() uint32 {
 	if x != nil {
-		return x.DailyLimit
+		return x.WeeklyLimit
 	}
 	return 0
 }
@@ -201,13 +201,12 @@ var File_rewardedadslot_table_proto protoreflect.FileDescriptor
 
 const file_rewardedadslot_table_proto_rawDesc = "" +
 	"\n" +
-	"\x1arewardedadslot_table.proto\"\x9d\x03\n" +
+	"\x1arewardedadslot_table.proto\"\x9f\x03\n" +
 	"\x13RewardedAdSlotTable\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\rR\x02id\x12\x18\n" +
 	"\aenabled\x18\x02 \x01(\rR\aenabled\x12\x1b\n" +
-	"\tmin_level\x18\x03 \x01(\rR\bminLevel\x12\x1f\n" +
-	"\vdaily_limit\x18\x04 \x01(\rR\n" +
-	"dailyLimit\x12!\n" +
+	"\tmin_level\x18\x03 \x01(\rR\bminLevel\x12!\n" +
+	"\fweekly_limit\x18\x04 \x01(\rR\vweeklyLimit\x12!\n" +
 	"\fcooldown_sec\x18\x05 \x01(\rR\vcooldownSec\x12\"\n" +
 	"\rmin_watch_sec\x18\x06 \x01(\rR\vminWatchSec\x12&\n" +
 	"\x0fsession_ttl_sec\x18\a \x01(\rR\rsessionTtlSec\x12#\n" +

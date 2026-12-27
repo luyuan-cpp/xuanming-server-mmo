@@ -19,6 +19,7 @@ message ConditionTable {
 	uint32 quantity_type = 8;
 	uint32 target_count = 9;
 	uint32 comparison_op = 10;
+	string description = 11;
 }
 
 message ConditionTableData {

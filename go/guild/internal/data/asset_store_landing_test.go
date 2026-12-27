@@ -216,17 +216,17 @@ func landingCountsByKey(counts []assetop.ClassCount) map[landingClassKey]assetop
 	return out
 }
 
-// landingLedger 是 assetop.LedgerReader 的替身:每个玩家都有一份空账本,写权行已释放。对纪元非 0 的 seq 它给出"确定未见"
+// landingLedger 是 assetop.LedgerReader 的替身:每个玩家都有一份空账本,写权行除 heldPlayer 之外都已释放。对纪元非 0 的 seq 它给出"确定未见"
 // (assetop.ClassifySeq:请求纪元比账本新 → 按空账本看,seq 在窗内即未见)。
-type landingLedger struct{}
+type landingLedger struct{ heldPlayer uint64 }
 
 func (landingLedger) ReadPersistedLedger(context.Context, uint64) (*componentpb.PlayerAssetOpLedgerComp, error) {
 	return &componentpb.PlayerAssetOpLedgerComp{}, nil
 }
 
-// ReadStoreLedger 让自动放弃读到「没有持有者、账本为空」。
-func (landingLedger) ReadStoreLedger(context.Context, uint64) (assetop.StoreLedger, error) {
-	return assetop.StoreLedger{Found: true, Released: true, Ledger: &componentpb.PlayerAssetOpLedgerComp{}}, nil
+// ReadStoreLedger 让自动放弃读到「账本为空」;heldPlayer 的写权行还有持有者,其余没有。
+func (l landingLedger) ReadStoreLedger(_ context.Context, playerID uint64) (assetop.StoreLedger, error) {
+	return assetop.StoreLedger{Found: true, Released: playerID != l.heldPlayer, Ledger: &componentpb.PlayerAssetOpLedgerComp{}}, nil
 }
 
 // landingApplier 记下每一次投递并一律回"已落盘的全额应用",结局同时记进自己的已提交账本(Loop 终结前核对它)。
@@ -422,8 +422,8 @@ func TestReleaseLease_AndPoisonKeepLastSendMs(t *testing.T) {
 
 // ── 落地唤醒 / 日对账 ─────────────────────────────────────────
 
-// TestListPendingByPlayer_OnlyPendingRowsOfPlayer:只列该玩家的 PENDING 行,按 op_id 升序;不看租约与 next_attempt_ms
-// (唤醒本来就是要提前,租约由随后的 Claim CAS 判);截断时先给老行;至多 32 行。
+// TestListPendingByPlayer_OnlyPendingRowsOfPlayer:只列该玩家的 PENDING 行,按创建时间升序(op_id 是打散的,大小不代表先后);
+// 不看租约与 next_attempt_ms(唤醒本来就是要提前,租约由随后的 Claim CAS 判);截断时先给老行;至多 32 行。
 func TestListPendingByPlayer_OnlyPendingRowsOfPlayer(t *testing.T) {
 	f := openEconomyFixture(t)
 	const (
@@ -435,23 +435,24 @@ func TestListPendingByPlayer_OnlyPendingRowsOfPlayer(t *testing.T) {
 	payload := econDonatePayload(t, 10000)
 	leased := econDonateRecord(901, player, 7700, testNowMs-100_000, 1, payload)
 	leased.LeaseUntilMs = testNowMs + 5000
+	leased.CreatedMs = testNowMs - 2000
 	econInsertOp(t, f, leased)
-	econInsertOp(t, f, landingShopRow(t, 903, player, 1, nil))
+	econInsertOp(t, f, landingShopRow(t, 903, player, 1, nil)) // 创建于 testNowMs-1000
 	econInsertOp(t, f, landingShopRow(t, 902, player, 2, func(r *pb.GuildAssetOpRecord) {
 		r.Status = pb.GuildAssetOpStatus_GUILD_ASSET_OP_STATUS_APPLIED
 	}))
 	econInsertOp(t, f, landingShopRow(t, 904, player, 3, func(r *pb.GuildAssetOpRecord) {
-		r.NextAttemptMs = testNowMs + 1_800_000
+		r.NextAttemptMs, r.CreatedMs = testNowMs+1_800_000, testNowMs-3000
 	}))
 	econInsertOp(t, f, landingShopRow(t, 905, other, 1, nil))
 
 	ids, err := f.store.ListPendingByPlayer(f.ctx, player, 32)
 	require.NoError(t, err)
-	assert.Equal(t, []uint64{901, 903, 904}, ids, "租约在别人手里的、停放中的都照列;终态行与别人的行不列")
+	assert.Equal(t, []uint64{904, 901, 903}, ids, "先创建的在前;租约在别人手里的、停放中的都照列;终态行与别人的行不列")
 
 	ids, err = f.store.ListPendingByPlayer(f.ctx, player, 2)
 	require.NoError(t, err)
-	assert.Equal(t, []uint64{901, 903}, ids, "截断时先给老行")
+	assert.Equal(t, []uint64{904, 901}, ids, "截断时先给老行")
 
 	ids, err = f.store.ListPendingByPlayer(f.ctx, nobody, 32)
 	require.NoError(t, err)
@@ -863,8 +864,8 @@ func TestAbandon_ActivityRewardOnlyAudit(t *testing.T) {
 }
 
 // TestAbandonOnce_EndToEndWithGuildStore:assetop.Loop.AbandonOnce 跑在真库的 GuildAssetStore 上(设计 §6.3 的六条证据由
-// assetop 判,这里验 Store 一侧的接线):玩家无位置、账本确定未见、距最后一次可能的发送已超过安全间隔的那一行被放弃并退帮贡 / 限购;
-// 有位置的那一行判定不放弃、归还租约、对侧账不动;整个过程不向 scene 发任何请求。
+// assetop 判,这里验 Store 一侧的接线):写权行没有持有者、账本确定未见、距最后一次可能的发送已超过安全间隔的那一行被放弃并退帮贡 / 限购;
+// 写权行还有持有者的那一行判定不放弃、归还租约、对侧账不动;整个过程不向 scene 发任何请求。
 func TestAbandonOnce_EndToEndWithGuildStore(t *testing.T) {
 	f := openEconomyFixture(t)
 	const (
@@ -890,7 +891,7 @@ func TestAbandonOnce_EndToEndWithGuildStore(t *testing.T) {
 	loop, err := assetop.NewLoop(assetop.DefaultLoopConfig(), f.store, applier, nil,
 		func() time.Time { return time.UnixMilli(int64(nowMs)) })
 	require.NoError(t, err)
-	loop.Ledger = landingLedger{}
+	loop.Ledger = landingLedger{heldPlayer: online}
 
 	abandoned, err := loop.AbandonOnce(f.ctx, nowMs)
 	require.NoError(t, err)
@@ -906,7 +907,7 @@ func TestAbandonOnce_EndToEndWithGuildStore(t *testing.T) {
 	assert.Zero(t, used, "放弃退限购")
 
 	on := econRecord(t, f, onOrder.OpID)
-	assert.Equal(t, pb.GuildAssetOpStatus_GUILD_ASSET_OP_STATUS_PENDING, on.GetStatus(), "玩家有位置:交给正常流程")
+	assert.Equal(t, pb.GuildAssetOpStatus_GUILD_ASSET_OP_STATUS_PENDING, on.GetStatus(), "写权行还有持有者:交给正常流程")
 	assert.Zero(t, on.GetLeaseUntilMs(), "判定不放弃之后归还了租约")
 	_, balance, _ = econContribution(t, f, guildID, online)
 	assert.Equal(t, uint64(900), balance, "不放弃就不退")

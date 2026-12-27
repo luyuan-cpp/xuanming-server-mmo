@@ -78,7 +78,7 @@
 
 ### 2.4 激励视频周池化与锦标赛淘汰赛宽窗
 - **激励视频周池（零拒审红线不动）**：
-  - `RewardedAdSlot.xlsx`：`enabled` 保持 `0`、`currency_type` 保持 `3`、`reward_amount` 保持 `300`，`daily_limit` 由 `2` 调为 `14`（每周上限 14 次，总上限与原 `2×7` 严格一致）。
+  - `RewardedAdSlot.xlsx`：`enabled` 保持 `0`、`currency_type` 保持 `3`、`reward_amount` 保持 `300`，`daily_limit` 由 `2` 调为 `14`（每周上限 14 次，总上限与原 `2×7` 严格一致）。〔2026-12-25 修订：列名已改为 `weekly_limit`，字段号不变〕
   - `rewarded_ad_rules.h` / `RewardedAdRules.java` / `scene_rewarded_ad.py` 周期切点改为 **UTC+8 每周一 05:00**（`ResolveGameWeek`），抗时钟回拨。
   - `RewardedAdModel.cs` 与 `Tip.xlsx`（`RewardedAdDailyLimitReached`）文案更新为「本周剩余 / 下周一 05:00 重置」，零诱导/违禁词。
 - **群仙问道赛淘汰赛宽窗**：`TournamentRule.xlsx` 中 `knockout_round_timeout_seconds` 由 `1800` 改为 `14400`（4 小时/轮，双方就绪即刻开打，神机竞猜同步获得 4 小时宽窗）。

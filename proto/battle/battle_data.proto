@@ -130,6 +130,10 @@ message BattlePlayerSnapshot {
   uint32 worn_formal_equip_count = 39;
   // 玩家开局客观入场修为基准分（由 scene 按角色等级白板底线夹取后现算，不含束修折算；主城不设战力榜，仅作以弱胜强反杀与最低修为破关标尺）。
   uint32 entry_power_score = 40;
+  // 玩家本局生效的本命五行（0=未启用/公平预设，1金/2木/3水/4火/5土；由 scene 在 PrepareBattle 从 PlayerSeasonComp 权威冻结）。
+  uint32 wuxing_element = 41;
+  // 玩家本局生效的阴阳攻守拨片（0=未启用/公平预设，1=阳势·攻破招，2=阴势·守化劲）。
+  uint32 yinyang_stance = 42;
 }
 
 // ---- 宝宝战斗快照:与主人同队、独立行动的战斗单位(设计文档 player-pet.md §5)----
@@ -249,6 +253,10 @@ message BattleActorState {
   // 仅本人与本人宝宝可见:此刻不可施放的主动技能 -> 原因(skill_table_ids 里不在本表的即可施放)。
   // 由节点在脱敏后按收信人回填(TurnBattleEngine::FillSkillCastStateForViewer)。
   map<uint32, eBattleSkillBlockReason> skill_block_reasons = 51;
+  // 本局生效本命五行（0=未启用/公平预设，1金/2木/3水/4火/5土；敌我与观战可见）。
+  uint32 wuxing_element = 52;
+  // 本局生效阴阳攻守拨片（0=未启用/公平预设，1=阳势，2=阴势；敌我与观战可见）。
+  uint32 yinyang_stance = 53;
 }
 
 // 法宝按物品实例记录次数；死亡不刷新已用次数，仅清除待用补偿。
@@ -886,6 +894,7 @@ message BattleActorBuildSummary {
   repeated uint32 skill_table_ids = 12;
   repeated uint32 wuxing_sigil_ids = 13;
   bool used_free_preset = 14;
+  uint32 yinyang_stance = 15;                      // 1=阳势，2=阴势（公平预设或未启用为 0）
 }
 
 // ---- 江湖恩怨·天墉生死状开局冻结上下文(docs/design/battle-jianghu-grudge-duel-bounty-v1.md) ----

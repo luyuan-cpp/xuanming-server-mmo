@@ -256,7 +256,11 @@ func TestTeamCloseTiDBAtRoomCreationLeavesOnlyEachMembersOwnTicket(t *testing.T)
 		require.NoError(t, s.lockOriginalPlayers(ctx, tx, []*pb.MatchAuthorityTicketRecord{member}))
 		return s.RequireNewTeamLaunchTx(ctx, tx, []*teampb.TeamOriginalRole{{PlayerId: member.PlayerId, OwnerAccount: member.OwnerAccount, OwnerRevision: member.OwnerRevision}})
 	}
-	require.Equal(t, "team_launch_role", removalBlocker(t, ctx, s, settled.PlayerId), "还没关单,整队挡住全员")
+	for _, member := range group {
+		err := enterNewTeam(member)
+		require.ErrorIs(t, err, ErrMatchEntryOccupied, "还没关单,整队挡住全员")
+		require.NotErrorIs(t, err, ErrTicketInBattle, "这时挡人的是整队单,还没轮到票")
+	}
 
 	tx, err := s.DB.BeginTx(ctx, nil)
 	require.NoError(t, err)

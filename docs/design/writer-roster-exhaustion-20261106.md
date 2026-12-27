@@ -190,7 +190,7 @@ RETIRE 排在 REGISTER 之后,是为了让带 `expected_catalog_revision` 的 RE
   - `TestSlotSuccessionChainKeepsOneActiveGeneration`:连续换代 20 次后整表 slot 行 = ACTIVE × 64;登记行 21 行;REGISTER 与 RETIRE 收据各多 20 份。
   - `TestSlotSuccessionWaitsOutFreeze`:解冻后换代,上一代 slot 行按解冻后的 epoch 删掉,RETIRE 收据记这个 epoch。
   - `TestSlotSuccessionAndDrainRun`:run 期间被拒的换代不动在役一代的 64 行。
-  - 新增 `TestSlotSuccessionWaitsForInFlightTransaction`:上一代开着一笔写事务时,换代在 slot 锁上等(按 TiDB `DATA_LOCK_WAITS` / MySQL `performance_schema.data_locks` 观测,不 sleep);那笔提交后换代落地,写保留,上一代 slot 0 行,下一笔写被拒。
+  - 新增 `TestSlotSuccessionWaitsForInFlightTransaction`:上一代开着一笔写事务时,换代在 slot 锁上等(按 TiDB `TIDB_TRX` / MySQL `performance_schema.data_locks` 观测,不 sleep;2026-12-25 从 `DATA_LOCK_WAITS` 换来,一次性容器里的单机 TiDB 等满一秒那张视图才有行,而目录会话的锁等待上限就是一秒);那笔提交后换代落地,写保留,上一代 slot 0 行,下一笔写被拒。
   - 新增 `TestManualRetireEndsGenerationAndSlotRegistersAgain`:人工 RETIRE(带 `bootSeq`)删 slot 行、登记行指回这份 RETIRE;重放原样返回,不推进目录;旧进程写被拒;同一槽位下一代只注册(目录 +1),整表 64 行;已退休的一代换 request_id 再退,回 `ErrWriterDenied`。
 - 真库 `writer_tidb_test.go` 的排空用例:排空退休之后这一代 slot 0 行,随后的空 ACTIVE 冻结照常推进。
 - 脚本契约 `sql_boot_catalog_local.tests.ps1`:注册账号对 `writer_slot` 是 `SELECT,INSERT,DELETE`,维护账号是 `SELECT,UPDATE,DELETE`。

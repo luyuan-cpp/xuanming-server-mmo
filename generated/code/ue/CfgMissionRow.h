@@ -62,7 +62,7 @@ struct FCfgMissionRow : public FTableRowBase
 	UPROPERTY(BlueprintReadOnly, Category = "Config|Mission")
 	TArray<int32> condition_id;
 
-	/** 1：主线，2：活动 */
+	/** 1：主线，2：活动(要 ActivitySchedule 里同 id 的排期开着才能接) */
 	UPROPERTY(BlueprintReadOnly, Category = "Config|Mission")
 	int32 mission_type = 0;
 
@@ -87,4 +87,12 @@ struct FCfgMissionRow : public FTableRowBase
 	/** 每个condition对应的目标数量(覆盖condition表默认值) */
 	UPROPERTY(BlueprintReadOnly, Category = "Config|Mission")
 	TArray<int32> target_count;
+
+	/** 任务名称 */
+	UPROPERTY(BlueprintReadOnly, Category = "Config|Mission")
+	FString name;
+
+	/** 任务说明 */
+	UPROPERTY(BlueprintReadOnly, Category = "Config|Mission")
+	FString description;
 };

@@ -234,7 +234,7 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED GuildDonateTable final : public ::g
     kCostAmountFieldNumber = 4,
     kContributionGainFieldNumber = 5,
     kFundsGainFieldNumber = 6,
-    kDailyLimitFieldNumber = 7,
+    kWeeklyLimitFieldNumber = 7,
     kMinGuildLevelFieldNumber = 8,
   };
   // string name = 2;
@@ -302,14 +302,14 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED GuildDonateTable final : public ::g
   void _internal_set_funds_gain(::uint64_t value);
 
   public:
-  // uint32 daily_limit = 7;
-  void clear_daily_limit() ;
-  [[nodiscard]] ::uint32_t daily_limit() const;
-  void set_daily_limit(::uint32_t value);
+  // uint32 weekly_limit = 7;
+  void clear_weekly_limit() ;
+  [[nodiscard]] ::uint32_t weekly_limit() const;
+  void set_weekly_limit(::uint32_t value);
 
   private:
-  ::uint32_t _internal_daily_limit() const;
-  void _internal_set_daily_limit(::uint32_t value);
+  ::uint32_t _internal_weekly_limit() const;
+  void _internal_set_weekly_limit(::uint32_t value);
 
   public:
   // uint32 min_guild_level = 8;
@@ -361,7 +361,7 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED GuildDonateTable final : public ::g
     ::uint64_t cost_amount_;
     ::uint64_t contribution_gain_;
     ::uint64_t funds_gain_;
-    ::uint32_t daily_limit_;
+    ::uint32_t weekly_limit_;
     ::uint32_t min_guild_level_;
     PROTOBUF_TSAN_DECLARE_MEMBER
   };
@@ -781,28 +781,28 @@ inline void GuildDonateTable::_internal_set_funds_gain(::uint64_t value) {
   _impl_.funds_gain_ = value;
 }
 
-// uint32 daily_limit = 7;
-inline void GuildDonateTable::clear_daily_limit() {
+// uint32 weekly_limit = 7;
+inline void GuildDonateTable::clear_weekly_limit() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
-  _impl_.daily_limit_ = 0u;
+  _impl_.weekly_limit_ = 0u;
   ClearHasBit(_impl_._has_bits_[0], 0x00000040U);
 }
-inline ::uint32_t GuildDonateTable::daily_limit() const {
-  // @@protoc_insertion_point(field_get:GuildDonateTable.daily_limit)
-  return _internal_daily_limit();
+inline ::uint32_t GuildDonateTable::weekly_limit() const {
+  // @@protoc_insertion_point(field_get:GuildDonateTable.weekly_limit)
+  return _internal_weekly_limit();
 }
-inline void GuildDonateTable::set_daily_limit(::uint32_t value) {
-  _internal_set_daily_limit(value);
+inline void GuildDonateTable::set_weekly_limit(::uint32_t value) {
+  _internal_set_weekly_limit(value);
   SetHasBit(_impl_._has_bits_[0], 0x00000040U);
-  // @@protoc_insertion_point(field_set:GuildDonateTable.daily_limit)
+  // @@protoc_insertion_point(field_set:GuildDonateTable.weekly_limit)
 }
-inline ::uint32_t GuildDonateTable::_internal_daily_limit() const {
+inline ::uint32_t GuildDonateTable::_internal_weekly_limit() const {
   ::google::protobuf::internal::TSanRead(&_impl_);
-  return _impl_.daily_limit_;
+  return _impl_.weekly_limit_;
 }
-inline void GuildDonateTable::_internal_set_daily_limit(::uint32_t value) {
+inline void GuildDonateTable::_internal_set_weekly_limit(::uint32_t value) {
   ::google::protobuf::internal::TSanWrite(&_impl_);
-  _impl_.daily_limit_ = value;
+  _impl_.weekly_limit_ = value;
 }
 
 // uint32 min_guild_level = 8;

@@ -104,7 +104,8 @@ public:
 
 	// 命令会不会改数据。只影响维护前沿的记账(同 hiredis::Hiredis::hasNoSideEffect):kNone 的命令任何结局
 	// (含断线时的空应答)都不留下 UNKNOWN,否则一次在途的读撞上断线就会永久卡住进程的维护排空。
-	// command / commandForKey 一律按 kMayWrite 记(与 Hiredis::command 相同)。
+	// GET、MGET 这类命令在命令表(redis_command_route.cpp 的 kCommandKeySpecs)里标了只读,用哪个入口发都按 kNone 记,
+	// 不必声明;只读的脚本(EVAL)从名字上看不出来,要经 commandArgv 显式给 kNone。
 	enum class SideEffects : uint8_t
 	{
 		kMayWrite,
@@ -137,7 +138,7 @@ public:
 
 	// 按参数数组提交:参数可以含任意字节、个数不定(例如归属对账一次读几百个键的 MGET),不经格式串。
 	// argv[0] 是命令名;argvlen 与 argv 一一对应。按命令自身的键路由;守卫、停等、错误与回调契约同 command。
-	// sideEffects 由调用方显式给出(只读命令给 kNone),只影响维护前沿的记账。
+	// sideEffects 由调用方显式给出(只读的命令与脚本给 kNone),只影响维护前沿的记账。
 	int commandArgv(const CommandCallback& cb, int argc, const char** argv, const std::size_t* argvlen, SideEffects sideEffects);
 
 	// 拓扑已就绪且至少一个节点已连接。这不保证某个具体 slot 可用,那要看 command 的返回值。

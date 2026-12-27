@@ -650,17 +650,22 @@ func (s *Store) commitBattleOutcomeLocked(ctx context.Context, req *pb.CommitBat
 			return 0, err
 		}
 	}
+	// 挤出旧战报、残局换标准解、解法录换人都要改战报正文的引用数:先攒进 reportRefs,最后按 battle_id 升序改一趟。
+	reportRefs := map[uint64]int64{}
 	// 战报回放(battle-report-replay.md BR-4):与终局同一事务写;回放外壳不合格只丢回放,SQL 错误照常整笔回滚。
-	reportWrite, err := writeBattleReportTx(ctx, tx, f, event, req.GetReplay(), stamp)
+	reportWrite, err := writeBattleReportTx(ctx, tx, f, event, req.GetReplay(), reportRefs, stamp)
 	if err != nil {
 		return 0, err
 	}
 	// 万象残局坊 V1: 与终局/战报同一事务提交作者自证发布(钉住标准解 ref_count+1)与挑战者破局统计。
-	if err = s.recordTacticalPuzzleBattleCompletionTx(ctx, tx, f, event, stamp); err != nil {
+	if err = s.recordTacticalPuzzleBattleCompletionTx(ctx, tx, f, event, reportRefs, stamp); err != nil {
 		return 0, err
 	}
 	// 以弱胜强 V1: 与终局/战报同一事务维护《全服最低修为破关解法录》Top 5 并原子增减战报 ref_count。
-	if err = s.recordTrialUnderdogSolutionTx(ctx, tx, f, event, reportWrite.stored, stamp); err != nil {
+	if err = s.recordTrialUnderdogSolutionTx(ctx, tx, f, event, reportWrite.stored, reportRefs, stamp); err != nil {
+		return 0, err
+	}
+	if err = adjustBattleReportRefCountsTx(ctx, tx, reportRefs); err != nil {
 		return 0, err
 	}
 	// Create回执可能丢失；COMPLETE本身是采用新协议的持久证据，但不伪造adopted回执字段。

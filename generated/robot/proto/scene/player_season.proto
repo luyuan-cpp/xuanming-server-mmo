@@ -128,6 +128,12 @@ message SeasonStateSnapshot {
   uint32 saved_build_capacity = 40;         // 战报配装收藏夹当前容量（默认 12，每次 +12 封顶 48）
   uint32 max_saved_build_capacity = 41;     // 战报配装收藏夹最大容量（48）
   uint64 next_saved_build_expand_price_diamond = 42; // 下一次扩容 +12 位报价（真实灵石 60；已满为 0）
+  uint32 wuxing_element = 43;               // 当前生效本命五行（1金/2木/3水/4火/5土，未手动选定时按门派返回自然初值）
+  uint32 yinyang_stance = 44;               // 当前生效阴阳攻守拨片（1=阳势·攻破招，2=阴势·守化劲）
+  uint32 unlocked_wuxing_mask = 45;         // 当前生效已参悟五行位图（bit0..4 对应 1..5；level < 30 时返回 0x1F 全部免费可切）
+  uint64 wuxing_unlock_cost_gold = 46;      // 当前等级参悟新五行的银两单价（level < 30 为 0；>= 30 为 2000，优先扣绑定银两）
+  uint32 wuxing_free_below_level = 47;      // 新手免费任意切换五行的等级上限（30，即 < 30 级 0 银两）
+  uint64 gold_with_bind_balance = 48;       // 当前可用银两总余额（绑定银两 + 流通银两）
 }
 
 message SavedBattleBuildBookmarkView {
@@ -145,6 +151,8 @@ message SavedBattleBuildBookmarkView {
   repeated uint32 wuxing_sigil_ids = 12;
   uint64 saved_at_ms = 13;
   bool pin_replay = 14;
+  uint32 wuxing_element = 15;
+  uint32 yinyang_stance = 16;
 }
 
 message EquipWuxingFormationRequest {
@@ -330,7 +338,7 @@ message SetRetroHonorTargetResponse {
   SeasonStateSnapshot state = 2;
 }
 
-// 扩容战报与配装收藏夹容量（12 -> 24 -> 36 -> 48，每次 +12 条、60 真实灵石，零战力纯收藏便利）。
+// 扩容战报与配装收藏夹容量（12 -> 24 -> 36 -> 48，每次 +12 条，零战力纯收藏便利）。真实灵石价见快照的 next_saved_build_expand_price_diamond。
 message ExpandSavedBuildSlotsRequest {
   uint64 client_request_id = 1;
   uint32 expected_capacity = 2;
@@ -345,6 +353,23 @@ message ExpandSavedBuildSlotsResponse {
   uint64 spent_diamond = 5;
   uint64 diamond_balance = 6;
   SeasonStateSnapshot state = 7;
+}
+
+// 战外参悟或切换本命五行与阴阳攻守拨片（docs/planning/wuxing-affinity-yinyang-dial-v1.md）：
+// - 同五行内拨动 yinyang_stance（1=阳势, 2=阴势）或切换至已参悟五行永久 0 银两；
+// - level < 30 免费任意切换全部 5 行；level >= 30 首次参悟未解锁五行一次性扣 2000 银两（优先扣绑定银两）并永久置位。
+message ConfigureWuxingAffinityRequest {
+  uint32 wuxing_element = 1; // 1..5（金/木/水/火/土）；传 0 表示保持当前本命五行不变
+  uint32 yinyang_stance = 2; // 1..2（1=阳势, 2=阴势）；传 0 表示保持当前阴阳姿态不变
+}
+
+message ConfigureWuxingAffinityResponse {
+  TipInfoMessage error_message = 1;
+  uint32 wuxing_element = 2;
+  uint32 yinyang_stance = 3;
+  uint32 unlocked_wuxing_mask = 4;
+  uint64 gold_spent = 5;
+  SeasonStateSnapshot state = 6;
 }
 
 service SceneSeasonClientPlayer {
@@ -366,4 +391,5 @@ service SceneSeasonClientPlayer {
   rpc ChooseWuxingRealmBranch (ChooseWuxingRealmBranchRequest) returns (ChooseWuxingRealmBranchResponse);
   rpc ResolveWuxingRealmEvent (ResolveWuxingRealmEventRequest) returns (ResolveWuxingRealmEventResponse);
   rpc ExpandSavedBuildSlots (ExpandSavedBuildSlotsRequest) returns (ExpandSavedBuildSlotsResponse);
+  rpc ConfigureWuxingAffinity (ConfigureWuxingAffinityRequest) returns (ConfigureWuxingAffinityResponse);
 }

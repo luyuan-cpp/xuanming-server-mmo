@@ -103,6 +103,9 @@ public:
 	// 部分成功时 upgraded_count < count、stop_tip_id 说明停在哪。无论成败 state 都是处理之后的完整技能书。
 	// 存储重数 >= 本版本 max_rank(含超上限携带的)时 PlanUpgrade 一步不走,回 kSkillMaxRankReached、不扣钱。
 	static void UpgradeSkill(entt::entity player, const UpgradeSkillRequest& request, UpgradeSkillResponse& response);
+	// 研习技能书学会(PlayerCraftSystem::LearnSkillBook 核完书、职业与技能列表组件之后调):没学过(含 rank 0)的记成 1 重,
+	// 已学的不动。新学会的和修习一样,自定义方案里当前那套有空槽就装上,不顶掉已装的。
+	static void LearnFromBook(entt::entity player, const SkillTable& row);
 
 	// 战斗快照:skill_table_ids 放回合制能施放的(已学的主动技能),skill_ranks 放全部生效技能(含被动)的生效等级。
 	static void FillBattleSnapshot(entt::entity player, BattlePlayerSnapshot& snapshot);

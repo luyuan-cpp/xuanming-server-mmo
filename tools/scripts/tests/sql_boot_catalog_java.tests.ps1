@@ -133,8 +133,6 @@ try {
             $sql=New-LocalSqlBootAccountSql @arguments
             Assert-Match $sql "CREATE USER 'fixture_normal'@'%'" '独立NORMAL主体'
             Assert-NotMatch $sql 'IF NOT EXISTS|ALTER USER|IDENTIFIED BY.*root' '不接管已有账号不复用Schema'
-            $sql=New-LocalSqlBootAccountSql @arguments -SkipOperatorCreation
-            Assert-NotMatch $sql "CREATE USER 'fixture_(registrar|maintenance)'" '第二boot共用本owner控制身份,不改其口令'
             Assert-Match $sql 'fixture-runtime' '权限仍出自同一renderer'
         } finally { Set-Item -LiteralPath Function:ConvertTo-AuthorityRoleSql -Value $original }
     }

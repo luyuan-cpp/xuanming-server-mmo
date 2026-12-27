@@ -72,25 +72,12 @@ func (l *ChallengeLogic) createGlobalChallenge(in *pb.ChallengePlayerRequest, ch
 		metrics.ObserveChallenge("invite", "open_share_ok")
 		return &pb.ChallengePlayerResponse{ChallengeId: invitation.ChallengeId}, nil
 	}
-	for _, player := range []uint64{challenger, in.TargetPlayerId} {
-		locked, err := isPlayerBattleLocked(l.svcCtx, player)
-		if err != nil {
-			return &pb.ChallengePlayerResponse{ErrorMessage: tipErr(constants.ErrInternal)}, nil
-		}
-		if locked {
-			code := constants.ErrChallengeSelfBusy
-			if player != challenger {
-				code = constants.ErrChallengeTargetBusy
-			}
-			return &pb.ChallengePlayerResponse{ErrorMessage: tipErr(code)}, nil
-		}
-	}
-	target, err := loadPlayerSession(l.svcCtx, in.TargetPlayerId)
+	blocker, err := l.duelBlocker(challenger, in.TargetPlayerId)
 	if err != nil {
 		return &pb.ChallengePlayerResponse{ErrorMessage: tipErr(constants.ErrInternal)}, nil
 	}
-	if !isSessionOnline(target) {
-		return &pb.ChallengePlayerResponse{ErrorMessage: tipErr(constants.ErrChallengeTargetOffline)}, nil
+	if blocker != 0 {
+		return &pb.ChallengePlayerResponse{ErrorMessage: tipErr(blocker)}, nil
 	}
 	id, err := l.svcCtx.BattleIDGen.Generate()
 	if err != nil {
@@ -117,6 +104,31 @@ func (l *ChallengeLogic) createGlobalChallenge(in *pb.ChallengePlayerRequest, ch
 	}
 	metrics.ObserveChallenge("invite", "ok")
 	return &pb.ChallengePlayerResponse{ChallengeId: invitation.ChallengeId}, nil
+}
+
+// duelBlocker 是这场切磋现在打不成的原因,回给 self 看的 tip 码,打得成回 0:自己在别的战斗里、对方在别的战斗里、对方不在线。
+// 发起和应战共用:开放约战票十分钟内有效,应战时发起人可能早就去打别的、或者下线了。
+func (l *ChallengeLogic) duelBlocker(self, other uint64) (uint32, error) {
+	for _, player := range []uint64{self, other} {
+		locked, err := isPlayerBattleLocked(l.svcCtx, player)
+		if err != nil {
+			return 0, err
+		}
+		if locked && player == self {
+			return constants.ErrChallengeSelfBusy, nil
+		}
+		if locked {
+			return constants.ErrChallengeTargetBusy, nil
+		}
+	}
+	session, err := loadPlayerSession(l.svcCtx, other)
+	if err != nil {
+		return 0, err
+	}
+	if !isSessionOnline(session) {
+		return constants.ErrChallengeTargetOffline, nil
+	}
+	return 0, nil
 }
 
 // globalChallengeCreateFailure 把发起切磋的失败映射成客户端结论。
@@ -167,6 +179,12 @@ func (l *ChallengeLogic) globalChallengeFailure(err error) (*pb.RespondChallenge
 	switch {
 	case errors.Is(err, authority.ErrChallengeNotTarget):
 		return &pb.RespondChallengeResponse{ErrorMessage: tipErr(constants.ErrChallengeNotTarget)}, nil
+	// 有一方还在排队或别的对局里。要排在「已过期」前面判:它同时也是 ErrDirectConflict,而这张战书其实还能用。
+	case errors.Is(err, authority.ErrMatchEntryOccupied):
+		return &pb.RespondChallengeResponse{ErrorMessage: tipErr(constants.ErrAlreadyQueued)}, nil
+	// 眼下没有双方都合适的机房。应战人自己刚测过速,测速过期的只会是发起人那边(断网、客户端切到后台停了续测),等一会儿再点就行,不算故障。
+	case errors.Is(err, authority.ErrNoRegionWithinLatency), errors.Is(err, authority.ErrProbeRequired):
+		return &pb.RespondChallengeResponse{ErrorMessage: tipErr(constants.ErrNoRegionWithinLatency)}, nil
 	case errors.Is(err, authority.ErrChallengeExpired), errors.Is(err, authority.ErrOriginalPlayer), errors.Is(err, authority.ErrDirectConflict), errors.Is(err, authority.ErrDirectCancelled):
 		return &pb.RespondChallengeResponse{ErrorMessage: tipErr(constants.ErrChallengeExpired)}, nil
 	default:
@@ -193,14 +211,12 @@ func (l *ChallengeLogic) respondGlobalChallenge(in *pb.RespondChallengeRequest, 
 	var formation *pb.MatchFormationRecord
 	var group []*pb.MatchAuthorityTicketRecord
 	if invitation.State == 1 && in.Accept {
-		for _, player := range []uint64{invitation.ChallengerPlayerId, invitation.TargetPlayerId} {
-			locked, e := isPlayerBattleLocked(l.svcCtx, player)
-			if e != nil {
-				return l.globalChallengeFailure(e)
-			}
-			if locked {
-				return &pb.RespondChallengeResponse{ErrorMessage: tipErr(constants.ErrChallengeSelfBusy)}, nil
-			}
+		blocker, e := l.duelBlocker(responder, invitation.ChallengerPlayerId)
+		if e != nil {
+			return l.globalChallengeFailure(e)
+		}
+		if blocker != 0 {
+			return &pb.RespondChallengeResponse{ErrorMessage: tipErr(blocker)}, nil
 		}
 		customRules := decodeCustomDuelRules(invitation.CustomRulesPayload)
 		opts := directOptions{customDuelRules: customRules}

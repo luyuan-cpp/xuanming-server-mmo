@@ -6,6 +6,16 @@
 > 关联技术基准：[客户端请求幂等](client-request-idempotency.md) · [官方灵石百宝阁 V1](../planning/spirit-shop-and-starter-packs-v1.md) · [角色升级与战斗银两经济 V1](../planning/player-leveling-and-battle-economy-v1.md) · [真钱充值设计](payment-recharge.md) · [小游戏 WebSocket 网关](minigame-websocket-gate.md) · [客户端双形态强制规范](../../../mmorpg-client/Docs/rules/minigame-and-app-platforms.md)  
 > 适用仓库：`xuanming-server-mmo-cpp`（C++ Scene + Go 共享库/业务白名单 + Java GM + 共享 proto/配表）、`xuanming-server-mmo`（Java 独立服同步对齐）、`mmorpg-client`（Unity 小游戏 `.jslib` + 双银两展示 + 零拒审编译宏门禁）
 
+> **〔2026-12-25 修订：配额按周计，名字也改成了按周〕** 配额从 2026-11-26 起就按周算（UTC+8 周一 05:00 切周，1 号槽位每周 14 次，依据 [anti-chore-remediation-v1.md](../planning/anti-chore-remediation-v1.md)），但列名、协议字段和本文还写着「每日」，看表的人会按每天 14 次理解。现在统一改名，字段号都不变，线格式不受影响：
+>
+> | 位置 | 旧名 | 新名 |
+> |---|---|---|
+> | 配表 `RewardedAdSlot` 4 号列 | `daily_limit` | `weekly_limit` |
+> | 协议 `RewardedAdSlotView` 4、5 号字段 | `daily_limit`、`claimed_today` | `weekly_limit`、`claimed_this_week` |
+> | 存档 `RewardedAdLedger` 1、2 号字段 | `day_starts_at_ms`、`claimed_today` | `week_starts_at_ms`、`claimed_this_week` |
+>
+> 错误码 `RewardedAdDailyLimitReached` 不改名：编号按名字分配，改名等于换号；玩家看到的文字本来就写的是「本周」。下文已按周口径就地改写。Java 版与 Python 版的同名改动记在 `docs/notes/todo_zh.md`。
+
 ---
 
 ## 一、需求分析
@@ -37,7 +47,7 @@
 2. **「三道锁」把广告拒审风险彻底工程化消灭**：
    - **锁 1（编译期锁）**：App 端广告 SDK 全包在 `#if MMORPG_ENABLE_APP_AD_SDK` 内且默认关闭；`RewardedAdBuildGuard` 构建门禁在宏关闭时强制校验 Xcode `Info.plist` 无 `NSUserTrackingUsageDescription`、无广告 SDK 链接，遇残留直接打断出包。
    - **锁 2（服务端热更锁）**：`RewardedAdSlot.enabled` 默认 `0` 且 `platform_mask` 默认 `3`（仅小游戏，App 位 `4/8` 默认关闭）。
-   - **锁 3（客户端就绪锁）**：仅当 `serverSlot.Enabled && !string.IsNullOrEmpty(adUnitId) && adBridge.IsAdReady && playerLevel >= serverSlot.MinLevel && remainingToday > 0` 才显示入口按钮，未就绪彻底 `SetActive(false)`，绝不留死按钮。
+   - **锁 3（客户端就绪锁）**：仅当 `serverSlot.Enabled && !string.IsNullOrEmpty(adUnitId) && adBridge.IsAdReady && playerLevel >= serverSlot.MinLevel && remainingThisWeek > 0` 才显示入口按钮，未就绪彻底 `SetActive(false)`，绝不留死按钮。
 3. **「会话落盘 + 幂等账本」根治播广告断线丢奖与重放双发**：
    - 20 字节活跃会话存入 `RewardedAdLedger`（`WALLET` 组，TTL 300 秒），既能抗住 30 秒广告视频触发 `OnApplicationPause` 断线重连，又能和 `ClientRequestLedgerComp` 同事务清空核销，零吞单、零双发。
 
@@ -120,7 +130,7 @@ message CfgRewardedAdSlotRow {
   uint32 id = 1 [(cfg_key) = true];            // 广告位业务编号（首批固定 1 = 观影绑定银两小礼）
   uint32 enabled = 2;                          // 0 = 关闭（默认/首审态）, 1 = 开启
   uint32 min_level = 3;                        // 解锁最低角色等级（默认 10）
-  uint32 daily_limit = 4;                      // 每日最大领取次数（UTC+8 05:00 切日，默认 2）
+  uint32 weekly_limit = 4;                     // 每周最大领取次数（UTC+8 周一 05:00 切周，默认 14）
   uint32 cooldown_sec = 5;                     // 两次成功领取最短间隔秒数（默认 60）
   uint32 min_watch_sec = 6;                    // 签发会话到领奖的最短观看秒数（默认 15）
   uint32 session_ttl_sec = 7;                  // 会话有效 TTL 秒数（默认 300，容忍看广告断线重连）
@@ -131,7 +141,7 @@ message CfgRewardedAdSlotRow {
 }
 ```
 
-- **默认安全首审行**：`id = 1, enabled = 0, min_level = 10, daily_limit = 2, cooldown_sec = 60, min_watch_sec = 15, session_ttl_sec = 300, currency_type = 3, reward_amount = 300, require_ssv = 0, platform_mask = 3`。
+- **默认安全首审行**：`id = 1, enabled = 0, min_level = 10, weekly_limit = 14, cooldown_sec = 60, min_watch_sec = 15, session_ttl_sec = 300, currency_type = 3, reward_amount = 300, require_ssv = 0, platform_mask = 3`。
 - **强校验导表/加载断言**：服务端加载 `RewardedAdSlot` 时，校验 `currency_type == CURRENCY_TYPE_BIND_GOLD`（或在配置白名单内，严禁误配成 `CURRENCY_TYPE_DIAMOND = 1`），一旦发现非法币种直接拒载该行并打 ERROR 告警。
 
 ### 3.4 激励视频持久化设计（零新 DB 表、零新 `player_database` 顶层字段）
@@ -140,8 +150,8 @@ message CfgRewardedAdSlotRow {
    - 在 `proto/common/component/client_request_ledger_comp.proto` 中新增 `RewardedAdLedger` 并挂为 `ClientRequestLedgerComp` 的 **6 号字段**（位于 `WALLET` 存盘组，与 `CurrencyComp`、`BattleEconomyLedger` 同事务原子落盘）：
      ```proto
      message RewardedAdLedger {
-       uint64 day_starts_at_ms = 1;         // 当前游戏日起点（UTC+8 05:00，抗时钟回拨）
-       uint32 claimed_today = 2;            // 今日已成功领取次数
+       uint64 week_starts_at_ms = 1;        // 当前配额周期起点（UTC+8 周一 05:00，抗时钟回拨）
+       uint32 claimed_this_week = 2;        // 1 号槽位本周已成功领取次数
        uint64 last_claim_at_ms = 3;         // 最近一次成功领取时间（UTC 毫秒）
        uint64 total_claimed_lifetime = 4;   // 终身累计成功次数（仅监控统计）
        uint64 active_session_id = 5;        // 当前待核销的短效会话号（0 = 无）
@@ -187,9 +197,9 @@ message RewardedAdSlotView {
   uint32 slot_id = 1;
   bool enabled = 2;                // 服务端结合总开关、platform_mask、角色等级算出的当前是否可用
   uint32 min_level = 3;
-  uint32 daily_limit = 4;
-  uint32 claimed_today = 5;
-  uint64 next_reset_ms = 6;        // 下次切日时间戳（UTC+8 05:00，毫秒）
+  uint32 weekly_limit = 4;
+  uint32 claimed_this_week = 5;
+  uint64 next_reset_ms = 6;        // 下次切周时间戳（UTC+8 周一 05:00，毫秒）
   uint64 cooldown_until_ms = 7;    // 冷却结束时间戳（0 = 无冷却）
   uint32 currency_type = 8;        // CurrencyType（默认 3 = CURRENCY_TYPE_BIND_GOLD）
   uint64 reward_amount = 9;
@@ -251,19 +261,19 @@ service SceneRewardedAdClientPlayer {
 ### 3.6 服务端核心校验与原子执行流程（C++ Scene 单线程同步）
 
 1. **纯规则模块（无 ECS / 无 I/O，C++ 与 Java 100% 同构单测）**：
-   - `ResolveGameDayStartMs(uint64_t nowMs)`：直接复用 `player_equipment_material_reward.cpp` 同源口径（`kDayMs = 86400000`, `kShiftMs = 10800000`，即 UTC+8 每日 `05:00`），且抗时钟回拨（仅当 `computedDayStart > ledger.day_starts_at_ms()` 才推进并清零 `claimed_today`）。
+   - `ResolveGameWeek(nowMs, weekStartOut, nextWeekOut)`：与装备材料、战斗银两同一个切周点（UTC+8 周一 `05:00`），且抗时钟回拨（仅当 `weekStart > ledger.week_starts_at_ms()` 才推进并清零本周次数）。
    - `ValidateAdPlatformMask(uint32_t clientPlatform, uint32_t platformMask)`：校验枚举在 `[1..4]` 且对应 bit 置位。
 2. **`BeginRewardedAdSession` 执行顺序**：
    1. 查 `RewardedAdSlotTable::FindById(slot_id)`（空即拒绝）；校验 `row->enabled() == 1`、`ValidateAdPlatformMask`、角色 `LevelComp.level() >= row->min_level()`；
-   2. 推进日账本（跨日清零 `claimed_today`）；校验 `claimed_today < row->daily_limit()` 与冷却 `nowMs >= last_claim_at_ms + cooldown_sec * 1000`；
+   2. 推进周账本（跨周清零各槽位次数）；校验本槽位本周次数 `< row->weekly_limit()` 与冷却 `nowMs >= last_claim_at_ms + cooldown_sec * 1000`；
    3. 预检 `GainBlockService::IsGloballyBlocked(kCurrency, row->currency_type())`、单玩家货币封禁与 `CurrencySystem::CreditOverflows`（不可入账直接拒开播，不让玩家白看广告）；
    4. 生成非 0 随机 `ad_session_id`（64 位 CSPRNG，不消耗发号器永久 ID），写入 `active_session_*` 并触发 `PlayerLifecycleSystem::SavePlayerForAssetCommit` 落盘。
 3. **`ClaimRewardedAd` 执行顺序（单事务原子提交）**：
    1. 强制 `client_request_id != 0`；查 `ClientRequestLedgerComp`：`kUnavailable` → `kServiceUnavailable`（fail-closed）；`kMismatch` → `kInvalidParameter`；`kReplay` → 直接回首次结果并置 `replayed = true`；
-   2. 查表校验开启、等级、跨日限次（`< daily_limit`）、冷却；
+   2. 查表校验开启、等级、本周限次（`< weekly_limit`）、冷却；
    3. 严格核销会话：`ad_session_id != 0 && ad_session_id == ledger.active_session_id() && slot_id == ledger.active_session_slot_id()`；校验 `nowMs >= issuedMs + min_watch_sec * 1000` 且 `nowMs <= issuedMs + session_ttl_sec * 1000`；若 `require_ssv == 1`（V2）核验平台 SSV 凭证；
    4. 再次检查封禁与溢出，调用 `CurrencySystem::AddCurrency(player, kCurrencyBindGold, rewardAmount, TX_SYSTEM_GRANT, ad_session_id)`；
-   5. 同一帧更新 `claimed_today++`、`total_claimed_lifetime++`、`last_claim_at_ms = nowMs`、清零 `active_session_* = 0`、写入 `ClientRequestLedgerComp` 幂等记录；
+   5. 同一帧更新本槽位本周次数加一（`IncrementSlotClaimed`）、`total_claimed_lifetime++`、`last_claim_at_ms = nowMs`、清零 `active_session_* = 0`、写入 `ClientRequestLedgerComp` 幂等记录；
    6. 立即调用 `PlayerLifecycleSystem::SavePlayerForAssetCommit` 原子提交 `WALLET` 组，返回最新绑定银两/流通银两余额与槽位状态。
 
 ### 3.7 客户端架构（SRP 三层解耦 + WebGL2/IL2CPP 隔离 + 零拒审构建门禁）
@@ -321,12 +331,12 @@ Assets/Editor/
 | **T-1** | **双扣原语“半扣”损坏玩家资产** | 先扣完绑定银两，再扣流通银两时发现余额不足或跨服冻结，留下半扣状态且仓库无安全货币退款原语 | `DeductGoldPreferBind` 必须先把 `amount > 0`、跨服冻结、组件存在、`bindGold + gold >= amount` 全部预检完毕，才进入无失败顺序扣减 |
 | **T-2** | **代工场景复合扣款算错（把代工费算进绑银）** | 玩家有 500 绑银 + 100 流通银两，代工费 200 + 系统费 100 = 300；若只判 `500 + 100 >= 300` 放行，会用绑银支付代工费洗白 | 强制两段独立预检与扣款：`proxyFeeGold` 只验且只扣 `kCurrencyGold`（`100 < 200` 直接拒）；仅剩余流通银两 `gold - proxyFeeGold` 与 `bindGold` 共同承接 `systemFeeGold` |
 | **T-3** | **Java 独立服硬编码币种上限 `<= 2` 拒绝新币种 `3`** | `MailGrants.java:20` / `SeasonRules.java:140` 未改导致系统发绑银报错 | 明确列入同步改造清单，全部改为 `CurrencyType.forNumber(v) != null` 枚举驱动并补单测 |
-| **T-4** | **客户端跳过视频直调 `ClaimRewardedAd`** | 抓包在开播后 0 秒直接发领奖请求 | V1：校验 `nowMs - issuedMs >= 15s` + ≥10 级 + 每日 2 次 + 冷却 60s + 发放物理不可交易的绑银；V2：开 `require_ssv = 1` 强制平台签名回调 |
+| **T-4** | **客户端跳过视频直调 `ClaimRewardedAd`** | 抓包在开播后 0 秒直接发领奖请求 | V1：校验 `nowMs - issuedMs >= 15s` + ≥10 级 + 每周 14 次 + 冷却 60s + 发放物理不可交易的绑银；V2：开 `require_ssv = 1` 强制平台签名回调 |
 | **T-5** | **超时重发 / 双点导致一次广告双倍发奖** | 领奖回包丢包触发重试 | `ClientRequestLedgerComp` 按 `(player, client_request_id)` 幂等落盘，首次成功同帧清零 `active_session_id` |
 | **T-6** | **30 秒全屏广告暂停心跳引发 Gate 空闲断线吞奖** | 手机切入广告视图超 30 秒 | `active_session_id` 落盘 `WALLET`（TTL 300s），回前台走 20 秒令牌重连后自动补发 `ClaimRewardedAd` |
 | **T-7** | **小游戏 `onClose` 重复绑定 / 抖音误识为微信** | 重复创建监听或先判 `wx` 再判 `tt` | `MinigameAd.jslib` 单例只绑一次监听 + 递增 `requestId` 路由 + 严格先判 `tt` 再判 `wx` |
 | **T-8** | **首审 App 包残留广告 SDK 或 ATT plist 遭拒审** | 试验 SDK 后漏清即打首审包 | `MMORPG_ENABLE_APP_AD_SDK` 默认关闭 + `RewardedAdBuildGuard` 构建期直接失败拦截 |
-| **T-9** | **宿主机时钟回拨反复刷日上限** | NTP 校时回跳前一日 | 仅当 `computedDayStart > ledger.day_starts_at_ms()` 才重置 `claimed_today` |
+| **T-9** | **宿主机时钟回拨反复刷周上限** | NTP 校时回跳到上一周 | 仅当 `weekStart > ledger.week_starts_at_ms()` 才重置本周次数 |
 
 ---
 
@@ -356,7 +366,7 @@ Assets/Editor/
   - [x] C++ 源码已通过只读预检 `test_cpp_no_raw_pointer_member.py`（13/13）与 `check_log_text_english.py`，并完成 `dev.bat gen`、`currency_test.exe`（2/2 PASS）、Go `go test` 与 Java `mvn test`。
 - [x] **Batch 2（激励视频服务端）**：
   - [x] 新增 `data/schema/rewardedadslot_table.proto`、`data/RewardedAdSlot.xlsx`（默认 `enabled = 0, currency_type = 3, reward_amount = 300`）、`proto/scene/player_rewarded_ad.proto`，扩展 `client_request_ledger_comp.proto`（字段 6 / 35 / 36）、`client_request_ledger.h`（`kClaimRewardedAd = 21`）与 `data/tip/Tip.xlsx`；
-  - [x] 实现 C++ `rewarded_ad_rules.h` / `player_rewarded_ad.{h,cpp}` 与 Java `com.game.scene.rewardedad.*` 同构服务及第 19 代持久台账 `0019.schema`，覆盖跨日抗回拨、断线补领、幂等重放、`too_fast`、封禁、`platform_mask` 隔离与非绑银配置拒绝单测（C++ 全部新文件 ClCompile 0 错误，Java 独立服 6 模块测试全绿）。
+  - [x] 实现 C++ `rewarded_ad_rules.h` / `player_rewarded_ad.{h,cpp}` 与 Java `com.game.scene.rewardedad.*` 同构服务及第 19 代持久台账 `0019.schema`，覆盖切周抗回拨、断线补领、幂等重放、`too_fast`、封禁、`platform_mask` 隔离与非绑银配置拒绝单测（C++ 全部新文件 ClCompile 0 错误，Java 独立服 6 模块测试全绿）。
 - [x] **Batch 3（Unity 客户端）**：
   - [x] 执行 `tools/sync_tables.ps1` 与 `tools/gen_proto.ps1` 同步客户端生成物；
   - [x] 落地 `CurrencyLabels.cs` 收口 7 处币种文案并补齐绑定装强化双银两前置校验（`EquipBagModel.CheckEnhance`）；

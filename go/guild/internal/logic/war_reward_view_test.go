@@ -78,6 +78,26 @@ func TestViewWarBattleResultGivesEachViewerOnlyWhatTheyGot(t *testing.T) {
 	assert.Equal(t, uint64(80), got.Contribution)
 }
 
+// 超出周额度少拿的银两:从本人实得里减掉并单独报出来,横幅上的银两不会比实得还多;同队没被扣的人不受影响。快照先编解码一遍再看。
+func TestViewWarBattleResultSubtractsSilverOverTheWeeklyCap(t *testing.T) {
+	rec, sum := viewTestBattle()
+	sum.SilverOverCap = map[uint64]uint64{viewAtk1: 5600, viewDef1: 1200}
+	payload, err := json.Marshal(sum)
+	require.NoError(t, err)
+	var stored warBattleSummary
+	require.NoError(t, json.Unmarshal(payload, &stored))
+
+	winner := viewWarBattleResult(rec, &stored, viewAtk1, viewAtkGuild)
+	assert.Equal(t, []uint64{2400, 5600, 2400}, []uint64{winner.Silver, winner.SilverOverCap, winner.JackpotSilver}, "基础 3,000 加破旗 5,000,少拿 5,600")
+	assert.Equal(t, []uint64{200, 80}, []uint64{winner.Contribution, winner.Merit}, "帮贡和战功不受额度限制")
+	assert.Equal(t, war.BountyTagBannerBreak, winner.OutcomeTag)
+
+	teammate := viewWarBattleResult(rec, &stored, viewAtk2, viewAtkGuild)
+	assert.Equal(t, []uint64{3000, 0}, []uint64{teammate.Silver, teammate.SilverOverCap})
+	loser := viewWarBattleResult(rec, &stored, viewDef1, viewDefGuild)
+	assert.Equal(t, []uint64{0, 1200}, []uint64{loser.Silver, loser.SilverOverCap})
+}
+
 // 递减按近期对局里最常见的一对对手(谁攻谁守都算)、来得最多的一名攻方算;同队的人各打各的,不会加在一起。
 func TestCountBattlesForDiminishing(t *testing.T) {
 	battle := func(attackers, defenders []uint64) *pb.GuildWarBattleRecord {

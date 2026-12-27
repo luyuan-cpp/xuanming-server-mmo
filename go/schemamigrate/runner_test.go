@@ -1156,8 +1156,13 @@ func TestAdvisoryLockNameMatchesGoDB(t *testing.T) {
 	if advisoryLockName("mmorpg_trade") == advisoryLockName("mmorpg_mail") {
 		t.Fatal("different databases must not share a migration lock")
 	}
-	if long := advisoryLockName(strings.Repeat("x", 200)); len(long) > 64 {
-		t.Fatalf("MySQL GET_LOCK names cap at 64 bytes, got %d", len(long))
+	// 超长的库名:样本和 go/shared/authoritysql 的 TestLockNameStaysUniqueWithinTheLimit 相同,go/db 用的是那一份。
+	overlong := strings.Repeat("x", 200)
+	if got, want := advisoryLockName(overlong), "mmorpg_db_migrate:xxxxxxxxxxxxxxxxxxxxxxxxxxxxx.008637a7fa7914c3"; got != want {
+		t.Fatalf("overlong lock name = %q, want %q", got, want)
+	}
+	if advisoryLockName(overlong+"_1") == advisoryLockName(overlong+"_2") {
+		t.Fatal("databases that differ only at the end of a long name must not share a migration lock")
 	}
 }
 

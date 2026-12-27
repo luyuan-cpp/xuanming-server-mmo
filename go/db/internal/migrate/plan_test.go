@@ -242,9 +242,13 @@ func TestAdvisoryLockNameIsPerDatabase(t *testing.T) {
 	if advisoryLockName("zone_1_db") == advisoryLockName("zone_2_db") {
 		t.Fatal("different databases must not share a migration lock")
 	}
-	long := advisoryLockName(strings.Repeat("x", 200))
-	if len(long) > 64 {
-		t.Fatalf("MySQL GET_LOCK names cap at 64 bytes, got %d", len(long))
+	// 超长的库名:收进名字上限,只有末尾不同的两个库仍是两把锁。go/schemamigrate 的测试钉着同一个样本。
+	overlong := strings.Repeat("x", 200)
+	if got, want := advisoryLockName(overlong), "mmorpg_db_migrate:xxxxxxxxxxxxxxxxxxxxxxxxxxxxx.008637a7fa7914c3"; got != want {
+		t.Fatalf("overlong lock name = %q, want %q", got, want)
+	}
+	if advisoryLockName(overlong+"_1") == advisoryLockName(overlong+"_2") {
+		t.Fatal("databases that differ only at the end of a long name must not share a migration lock")
 	}
 }
 

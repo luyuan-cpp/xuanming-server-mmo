@@ -538,6 +538,9 @@ TEST_F(PlayerSpiritShopTest, V2FestivalWindowAutoOpensAndClosesAndLevelGates)
 			EXPECT_EQ(kSpringStartMs, g.start_time_ms());
 			EXPECT_EQ(kSpringEndMs, g.end_time_ms());
 			EXPECT_EQ(4, g.items_size());
+			// 含 120 份首套材料,与 101～103 共用终身 300 份限额
+			EXPECT_EQ(1u, g.limit_group_id());
+			EXPECT_EQ(120u, g.limit_group_weight());
 		}
 		else if (g.goods_id() == 402)
 		{
@@ -573,6 +576,8 @@ TEST_F(PlayerSpiritShopTest, V2FestivalWindowAutoOpensAndClosesAndLevelGates)
 	// 6. 正常购入 401:按折后价 180(绝非划线原价 300)扣费,4 件绑定物全部入包;再买触发终身限购 1
 	ASSERT_EQ(kSuccess, PlayerSpiritShopSystem::Buy(player, req401, kSpringStartMs, resp));
 	EXPECT_FALSE(resp.replayed());
+	ASSERT_EQ(1, resp.info().limit_groups_size());
+	EXPECT_EQ(120u, resp.info().limit_groups(0).used_weight());
 	EXPECT_EQ(820u, CurrencySystem::GetBalance(player, kCurrencyDiamond));
 	EXPECT_EQ(60u, inv.GetTotalItemCount(3001));
 	EXPECT_EQ(60u, inv.GetTotalItemCount(3002));
@@ -600,6 +605,39 @@ TEST_F(PlayerSpiritShopTest, V2FestivalWindowAutoOpensAndClosesAndLevelGates)
 	EXPECT_TRUE(replayResp.replayed());
 	EXPECT_EQ(60u, inv.GetTotalItemCount(3001));
 	EXPECT_EQ(820u, CurrencySystem::GetBalance(player, kCurrencyDiamond));
+}
+
+// 401 礼盒的 120 份首套材料计入终身 300 份共享限额:剩余不足 120 份时整单拒绝,零扣费、零发物;剩余正好 120 份时可以买,买完提速包就买不了了。
+TEST_F(PlayerSpiritShopTest, FestivalGiftBoxSharesTheStarterMaterialLifetimeCap)
+{
+	::BuySpiritShopGoodsResponse resp;
+	const auto exactlyEnough = NewPlayer(kPlayerGuid + 1, /*diamond=*/1000, /*bindDiamond=*/0);
+	for (const auto buyer : {player, exactlyEnough})
+	{
+		SetPlayerLevel(buyer, 10);
+		ASSERT_EQ(kSuccess, PlayerSpiritShopSystem::Buy(
+								buyer, BuildBuyRequestFromShelfAt(buyer, 102, 1, 7101, kSpringStartMs), kSpringStartMs, resp));
+		ASSERT_EQ(180u, resp.info().limit_groups(0).used_weight());
+	}
+
+	// 再买一份 101(60 份)后只剩 60 份:礼盒买不了
+	ASSERT_EQ(kSuccess, PlayerSpiritShopSystem::Buy(
+							player, BuildBuyRequestFromShelfAt(player, 101, 1, 7102, kSpringStartMs), kSpringStartMs, resp));
+	const auto balance = CurrencySystem::GetBalance(player, kCurrencyDiamond);
+	const auto materials = Inventory(player).GetTotalItemCount(3001);
+	EXPECT_EQ(kSpiritShopGroupLimitReached,
+			  PlayerSpiritShopSystem::Buy(player, BuildBuyRequestFromShelfAt(player, 401, 1, 7103, kSpringStartMs), kSpringStartMs, resp));
+	EXPECT_EQ(balance, CurrencySystem::GetBalance(player, kCurrencyDiamond));
+	EXPECT_EQ(materials, Inventory(player).GetTotalItemCount(3001));
+	EXPECT_EQ(0u, Inventory(player).GetTotalItemCount(3405));
+
+	// 剩余正好 120 份:礼盒能买,限额用满,之后提速包被拒
+	ASSERT_EQ(kSuccess, PlayerSpiritShopSystem::Buy(
+							exactlyEnough, BuildBuyRequestFromShelfAt(exactlyEnough, 401, 1, 7104, kSpringStartMs), kSpringStartMs, resp));
+	EXPECT_EQ(300u, resp.info().limit_groups(0).used_weight());
+	EXPECT_EQ(kSpiritShopGroupLimitReached,
+			  PlayerSpiritShopSystem::Buy(exactlyEnough, BuildBuyRequestFromShelfAt(exactlyEnough, 101, 1, 7105, kSpringStartMs),
+										  kSpringStartMs, resp));
 }
 
 TEST_F(PlayerSpiritShopTest, V2ChooseOneBundleValidatesChoiceAndQuoteAndIdempotency)

@@ -238,18 +238,21 @@ func loadEconomyFlowTables(t *testing.T) {
 	origLevel := table.GuildLevelTableManagerInstance
 	origDonate := table.GuildDonateTableManagerInstance
 	origShop := table.GuildShopTableManagerInstance
+	origEmblem := table.GuildEmblemTableManagerInstance
 	origItem := table.ItemTableManagerInstance
 	t.Cleanup(func() {
 		table.GuildRuleTableManagerInstance = origRule
 		table.GuildLevelTableManagerInstance = origLevel
 		table.GuildDonateTableManagerInstance = origDonate
 		table.GuildShopTableManagerInstance = origShop
+		table.GuildEmblemTableManagerInstance = origEmblem
 		table.ItemTableManagerInstance = origItem
 	})
 	table.GuildRuleTableManagerInstance = table.NewGuildRuleTableManager()
 	table.GuildLevelTableManagerInstance = table.NewGuildLevelTableManager()
 	table.GuildDonateTableManagerInstance = table.NewGuildDonateTableManager()
 	table.GuildShopTableManagerInstance = table.NewGuildShopTableManager()
+	table.GuildEmblemTableManagerInstance = table.NewGuildEmblemTableManager()
 	table.ItemTableManagerInstance = table.NewItemTableManager()
 
 	// 下面的方法值在换指针**之后**求值,绑定的是新实例。
@@ -262,6 +265,7 @@ func loadEconomyFlowTables(t *testing.T) {
 		{"GuildLevel", table.GuildLevelTableManagerInstance.Load},
 		{"GuildDonate", table.GuildDonateTableManagerInstance.Load},
 		{"GuildShop", table.GuildShopTableManagerInstance.Load},
+		{"GuildEmblem", table.GuildEmblemTableManagerInstance.Load},
 		{"Item", table.ItemTableManagerInstance.Load},
 	}
 	for _, l := range loaders {

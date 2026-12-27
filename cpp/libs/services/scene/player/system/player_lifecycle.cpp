@@ -50,6 +50,7 @@
 #include "modules/transaction_log/transaction_log_system.h" // 资产变动通知(MakePlayerStoreOptions 接上存盘请求)
 #include "utils/random/random.h"
 #include "player/system/player_inbox_system.h" // FinishExitAfterPersist:销毁前尽力补发收件箱 Ack(评审 M4)
+#include "player/system/player_mail_outbox.h" // FinishExitAfterPersist:销毁前把还欠着的待寄邮件各寄一次
 #include "player/system/release_fence.h" // HandleReleaseFromSceneManager 的纯判定与计数
 #include "player/system/afk_hosting.h" // 断线保留期间查挂机月卡:开通挂机的玩家离线托管、照常跟随
 #include "player/system/afk_pass.h" // 挂机月卡投影:加载、存盘提交、托管心跳三处写出(docs/design/afk-monthly-card.md §5.2)
@@ -2640,7 +2641,9 @@ void PlayerLifecycleSystem::HandlePlayerAsyncSaved(Guid playerId, PlayerAllData 
 				LOG_INFO << "Player marked for unregistration: " << playerId
 						 << " (cause=" << player_exit::ExitCauseName(exitIntent->cause)
 						 << ", resave_rounds=" << static_cast<uint32_t>(exitIntent->resaveRounds) << ")";
-				// 已提交的就是当前内存。收尾之后实体已销毁,快照无处可挂。
+				// 已提交的就是当前内存。快照先换成它再收尾:收尾时补发收件箱确认、补寄待寄邮件,拿快照当「已提交」的证据;
+				// 还停在上一份的话,退出这一笔才写进去的条目会被当成没落盘。
+				tlsEcs.actorRegistry.get_or_emplace<PlayerLastPersistedSnapshotComp>(playerEntity).Replace(message);
 				FinishExitAfterPersist(playerId);
 				return;
 			case player_exit::AfterPersistDecision::kResave:
@@ -4653,6 +4656,7 @@ void PlayerLifecycleSystem::FinishExitAfterPersist(Guid playerId)
 	// (实体、意图组件、owner_epoch 此刻都还在)。条件与计数见 WriteExitReleaseMarkIfEligible。
 	WriteExitReleaseMarkIfEligible(playerId, playerEntity, relocateTicketConsumed, exitWonOverIssuedHandoff);
 	PlayerInboxSystem::OnPlayerLeaving(playerEntity); // 退出存盘已收敛:只对已落盘的待确认结局补发 Ack,不等回包(评审 M4)
+	PlayerMailOutboxSystem::OnPlayerLeaving(playerEntity); // 同上:还欠着的待寄邮件各寄一次,不等他下次上线
 
 	RemovePlayerSession(playerId);
 	LOG_INFO << "Player session removed";

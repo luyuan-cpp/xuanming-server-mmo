@@ -590,6 +590,7 @@ jinja2 3.1.6 / protobuf 7.36.1）、go1.26.5。
 **顺带发现（非本次引入，未处理）**：`GlobalVariable.xlsx` 的 `to_uint32/to_int32/to_string/
 to_float/to_double` 五列 owner 为空，导表器会警告「整列丢弃」；其中 `to_double`
 **确实有 1 个数据单元格**，正在被静默丢掉。属策划表的数据问题，留给表的负责人。
+〔2026-12-25 处理：没有代码读这张表，整张删除，见 `tools/scripts/config_audit_cleanup_xlsx_patch.py --drop-globalvariable`。〕
 
 关于「工作区不干净（484 项）」：其中绝大多数是**并发编辑者**的改动（`go/proto/**` 等在本次工作开始前 14 小时就已存在）。
 本次改造开工前逐目录确认过要动的路径是干净的。「新增产物与 workflow 未跟踪」是预期状态——

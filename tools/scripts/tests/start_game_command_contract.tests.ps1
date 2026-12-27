@@ -17,7 +17,7 @@ $functionNames = @(
     'ConvertFrom-KafkaTopicsDescribe','ConvertFrom-KafkaTopicConfigsDescribe',
     'Assert-LocalKafkaTopicSnapshot','Get-LocalKafkaTopicMetadataMap','Get-LocalKafkaTopicConfigMap',
     'Get-LocalComposeRequiredImages','Ensure-LocalComposeImages','Get-LocalInfraRecreateArguments','Get-RunningGameProcessLabels','Initialize-LocalKafkaTopics',
-    'Select-LocalRpcPort','Repair-PidRecords'
+    'Select-LocalRpcPort','Repair-PidRecords','Read-SharedLog','Get-ConfigTableCheckFailures'
 )
 foreach ($definition in $ast.FindAll({ param($node) $node -is [System.Management.Automation.Language.FunctionDefinitionAst] -and $node.Name -in $functionNames }, $false)) {
     . ([scriptblock]::Create($definition.Extent.Text))
@@ -340,6 +340,49 @@ All configs for topic chat-world-bcast_g2 are:
         $reserved = [Collections.Generic.HashSet[int]]::new([int[]]@(10001, 20000))
         Assert-Equal 10002 (Select-LocalRpcPort 10000 10010 $reserved) 'gate 跳过宿主占用的 10000 与预留的 10001'
         Assert-Equal 20003 (Select-LocalRpcPort 20000 20010 $reserved -CheckGrpc) 'scene 跳过预留 20000、被占 TCP 20001 与被占 gRPC 50002'
+    }
+    Test-Case '起服务前核对配置表:没通过的程序一次报全,份数已经起齐的不查' {
+        $logDir = Join-Path $testRoot 'logs-tables'
+        New-Item -ItemType Directory -Path $logDir -Force | Out-Null
+        foreach ($relative in @('bin/gate.exe','bin/scene.exe','bin/battle.exe','bin/go_services/login.exe','bin/go_services/rank.exe','go/guild/guild.exe')) {
+            New-Item -ItemType File -Path (Join-Path $serverRoot $relative) -Force | Out-Null
+        }
+        $Zones = @(1,2)
+        $zoneScopedGoServices = @('login')
+        # 两个区:scene 只剩一份在跑,login 两份都在,全局的 battle 一份在跑,其余没在跑。
+        $runningPaths = @('bin/scene.exe','bin/battle.exe','bin/go_services/login.exe','bin/go_services/login.exe') | ForEach-Object { Join-Path $serverRoot $_ }
+        $started = [Collections.Generic.List[string]]::new()
+        $killed = [Collections.Generic.List[string]]::new()
+        function Get-Process {
+            [CmdletBinding()] param([string]$Name)
+            $runningPaths | Where-Object { [IO.Path]::GetFileNameWithoutExtension($_) -ceq $Name } | ForEach-Object { [pscustomobject]@{ Path = $_ } }
+        }
+        function Start-Process {
+            [CmdletBinding()] param([string]$FilePath, [string]$ArgumentList, [string]$WorkingDirectory, [string]$WindowStyle, [string]$RedirectStandardOutput, [string]$RedirectStandardError, [switch]$PassThru)
+            $program = [IO.Path]::GetFileNameWithoutExtension($FilePath)
+            $started.Add("$program $ArgumentList")
+            [IO.File]::WriteAllText($RedirectStandardError, "schema_digest mismatch`n")
+            # guild 通过,rank 一直不退出,其余没通过。
+            $process = [pscustomobject]@{ Program = $program; ExitCode = [int]($program -cne 'guild') }
+            $process | Add-Member -MemberType ScriptMethod -Name WaitForExit -Value { param($Milliseconds) $this.Program -cne 'rank' }
+            $process | Add-Member -MemberType ScriptMethod -Name Kill -Value { $killed.Add($this.Program) }
+            return $process
+        }
+        $failures = @(Get-ConfigTableCheckFailures @('gate','scene','battle','login','rank','guild'))
+        $expected = 'gate','scene','rank','guild' | ForEach-Object { "$_ --validate-tables `"$(Join-Path $serverRoot 'generated/tables')`"" }
+        Assert-Equal ($expected -join '|') ($started -join '|') '起齐的 battle 与 login 不查;缺一份的 scene 要查,补起的那份会重新读表'
+        Assert-Equal 'gate (exit 1): schema_digest mismatch|scene (exit 1): schema_digest mismatch|rank: --validate-tables timed out after 60 s' ($failures -join '|') '没通过的全部列出,通过的 guild 不列,不退出的也算没通过'
+        Assert-Equal 'rank' ($killed -join '|') '不退出的要结束掉'
+    }
+    Test-Case '配置表核对名单不漏读表的程序,对不上时还没起任何东西' {
+        $list = @($ast.FindAll({ param($node) $node -is [System.Management.Automation.Language.AssignmentStatementAst] -and $node.Left.Extent.Text -ceq '$configTableReaders' }, $true))
+        Assert-Equal 1 $list.Count '名单只定义一次'
+        $goReaders = @(Get-ChildItem -Path (Join-Path $PSScriptRoot '../../../go/*/*.go') | Select-String -Pattern 'MaybeRunValidateTablesCLI\("([a-z_]+)"' | ForEach-Object { $_.Matches[0].Groups[1].Value })
+        Assert-Equal ((@('gate','scene','battle') + $goReaders | Sort-Object) -join ',') (($list[0].Right.Expression.SafeGetValue() | Sort-Object) -join ',') '名单等于三个 C++ 节点加全部带 --validate-tables 的 Go 服务'
+        $check = @($ast.FindAll({ param($node) $node -is [System.Management.Automation.Language.CommandAst] -and $node.GetCommandName() -eq 'Get-ConfigTableCheckFailures' }, $true))
+        $dockerStep = @($ast.FindAll({ param($node) $node -is [System.Management.Automation.Language.CommandAst] -and $node.GetCommandName() -eq 'Write-Step' -and $node.Extent.Text.Contains("'2/6 ") }, $true))
+        Assert-Equal '1/1' "$($check.Count)/$($dockerStep.Count)" '启动链核对一次,第 2 步的标题还在'
+        Assert-Equal $true ($check[0].Extent.EndOffset -lt $dockerStep[0].Extent.StartOffset) '核对先于启动 Docker 与任何服务'
     }
     Test-Case 'Repair-PidRecords backs up and resets NUL-zeroed PID file' {
         $logDir = Join-Path $testRoot 'logs-pid'

@@ -41,6 +41,7 @@
 #include "modules/mission/mission_events.h"
 #include "services/scene/combat/skill/comp/skill_comp.h"
 #include "services/scene/player/comp/last_persisted_snapshot_comp.h"
+#include "services/scene/player/system/player_craft.h"
 #include "services/scene/player/system/player_data_loader.h"
 #include "services/scene/player/comp/player_persist_carry_comp.h"
 #include "services/scene/player/system/player_lifecycle.h"
@@ -864,6 +865,48 @@ TEST_F(PlayerFeaturePersistenceTest, InitAdmitsNonCreatorIntoPrivateMirror)
     EXPECT_EQ(created, tlsEcs.GetPlayer(kPlayerId));
     ASSERT_TRUE(tlsEcs.actorRegistry.all_of<SceneEntityComp>(created));
     EXPECT_EQ(target.scene, tlsEcs.actorRegistry.get<SceneEntityComp>(created).sceneEntity);
+}
+
+// 存档里开着代工摊位的宗师:归属区由本次路由带来,进了场景才写进实体,所以摊位只在那之后发布一次。
+// 从库里装载组件时就发布的话,归属区还不知道,会挂进本节点所在区的目录(craft-proxy-offline-and-support-enhance.md §9)。
+TEST_F(PlayerFeaturePersistenceTest, LoadedProxyStallIsPublishedOnceToTheHomeZoneOfTheRoute)
+{
+    const ScopedInitializationScene target;
+    ASSERT_FALSE(tlsEcs.playerList.contains(kPlayerId));
+    ASSERT_FALSE(tlsGuidSegmentRegistry.Get(GuidKind::kSnapshot).IsEnabled());
+    const auto& classes = ClassTableManager::Instance().FindAll();
+    ASSERT_GT(classes.data_size(), 0);
+    PlayerAllData data;
+    auto* database = data.mutable_player_database_data();
+    database->set_player_id(kPlayerId);
+    database->mutable_uint32_pb_component()->set_class_(classes.data(0).id());
+    database->mutable_uint64_pb_component()->set_registration_timestamp(1);
+    database->mutable_level_component()->set_level(60);
+    auto* craft = database->mutable_craft_component();
+    craft->set_forge_mastery_exp(60);
+    craft->set_proxy_forge_fee_gold(80);
+    craft->set_proxy_stall_open(true);
+
+    std::vector<PlayerCraftSystem::ProxyStallWrite> writes;
+    PlayerCraftSystem::SetProxyStallDirectoryWriterForTest(
+        [&writes](const PlayerCraftSystem::ProxyStallWrite& write, const PlayerCraftSystem::ProxyStallWriteDone& written) {
+            writes.push_back(write);
+            written(true);
+            return true;
+        });
+    auto context = target.Context();
+    context.homeZoneId = 1;
+    const auto created = PlayerLifecycleSystem::InitPlayerFromAllData(data, context);
+    PlayerMapCleanup mapCleanup{kPlayerId, created};
+    if (created != entt::null) players.push_back(created);
+    PlayerCraftSystem::SetProxyStallDirectoryWriterForTest({});
+    PlayerCraftSystem::ClearProxyStallDirectoryForTest();
+
+    ASSERT_TRUE(tlsEcs.actorRegistry.valid(created));
+    ASSERT_EQ(1u, writes.size());
+    EXPECT_EQ(1u, writes[0].zoneId);
+    EXPECT_EQ(kPlayerId, writes[0].masterId);
+    EXPECT_TRUE(writes[0].stallBytes.has_value());
 }
 
 TEST_F(PlayerFeaturePersistenceTest, ActorCreationBuildsOnlyRequiredProjectionsWithoutDirtying)

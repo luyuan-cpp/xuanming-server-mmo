@@ -17,6 +17,8 @@ import (
 
 // ErrTxAbortedBeforeCommit 表示事务在 COMMIT 发出之前因连接问题中止(连接断开、调用取消、回滚没确认):
 // 确定没写入,可以换一条连接把整笔事务重跑一遍。
+// 2026-12-25 起,事务外的纯读在连接上失败、业务语句发出之前连接就断了,也回它:一样什么都没写(driver.go 的
+// failQueryLocked、preBusinessErrorLocked)。
 //
 // 它与 ErrOutcomeUnknown 互斥,两者 errors.Is 互不命中;它也不包 driver.ErrBadConn,database/sql 不会拿它自动重放。
 // 它只说明这一笔事务:一个请求里可能先提交过别的事务,所以连接层不据此置「这次请求确定没写」的观察位(NoteNoWriteRetry)。

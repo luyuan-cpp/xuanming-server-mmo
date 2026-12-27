@@ -119,8 +119,8 @@ struct AoiNearbyRefillComp
 };
 
 // ---------------------------------------------------------------------------
-// Per-entity: client-reported display count (how many entities the client wants
-// to see).  Updated when the client sends a settings RPC.
+// 每个观察者自己的显示人数上限。生产没有写入方:客户端没有「同屏人数」设置,缺失按 kAoiListCapacityDefault 算。
+// 以后做这个设置时,写完它要对这个观察者调一次 InterestSystem::ApplyCapacity,并经 AoiSystem 下发变化。
 // ---------------------------------------------------------------------------
 struct AoiClientCapacityComp
 {
@@ -131,7 +131,7 @@ struct AoiClientCapacityComp
 // Per-scene: server pressure metric.
 // pressureFactor in [0, 1]: 0 = idle, 1 = maximum pressure.
 // GetServerCapacity() linearly interpolates between max and min capacity.
-// 按需状态:唯一写入口是 AoiSystem::ApplyServerPressure(压力来自 AoiLoadMonitor 的模拟步耗时,每秒一次);
+// 按需状态:唯一写入口是 AoiSystem::ApplyServerPressure(压力来自 AoiLoadMonitor,每秒一次);
 // 缺失 = 不受压。容量因此收缩时按权重裁表,见 docs/design/aoi-directed-interest.md「服务器压力」。
 // ---------------------------------------------------------------------------
 struct ScenePressureComp
@@ -147,8 +147,8 @@ struct ScenePressureComp
 };
 
 // ---------------------------------------------------------------------------
-// Per-scene: active priority policy.  Defaults to open-world ordering.
-// Set once at scene creation (e.g. dungeon vs arena vs open-world).
+// 每个场景用哪张权重表,缺失即开放世界。唯一写入口是 SceneLifecycle::CreateScene:带副本配置的场景用副本表。
+// 竞技场表目前没有场景在用。
 // ---------------------------------------------------------------------------
 struct ScenePriorityPolicyComp
 {

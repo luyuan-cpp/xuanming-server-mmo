@@ -9,6 +9,8 @@
 #include "generated/attribute/actorbaseattributess2c_attribute_sync.h"
 #include "rpc/service_metadata/player_state_attribute_sync_service_metadata.h"
 #include <algorithm>
+#include <chrono>
+#include <cmath>
 #include <limits>
 #include <optional>
 #include <vector>
@@ -1274,41 +1276,150 @@ TEST_F(AoiDeliveryTest, RosterCapStopsAllyFanOutUntilASlotFrees) {
 }
 
 // ---------------------------------------------------------------------------
-// 服务器压力(AoiLoadMonitor + AoiSystem::ApplyServerPressure):模拟步耗时高了就调小关注容量,
+// 服务器压力(AoiLoadMonitor + AoiSystem::ApplyServerPressure):逻辑线程忙不过来就调小关注容量,
 // 超出的按权重从低到高、同权重先远后近裁掉,压力回落后补回。
 // ---------------------------------------------------------------------------
 
-// 持续满负荷时压力升到顶,负载回落后降回 0。
-TEST(AoiLoadMonitorTest, PressureRisesUnderSustainedOverloadAndRecovers) {
+// 按给定的忙碌程度连续报模拟步。两路分开给:模拟步耗时占步长的比例、逻辑线程 CPU 时间占墙钟时间的比例。
+struct AoiLoadFeed {
+    static constexpr double kStep = 0.05;
+    static constexpr int kStepsPerSecond = 20;
     AoiLoadMonitor monitor;
-    constexpr double kStep = 0.05;
-    for (int i = 0; i < 200; ++i) monitor.Observe(0.2 * kStep, kStep);
-    EXPECT_DOUBLE_EQ(0.0, monitor.PressureFactor()) << "利用率 20% 不受压";
+    double threadCpuSeconds = 0;
+    double wallSeconds = 0;
 
-    for (int i = 0; i < 1000; ++i) monitor.Observe(1.0 * kStep, kStep);
-    EXPECT_DOUBLE_EQ(1.0, monitor.PressureFactor()) << "满负荷持续一段时间,压力到顶";
+    // 返回做了几次决定。
+    int Run(int steps, double stepUtilization, double threadUtilization) {
+        int decisions = 0;
+        for (int i = 0; i < steps; ++i) {
+            threadCpuSeconds += threadUtilization * kStep;
+            wallSeconds += kStep;
+            decisions += monitor.Observe({.stepSeconds = stepUtilization * kStep,
+                                          .fixedDeltaSeconds = kStep,
+                                          .threadCpuSeconds = threadCpuSeconds,
+                                          .wallSeconds = wallSeconds})
+                             ? 1
+                             : 0;
+        }
+        return decisions;
+    }
+};
 
-    for (int i = 0; i < 1000; ++i) monitor.Observe(0.2 * kStep, kStep);
-    EXPECT_DOUBLE_EQ(0.0, monitor.PressureFactor()) << "负载回落,压力回到 0";
+// 持续满负荷时压力升到顶;负载回落后每 5 秒松一档,不会一下子全放开。
+TEST(AoiLoadMonitorTest, PressureRisesUnderSustainedOverloadAndReleasesStepByStep) {
+    AoiLoadFeed feed;
+    feed.Run(10 * AoiLoadFeed::kStepsPerSecond, 0.2, 0.2);
+    EXPECT_DOUBLE_EQ(0.0, feed.monitor.PressureFactor()) << "利用率 20% 不受压";
+
+    feed.Run(50 * AoiLoadFeed::kStepsPerSecond, 1.0, 1.0);
+    EXPECT_DOUBLE_EQ(1.0, feed.monitor.PressureFactor()) << "满负荷持续一段时间,压力到顶";
+
+    feed.Run(1 * AoiLoadFeed::kStepsPerSecond, 0.2, 0.2);
+    EXPECT_DOUBLE_EQ(0.9, feed.monitor.PressureFactor()) << "离上次换档早就过了 5 秒,第一次决定就松一档";
+    feed.Run(4 * AoiLoadFeed::kStepsPerSecond, 0.2, 0.2);
+    EXPECT_DOUBLE_EQ(0.9, feed.monitor.PressureFactor()) << "不满 5 秒不再松";
+    feed.Run(1 * AoiLoadFeed::kStepsPerSecond, 0.2, 0.2);
+    EXPECT_DOUBLE_EQ(0.8, feed.monitor.PressureFactor());
+
+    feed.Run(40 * AoiLoadFeed::kStepsPerSecond, 0.2, 0.2);
+    EXPECT_DOUBLE_EQ(0.0, feed.monitor.PressureFactor()) << "每 5 秒一档,最后回到 0";
 }
 
 // 每秒只决定一次;档位边界附近的小幅波动不换档,偏离够一档才换。
 TEST(AoiLoadMonitorTest, DecidesOncePerIntervalAndHoldsLevelWithinHysteresis) {
-    AoiLoadMonitor monitor;
-    constexpr double kStep = 0.05;
-    int decisions = 0;
-    for (int i = 0; i < 100; ++i) decisions += monitor.Observe(0.1 * kStep, kStep) ? 1 : 0;
-    EXPECT_EQ(5, decisions) << "20 FPS 下 100 步 = 5 秒,每秒决定一次";
+    AoiLoadFeed feed;
+    EXPECT_EQ(5, feed.Run(100, 0.1, 0.1)) << "20 FPS 下 100 步 = 5 秒,每秒决定一次";
 
-    const auto settle = [&monitor](double utilization) {
-        for (int i = 0; i < 2000; ++i) monitor.Observe(utilization * kStep, kStep);
-    };
+    const auto settle = [&feed](double utilization) { feed.Run(2000, utilization, utilization); };
     settle(0.7);
-    EXPECT_DOUBLE_EQ(0.5, monitor.PressureFactor()) << "利用率 0.7 对应第 5 档";
+    EXPECT_DOUBLE_EQ(0.5, feed.monitor.PressureFactor()) << "利用率 0.7 对应第 5 档";
     settle(0.72);
-    EXPECT_DOUBLE_EQ(0.5, monitor.PressureFactor()) << "只偏离半档,不换";
+    EXPECT_DOUBLE_EQ(0.5, feed.monitor.PressureFactor()) << "只偏离半档,不换";
     settle(0.74);
-    EXPECT_DOUBLE_EQ(0.6, monitor.PressureFactor()) << "偏离一档,换到第 6 档";
+    EXPECT_DOUBLE_EQ(0.6, feed.monitor.PressureFactor()) << "偏离一档,换到第 6 档";
+}
+
+// 移动广播在收到移动 RPC 时当场扇出,不在模拟步里:步耗时很低、线程却满了,照样要加压。
+TEST(AoiLoadMonitorTest, RequestHandlingOutsideTheStepRaisesPressure) {
+    AoiLoadFeed feed;
+    feed.Run(5 * AoiLoadFeed::kStepsPerSecond, 0.1, 1.0);
+    EXPECT_DOUBLE_EQ(1.0, feed.monitor.PressureFactor());
+}
+
+// 反过来,线程抢不到 CPU(容器限额、邻居抢占)时 CPU 时间上不去,模拟步却跑不完一个步长:靠步耗时加压。
+TEST(AoiLoadMonitorTest, ThrottledThreadRaisesPressureThroughStepTime) {
+    AoiLoadFeed feed;
+    feed.Run(10 * AoiLoadFeed::kStepsPerSecond, 1.0, 0.3);
+    EXPECT_DOUBLE_EQ(1.0, feed.monitor.PressureFactor());
+}
+
+// 处理请求忙了 450 毫秒,再一口气补 5 个很短的模拟步:按时间算线程几乎没歇过。
+// 若按每步的比例平均,一个忙的间隔会被四个很短的间隔冲淡。
+TEST(AoiLoadMonitorTest, StallFollowedByCatchUpStepsIsWeightedByTime) {
+    AoiLoadFeed feed;
+    constexpr double kCatchUpStepSeconds = 0.005;
+    for (int stall = 0; stall < 80; ++stall) {
+        feed.threadCpuSeconds += 0.45;
+        feed.wallSeconds += 0.45;
+        for (int i = 0; i < 5; ++i) {
+            // 补的步在墙钟上只占 5 毫秒,线程全程在跑。
+            feed.threadCpuSeconds += kCatchUpStepSeconds;
+            feed.wallSeconds += kCatchUpStepSeconds;
+            feed.monitor.Observe({.stepSeconds = kCatchUpStepSeconds,
+                                  .fixedDeltaSeconds = AoiLoadFeed::kStep,
+                                  .threadCpuSeconds = feed.threadCpuSeconds,
+                                  .wallSeconds = feed.wallSeconds});
+        }
+        feed.wallSeconds += 0.025;
+    }
+    EXPECT_DOUBLE_EQ(1.0, feed.monitor.PressureFactor());
+}
+
+// 读不到线程 CPU 时间(NaN)时只看步耗时,不会卡在某个档位上。
+TEST(AoiLoadMonitorTest, MissingThreadClockFallsBackToStepTime) {
+    AoiLoadFeed feed;
+    feed.threadCpuSeconds = std::numeric_limits<double>::quiet_NaN();
+    feed.Run(10 * AoiLoadFeed::kStepsPerSecond, 1.0, 0.0);
+    EXPECT_DOUBLE_EQ(1.0, feed.monitor.PressureFactor());
+    feed.Run(50 * AoiLoadFeed::kStepsPerSecond, 0.2, 0.0);
+    EXPECT_DOUBLE_EQ(0.0, feed.monitor.PressureFactor());
+}
+
+// 名额一收负载就跟着降,这是个闭环。全放开就会超载的场景里,松压要慢慢试探,不能在「收到底」和「全放开」之间来回跳:
+// 每跳一次,每个观察者就有几十个人消失又出现。
+TEST(AoiLoadMonitorTest, CapacityFeedbackDoesNotSwingBetweenTheLimits) {
+    AoiLoadFeed feed;
+    constexpr double kIdleUtilization = 0.2;
+    constexpr double kUtilizationAtDefaultCapacity = 1.2;  // 全放开时超载
+    double level = 0;
+    int changes = 0;
+    std::size_t highestCapacity = 0;
+    for (int second = 0; second < 300; ++second) {
+        const ScenePressureComp pressure{static_cast<float>(feed.monitor.PressureFactor())};
+        const auto capacity = std::min(kAoiListCapacityDefault, pressure.GetServerCapacity());
+        const double utilization =
+            kIdleUtilization + (kUtilizationAtDefaultCapacity - kIdleUtilization) * static_cast<double>(capacity) /
+                                   static_cast<double>(kAoiListCapacityDefault);
+        // 一半在模拟步里,一半在处理请求;线程最多用满一个核。
+        feed.Run(AoiLoadFeed::kStepsPerSecond, utilization / 2, std::min(1.0, utilization));
+        if (second >= 60) {
+            highestCapacity = std::max(highestCapacity, capacity);
+            changes += feed.monitor.PressureFactor() != level ? 1 : 0;
+        }
+        level = feed.monitor.PressureFactor();
+    }
+    EXPECT_LT(highestCapacity, kAoiListCapacityDefault) << "稳定后不再冲回会超载的默认名额";
+    EXPECT_LE(changes, 4 * 20) << "稳定后每分钟换档不超过 20 次";
+}
+
+// 真实时钟:线程在干活,读数就往前走。
+TEST(AoiLoadMonitorTest, ThreadCpuSecondsAdvancesWhileTheThreadWorks) {
+    const double before = ThreadCpuSeconds();
+    ASSERT_TRUE(std::isfinite(before));
+    const auto deadline = std::chrono::steady_clock::now() + std::chrono::seconds(10);
+    while (ThreadCpuSeconds() <= before && std::chrono::steady_clock::now() < deadline) {
+    }
+    EXPECT_GT(ThreadCpuSeconds(), before);
 }
 
 // 压力把容量降到下限:权重高的留下,同权重离得近的留下,其余裁掉并通知观察者;压力回落后下一帧补回。

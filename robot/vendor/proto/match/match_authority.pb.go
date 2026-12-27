@@ -1197,6 +1197,7 @@ func (x *MatchDirectStartOriginal) GetTickets() []*MatchAuthorityTicketRecord {
 }
 
 // 邀请正文是SQL原件，Redis仅推送/缓存；新邀请在全员P锁下捕获对端，重放不换主。
+// 过期满30天的随发起人下一张战书删，双方任何一人注销时当场删（go/match/internal/authority/challenge.go trimExpiredInvitesTx）。
 type MatchChallengeInvitationRecord struct {
 	state              protoimpl.MessageState `protogen:"open.v1"`
 	ChallengeId        uint64                 `protobuf:"varint,1,opt,name=challenge_id,json=challengeId,proto3" json:"challenge_id,omitempty"`
@@ -1209,7 +1210,7 @@ type MatchChallengeInvitationRecord struct {
 	TargetRevision     uint64                 `protobuf:"varint,8,opt,name=target_revision,json=targetRevision,proto3" json:"target_revision,omitempty"`
 	CreatedMs          uint64                 `protobuf:"varint,9,opt,name=created_ms,json=createdMs,proto3" json:"created_ms,omitempty"`
 	ExpiresMs          uint64                 `protobuf:"varint,10,opt,name=expires_ms,json=expiresMs,proto3" json:"expires_ms,omitempty"`
-	State              uint32                 `protobuf:"varint,11,opt,name=state,proto3" json:"state,omitempty"` // 1待应答、2已成局、3已拒绝、4已接受待退出、5已安全关闭；原件不删除。
+	State              uint32                 `protobuf:"varint,11,opt,name=state,proto3" json:"state,omitempty"` // 1待应答、2已成局、3已拒绝、4已接受待退出、5已安全关闭。
 	BattleId           uint64                 `protobuf:"varint,12,opt,name=battle_id,json=battleId,proto3" json:"battle_id,omitempty"`
 	CustomRulesPayload []byte                 `protobuf:"bytes,13,opt,name=custom_rules_payload,json=customRulesPayload,proto3" json:"custom_rules_payload,omitempty"` // 确定性序列化 CustomDuelRules（默认空=常规切磋）
 	unknownFields      protoimpl.UnknownFields
@@ -1473,7 +1474,8 @@ type MatchFormationRecord struct {
 	ConfigId         uint32                  `protobuf:"varint,9,opt,name=config_id,json=configId,proto3" json:"config_id,omitempty"`
 	Members          []*MatchFormationMember `protobuf:"bytes,10,rep,name=members,proto3" json:"members,omitempty"`
 	// 建房原件(CreateBattleRequest,含全员战斗快照)。终局落定满保留期后清空,成局行留作收据;可签发试炼约战帖的局保留
-	// (go/match/internal/authority/completion_payload_purge.go)。
+	// (go/match/internal/authority/completion_payload_purge.go)。下面带队员名字的四份 *_context(ranked、tournament、jianghu_duel、
+	// tactical_puzzle)同一条语句一起清。
 	CreateRequest                 []byte                   `protobuf:"bytes,11,opt,name=create_request,json=createRequest,proto3" json:"create_request,omitempty"`
 	CreatedMs                     uint64                   `protobuf:"varint,12,opt,name=created_ms,json=createdMs,proto3" json:"created_ms,omitempty"`
 	DeadlineMs                    uint64                   `protobuf:"varint,13,opt,name=deadline_ms,json=deadlineMs,proto3" json:"deadline_ms,omitempty"`
@@ -2367,7 +2369,8 @@ func (x *MatchBattleCompletionRecord) GetNextRetryMs() uint64 {
 }
 
 // 与整局原件同一事务登记；稳定身份为battle_id+player_id，行一直保留作收据。
-// 落到终态(dispatch_state 2/3)时同一条语句清空settlement_proto，只留payload_digest(2026-12-09容量审计「外围表清理」)。
+// 落到终态(dispatch_state 2/3)时同一条语句清空settlement_proto与owner_account，只留payload_digest与归属修订号
+// (2026-12-09容量审计「外围表清理」；账号2026-12-25加)。
 // 第一条索引给终局发件箱按到期先后取行。inbox_state 排在时间前面(2026-12-22):还没入箱的(0)与已入箱等玩家上线的(PENDING)
 // 各成一段,离线玩家攒下的等待行再多,首投那一页也不用先翻过它们(docs/design/horizontal-scale-logical-db.md §8.7)。
 // 第二条索引给过户的挂起判定按玩家找在途的个人结算(match RoleFencePending,2026-12-07);缺了就在冻结事务里全表扫描。
@@ -6041,6 +6044,7 @@ func (x *MatchTournamentPredictorRecord) GetUpdatedMs() uint64 {
 	return 0
 }
 
+// 战书过期满30天随发起人下一张战书删，双方队长任何一人注销时当场删（同切磋邀请）。
 type MatchJianghuDuelInvitationRecord struct {
 	state               protoimpl.MessageState `protogen:"open.v1"`
 	DuelInviteId        uint64                 `protobuf:"varint,1,opt,name=duel_invite_id,json=duelInviteId,proto3" json:"duel_invite_id,omitempty"`

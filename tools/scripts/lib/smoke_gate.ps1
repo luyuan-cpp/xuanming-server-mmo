@@ -100,7 +100,7 @@ function New-SmokeGateGuildSmokeConfigText {
     .SYNOPSIS
         从 robot/etc/guild_smoke.yaml 派生一份只换了经济段、活动段账号的配置文本。
     .DESCRIPTION
-        帮会的捐献次数和活动的个人次数按玩家、按游戏日记,解散帮会清不掉。固定账号同一游戏日第二次跑:
+        帮会的捐献次数按周、活动的个人次数按游戏日记,都记在玩家身上,解散帮会清不掉。固定账号在同一周期里第二次跑:
         活动段在 S1 以 same-game-day-rerun 失败(robot/guild_activity_smoke.go 头注释);经济段悄悄降成 mode=degraded、
         照样退出 0,捐献、升级、兑换一样都没验(robot/guild_economy_smoke.go 头注释)。门禁一天要能跑多次,
         所以每次都换新账号(与 pet-acquisition-smoke 同一做法)。其余字段原样保留。

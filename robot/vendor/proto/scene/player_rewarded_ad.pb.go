@@ -83,9 +83,9 @@ type RewardedAdSlotView struct {
 	SlotId          uint32                 `protobuf:"varint,1,opt,name=slot_id,json=slotId,proto3" json:"slot_id,omitempty"`
 	Enabled         bool                   `protobuf:"varint,2,opt,name=enabled,proto3" json:"enabled,omitempty"` // 服务端结合总开关、platform_mask、角色等级算出的当前是否可用
 	MinLevel        uint32                 `protobuf:"varint,3,opt,name=min_level,json=minLevel,proto3" json:"min_level,omitempty"`
-	DailyLimit      uint32                 `protobuf:"varint,4,opt,name=daily_limit,json=dailyLimit,proto3" json:"daily_limit,omitempty"`
-	ClaimedToday    uint32                 `protobuf:"varint,5,opt,name=claimed_today,json=claimedToday,proto3" json:"claimed_today,omitempty"`
-	NextResetMs     uint64                 `protobuf:"varint,6,opt,name=next_reset_ms,json=nextResetMs,proto3" json:"next_reset_ms,omitempty"`             // 下次切日时间戳(UTC+8 05:00,毫秒)
+	WeeklyLimit     uint32                 `protobuf:"varint,4,opt,name=weekly_limit,json=weeklyLimit,proto3" json:"weekly_limit,omitempty"`
+	ClaimedThisWeek uint32                 `protobuf:"varint,5,opt,name=claimed_this_week,json=claimedThisWeek,proto3" json:"claimed_this_week,omitempty"`
+	NextResetMs     uint64                 `protobuf:"varint,6,opt,name=next_reset_ms,json=nextResetMs,proto3" json:"next_reset_ms,omitempty"`             // 下次切周时间戳(UTC+8 周一 05:00,毫秒)
 	CooldownUntilMs uint64                 `protobuf:"varint,7,opt,name=cooldown_until_ms,json=cooldownUntilMs,proto3" json:"cooldown_until_ms,omitempty"` // 冷却结束时间戳(0 = 无冷却)
 	CurrencyType    uint32                 `protobuf:"varint,8,opt,name=currency_type,json=currencyType,proto3" json:"currency_type,omitempty"`            // CurrencyType(默认 3 = CURRENCY_TYPE_BIND_GOLD)
 	RewardAmount    uint64                 `protobuf:"varint,9,opt,name=reward_amount,json=rewardAmount,proto3" json:"reward_amount,omitempty"`
@@ -145,16 +145,16 @@ func (x *RewardedAdSlotView) GetMinLevel() uint32 {
 	return 0
 }
 
-func (x *RewardedAdSlotView) GetDailyLimit() uint32 {
+func (x *RewardedAdSlotView) GetWeeklyLimit() uint32 {
 	if x != nil {
-		return x.DailyLimit
+		return x.WeeklyLimit
 	}
 	return 0
 }
 
-func (x *RewardedAdSlotView) GetClaimedToday() uint32 {
+func (x *RewardedAdSlotView) GetClaimedThisWeek() uint32 {
 	if x != nil {
-		return x.ClaimedToday
+		return x.ClaimedThisWeek
 	}
 	return 0
 }
@@ -622,14 +622,13 @@ var File_proto_scene_player_rewarded_ad_proto protoreflect.FileDescriptor
 
 const file_proto_scene_player_rewarded_ad_proto_rawDesc = "" +
 	"\n" +
-	"$proto/scene/player_rewarded_ad.proto\x1a\x1bproto/db/proto_option.proto\x1a\x1bproto/common/base/tip.proto\"\xe5\x02\n" +
+	"$proto/scene/player_rewarded_ad.proto\x1a\x1bproto/db/proto_option.proto\x1a\x1bproto/common/base/tip.proto\"\xee\x02\n" +
 	"\x12RewardedAdSlotView\x12\x17\n" +
 	"\aslot_id\x18\x01 \x01(\rR\x06slotId\x12\x18\n" +
 	"\aenabled\x18\x02 \x01(\bR\aenabled\x12\x1b\n" +
-	"\tmin_level\x18\x03 \x01(\rR\bminLevel\x12\x1f\n" +
-	"\vdaily_limit\x18\x04 \x01(\rR\n" +
-	"dailyLimit\x12#\n" +
-	"\rclaimed_today\x18\x05 \x01(\rR\fclaimedToday\x12\"\n" +
+	"\tmin_level\x18\x03 \x01(\rR\bminLevel\x12!\n" +
+	"\fweekly_limit\x18\x04 \x01(\rR\vweeklyLimit\x12*\n" +
+	"\x11claimed_this_week\x18\x05 \x01(\rR\x0fclaimedThisWeek\x12\"\n" +
 	"\rnext_reset_ms\x18\x06 \x01(\x04R\vnextResetMs\x12*\n" +
 	"\x11cooldown_until_ms\x18\a \x01(\x04R\x0fcooldownUntilMs\x12#\n" +
 	"\rcurrency_type\x18\b \x01(\rR\fcurrencyType\x12#\n" +

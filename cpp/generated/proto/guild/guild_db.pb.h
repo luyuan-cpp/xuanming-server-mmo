@@ -1349,6 +1349,7 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED GuildWarPlayerStateRecord final : p
     kLastGarrisonRefreshMsFieldNumber = 15,
     kLastTrackMsFieldNumber = 16,
     kUpdatedMsFieldNumber = 17,
+    kWeeklySilverFieldNumber = 18,
   };
   // uint64 player_id = 1;
   void clear_player_id() ;
@@ -1520,11 +1521,21 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED GuildWarPlayerStateRecord final : p
   void _internal_set_updated_ms(::uint64_t value);
 
   public:
+  // uint64 weekly_silver = 18;
+  void clear_weekly_silver() ;
+  [[nodiscard]] ::uint64_t weekly_silver() const;
+  void set_weekly_silver(::uint64_t value);
+
+  private:
+  ::uint64_t _internal_weekly_silver() const;
+  void _internal_set_weekly_silver(::uint64_t value);
+
+  public:
   // @@protoc_insertion_point(class_scope:guildpb.GuildWarPlayerStateRecord)
  private:
   class _Internal;
   using ParseTableT_ =
-      ::google::protobuf::internal::TcParseTable<5, 17,
+      ::google::protobuf::internal::TcParseTable<5, 18,
                           0, 0,
                           2>;
   static constexpr ParseTableT_ InternalGenerateParseTable_(
@@ -1570,6 +1581,7 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED GuildWarPlayerStateRecord final : p
     ::uint64_t last_garrison_refresh_ms_;
     ::uint64_t last_track_ms_;
     ::uint64_t updated_ms_;
+    ::uint64_t weekly_silver_;
     PROTOBUF_TSAN_DECLARE_MEMBER
   };
   union { Impl_ _impl_; };
@@ -17119,6 +17131,30 @@ inline ::uint64_t GuildWarPlayerStateRecord::_internal_updated_ms() const {
 inline void GuildWarPlayerStateRecord::_internal_set_updated_ms(::uint64_t value) {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.updated_ms_ = value;
+}
+
+// uint64 weekly_silver = 18;
+inline void GuildWarPlayerStateRecord::clear_weekly_silver() {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.weekly_silver_ = ::uint64_t{0u};
+  ClearHasBit(_impl_._has_bits_[0], 0x00020000U);
+}
+inline ::uint64_t GuildWarPlayerStateRecord::weekly_silver() const {
+  // @@protoc_insertion_point(field_get:guildpb.GuildWarPlayerStateRecord.weekly_silver)
+  return _internal_weekly_silver();
+}
+inline void GuildWarPlayerStateRecord::set_weekly_silver(::uint64_t value) {
+  _internal_set_weekly_silver(value);
+  SetHasBit(_impl_._has_bits_[0], 0x00020000U);
+  // @@protoc_insertion_point(field_set:guildpb.GuildWarPlayerStateRecord.weekly_silver)
+}
+inline ::uint64_t GuildWarPlayerStateRecord::_internal_weekly_silver() const {
+  ::google::protobuf::internal::TSanRead(&_impl_);
+  return _impl_.weekly_silver_;
+}
+inline void GuildWarPlayerStateRecord::_internal_set_weekly_silver(::uint64_t value) {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.weekly_silver_ = value;
 }
 
 // -------------------------------------------------------------------

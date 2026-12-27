@@ -48,11 +48,11 @@ constexpr MissionTable::ParseTableT_ MissionTable::InternalGenerateParseTable_(c
     {
       PROTOBUF_FIELD_OFFSET(MissionTable, _impl_._has_bits_),
       0, // no _extensions_
-      9, 120,  // max_field_number, fast_idx_mask
+      11, 120,  // max_field_number, fast_idx_mask
       offsetof(ParseTableT_, field_lookup_table),
-      4294966784,  // skipmap
+      4294965248,  // skipmap
       offsetof(ParseTableT_, field_entries),
-      9,  // num_field_entries
+      11,  // num_field_entries
       0,  // num_aux_entries
       offsetof(ParseTableT_, field_names),  // no aux_entries
       class_data,
@@ -64,32 +64,32 @@ constexpr MissionTable::ParseTableT_ MissionTable::InternalGenerateParseTable_(c
     }, {{
       {::_pbi::TcParser::MiniParse, {}},
       // uint32 id = 1;
-      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(MissionTable, _impl_.id_), 3>(),
-       {8, 3, 0,
+      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(MissionTable, _impl_.id_), 5>(),
+       {8, 5, 0,
         PROTOBUF_FIELD_OFFSET(MissionTable, _impl_.id_)}},
       // repeated uint32 condition_id = 2;
       {::_pbi::TcParser::FastV32P1,
        {18, 0, 0,
         PROTOBUF_FIELD_OFFSET(MissionTable, _impl_.condition_id_)}},
       // uint32 mission_type = 3;
-      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(MissionTable, _impl_.mission_type_), 4>(),
-       {24, 4, 0,
+      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(MissionTable, _impl_.mission_type_), 6>(),
+       {24, 6, 0,
         PROTOBUF_FIELD_OFFSET(MissionTable, _impl_.mission_type_)}},
       // uint32 mission_sub_type = 4;
-      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(MissionTable, _impl_.mission_sub_type_), 5>(),
-       {32, 5, 0,
+      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(MissionTable, _impl_.mission_sub_type_), 7>(),
+       {32, 7, 0,
         PROTOBUF_FIELD_OFFSET(MissionTable, _impl_.mission_sub_type_)}},
       // uint32 condition_order = 5;
-      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(MissionTable, _impl_.condition_order_), 6>(),
-       {40, 6, 0,
+      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(MissionTable, _impl_.condition_order_), 8>(),
+       {40, 8, 0,
         PROTOBUF_FIELD_OFFSET(MissionTable, _impl_.condition_order_)}},
       // uint32 auto_reward = 6;
-      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(MissionTable, _impl_.auto_reward_), 7>(),
-       {48, 7, 0,
+      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(MissionTable, _impl_.auto_reward_), 9>(),
+       {48, 9, 0,
         PROTOBUF_FIELD_OFFSET(MissionTable, _impl_.auto_reward_)}},
       // uint32 reward_id = 7;
-      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(MissionTable, _impl_.reward_id_), 8>(),
-       {56, 8, 0,
+      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(MissionTable, _impl_.reward_id_), 10>(),
+       {56, 10, 0,
         PROTOBUF_FIELD_OFFSET(MissionTable, _impl_.reward_id_)}},
       // repeated uint32 next_mission_id = 8;
       {::_pbi::TcParser::FastV32P1,
@@ -99,8 +99,14 @@ constexpr MissionTable::ParseTableT_ MissionTable::InternalGenerateParseTable_(c
       {::_pbi::TcParser::FastV32P1,
        {74, 2, 0,
         PROTOBUF_FIELD_OFFSET(MissionTable, _impl_.target_count_)}},
-      {::_pbi::TcParser::MiniParse, {}},
-      {::_pbi::TcParser::MiniParse, {}},
+      // string name = 10;
+      {::_pbi::TcParser::FastUS1,
+       {82, 3, 0,
+        PROTOBUF_FIELD_OFFSET(MissionTable, _impl_.name_)}},
+      // string description = 11;
+      {::_pbi::TcParser::FastUS1,
+       {90, 4, 0,
+        PROTOBUF_FIELD_OFFSET(MissionTable, _impl_.description_)}},
       {::_pbi::TcParser::MiniParse, {}},
       {::_pbi::TcParser::MiniParse, {}},
       {::_pbi::TcParser::MiniParse, {}},
@@ -109,26 +115,34 @@ constexpr MissionTable::ParseTableT_ MissionTable::InternalGenerateParseTable_(c
       65535, 65535
     }}, {{
       // uint32 id = 1;
-      {PROTOBUF_FIELD_OFFSET(MissionTable, _impl_.id_), _Internal::kHasBitsOffset + 3, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
+      {PROTOBUF_FIELD_OFFSET(MissionTable, _impl_.id_), _Internal::kHasBitsOffset + 5, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
       // repeated uint32 condition_id = 2;
       {PROTOBUF_FIELD_OFFSET(MissionTable, _impl_.condition_id_), _Internal::kHasBitsOffset + 0, 0, (0 | ::_fl::kFcRepeated | ::_fl::kPackedUInt32)},
       // uint32 mission_type = 3;
-      {PROTOBUF_FIELD_OFFSET(MissionTable, _impl_.mission_type_), _Internal::kHasBitsOffset + 4, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
+      {PROTOBUF_FIELD_OFFSET(MissionTable, _impl_.mission_type_), _Internal::kHasBitsOffset + 6, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
       // uint32 mission_sub_type = 4;
-      {PROTOBUF_FIELD_OFFSET(MissionTable, _impl_.mission_sub_type_), _Internal::kHasBitsOffset + 5, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
+      {PROTOBUF_FIELD_OFFSET(MissionTable, _impl_.mission_sub_type_), _Internal::kHasBitsOffset + 7, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
       // uint32 condition_order = 5;
-      {PROTOBUF_FIELD_OFFSET(MissionTable, _impl_.condition_order_), _Internal::kHasBitsOffset + 6, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
+      {PROTOBUF_FIELD_OFFSET(MissionTable, _impl_.condition_order_), _Internal::kHasBitsOffset + 8, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
       // uint32 auto_reward = 6;
-      {PROTOBUF_FIELD_OFFSET(MissionTable, _impl_.auto_reward_), _Internal::kHasBitsOffset + 7, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
+      {PROTOBUF_FIELD_OFFSET(MissionTable, _impl_.auto_reward_), _Internal::kHasBitsOffset + 9, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
       // uint32 reward_id = 7;
-      {PROTOBUF_FIELD_OFFSET(MissionTable, _impl_.reward_id_), _Internal::kHasBitsOffset + 8, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
+      {PROTOBUF_FIELD_OFFSET(MissionTable, _impl_.reward_id_), _Internal::kHasBitsOffset + 10, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
       // repeated uint32 next_mission_id = 8;
       {PROTOBUF_FIELD_OFFSET(MissionTable, _impl_.next_mission_id_), _Internal::kHasBitsOffset + 1, 0, (0 | ::_fl::kFcRepeated | ::_fl::kPackedUInt32)},
       // repeated uint32 target_count = 9;
       {PROTOBUF_FIELD_OFFSET(MissionTable, _impl_.target_count_), _Internal::kHasBitsOffset + 2, 0, (0 | ::_fl::kFcRepeated | ::_fl::kPackedUInt32)},
+      // string name = 10;
+      {PROTOBUF_FIELD_OFFSET(MissionTable, _impl_.name_), _Internal::kHasBitsOffset + 3, 0, (0 | ::_fl::kFcOptional | ::_fl::kUtf8String | ::_fl::kRepAString)},
+      // string description = 11;
+      {PROTOBUF_FIELD_OFFSET(MissionTable, _impl_.description_), _Internal::kHasBitsOffset + 4, 0, (0 | ::_fl::kFcOptional | ::_fl::kUtf8String | ::_fl::kRepAString)},
     }},
     // no aux_entries
     {{
+      "\14\0\0\0\0\0\0\0\0\0\4\13\0\0\0\0"
+      "MissionTable"
+      "name"
+      "description"
     }},
   };
 }
@@ -156,6 +170,12 @@ inline constexpr MissionTable::Impl_::Impl_(
          }
         ,
         _target_count_cached_byte_size_{0},
+        name_(
+            &::google::protobuf::internal::fixed_address_empty_string,
+            ::_pbi::ConstantInitialized()),
+        description_(
+            &::google::protobuf::internal::fixed_address_empty_string,
+            ::_pbi::ConstantInitialized()),
         id_{0u},
         mission_type_{0u},
         mission_sub_type_{0u},
@@ -415,7 +435,7 @@ const ::uint32_t
         protodesc_cold) = {
         0x081, // bitmap
         PROTOBUF_FIELD_OFFSET(::MissionTable, _impl_._has_bits_),
-        12, // hasbit index offset
+        14, // hasbit index offset
         PROTOBUF_FIELD_OFFSET(::MissionTable, _impl_.id_),
         PROTOBUF_FIELD_OFFSET(::MissionTable, _impl_.condition_id_),
         PROTOBUF_FIELD_OFFSET(::MissionTable, _impl_.mission_type_),
@@ -425,15 +445,19 @@ const ::uint32_t
         PROTOBUF_FIELD_OFFSET(::MissionTable, _impl_.reward_id_),
         PROTOBUF_FIELD_OFFSET(::MissionTable, _impl_.next_mission_id_),
         PROTOBUF_FIELD_OFFSET(::MissionTable, _impl_.target_count_),
-        3,
-        0,
-        4,
+        PROTOBUF_FIELD_OFFSET(::MissionTable, _impl_.name_),
+        PROTOBUF_FIELD_OFFSET(::MissionTable, _impl_.description_),
         5,
+        0,
         6,
         7,
         8,
+        9,
+        10,
         1,
         2,
+        3,
+        4,
         0x081, // bitmap
         PROTOBUF_FIELD_OFFSET(::MissionTableData, _impl_._has_bits_),
         4, // hasbit index offset
@@ -444,7 +468,7 @@ const ::uint32_t
 static const ::_pbi::MigrationSchema
     schemas[] ABSL_ATTRIBUTE_SECTION_VARIABLE(protodesc_cold) = {
         {0, sizeof(::MissionTable)},
-        {21, sizeof(::MissionTableData)},
+        {25, sizeof(::MissionTableData)},
 };
 static const ::_pbi::MessageGlobalsBase* PROTOBUF_NONNULL const
     file_message_globals[] = {
@@ -453,21 +477,22 @@ static const ::_pbi::MessageGlobalsBase* PROTOBUF_NONNULL const
 };
 const char descriptor_table_protodef_mission_5ftable_2eproto[] ABSL_ATTRIBUTE_SECTION_VARIABLE(
     protodesc_cold) = {
-    "\n\023mission_table.proto\"\320\001\n\014MissionTable\022\n"
+    "\n\023mission_table.proto\"\363\001\n\014MissionTable\022\n"
     "\n\002id\030\001 \001(\r\022\024\n\014condition_id\030\002 \003(\r\022\024\n\014miss"
     "ion_type\030\003 \001(\r\022\030\n\020mission_sub_type\030\004 \001(\r"
     "\022\027\n\017condition_order\030\005 \001(\r\022\023\n\013auto_reward"
     "\030\006 \001(\r\022\021\n\treward_id\030\007 \001(\r\022\027\n\017next_missio"
-    "n_id\030\010 \003(\r\022\024\n\014target_count\030\t \003(\r\"/\n\020Miss"
-    "ionTableData\022\033\n\004data\030\001 \003(\0132\r.MissionTabl"
-    "eB>\n\016com.game.tableB\026MissionTableOuterCl"
-    "assP\001Z\022generated/pb/tableb\006proto3"
+    "n_id\030\010 \003(\r\022\024\n\014target_count\030\t \003(\r\022\014\n\004name"
+    "\030\n \001(\t\022\023\n\013description\030\013 \001(\t\"/\n\020MissionTa"
+    "bleData\022\033\n\004data\030\001 \003(\0132\r.MissionTableB>\n\016"
+    "com.game.tableB\026MissionTableOuterClassP\001"
+    "Z\022generated/pb/tableb\006proto3"
 };
 static ::absl::once_flag descriptor_table_mission_5ftable_2eproto_once;
 PROTOBUF_CONSTINIT const ::_pbi::DescriptorTable descriptor_table_mission_5ftable_2eproto = {
     false,
     false,
-    353,
+    388,
     descriptor_table_protodef_mission_5ftable_2eproto,
     "mission_table.proto",
     &descriptor_table_mission_5ftable_2eproto_once,
@@ -520,7 +545,9 @@ PROTOBUF_NDEBUG_INLINE MissionTable::Impl_::Impl_(
           , from.target_count_
         }
         ,
-        _target_count_cached_byte_size_{0} {}
+        _target_count_cached_byte_size_{0},
+        name_(arena, from.name_),
+        description_(arena, from.description_) {}
 
 MissionTable::MissionTable(
     ::google::protobuf::Arena* PROTOBUF_NULLABLE arena,
@@ -567,7 +594,9 @@ PROTOBUF_NDEBUG_INLINE MissionTable::Impl_::Impl_(
             PROTOBUF_FIELD_OFFSET(::MissionTable, _impl_.target_count_)>()
          }
         ,
-        _target_count_cached_byte_size_{0} {}
+        _target_count_cached_byte_size_{0},
+        name_(arena),
+        description_(arena) {}
 
 inline void MissionTable::SharedCtor(::_pb::Arena* PROTOBUF_NULLABLE arena) {
   new (&_impl_) Impl_(internal_visibility(), arena);
@@ -589,6 +618,8 @@ inline void MissionTable::SharedDtor(MessageLite& self) {
   }
   this_._internal_metadata_.Delete<::google::protobuf::UnknownFieldSet>();
   ABSL_DCHECK(this_.GetArena() == nullptr);
+  this_._impl_.name_.Destroy();
+  this_._impl_.description_.Destroy();
   this_._impl_.~Impl_();
 }
 
@@ -626,7 +657,7 @@ PROTOBUF_NOINLINE void MissionTable::Clear() {
   (void) cached_has_bits;
 
   cached_has_bits = _impl_._has_bits_[0];
-  if (BatchCheckHasBit(cached_has_bits, 0x00000007U)) {
+  if (BatchCheckHasBit(cached_has_bits, 0x0000001fU)) {
     if (CheckHasBit(cached_has_bits, 0x00000001U)) {
       _impl_.condition_id_.Clear();
     }
@@ -636,13 +667,23 @@ PROTOBUF_NOINLINE void MissionTable::Clear() {
     if (CheckHasBit(cached_has_bits, 0x00000004U)) {
       _impl_.target_count_.Clear();
     }
+    if (CheckHasBit(cached_has_bits, 0x00000008U)) {
+      _impl_.name_.ClearNonDefaultToEmpty();
+    }
+    if (CheckHasBit(cached_has_bits, 0x00000010U)) {
+      _impl_.description_.ClearNonDefaultToEmpty();
+    }
   }
-  if (BatchCheckHasBit(cached_has_bits, 0x000000f8U)) {
+  if (BatchCheckHasBit(cached_has_bits, 0x000000e0U)) {
     ::memset(&_impl_.id_, 0, static_cast<::size_t>(
-        reinterpret_cast<char*>(&_impl_.auto_reward_) -
-        reinterpret_cast<char*>(&_impl_.id_)) + sizeof(_impl_.auto_reward_));
+        reinterpret_cast<char*>(&_impl_.mission_sub_type_) -
+        reinterpret_cast<char*>(&_impl_.id_)) + sizeof(_impl_.mission_sub_type_));
   }
-  _impl_.reward_id_ = 0u;
+  if (BatchCheckHasBit(cached_has_bits, 0x00000700U)) {
+    ::memset(&_impl_.condition_order_, 0, static_cast<::size_t>(
+        reinterpret_cast<char*>(&_impl_.reward_id_) -
+        reinterpret_cast<char*>(&_impl_.condition_order_)) + sizeof(_impl_.reward_id_));
+  }
   _impl_._has_bits_.Clear();
   _internal_metadata_.Clear<::google::protobuf::UnknownFieldSet>();
 }
@@ -667,7 +708,7 @@ PROTOBUF_NOINLINE void MissionTable::Clear() {
 
   cached_has_bits = this_._impl_._has_bits_[0];
   // uint32 id = 1;
-  if (CheckHasBit(cached_has_bits, 0x00000008U)) {
+  if (CheckHasBit(cached_has_bits, 0x00000020U)) {
     if (this_._internal_id() != 0) {
       target = stream->EnsureSpace(target);
       target = ::_pbi::WireFormatLite::WriteUInt32ToArray(
@@ -687,7 +728,7 @@ PROTOBUF_NOINLINE void MissionTable::Clear() {
   }
 
   // uint32 mission_type = 3;
-  if (CheckHasBit(cached_has_bits, 0x00000010U)) {
+  if (CheckHasBit(cached_has_bits, 0x00000040U)) {
     if (this_._internal_mission_type() != 0) {
       target = stream->EnsureSpace(target);
       target = ::_pbi::WireFormatLite::WriteUInt32ToArray(
@@ -696,7 +737,7 @@ PROTOBUF_NOINLINE void MissionTable::Clear() {
   }
 
   // uint32 mission_sub_type = 4;
-  if (CheckHasBit(cached_has_bits, 0x00000020U)) {
+  if (CheckHasBit(cached_has_bits, 0x00000080U)) {
     if (this_._internal_mission_sub_type() != 0) {
       target = stream->EnsureSpace(target);
       target = ::_pbi::WireFormatLite::WriteUInt32ToArray(
@@ -705,7 +746,7 @@ PROTOBUF_NOINLINE void MissionTable::Clear() {
   }
 
   // uint32 condition_order = 5;
-  if (CheckHasBit(cached_has_bits, 0x00000040U)) {
+  if (CheckHasBit(cached_has_bits, 0x00000100U)) {
     if (this_._internal_condition_order() != 0) {
       target = stream->EnsureSpace(target);
       target = ::_pbi::WireFormatLite::WriteUInt32ToArray(
@@ -714,7 +755,7 @@ PROTOBUF_NOINLINE void MissionTable::Clear() {
   }
 
   // uint32 auto_reward = 6;
-  if (CheckHasBit(cached_has_bits, 0x00000080U)) {
+  if (CheckHasBit(cached_has_bits, 0x00000200U)) {
     if (this_._internal_auto_reward() != 0) {
       target = stream->EnsureSpace(target);
       target = ::_pbi::WireFormatLite::WriteUInt32ToArray(
@@ -723,7 +764,7 @@ PROTOBUF_NOINLINE void MissionTable::Clear() {
   }
 
   // uint32 reward_id = 7;
-  if (CheckHasBit(cached_has_bits, 0x00000100U)) {
+  if (CheckHasBit(cached_has_bits, 0x00000400U)) {
     if (this_._internal_reward_id() != 0) {
       target = stream->EnsureSpace(target);
       target = ::_pbi::WireFormatLite::WriteUInt32ToArray(
@@ -750,6 +791,26 @@ PROTOBUF_NOINLINE void MissionTable::Clear() {
         target = stream->WriteUInt32Packed(
             9, this_._internal_target_count(), byte_size, target);
       }
+    }
+  }
+
+  // string name = 10;
+  if (CheckHasBit(cached_has_bits, 0x00000008U)) {
+    if (!this_._internal_name().empty()) {
+      const ::std::string& _s = this_._internal_name();
+      ::google::protobuf::internal::WireFormatLite::VerifyUtf8String(
+          _s.data(), static_cast<int>(_s.length()), ::google::protobuf::internal::WireFormatLite::SERIALIZE, "MissionTable.name");
+      target = stream->WriteStringMaybeAliased(10, _s, target);
+    }
+  }
+
+  // string description = 11;
+  if (CheckHasBit(cached_has_bits, 0x00000010U)) {
+    if (!this_._internal_description().empty()) {
+      const ::std::string& _s = this_._internal_description();
+      ::google::protobuf::internal::WireFormatLite::VerifyUtf8String(
+          _s.data(), static_cast<int>(_s.length()), ::google::protobuf::internal::WireFormatLite::SERIALIZE, "MissionTable.description");
+      target = stream->WriteStringMaybeAliased(11, _s, target);
     }
   }
 
@@ -800,45 +861,59 @@ PROTOBUF_NOINLINE void MissionTable::Clear() {
               this_._internal_target_count(), 1,
               this_._impl_._target_count_cached_byte_size_);
     }
-    // uint32 id = 1;
+    // string name = 10;
     if (CheckHasBit(cached_has_bits, 0x00000008U)) {
+      if (!this_._internal_name().empty()) {
+        total_size += 1 + ::google::protobuf::internal::WireFormatLite::StringSize(
+                                        this_._internal_name());
+      }
+    }
+    // string description = 11;
+    if (CheckHasBit(cached_has_bits, 0x00000010U)) {
+      if (!this_._internal_description().empty()) {
+        total_size += 1 + ::google::protobuf::internal::WireFormatLite::StringSize(
+                                        this_._internal_description());
+      }
+    }
+    // uint32 id = 1;
+    if (CheckHasBit(cached_has_bits, 0x00000020U)) {
       if (this_._internal_id() != 0) {
         total_size += ::_pbi::WireFormatLite::UInt32SizePlusOne(
             this_._internal_id());
       }
     }
     // uint32 mission_type = 3;
-    if (CheckHasBit(cached_has_bits, 0x00000010U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000040U)) {
       if (this_._internal_mission_type() != 0) {
         total_size += ::_pbi::WireFormatLite::UInt32SizePlusOne(
             this_._internal_mission_type());
       }
     }
     // uint32 mission_sub_type = 4;
-    if (CheckHasBit(cached_has_bits, 0x00000020U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000080U)) {
       if (this_._internal_mission_sub_type() != 0) {
         total_size += ::_pbi::WireFormatLite::UInt32SizePlusOne(
             this_._internal_mission_sub_type());
       }
     }
+  }
+  if (BatchCheckHasBit(cached_has_bits, 0x00000700U)) {
     // uint32 condition_order = 5;
-    if (CheckHasBit(cached_has_bits, 0x00000040U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000100U)) {
       if (this_._internal_condition_order() != 0) {
         total_size += ::_pbi::WireFormatLite::UInt32SizePlusOne(
             this_._internal_condition_order());
       }
     }
     // uint32 auto_reward = 6;
-    if (CheckHasBit(cached_has_bits, 0x00000080U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000200U)) {
       if (this_._internal_auto_reward() != 0) {
         total_size += ::_pbi::WireFormatLite::UInt32SizePlusOne(
             this_._internal_auto_reward());
       }
     }
-  }
-   {
     // uint32 reward_id = 7;
-    if (CheckHasBit(cached_has_bits, 0x00000100U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000400U)) {
       if (this_._internal_reward_id() != 0) {
         total_size += ::_pbi::WireFormatLite::UInt32SizePlusOne(
             this_._internal_reward_id());
@@ -873,34 +948,54 @@ void MissionTable::MergeImpl(::google::protobuf::MessageLite& to_msg,
       _this->_internal_mutable_target_count()->MergeFrom(from._internal_target_count());
     }
     if (CheckHasBit(cached_has_bits, 0x00000008U)) {
+      if (!from._internal_name().empty()) {
+        _this->_internal_set_name(from._internal_name());
+      } else {
+        if (_this->_impl_.name_.IsDefault()) {
+          _this->_internal_set_name("");
+        }
+      }
+    }
+    if (CheckHasBit(cached_has_bits, 0x00000010U)) {
+      if (!from._internal_description().empty()) {
+        _this->_internal_set_description(from._internal_description());
+      } else {
+        if (_this->_impl_.description_.IsDefault()) {
+          _this->_internal_set_description("");
+        }
+      }
+    }
+    if (CheckHasBit(cached_has_bits, 0x00000020U)) {
       if (from._internal_id() != 0) {
         _this->_impl_.id_ = from._impl_.id_;
       }
     }
-    if (CheckHasBit(cached_has_bits, 0x00000010U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000040U)) {
       if (from._internal_mission_type() != 0) {
         _this->_impl_.mission_type_ = from._impl_.mission_type_;
       }
     }
-    if (CheckHasBit(cached_has_bits, 0x00000020U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000080U)) {
       if (from._internal_mission_sub_type() != 0) {
         _this->_impl_.mission_sub_type_ = from._impl_.mission_sub_type_;
       }
     }
-    if (CheckHasBit(cached_has_bits, 0x00000040U)) {
+  }
+  if (BatchCheckHasBit(cached_has_bits, 0x00000700U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000100U)) {
       if (from._internal_condition_order() != 0) {
         _this->_impl_.condition_order_ = from._impl_.condition_order_;
       }
     }
-    if (CheckHasBit(cached_has_bits, 0x00000080U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000200U)) {
       if (from._internal_auto_reward() != 0) {
         _this->_impl_.auto_reward_ = from._impl_.auto_reward_;
       }
     }
-  }
-  if (CheckHasBit(cached_has_bits, 0x00000100U)) {
-    if (from._internal_reward_id() != 0) {
-      _this->_impl_.reward_id_ = from._impl_.reward_id_;
+    if (CheckHasBit(cached_has_bits, 0x00000400U)) {
+      if (from._internal_reward_id() != 0) {
+        _this->_impl_.reward_id_ = from._impl_.reward_id_;
+      }
     }
   }
   _this->_impl_._has_bits_[0] |= cached_has_bits;
@@ -918,11 +1013,15 @@ void MissionTable::CopyFrom(const MissionTable& from) {
 
 void MissionTable::InternalSwap(MissionTable* PROTOBUF_RESTRICT PROTOBUF_NONNULL other) {
   using ::std::swap;
+  auto* arena = GetArena();
+  ABSL_DCHECK_EQ(arena, other->GetArena());
   _internal_metadata_.InternalSwap(&other->_internal_metadata_);
   swap(_impl_._has_bits_[0], other->_impl_._has_bits_[0]);
   _impl_.condition_id_.InternalSwap(&other->_impl_.condition_id_);
   _impl_.next_mission_id_.InternalSwap(&other->_impl_.next_mission_id_);
   _impl_.target_count_.InternalSwap(&other->_impl_.target_count_);
+  ::_pbi::ArenaStringPtr::InternalSwap(&_impl_.name_, &other->_impl_.name_, arena);
+  ::_pbi::ArenaStringPtr::InternalSwap(&_impl_.description_, &other->_impl_.description_, arena);
   ::google::protobuf::internal::memswap<
       PROTOBUF_FIELD_OFFSET(MissionTable, _impl_.reward_id_)
       + sizeof(MissionTable::_impl_.reward_id_)

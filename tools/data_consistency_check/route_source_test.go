@@ -541,11 +541,16 @@ func (f *fakeRoutes) HasHome(_ context.Context, id uint64) (bool, error) {
 
 func friendDBWithSample(t *testing.T, pairs [][2]int64) *sql.DB {
 	t.Helper()
-	db, _ := openFakeSQL(t, func(query string, _ []any) ([]string, [][]driver.Value, error) {
+	db, _ := openFakeSQL(t, func(query string, args []any) ([]string, [][]driver.Value, error) {
 		switch {
 		case query == "SELECT COUNT(*) FROM friend":
 			return []string{"n"}, [][]driver.Value{{int64(len(pairs))}}, nil
+		case query == friendSampleStartsSQL: // 不足 1000 行:没有「倒数第 1000 行」
+			return []string{"first_start", "last_start"}, [][]driver.Value{{pairs[0][0], nil}}, nil
 		case strings.HasPrefix(query, "SELECT player_id, friend_player_id FROM friend"):
+			if args[0] != pairs[0][0] {
+				return nil, nil, fmt.Errorf("sample starts at %v, want the first player %d", args[0], pairs[0][0])
+			}
 			rows := make([][]driver.Value, len(pairs))
 			for i, p := range pairs {
 				rows[i] = []driver.Value{p[0], p[1]}
@@ -592,12 +597,35 @@ func TestFriendOrphansCountsMissingHomes(t *testing.T) {
 	}
 }
 
+// 大表的起点是随机的,但只在「第一行」和「倒数第 1000 行」之间,从哪里开始都抽得满。
+func TestFriendOrphansSampleStartsBeforeTheTail(t *testing.T) {
+	var start int64
+	db, _ := openFakeSQL(t, func(query string, args []any) ([]string, [][]driver.Value, error) {
+		switch {
+		case query == "SELECT COUNT(*) FROM friend":
+			return []string{"n"}, [][]driver.Value{{int64(5000)}}, nil
+		case query == friendSampleStartsSQL:
+			return []string{"first_start", "last_start"}, [][]driver.Value{{int64(10), int64(12)}}, nil
+		case strings.HasPrefix(query, "SELECT player_id, friend_player_id FROM friend"):
+			start = args[0].(int64)
+			return []string{"player_id", "friend_player_id"}, [][]driver.Value{{start, int64(11)}}, nil
+		}
+		return nil, nil, fmt.Errorf("unexpected query %q", query)
+	})
+	r := checkFriendOrphans(context.Background(), runConfig{friendDB: db, routes: &fakeRoutes{has: map[uint64]bool{11: true}}})
+	if r.Severity != "info" || start < 10 || start > 12 {
+		t.Fatalf("result = %+v, sample start = %d, want a clean sample starting in [10, 12]", r, start)
+	}
+}
+
 // TestFriendOrphansScanErrorFailsWholeCheck:样本行扫描失败整条检查判 fail(2026-10-20 之前 continue,样本静默变少)。
 func TestFriendOrphansScanErrorFailsWholeCheck(t *testing.T) {
 	db, _ := openFakeSQL(t, func(query string, _ []any) ([]string, [][]driver.Value, error) {
 		switch {
 		case query == "SELECT COUNT(*) FROM friend":
 			return []string{"n"}, [][]driver.Value{{int64(2)}}, nil
+		case query == friendSampleStartsSQL:
+			return []string{"first_start", "last_start"}, [][]driver.Value{{int64(1), nil}}, nil
 		case strings.HasPrefix(query, "SELECT player_id, friend_player_id FROM friend"):
 			return []string{"player_id", "friend_player_id"}, [][]driver.Value{{int64(1), int64(11)}, {int64(1), "not-a-number"}}, nil
 		}

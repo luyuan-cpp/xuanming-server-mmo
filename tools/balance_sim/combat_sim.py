@@ -13,6 +13,7 @@ from typing import Any
 
 from .battle_engine import (
     BOSS_TRIAL_KINDS,
+    DEFAULT_CLASS_WUXING,
     K_DEFAULT_MAX_ROUNDS,
     K_POLARITY_MAX_ROUNDS,
     K_RANKED_MAX_ROUNDS,
@@ -22,6 +23,7 @@ from .battle_engine import (
     TEAM_ALLY,
     TEAM_ENEMY,
     TEAM_SELF,
+    WUXING_STANCES,
     Action,
     Battle,
     CombatActor,
@@ -178,6 +180,8 @@ def build_player_actor(
     skills: list[int] | None = None,
     weight_override: dict[int, int] | None = None,
     formation_id: int = 0,
+    wuxing_element: int = 0,
+    yinyang_stance: int = 0,
     artifacts: list[int] | None = None,
     archetype: str = "balanced",
     spam_skill_id: int = 0,
@@ -384,6 +388,8 @@ def build_player_actor(
         skill_ids=combat_skills,
         skill_ranks=skill_ranks,
         formation_id=formation_id,
+        wuxing_element=wuxing_element,
+        yinyang_stance=yinyang_stance,
         artifacts=list(artifacts or ([1, 6] if class_id in (1, 4) else ([2, 8] if class_id == 2 else [4, 5]))),
         spam_skill_id=spam_skill_id,
     )
@@ -1340,7 +1346,8 @@ def _build_scroll_team(season_id: int, bundle: TableBundle, idx: int, team: int,
         if loadout == 1 and all(int(bundle.by_id("Skill")[s].get("ability_kind") or 0) != K_ABILITY_OPENING for s in kit):
             kit.append(TEAM_OPENINGS[slot])
         players.append(build_player_actor(bundle, seats[slot], team, cid, 85, enhance_level=10, skills=kit,
-                                          formation_id=formation_id, archetype=style))
+                                          formation_id=formation_id, wuxing_element=rng.randint(1, 5),
+                                          yinyang_stance=rng.choice((1, 2)), archetype=style))
     pets = [
         build_pet_actor(bundle, seats[0] + 1, team, seats[0], 18, 85, skill_ids=[10002, 13005],
                         weights=auto_plan_weights(bundle, K_PET_PLAN_PHYSICAL)),
@@ -1420,8 +1427,96 @@ def _build_counter_battle(bundle: TableBundle, index: int, rng: random.Random) -
     return _team_win_share(simulate_battle(bundle, spammer, tactician, rng, is_pvp=True), 0)
 
 
+WUXING_ELEMENT_NAMES = {1: "1金", 2: "2木", 3: "3水", 4: "4火", 5: "5土"}
+WUXING_STANCE_NAMES = {
+    (1, 1): "阳金·破障", (1, 2): "阴金·敛锋",
+    (2, 1): "阳木·蔓生", (2, 2): "阴木·盘根",
+    (3, 1): "阳水·寒潮", (3, 2): "阴水·澄心",
+    (4, 1): "阳火·燎原", (4, 2): "阴火·余烬",
+    (5, 1): "阳土·裂岳", (5, 2): "阴土·镇岳",
+}
+WUXING_STANCE_ORDER = tuple(sorted(WUXING_STANCES))
+
+
+def _play_wuxing_affinity_task(
+    bundle: TableBundle, pairs: int, seed: str,
+) -> list[tuple[list[tuple[int, int]], list[tuple[int, int]], float, int]]:
+    """本命五行 × 阴阳十态 3V3 对抗:每侧三名玩家(物理控场 + 法术毒火 + 治疗护盾)各自独立均匀抽取 10 种五行阴阳姿态,左右镜像互换各打一局。"""
+    rng = random.Random(seed)
+    squad_template = (
+        (4, [10002, 10023, 10020, 12020, 12102], "control"),
+        (2, [10006, 10019, 10030, 10031, 12021], "burst"),
+        (3, [10010, 10033, 10040, 10026, 16007], "healer"),
+    )
+
+    def build_side(picks: list[tuple[int, int]], team: int, base_id: int, form_id: int, seat_perm: list[int]) -> list[CombatActor]:
+        seats = [base_id + seat * 2 for seat in seat_perm]
+        players: list[CombatActor] = []
+        for slot, ((cid, kit, style), (elem, stance)) in enumerate(zip(squad_template, picks, strict=True)):
+            players.append(build_player_actor(bundle, seats[slot], team, cid, 85, enhance_level=10, skills=list(kit),
+                                              formation_id=form_id, wuxing_element=elem, yinyang_stance=stance,
+                                              archetype=style))
+        pets = [
+            build_pet_actor(bundle, seats[0] + 1, team, seats[0], 18, 85, skill_ids=[10002, 13005],
+                            weights=auto_plan_weights(bundle, K_PET_PLAN_PHYSICAL)),
+            build_pet_actor(bundle, seats[1] + 1, team, seats[1], 6, 85, skill_ids=[10006, 13006]),
+            build_pet_actor(bundle, seats[2] + 1, team, seats[2], 12, 85, skill_ids=[10010, 11006]),
+        ]
+        return [jitter_stats(a, rng) for a in sorted(players + pets, key=lambda actor: actor.actor_id)]
+
+    records: list[tuple[list[tuple[int, int]], list[tuple[int, int]], float, int]] = []
+    for _ in range(pairs):
+        picks_0 = [rng.choice(WUXING_STANCE_ORDER) for _ in range(3)]
+        picks_1 = [rng.choice(WUXING_STANCE_ORDER) for _ in range(3)]
+        forms = (rng.choice(list(FORMATION_NAMES)), rng.choice(list(FORMATION_NAMES)))
+        perms = (rng.sample(range(3), 3), rng.sample(range(3), 3))
+        for (left, l_form, l_perm), (right, r_form, r_perm) in (
+            ((picks_0, forms[0], perms[0]), (picks_1, forms[1], perms[1])),
+            ((picks_1, forms[1], perms[1]), (picks_0, forms[0], perms[0])),
+        ):
+            res = simulate_battle(bundle, build_side(left, 0, 100, l_form, l_perm),
+                                  build_side(right, 1, 500, r_form, r_perm), rng, is_pvp=True)
+            records.append((left, right, _team_win_share(res, 0), res["rounds"]))
+    return records
+
+
+def run_wuxing_affinity_3v3(bundle: TableBundle, token: int, n_battles: int, pool: Any = None) -> dict[str, Any]:
+    """门禁四专项:衡量五系生克双环(5 系)与阴阳攻守拨片(10 态)在 85 级 3V3 下的双向胜率极差(均须 <= 0.08)。"""
+    pairs = max(1200, n_battles // 3)
+    tasks = [(count, f"{token}/wuxing_affinity_3v3_lv85/{k}") for k, count in enumerate(_split_battles(pairs))]
+    records = [rec for chunk in run_tasks(bundle, pool, _play_wuxing_affinity_task, tasks) for rec in chunk]
+    groups = ("本命五行", "阴阳十态")
+    won: dict[str, dict[str, float]] = {g: defaultdict(float) for g in groups}
+    played: dict[str, dict[str, int]] = {g: defaultdict(int) for g in groups}
+    sides_with: dict[str, dict[str, int]] = {g: defaultdict(int) for g in groups}
+    for left, right, a_share, _rounds in records:
+        for picks, share in ((left, a_share), (right, 1.0 - a_share)):
+            for elem, stance in picks:
+                e_name = WUXING_ELEMENT_NAMES[elem]
+                s_name = WUXING_STANCE_NAMES[(elem, stance)]
+                won["本命五行"][e_name] += share
+                played["本命五行"][e_name] += 1
+                won["阴阳十态"][s_name] += share
+                played["阴阳十态"][s_name] += 1
+            for e_name in {WUXING_ELEMENT_NAMES[e] for e, _ in picks}:
+                sides_with["本命五行"][e_name] += 1
+            for s_name in {WUXING_STANCE_NAMES[p] for p in picks}:
+                sides_with["阴阳十态"][s_name] += 1
+    school_rates = {g: {k: round(won[g][k] / played[g][k], 4) for k in sorted(played[g])} for g in groups}
+    spreads = {g: round(max(v.values()) - min(v.values()), 4) for g, v in school_rates.items()}
+    return {
+        "battles": len(records),
+        "mean_rounds": round(sum(rec[3] for rec in records) / len(records), 2),
+        "school_win_rate": school_rates,
+        "school_spread": spreads,
+        "school_stderr": {g: round(math.sqrt(0.25 / min(sides_with[g].values())), 4) for g in groups},
+        "win_rate_spread": max(spreads.values()),
+        "exceeds_8pct_gate": max(spreads.values()) > 0.08,
+    }
+
+
 def run_pvp_monte_carlo(bundle: TableBundle, rng: random.Random, n_battles: int = 5000, pool: Any = None) -> dict[str, Any]:
-    """Run the PvP suite: ranked presets, class arena, scroll meta builds, season free kits, and +10 vs +15 fairness."""
+    """Run the PvP suite: ranked presets, class arena, scroll meta builds, season free kits, wuxing 5x2 affinity, and +10 vs +15 fairness."""
     token = rng.getrandbits(64)
     result: dict[str, Any] = {
         "ranked_preset_1v1_lv30": run_ranked_preset_1v1(bundle, token, n_battles, pool),
@@ -1434,6 +1529,7 @@ def run_pvp_monte_carlo(bundle: TableBundle, rng: random.Random, n_battles: int 
         "class_squad_3v3_lv60": run_class_squad_3v3(bundle, token, n_battles, pool),
         "scroll_meta_3v3_lv85": run_scroll_meta_3v3(bundle, token, n_battles, pool),
         "season_environment_3v3_lv85": run_season_environment_3v3(bundle, token, n_battles, pool),
+        "wuxing_affinity_3v3_lv85": run_wuxing_affinity_3v3(bundle, token, n_battles, pool),
     }
     total = sum(block["battles"] for block in result.values())
     # +15 对 +10 公平线:8 个百分点的红线要求置信区间明显窄于 ±8pp,2000 局约 ±2.2pp

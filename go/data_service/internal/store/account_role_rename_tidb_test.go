@@ -70,7 +70,28 @@ func TestTiDBRenameRoleCommitHoldReplayAndResume(t *testing.T) {
 	require.Equal(t, dspb.RenameRoleResult_RENAME_ROLE_STALE_SEQ, staleOut.Result)
 	require.EqualValues(t, 3, staleOut.CurrentSeq)
 
-	// 4. 冷却期内再改名被拒,返回 NextAllowedMs。
+	// 4. 提交之后、收尾之前崩溃:新名还是预留态,旧名还没进保护期,记录停在「已提交」。ResumeRenames 要把三处都补完。
+	// 要在这里摆:后面被拒绝的请求会覆盖改名记录,「已提交」的只能是一次成功的改名。
+	exec := func(slot int, query string, args ...any) {
+		t.Helper()
+		_, err := f.Raw[slot].ExecContext(ctx, query, args...)
+		require.NoError(t, err)
+	}
+	newSlot, oldSlot := dirshard.SlotOfName(newNorm, shardFixtureK), dirshard.SlotOfName(oldKey.norm, shardFixtureK)
+	exec(newSlot, "UPDATE player_name SET bound_ms = 0 WHERE name_norm = ?", newNorm)
+	exec(oldSlot, "UPDATE player_name SET held_until_ms = 0 WHERE name_norm = ?", oldKey.norm)
+	exec(dirshard.SlotOfPlayer(12, shardFixtureK), "UPDATE account_role_rename SET state = ?, updated_ms = 1 WHERE player_id = ?", renameCommitted, 12)
+	resumed, err := d.ResumeRenames(ctx, 0, time.Minute, 10)
+	require.NoError(t, err)
+	require.Equal(t, 1, resumed.Settled)
+	require.Zero(t, resumed.Failed)
+	var boundMs, heldUntilMs uint64
+	require.NoError(t, f.Raw[newSlot].QueryRowContext(ctx, "SELECT bound_ms FROM player_name WHERE name_norm = ?", newNorm).Scan(&boundMs))
+	require.NotZero(t, boundMs, "新名要补上绑定")
+	require.NoError(t, f.Raw[oldSlot].QueryRowContext(ctx, "SELECT held_until_ms FROM player_name WHERE name_norm = ?", oldKey.norm).Scan(&heldUntilMs))
+	require.NotZero(t, heldUntilMs, "旧名要补上保护期")
+
+	// 5. 冷却期内再改名被拒,返回 NextAllowedMs。
 	nextDisplay, nextNorm, verdict := playername.Normalize("RenameNewD", playername.StructuralRules)
 	require.Equal(t, playername.VerdictOK, verdict)
 	cdOut, err := d.RenameRole(ctx, RenameRequest{
@@ -81,7 +102,7 @@ func TestTiDBRenameRoleCommitHoldReplayAndResume(t *testing.T) {
 	require.Equal(t, dspb.RenameRoleResult_RENAME_ROLE_COOLDOWN, cdOut.Result)
 	require.Greater(t, cdOut.NextAllowedMs, okOut.RenamedMs)
 
-	// 5. 旧名处于保护期内,其他角色(13)不能抢注。
+	// 6. 旧名处于保护期内,其他角色(13)不能抢注。
 	heldOut, err := d.RenameRole(ctx, RenameRequest{
 		Player: 13, Seq: 1, Display: oldKey.display, Norm: oldKey.norm,
 		Cooldown: 0, Hold: time.Hour,
@@ -89,25 +110,12 @@ func TestTiDBRenameRoleCommitHoldReplayAndResume(t *testing.T) {
 	require.NoError(t, err)
 	require.Equal(t, dspb.RenameRoleResult_RENAME_ROLE_TAKEN, heldOut.Result)
 
-	// 6. 保护期过期后,角色 13 可以接管旧名。
-	_, err = f.Raw[dirshard.SlotOfName(oldKey.norm, shardFixtureK)].ExecContext(
-		ctx, "UPDATE player_name SET held_until_ms = 1 WHERE name_norm = ?", oldKey.norm,
-	)
-	require.NoError(t, err)
+	// 7. 保护期过期后,角色 13 可以接管旧名。
+	exec(oldSlot, "UPDATE player_name SET held_until_ms = 1 WHERE name_norm = ?", oldKey.norm)
 	takeoverOut, err := d.RenameRole(ctx, RenameRequest{
 		Player: 13, Seq: 2, Display: oldKey.display, Norm: oldKey.norm,
 		Cooldown: 0, Hold: time.Hour,
 	})
 	require.NoError(t, err)
 	require.Equal(t, dspb.RenameRoleResult_RENAME_ROLE_OK, takeoverOut.Result)
-
-	// 7. 模拟提交后崩溃未收尾:ResumeRenames 补完收尾并置为 settled。
-	_, err = f.Raw[dirshard.SlotOfPlayer(12, shardFixtureK)].ExecContext(
-		ctx, "UPDATE account_role_rename SET state = ?, updated_ms = 1 WHERE player_id = ?", renameCommitted, 12,
-	)
-	require.NoError(t, err)
-	resumed, err := d.ResumeRenames(ctx, 0, time.Minute, 10)
-	require.NoError(t, err)
-	require.Equal(t, 1, resumed.Settled)
-	require.Zero(t, resumed.Failed)
 }

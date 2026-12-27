@@ -17,6 +17,9 @@ import (
 const (
 	RuleRowID uint32 = 1
 
+	// WeeklySilverRuleRowID 是 BattleProgressionRule 里银两周额度那一行。
+	WeeklySilverRuleRowID uint32 = 1
+
 	// SafeZoneSceneConfigID 天墉城永久安全区（不可开野外直打、不可在此被追杀）。
 	SafeZoneSceneConfigID uint32 = 1
 
@@ -426,6 +429,15 @@ func (r BountyResolution) PayoutSilver() uint64 {
 	return r.RewardSilver + r.Bonus.Silver
 }
 
+// MintedSilver 是 PayoutSilver 里系统新发的那部分,要占领赏人的周额度(WeeklySilverRule):反杀赏金,公费档再加托管份额
+// (那笔赏金池是系统配给的)。银两档的托管是发布者自己掏的钱,只是转手,不占。tier 是这张追杀令的档位。
+func (r BountyResolution) MintedSilver(tier uint32) uint64 {
+	if tier == uint32(pb.GuildWarBountyTier_GUILD_WAR_BOUNTY_TIER_GUILD_PUBLIC) {
+		return r.PayoutSilver()
+	}
+	return r.Bonus.Silver
+}
+
 // CounterKillTearOf 撕单所需的不同追兵反杀数:配表填了用配表,否则用默认值(rule 为 nil 同样回默认值)。
 func CounterKillTearOf(rule *tablepb.GuildWarRuleTable) uint32 {
 	if rule.GetBountyCounterKillTear() > 0 {
@@ -505,6 +517,33 @@ func BountyExpiryRefund(b *pb.GuildWarBountyRecord) (silver, guildFunds uint64) 
 		return 0, b.GetEscrowGuildFunds()
 	}
 	return b.GetEscrowSilver(), 0
+}
+
+// WeeklySilverRule 是一个人每周从帮战拿系统新发银两的额度:SoftCap 以内全额,超出部分按 DiminishedPermyriad(万分比)折减,
+// 到 HardCap 归零。数值与平时战斗的周额度取同一行配表(BattleProgressionRule 第 1 行),账各记各的:平时战斗记在场景服的玩家库,
+// 帮战记在 guild_war_player_state.weekly_silver,结算不用跨服务。
+//
+// 为什么要有它:别的银两产出都有次数或周期封顶,帮战每场给 1,500–3,000 两、只靠同对手半小时递减,三座灵脉的守卫轮着打,
+// 一个挂机脚本半小时就能刷出别人一整周的量。帮贡、战功、帮会资金不受它限制,一直打一直有。
+type WeeklySilverRule struct {
+	SoftCap             uint64
+	DiminishedPermyriad uint64
+	HardCap             uint64
+}
+
+// WeeklySilverRuleOf 把配表行换成额度。没有行就是 0 额度、一两不发;启动与热更校验保证行在(validateWarTables)。
+func WeeklySilverRuleOf(row *tablepb.BattleProgressionRuleTable) WeeklySilverRule {
+	return WeeklySilverRule{
+		SoftCap:             row.GetWeeklySilverSoftCap(),
+		DiminishedPermyriad: uint64(row.GetDiminishedRatePermyriad()),
+		HardCap:             row.GetWeeklySilverHardCap(),
+	}
+}
+
+// Credit 返回本周已入账 used 两时,再得 silver 两实际入账多少。
+func (r WeeklySilverRule) Credit(used, silver uint64) uint64 {
+	full := min(silver, r.SoftCap-min(r.SoftCap, used))
+	return min(full+(silver-full)*r.DiminishedPermyriad/10000, r.HardCap-min(r.HardCap, used))
 }
 
 // BattleRewardInput 单局帮战结算输入（每方按胜负分别求单人基础奖励）。负与平同一档,所以不区分平局。
@@ -703,11 +742,13 @@ func ApplyBannerImpact(
 	return out
 }
 
-// ValidateTables 校验 GuildWarRule 与 GuildWarMilestone 全表配置（启动与热更共用）。
+// ValidateTables 校验 GuildWarRule、GuildWarMilestone 与银两周额度那一行配置（启动与热更共用）。
 func ValidateTables() error {
 	rule, _ := table.GuildWarRuleTableManagerInstance.FindById(RuleRowID)
+	silverRule, _ := table.BattleProgressionRuleTableManagerInstance.FindById(WeeklySilverRuleRowID)
 	return validateWarTables(
 		rule,
+		silverRule,
 		table.GuildWarMilestoneTableManagerInstance.FindAll(),
 		table.ItemTableManagerInstance.Exists,
 		table.DungeonTableManagerInstance.FindById,
@@ -715,12 +756,14 @@ func ValidateTables() error {
 }
 
 func ValidateTablesIn(ts *table.TableSet) error {
-	if ts == nil || ts.GuildWarRule == nil || ts.GuildWarMilestone == nil || ts.Item == nil || ts.Dungeon == nil {
+	if ts == nil || ts.GuildWarRule == nil || ts.BattleProgressionRule == nil || ts.GuildWarMilestone == nil || ts.Item == nil || ts.Dungeon == nil {
 		return errors.New("guild war tables: TableSet missing required managers")
 	}
 	rule, _ := ts.GuildWarRule.FindById(RuleRowID)
+	silverRule, _ := ts.BattleProgressionRule.FindById(WeeklySilverRuleRowID)
 	return validateWarTables(
 		rule,
+		silverRule,
 		ts.GuildWarMilestone.FindAll(),
 		ts.Item.Exists,
 		ts.Dungeon.FindById,
@@ -729,12 +772,21 @@ func ValidateTablesIn(ts *table.TableSet) error {
 
 func validateWarTables(
 	rule *tablepb.GuildWarRuleTable,
+	silverRule *tablepb.BattleProgressionRuleTable,
 	milestones []*tablepb.GuildWarMilestoneTable,
 	itemExists func(uint32) bool,
 	findDungeon func(uint32) (*tablepb.DungeonTable, bool),
 ) error {
 	if rule == nil {
 		return fmt.Errorf("GuildWarRule is missing the rule row id=%d", RuleRowID)
+	}
+	// 与场景服 ValidateWeeklySilverRule 同一口径:一份配表不会这边收下、那边拒绝。
+	if silverRule == nil {
+		return fmt.Errorf("BattleProgressionRule is missing the weekly silver row id=%d", WeeklySilverRuleRowID)
+	}
+	if silverRule.GetDiminishedRatePermyriad() > 10000 || silverRule.GetWeeklySilverHardCap() < silverRule.GetWeeklySilverSoftCap() {
+		return fmt.Errorf("BattleProgressionRule id=%d has an invalid weekly silver allowance (soft=%d, permyriad=%d, hard=%d)", WeeklySilverRuleRowID,
+			silverRule.GetWeeklySilverSoftCap(), silverRule.GetDiminishedRatePermyriad(), silverRule.GetWeeklySilverHardCap())
 	}
 	if rule.GetLeylineMaxBannerHp() == 0 || rule.GetLeylineCaptureInitHp() == 0 || rule.GetLeylineCaptureInitHp() > rule.GetLeylineMaxBannerHp() {
 		return fmt.Errorf("GuildWarRule id=%d has an invalid leyline banner HP range (init=%d, max=%d)", RuleRowID, rule.GetLeylineCaptureInitHp(), rule.GetLeylineMaxBannerHp())

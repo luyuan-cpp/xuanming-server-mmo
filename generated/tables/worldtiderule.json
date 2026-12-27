@@ -1,0 +1,14 @@
+{
+ "data": [
+  {
+   "duration_seconds": 2400,
+   "id": 1,
+   "interval_seconds": 3600,
+   "scene_ids": [
+    9000,
+    30,
+    34
+   ]
+  }
+ ]
+}

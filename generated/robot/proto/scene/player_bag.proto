@@ -157,6 +157,10 @@ message BagInfo {
   // 仅人物背包(bag_type = 0):被占住的数量,按 config_id 升序、互不重复;没有时为空。别的包恒为空。
   // 客户端据此显示「战斗结算中」的数量,并在选物品交易时只让选没被占住的部分;能不能出包仍由服务器裁决。
   repeated BagHeldItemInfo held_items = 4;
+  // 仅仓库(bag_type = 1):下一次扩容的报价(真实灵石)与加几格,来自 UtilityExpandRule 表。两项都是 0 = 已到上限或当前不卖,
+  // 客户端不显示扩容入口;要买就把价格原样填进 ExpandBagCapacityRequest.expected_price_diamond,客户端不自己写数。
+  uint64 next_expand_price_diamond = 5;
+  uint32 next_expand_slots = 6;
 }
 
 message GetBagRequest { uint32 bag_type = 1; }
@@ -556,6 +560,8 @@ message EquipLoadoutSchemeInfo {
   uint32 missing_count = 8;                  // 实时缺失槽位数
   uint64 linked_pet_id = 9;                  // 0 = 不联动；>0 = 关联首发灵宠永久 pet_id
   uint32 linked_formation_id = 10;           // 0 = 不联动；1..5 = 关联免费五行阵法 ID
+  uint32 linked_wuxing_element = 11;         // 0 = 不联动；1..5 = 关联已参悟本命五行
+  uint32 linked_yinyang_stance = 12;         // 0 = 不联动；1..2 = 关联阴阳攻守拨片
 }
 
 message EquipLoadoutLinkedOption {
@@ -616,6 +622,8 @@ message SaveEquipLoadoutRequest {
   string request_id = 9;                      // 16..64 字节 ASCII 幂等键
   uint64 linked_pet_id = 10;                  // 0 = 不联动；>0 = 联动首发灵宠永久 pet_id
   uint32 linked_formation_id = 11;            // 0 = 不联动；1..5 = 联动免费五行阵法 ID
+  uint32 linked_wuxing_element = 12;          // 0 = 不联动；1..5 = 联动已参悟本命五行
+  uint32 linked_yinyang_stance = 13;          // 0 = 不联动；1..2 = 联动阴阳攻守拨片
 }
 message SaveEquipLoadoutResponse {
   TipInfoMessage error_message = 1;
@@ -667,12 +675,12 @@ message UnlockEquipLoadoutResponse {
   EquipLoadoutSnapshot snapshot = 12;
 }
 
-// 仓库容量扩容（仅支持 bag_type=1 仓库，每次 +20 格、最多扩 5 次至 300 格，60 真实灵石/次，零战力纯整理便利）。
+// 仓库容量扩容（仅支持 bag_type=1 仓库，最多到 300 格，零战力纯整理便利）。每次加几格、多少真实灵石见 BagInfo 的 next_expand_*。
 message ExpandBagCapacityRequest {
   uint64 client_request_id = 1;       // 持久化幂等键（必须非 0）
   uint32 bag_type = 2;                // 必须为 1（kWarehouse 仓库）
   uint32 expected_capacity = 3;       // 客户端看到的当前仓库格数（防连点连扩）
-  uint64 expected_price_diamond = 4;  // 客户端看到的本次报价（真实灵石，防价差）
+  uint64 expected_price_diamond = 4;  // 客户端看到的本次报价（BagInfo.next_expand_price_diamond 原样回传，防价差）
 }
 message ExpandBagCapacityResponse {
   TipInfoMessage error_message = 1;

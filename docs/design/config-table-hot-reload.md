@@ -526,6 +526,9 @@ sidecar：`table_sync_etcd_last_read_timestamp_seconds`、`table_sync_bundle_fet
 | `FestivalBeastActivity`、`FestivalBeastTier` | scene `player_festival_beast` | 否 | 没有校验函数 |
 | `JianghuRule` | scene `player_jianghu`、match `jianghu_duel_logic` | 否，按行 1 现查，缺行用内置缺省值 | 没有校验函数 |
 | `GuildWarRule`、`GuildWarMilestone` | go/guild `war` | 否 | `war.ValidateTablesIn`（在候选表上校验） |
+| `WorldTideRule` | scene `player_battle`、scene_manager | 否，按行 1 现查；缺行 = 没有灵潮 | 没有校验函数 |
+| `UtilityExpandRule` | scene `player_feature_snapshot`、`player_pet`、`player_season`、`player_skill`、`player_equip_loadout` | 否，按行 1 现查；缺行或价格 0 = 当前不卖 | 没有校验函数（填什么都合法） |
+| `GuildEmblem` | go/guild | 否，按 id 现查 | `ValidateEconomyTablesIn`（编号从 1 起连续、最多 64 枚、价格至少 1） |
 
 以后给一张表加 `(cfg_hot_reload) = true`，同一批补一行到这里；带 `ValidateTables` 的 scene 系统要同时登记 `TableLoadHandler::Validate` 与 `OnCommitted`。
 

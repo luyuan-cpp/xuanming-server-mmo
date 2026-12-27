@@ -47,6 +47,8 @@ type AccountDirectoryStore struct {
 	fences   FenceCoordinator // 过户和删角的两阶段,nil 时都拒绝。见 ConfigureFenceCoordinator
 	cfg      MySQLConfig
 	stores   *PlayerStorePools // 按 storage_id 的存档库连接池,见 ConfigurePlayerStores
+	// projections 摘已删角色在控制集群里的公开条目(player_purge.go)。nil 时删角收尾一律算没做完,见 ConfigureRemovedRoleProjections。
+	projections RemovedRoleProjections
 	// names 是名字登记表:建角提交之后绑定名字、删角写完墓碑之后释放名字(account_role_name.go)。nil 时两步都不做,见 ConfigurePlayerNames。
 	names roleNameRegistry
 	// renames 是同一张名字登记表上改名要的几步(account_role_rename.go)。nil 时 RenameRole、ResumeRenames 回不可用。

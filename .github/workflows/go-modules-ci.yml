@@ -34,18 +34,19 @@ on:
       - "go/**"
       - "robot/**"
       # proto/ 是 Go 侧生成物的源契约，改了它必然波及 go/proto 及全部下游
-      # （持久 schema 台账 proto/persist_schema_gen.txt 也在这里，见下面 persist-schema-ledger）
+      # （持久 schema 台账 proto/persist_schema_gen.txt 也在这里，由生成器模块的 persistschema 包核对）
       - "proto/**"
-      # 生成器源码：persist-schema-ledger、proto-binding-drift 两个 job 与观察窗口关心，但 paths 过滤是整个 workflow 的
+      # 生成器源码，以及它读的 C++ 处理函数文件
       - "tools/proto_generator/**"
+      - "cpp/nodes/*/handler/grpc/**"
       # 运维工具与 GM 的 RPC 桥
       - "tools/**/*.go"
       - "tools/**/go.mod"
       - "tools/**/go.sum"
       - "deploy/gm-admin/rpc-bridge/**"
       - ".github/workflows/go-modules-ci.yml"
-      # 下面五项只有 proto-binding-drift 关心：C++ 协议生成物、配置表 proto 与它的 C++ 绑定（Go 绑定在 go/** 里），
-      # C++ 的号常量头文件，以及它装 protoc 用的 action
+      # 下面五项只有生成器模块的 protobindingdrift 包关心：C++ 协议生成物、配置表 proto 与它的 C++ 绑定（Go 绑定在 go/** 里），
+      # C++ 的号常量头文件，以及装 protoc 用的 action
       - "cpp/generated/proto/**"
       - "cpp/generated/rpc/service_metadata/**"
       - "generated/code/proto/**"
@@ -102,12 +103,7 @@ jobs:
           #   )
           # 被排除的模块仍会在下面的 excluded-watch job 里跑（不判红），
           # 转绿了能直接从日志看见，然后把条目删掉即可收回门禁。
-          EXCLUDED=(
-            # tools/proto_generator/protogen —— 不是已知红，是整模块的 build / test 没在 Linux 上实测过
-            #   （2026-12-24 起扫 tools/ 才扫到它），先放观察窗口。它的台账与生成物漂移两个包由下面两个 job 判红。
-            #   收回：观察窗口里它绿了，就删掉这一条。
-            "tools/proto_generator/protogen"
-          )
+          EXCLUDED=()
 
           # ── 自动发现 ──────────────────────────────────────────────────
           # 排除 vendor/ 下的嵌套（robot/vendor 目前不含 go.mod，但 go mod
@@ -213,6 +209,14 @@ jobs:
           # 否则十个模块共享一个 key，命中的是别人的依赖集。
           cache-dependency-path: ${{ matrix.module }}/go.sum
 
+      # 只有生成器模块要 protoc：它的 protobindingdrift 包把 .proto 编成描述符，与提交的 Go、C++ 生成物（协议和配置表）逐个比对，
+      # 拦「.proto 改了、生成物没重新生成、代码又恰好还编得过」（smoke-only-defect-gates.md §7 A）。只装 protoc、不装插件，
+      # 所以不受插件版本、平台和换行影响，也不用编译 C++。在 CI 里找不到 protoc 直接判红，少了这一步不会空转成绿。
+      # 红了：协议跑 dev_tools.ps1 -Command proto-gen-run，配置表在 tools/data_table_exporter 下跑 python run.py，与源一起提交。
+      - name: 安装固定版本的 protoc
+        if: matrix.module == 'tools/proto_generator/protogen'
+        uses: ./.github/actions/setup-protoc
+
       # 注意：go/* 各模块都有 `replace proto => ../proto` /
       # `replace shared => ../shared`（robot 是 ../go/proto、../go/shared），
       # 所以必须是整仓 checkout，不能用 sparse-checkout 只取单模块目录。
@@ -239,67 +243,6 @@ jobs:
         run: |
           tags=$(git grep -hoE '^//go:build [a-z_]+$' -- '*_test.go' | awk '{print $2}' | grep -vxE 'windows|linux|darwin' | sort -u | paste -sd, -)
           [ -z "$tags" ] || go vet -printf -tags="$tags" ./...
-
-  # ── 阶段 2b：持久 schema 台账门禁 ─────────────────────────────────────────
-  # 生成器 tools/proto_generator/protogen 整个模块还在上面的排除清单里，只跑、不判红；台账不能等，所以单独判红。
-  # 这里只跑台账所在的包：仓库台账必须是规范格式、已封存的世代不得增删字段行、玩家表顶层字段的
-  # 存储分组不得改，这些核对都在 persistschema 包的单测里（TestRepositoryLedgerIsCanonical 读的就是
-  # 仓库里的台账；混版本持久字段保护设计 §3.1，交接 mixed-version-persist-handoff-20261019.md §17 / §19）。
-  # 整个生成器模块什么时候收进门禁，看观察窗口的结果，见 EXCLUDED 里那一条。
-  persist-schema-ledger:
-    name: 持久 schema 台账（protogen/internal/persistschema）
-    runs-on: ubuntu-latest
-    timeout-minutes: 15
-    steps:
-      - uses: actions/checkout@v4
-
-      - name: 安装 Go
-        uses: actions/setup-go@v5
-        with:
-          go-version-file: tools/proto_generator/protogen/go.mod
-          cache-dependency-path: tools/proto_generator/protogen/go.sum
-
-      - name: go vet ./internal/persistschema/...
-        working-directory: tools/proto_generator/protogen
-        run: go vet ./internal/persistschema/...
-
-      - name: go test -count=1 ./internal/persistschema/...
-        working-directory: tools/proto_generator/protogen
-        run: go test -count=1 ./internal/persistschema/...
-
-  # ── 阶段 2c：protobuf 生成物漂移门禁 ─────────────────────────────────────
-  # 拦「.proto 改了、服务端编译的生成物没重新生成、代码又恰好还编得过」（smoke-only-defect-gates.md §7 A）。
-  # 两条生成链：协议 proto/ → go/proto、cpp/generated/proto；配置表 generated/code/proto →
-  # go/shared/generated/pb/table、cpp/generated/table/proto。只装固定版本的 protoc、不装任何插件：测试把 .proto
-  # 编成描述符集，与每个 *.pb.go、*.pb.cc 内嵌的描述符逐个比对，不受插件版本、平台和换行影响，也不用编译 C++。
-  # 同一个包的 derived_ids_test.go 查生成器从描述符推导出来的东西：proto/message_id.txt、event_id.txt 与 proto 的
-  # RPC 方法、事件一一对应，Go / C++ 的号常量与号文件相同，路由服的路由表收齐了客户端协议的方法。
-  # 测试放在生成器模块、只跑这一个包，理由同上面的 persist-schema-ledger。
-  # 测试在本机找不到 protoc 会跳过，在 CI 里（CI=true）找不到直接判红，所以去掉安装 protoc 那一步会红而不会空转成绿。
-  # 红了：协议跑 dev_tools.ps1 -Command proto-gen-run，配置表在 tools/data_table_exporter 下跑 python run.py，
-  # 把生成物与源一起提交。
-  proto-binding-drift:
-    name: protobuf 生成物与源一致（protogen/internal/protobindingdrift）
-    runs-on: ubuntu-latest
-    timeout-minutes: 15
-    steps:
-      - uses: actions/checkout@v4
-
-      - name: 安装固定版本的 protoc
-        id: protoc
-        uses: ./.github/actions/setup-protoc
-
-      - name: 安装 Go
-        uses: actions/setup-go@v5
-        with:
-          go-version-file: tools/proto_generator/protogen/go.mod
-          cache-dependency-path: tools/proto_generator/protogen/go.sum
-
-      - name: go test -count=1 ./internal/protobindingdrift/...
-        working-directory: tools/proto_generator/protogen
-        env:
-          PROTOC: ${{ steps.protoc.outputs.protoc }}
-        run: go test -count=1 ./internal/protobindingdrift/...
 
   # ── 阶段 3：观察窗口——排除清单里的模块跑但不判红 ──────────────────────
   # 让"什么时候能把某个模块收回门禁"这件事有数据，而不是靠人记。
@@ -337,7 +280,7 @@ jobs:
   # 卡住。取舍：现在留着 paths 省 runner 时间，代价是它只能当参考检查。
   gate:
     name: Go 门禁汇总
-    needs: [discover, build-test, persist-schema-ledger, proto-binding-drift]
+    needs: [discover, build-test]
     if: always()
     runs-on: ubuntu-latest
     timeout-minutes: 5
@@ -348,11 +291,9 @@ jobs:
           set -euo pipefail
           d='${{ needs.discover.result }}'
           b='${{ needs.build-test.result }}'
-          p='${{ needs.persist-schema-ledger.result }}'
-          g='${{ needs.proto-binding-drift.result }}'
-          echo "discover=$d build-test=$b persist-schema-ledger=$p proto-binding-drift=$g"
-          if [ "$d" != "success" ] || [ "$b" != "success" ] || [ "$p" != "success" ] || [ "$g" != "success" ]; then
-            echo "::error::Go module checks failed (discover=$d build-test=$b persist-schema-ledger=$p proto-binding-drift=$g)"
+          echo "discover=$d build-test=$b"
+          if [ "$d" != "success" ] || [ "$b" != "success" ]; then
+            echo "::error::Go module checks failed (discover=$d build-test=$b)"
             exit 1
           fi
-          echo "All ${{ needs.discover.outputs.count }} Go modules passed build + test; persist schema ledger checks passed; generated protobuf bindings match their sources"
+          echo "All ${{ needs.discover.outputs.count }} Go modules passed build + test"

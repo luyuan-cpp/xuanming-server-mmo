@@ -1373,6 +1373,47 @@ TEST(RankedBattleTest, MidBattleSummonPetDisabledInFreePresetAndPreservedWhenStu
     EXPECT_EQ(engine.SummonPetRemaining(101), 1u);
 }
 
+// 开场护盾等锁阵后再给:变阵换上的灵宠按自己的气血上限算,没带首发宠、变阵时才补上的灵宠也有。
+TEST(RankedBattleTest, OpeningShieldGoesToFinalLineupAfterPrep) {
+    auto data = std::make_shared<MemoryBattleDataProvider>();
+    auto req = MakeRanked1v1Request(99505, 5);
+    req.set_match_mode(7);
+    req.mutable_ranked_context()->set_use_free_preset(false);
+    for (auto& player : *req.mutable_players()) {
+        player.clear_pets();
+        player.set_formation_id(2);  // 地载阵:开局 4% 最大气血护盾
+    }
+    const auto fillPet = [](BattlePetSnapshot& pet, uint64_t petId, uint64_t ownerId, uint64_t maxHealth) {
+        pet.set_pet_id(petId);
+        pet.set_owner_player_id(ownerId);
+        pet.set_pet_table_id(12);
+        pet.set_level(30);
+        pet.set_max_health(maxHealth);
+        pet.mutable_base_attributes()->set_health(maxHealth);
+        pet.mutable_base_attributes()->set_speed(60);
+    };
+    fillPet(*req.mutable_players(0)->add_pets(), 7001, 101, 3000);
+    fillPet(*req.mutable_players(0)->add_standby_pets(), 7002, 101, 4000);
+    fillPet(*req.mutable_players(1)->add_standby_pets(), 8001, 201, 5000);
+
+    TurnBattleEngine engine(data);
+    ASSERT_TRUE(engine.Initialize(req));
+    ASSERT_TRUE(engine.IsInPrepPhase());
+    EXPECT_EQ(engine.TournamentEarthShieldOf(101), 0u);
+    ASSERT_EQ(engine.UpdateBattlePrep(101, 0, 7002, true), kSuccess);
+    ASSERT_EQ(engine.UpdateBattlePrep(201, 0, 8001, true), kSuccess);
+    ASSERT_TRUE(engine.FinalizePrepPhase());
+
+    std::map<uint64_t, uint64_t> shieldByPetId;
+    for (const auto snapshot = engine.BuildStateSnapshot(); const auto& actor : snapshot.actors()) {
+        if (actor.actor_type() == BATTLE_ACTOR_TYPE_PET) {
+            shieldByPetId[actor.pet_id()] = engine.TournamentEarthShieldOf(actor.actor_id());
+        }
+    }
+    EXPECT_EQ(engine.TournamentEarthShieldOf(101), 200u);  // 5000 × 4%
+    EXPECT_EQ(shieldByPetId, (std::map<uint64_t, uint64_t>{{7002u, 160u}, {8001u, 200u}}));
+}
+
 // 带技能的新宠跟主人此刻的自动状态走。修复前只看开局快照:提交唤灵之后又开了自动,新宠停在等主人下令,
 // 之后每回合都要等到超时;离线托管的主人回来接手后唤出的新宠仍是自动,指挥不了。
 TEST(RankedBattleTest, MidBattleSummonedPetFollowsOwnerAutoSwitch) {

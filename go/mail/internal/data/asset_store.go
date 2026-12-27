@@ -108,8 +108,10 @@ func (s StoreAdapter) Claim(ctx context.Context, key assetop.OpKey, now, until, 
 }
 
 var (
-	_ assetop.Store          = StoreAdapter{}
-	_ assetop.OwnedDueLister = StoreAdapter{}
+	_ assetop.Store               = StoreAdapter{}
+	_ assetop.OwnedDueLister      = StoreAdapter{}
+	_ assetop.PendingAgeReader    = StoreAdapter{}
+	_ assetop.PendingClassCounter = StoreAdapter{}
 )
 
 // lockOp 按完整主键 (op_id, player_id) 点锁一行;player 是这条指令的主人(assetop.Op.PlayerID)。
@@ -208,4 +210,48 @@ func (r *Repo) OldestPendingCreatedMs(ctx context.Context, stream assetpb.AssetO
 	err := r.db.QueryRowContext(ctx, "SELECT MIN(created_ms) FROM (SELECT stream,created_ms FROM mail_asset_op WHERE status=1 ORDER BY next_attempt_ms,op_id LIMIT ?) AS head WHERE stream=?",
 		assetop.PendingAgeScanRows, uint32(stream)).Scan(&stamp)
 	return uint64(stamp.Int64), stamp.Valid, err
+}
+
+// pendingAuditPageRows 是日对账每页读多少行。
+const pendingAuditPageRows = 500
+
+// CountPendingByClass 给日对账(assetop.PendingClassCounter):按 op_id 翻页读全部未决行,逐行交给 assetop.PendingTally 分类,口径只在那一处。
+// 指标是全库口径,所以有意读全部分区;op_id 全局唯一,游标只用它。任一页失败整轮作废,循环保留上一轮的读数,不报半截的数。
+func (r *Repo) CountPendingByClass(ctx context.Context, nowMs, abandonBeforeMs uint64) ([]assetop.ClassCount, error) {
+	return r.countPendingByClass(ctx, nowMs, abandonBeforeMs, pendingAuditPageRows)
+}
+
+func (r *Repo) countPendingByClass(ctx context.Context, nowMs, abandonBeforeMs uint64, pageRows int) ([]assetop.ClassCount, error) {
+	tally := assetop.NewPendingTally(nowMs, abandonBeforeMs)
+	for after := uint64(0); ; {
+		read, last, err := r.tallyPendingPage(ctx, tally, after, pageRows)
+		if err != nil {
+			return nil, err
+		}
+		if read < pageRows {
+			return tally.Counts(), nil
+		}
+		after = last
+	}
+}
+
+// tallyPendingPage 累加 op_id > after 的一页,回这一页读到几行与最后一行的 op_id。
+func (r *Repo) tallyPendingPage(ctx context.Context, tally *assetop.PendingTally, after uint64, pageRows int) (int, uint64, error) {
+	rows, err := r.db.QueryContext(ctx, "SELECT op_id,stream,created_ms,attempts,last_outcome,last_reason FROM mail_asset_op WHERE status=1 AND op_id>? ORDER BY op_id LIMIT ?", after, pageRows)
+	if err != nil {
+		return 0, 0, err
+	}
+	defer rows.Close()
+	read, last := 0, after
+	for rows.Next() {
+		var facts assetop.PendingFacts
+		var stream, outcome uint32
+		if err := rows.Scan(&last, &stream, &facts.CreatedMs, &facts.Attempts, &outcome, &facts.LastReason); err != nil {
+			return 0, 0, err
+		}
+		facts.Stream, facts.LastOutcome = assetpb.AssetOpStream(stream), assetpb.AssetOpOutcome(outcome)
+		tally.Add(facts)
+		read++
+	}
+	return read, last, rows.Err()
 }

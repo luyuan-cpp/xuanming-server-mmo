@@ -142,3 +142,11 @@ void SceneSeasonClientPlayerHandler::ExpandSavedBuildSlots(entt::entity player,c
 ///<<< END WRITING YOUR CODE
 
 }
+
+void SceneSeasonClientPlayerHandler::ConfigureWuxingAffinity(entt::entity player,const ::ConfigureWuxingAffinityRequest* request,
+	::ConfigureWuxingAffinityResponse* response)
+{
+///<<< BEGIN WRITING YOUR CODE
+	PlayerSeasonSystem::ConfigureWuxingAffinity(player, TimeSystem::NowMillisecondsUTC(), *request, *response);
+///<<< END WRITING YOUR CODE
+}

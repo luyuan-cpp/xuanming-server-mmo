@@ -25,7 +25,7 @@ sys.path 说明
 为什么加载是「先全读、后全换」
 ==============================
 每个管理器把「读盘建索引」（``build_snapshot``）和「换上去」（``apply_snapshot``）
-拆成了两步。这里先把 84 张表全部读完，一张都没换；
+拆成了两步。这里先把 87 张表全部读完，一张都没换；
 中途任何一张读失败，异常直接抛出去，**一张表都不会被换掉** ——
 进程继续跑在上一批完整的配置上，而不是半新半旧。
 """
@@ -76,6 +76,7 @@ from .festivalbeasttier_table import FestivalBeastTierTableManager
 from .globalvariable_table import GlobalVariableTableManager
 from .guildactivity_table import GuildActivityTableManager
 from .guilddonate_table import GuildDonateTableManager
+from .guildemblem_table import GuildEmblemTableManager
 from .guildlevel_table import GuildLevelTableManager
 from .guildrule_table import GuildRuleTableManager
 from .guildshop_table import GuildShopTableManager
@@ -119,7 +120,9 @@ from .travelpasstier_table import TravelPassTierTableManager
 from .trialjournalentry_table import TrialJournalEntryTableManager
 from .trialjournalmilestone_table import TrialJournalMilestoneTableManager
 from .trialjournalseal_table import TrialJournalSealTableManager
+from .utilityexpandrule_table import UtilityExpandRuleTableManager
 from .world_table import WorldTableManager
+from .worldtiderule_table import WorldTideRuleTableManager
 from .zonegroup_table import ZoneGroupTableManager
 
 
@@ -172,6 +175,7 @@ MANAGERS: dict[str, TableManager] = {
     "GlobalVariable": GlobalVariableTableManager.instance(),
     "GuildActivity": GuildActivityTableManager.instance(),
     "GuildDonate": GuildDonateTableManager.instance(),
+    "GuildEmblem": GuildEmblemTableManager.instance(),
     "GuildLevel": GuildLevelTableManager.instance(),
     "GuildRule": GuildRuleTableManager.instance(),
     "GuildShop": GuildShopTableManager.instance(),
@@ -215,7 +219,9 @@ MANAGERS: dict[str, TableManager] = {
     "TrialJournalEntry": TrialJournalEntryTableManager.instance(),
     "TrialJournalMilestone": TrialJournalMilestoneTableManager.instance(),
     "TrialJournalSeal": TrialJournalSealTableManager.instance(),
+    "UtilityExpandRule": UtilityExpandRuleTableManager.instance(),
     "World": WorldTableManager.instance(),
+    "WorldTideRule": WorldTideRuleTableManager.instance(),
     "ZoneGroup": ZoneGroupTableManager.instance(),
 }
 
@@ -236,7 +242,7 @@ def _apply(staged: list[tuple[TableManager, Any]]) -> None:
 
 
 def load_tables(config_dir: str | Path, use_binary: bool = False) -> None:
-    """串行加载全部 84 张表。
+    """串行加载全部 87 张表。
 
     :param use_binary: True 读 ``*.pb``（proto 二进制），False 读 ``*.json``。
         口径与 Go/Java 的 ``useBinary`` 一致。

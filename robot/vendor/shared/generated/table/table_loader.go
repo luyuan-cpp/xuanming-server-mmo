@@ -8,7 +8,7 @@ import (
 )
 
 // SchemaDigest 是整批服务端配置表的数据布局摘要(16 位小写十六进制,docs/design/config-table-hot-reload.md §5.1)。
-const SchemaDigest = "6a578cdcd421283b"
+const SchemaDigest = "344cc88378969426"
 
 var hotReloadableTables = map[string]bool{
 	"ActivitySchedule":        true,
@@ -22,6 +22,7 @@ var hotReloadableTables = map[string]bool{
 	"FestivalBeastActivity":   true,
 	"FestivalBeastTier":       true,
 	"GuildDonate":             true,
+	"GuildEmblem":             true,
 	"GuildShop":               true,
 	"GuildWarMilestone":       true,
 	"GuildWarRule":            true,
@@ -44,6 +45,8 @@ var hotReloadableTables = map[string]bool{
 	"TrialJournalEntry":       true,
 	"TrialJournalMilestone":   true,
 	"TrialJournalSeal":        true,
+	"UtilityExpandRule":       true,
+	"WorldTideRule":           true,
 }
 
 var allTableNames = []string{
@@ -86,6 +89,7 @@ var allTableNames = []string{
 	"GlobalVariable",
 	"GuildActivity",
 	"GuildDonate",
+	"GuildEmblem",
 	"GuildLevel",
 	"GuildRule",
 	"GuildShop",
@@ -129,7 +133,9 @@ var allTableNames = []string{
 	"TrialJournalEntry",
 	"TrialJournalMilestone",
 	"TrialJournalSeal",
+	"UtilityExpandRule",
 	"World",
+	"WorldTideRule",
 	"ZoneGroup",
 }
 
@@ -196,6 +202,7 @@ type TableSet struct {
 	GlobalVariable          *GlobalVariableTableManager
 	GuildActivity           *GuildActivityTableManager
 	GuildDonate             *GuildDonateTableManager
+	GuildEmblem             *GuildEmblemTableManager
 	GuildLevel              *GuildLevelTableManager
 	GuildRule               *GuildRuleTableManager
 	GuildShop               *GuildShopTableManager
@@ -239,7 +246,9 @@ type TableSet struct {
 	TrialJournalEntry       *TrialJournalEntryTableManager
 	TrialJournalMilestone   *TrialJournalMilestoneTableManager
 	TrialJournalSeal        *TrialJournalSealTableManager
+	UtilityExpandRule       *UtilityExpandRuleTableManager
 	World                   *WorldTableManager
+	WorldTideRule           *WorldTideRuleTableManager
 	ZoneGroup               *ZoneGroupTableManager
 }
 
@@ -302,6 +311,7 @@ func Prepare(configDir string, useBinary bool) (*TableSet, error) {
 		GlobalVariable:          NewGlobalVariableTableManager(),
 		GuildActivity:           NewGuildActivityTableManager(),
 		GuildDonate:             NewGuildDonateTableManager(),
+		GuildEmblem:             NewGuildEmblemTableManager(),
 		GuildLevel:              NewGuildLevelTableManager(),
 		GuildRule:               NewGuildRuleTableManager(),
 		GuildShop:               NewGuildShopTableManager(),
@@ -345,7 +355,9 @@ func Prepare(configDir string, useBinary bool) (*TableSet, error) {
 		TrialJournalEntry:       NewTrialJournalEntryTableManager(),
 		TrialJournalMilestone:   NewTrialJournalMilestoneTableManager(),
 		TrialJournalSeal:        NewTrialJournalSealTableManager(),
+		UtilityExpandRule:       NewUtilityExpandRuleTableManager(),
 		World:                   NewWorldTableManager(),
+		WorldTideRule:           NewWorldTideRuleTableManager(),
 		ZoneGroup:               NewZoneGroupTableManager(),
 	}
 	if err := ts.ActivitySchedule.Load(configDir, useBinary); err != nil {
@@ -464,6 +476,9 @@ func Prepare(configDir string, useBinary bool) (*TableSet, error) {
 	}
 	if err := ts.GuildDonate.Load(configDir, useBinary); err != nil {
 		return nil, fmt.Errorf("prepare GuildDonate table failed: %w", err)
+	}
+	if err := ts.GuildEmblem.Load(configDir, useBinary); err != nil {
+		return nil, fmt.Errorf("prepare GuildEmblem table failed: %w", err)
 	}
 	if err := ts.GuildLevel.Load(configDir, useBinary); err != nil {
 		return nil, fmt.Errorf("prepare GuildLevel table failed: %w", err)
@@ -594,8 +609,14 @@ func Prepare(configDir string, useBinary bool) (*TableSet, error) {
 	if err := ts.TrialJournalSeal.Load(configDir, useBinary); err != nil {
 		return nil, fmt.Errorf("prepare TrialJournalSeal table failed: %w", err)
 	}
+	if err := ts.UtilityExpandRule.Load(configDir, useBinary); err != nil {
+		return nil, fmt.Errorf("prepare UtilityExpandRule table failed: %w", err)
+	}
 	if err := ts.World.Load(configDir, useBinary); err != nil {
 		return nil, fmt.Errorf("prepare World table failed: %w", err)
+	}
+	if err := ts.WorldTideRule.Load(configDir, useBinary); err != nil {
+		return nil, fmt.Errorf("prepare WorldTideRule table failed: %w", err)
 	}
 	if err := ts.ZoneGroup.Load(configDir, useBinary); err != nil {
 		return nil, fmt.Errorf("prepare ZoneGroup table failed: %w", err)
@@ -727,6 +748,9 @@ func Commit(ts *TableSet) {
 	if ts.GuildDonate != nil {
 		GuildDonateTableManagerInstance.swapSnapshot(ts.GuildDonate.snap.Load())
 	}
+	if ts.GuildEmblem != nil {
+		GuildEmblemTableManagerInstance.swapSnapshot(ts.GuildEmblem.snap.Load())
+	}
 	if ts.GuildLevel != nil {
 		GuildLevelTableManagerInstance.swapSnapshot(ts.GuildLevel.snap.Load())
 	}
@@ -856,8 +880,14 @@ func Commit(ts *TableSet) {
 	if ts.TrialJournalSeal != nil {
 		TrialJournalSealTableManagerInstance.swapSnapshot(ts.TrialJournalSeal.snap.Load())
 	}
+	if ts.UtilityExpandRule != nil {
+		UtilityExpandRuleTableManagerInstance.swapSnapshot(ts.UtilityExpandRule.snap.Load())
+	}
 	if ts.World != nil {
 		WorldTableManagerInstance.swapSnapshot(ts.World.snap.Load())
+	}
+	if ts.WorldTideRule != nil {
+		WorldTideRuleTableManagerInstance.swapSnapshot(ts.WorldTideRule.snap.Load())
 	}
 	if ts.ZoneGroup != nil {
 		ZoneGroupTableManagerInstance.swapSnapshot(ts.ZoneGroup.snap.Load())
@@ -945,6 +975,7 @@ func LoadTablesAsync(configDir string, useBinary bool) {
 		GlobalVariable:          NewGlobalVariableTableManager(),
 		GuildActivity:           NewGuildActivityTableManager(),
 		GuildDonate:             NewGuildDonateTableManager(),
+		GuildEmblem:             NewGuildEmblemTableManager(),
 		GuildLevel:              NewGuildLevelTableManager(),
 		GuildRule:               NewGuildRuleTableManager(),
 		GuildShop:               NewGuildShopTableManager(),
@@ -988,11 +1019,13 @@ func LoadTablesAsync(configDir string, useBinary bool) {
 		TrialJournalEntry:       NewTrialJournalEntryTableManager(),
 		TrialJournalMilestone:   NewTrialJournalMilestoneTableManager(),
 		TrialJournalSeal:        NewTrialJournalSealTableManager(),
+		UtilityExpandRule:       NewUtilityExpandRuleTableManager(),
 		World:                   NewWorldTableManager(),
+		WorldTideRule:           NewWorldTideRuleTableManager(),
 		ZoneGroup:               NewZoneGroupTableManager(),
 	}
 	var wg sync.WaitGroup
-	wg.Add(84)
+	wg.Add(87)
 	go func() {
 		defer wg.Done()
 		if err := ts.ActivitySchedule.Load(configDir, useBinary); err != nil {
@@ -1225,6 +1258,12 @@ func LoadTablesAsync(configDir string, useBinary bool) {
 		defer wg.Done()
 		if err := ts.GuildDonate.Load(configDir, useBinary); err != nil {
 			log.Fatalf("failed to load GuildDonate table: %v", err)
+		}
+	}()
+	go func() {
+		defer wg.Done()
+		if err := ts.GuildEmblem.Load(configDir, useBinary); err != nil {
+			log.Fatalf("failed to load GuildEmblem table: %v", err)
 		}
 	}()
 	go func() {
@@ -1487,8 +1526,20 @@ func LoadTablesAsync(configDir string, useBinary bool) {
 	}()
 	go func() {
 		defer wg.Done()
+		if err := ts.UtilityExpandRule.Load(configDir, useBinary); err != nil {
+			log.Fatalf("failed to load UtilityExpandRule table: %v", err)
+		}
+	}()
+	go func() {
+		defer wg.Done()
 		if err := ts.World.Load(configDir, useBinary); err != nil {
 			log.Fatalf("failed to load World table: %v", err)
+		}
+	}()
+	go func() {
+		defer wg.Done()
+		if err := ts.WorldTideRule.Load(configDir, useBinary); err != nil {
+			log.Fatalf("failed to load WorldTideRule table: %v", err)
 		}
 	}()
 	go func() {

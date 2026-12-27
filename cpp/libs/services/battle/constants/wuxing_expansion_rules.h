@@ -26,6 +26,16 @@ inline constexpr uint32_t kSynergyIntervalRounds = 3u;
 inline constexpr uint32_t kSynergyBonusPct = 10u;
 inline constexpr uint32_t kFormationCounterBonusPct = 5u;
 
+// ---- 本命五行 × 阴阳攻守拨片（5 行 × 2 态 = 10 态，docs/planning/wuxing-affinity-yinyang-dial-v1.md）----
+inline constexpr uint32_t kStanceNone = 0u;
+inline constexpr uint32_t kStanceYang = 1u; // 阳势 · 攻破招
+inline constexpr uint32_t kStanceYin  = 2u; // 阴势 · 守化劲
+inline constexpr uint32_t kAllWuxingElementsMask = 0x1Fu; // bit0..4 对应 1..5（金木水火土）
+inline constexpr uint32_t kWuxingUnlockFreeBelowLevel = 30u; // < 30 级全五行 0 银两免费体验切换
+inline constexpr uint64_t kWuxingUnlockCostGold = 2000ULL;   // >= 30 级参悟新五行一次性扣 2000 银两（优先扣绑定银两）
+inline constexpr uint32_t kWuxingCounterBonusPct = 5u;       // 外圈相克：直伤 +5%
+inline constexpr uint32_t kWuxingDrainReducePct = 3u;        // 内圈相生泄劲：受攻方所生时直伤 -3%
+
 // 五行幻境 V2 节点类型与非战斗事件枚举（与 player_season_comp.proto / player_season.proto 严格对齐）。
 inline constexpr uint32_t kRealmNodeNeedBranch = 0u; // 第 2 / 4 关待选分岔
 inline constexpr uint32_t kRealmNodeNormal     = 1u; // 普通战
@@ -73,8 +83,48 @@ constexpr uint32_t ElementOfClass(uint32_t classId) {
     return classId == 0u ? kElementNone : ((classId - 1u) % 5u) + 1u;
 }
 
+constexpr bool IsValidWuxingElement(uint32_t element) {
+    return element >= kElementMetal && element <= kElementEarth;
+}
+
+constexpr bool IsValidYinYangStance(uint32_t stance) {
+    return stance == kStanceYang || stance == kStanceYin;
+}
+
+constexpr uint32_t NormalizeYinYangStance(uint32_t stance) {
+    return stance == kStanceYin ? kStanceYin : kStanceYang;
+}
+
+constexpr uint32_t WuxingElementBit(uint32_t element) {
+    return IsValidWuxingElement(element) ? (1u << (element - 1u)) : 0u;
+}
+
+// 创角门派自然本命五行：1 破军 → 5 土，2 玄霄 → 1 金，3 丹心 → 2 木，4 逐风 → 4 火（补齐旧 ElementOfClass 缺失土系）。
+constexpr uint32_t DefaultElementOfClass(uint32_t classId) {
+    switch (classId) {
+    case 1u: return kElementEarth;
+    case 2u: return kElementMetal;
+    case 3u: return kElementWood;
+    case 4u: return kElementFire;
+    default: return ElementOfClass(classId);
+    }
+}
+
 constexpr uint32_t ElementOfPet(uint32_t petTableId) {
     return petTableId == 0u ? kElementNone : ((petTableId - 1u) % 5u) + 1u;
+}
+
+constexpr uint32_t ElementOfMonster(uint32_t monsterTableId) {
+    return monsterTableId == 0u ? kElementNone : ((monsterTableId - 1u) % 5u) + 1u;
+}
+
+// 外圈 · 五行相克（破敌增伤 +5%）：金(1)克木(2) → 木(2)克土(5) → 土(5)克水(3) → 水(3)克火(4) → 火(4)克金(1)。
+constexpr bool ElementCounters(uint32_t attacker, uint32_t defender) {
+    return (attacker == kElementMetal && defender == kElementWood) ||
+           (attacker == kElementWood && defender == kElementEarth) ||
+           (attacker == kElementEarth && defender == kElementWater) ||
+           (attacker == kElementWater && defender == kElementFire) ||
+           (attacker == kElementFire && defender == kElementMetal);
 }
 
 // 五行相生链：金(1)生水(3) → 水(3)生木(2) → 木(2)生火(4) → 火(4)生土(5) → 土(5)生金(1)。
@@ -84,6 +134,69 @@ constexpr bool ElementGenerates(uint32_t producer, uint32_t receiver) {
            (producer == kElementWood && receiver == kElementFire) ||
            (producer == kElementFire && receiver == kElementEarth) ||
            (producer == kElementEarth && receiver == kElementMetal);
+}
+
+// 内圈 · 相生泄劲（化伤减免 -3%）：当守方五行由攻方五行所生（如火打土，火生土泄火劲），守方受其直伤 -3%。
+constexpr bool ElementDrainsAttacker(uint32_t attacker, uint32_t defender) {
+    return ElementGenerates(attacker, defender);
+}
+
+struct WuxingAffinityStanceDef {
+    uint32_t element = kElementNone;
+    uint32_t stance = kStanceNone;
+    uint32_t physicalDamageBonusBps = 0u;
+    uint32_t magicDamageBonusBps = 0u;
+    uint32_t shieldBreakBonusBps = 0u;
+    uint32_t roundManaRegenPct = 0u;
+    uint32_t magicTakenReducePct = 0u;
+    uint32_t outgoingHealShieldPct = 0u;
+    uint32_t periodicDamageBonusPct = 0u;
+    uint32_t maxHealthBonusPct = 0u;
+    uint32_t incomingHealShieldPct = 0u;
+    uint32_t controlHitBps = 0u;
+    uint32_t vsControlledDamagePct = 0u;
+    uint32_t defenseBonusPct = 0u;
+    uint32_t controlResistPct = 0u;
+    uint32_t playerSpeedBonusPct = 0u;
+    uint32_t opening3RoundDamagePct = 0u;
+    uint32_t critBonusPct = 0u;
+    uint32_t lowHpTakenReducePct = 0u;
+    uint32_t physicalPenetrationBps = 0u;
+    uint32_t openingShieldPct = 0u;
+    uint32_t reflectDamageBonusPct = 0u;
+};
+
+// 10 态数值经 166,644 局蒙特卡洛平衡仿真校准（五系极差 0.0161，十态极差 0.0233 <= 0.08）。
+// 改这里须同步 UiText_Game (304127..304136) 与 tools/balance_sim/battle_engine.py WUXING_STANCES。
+inline constexpr std::array<WuxingAffinityStanceDef, 10> kAffinityStances = {{
+    // (1,1) 阳金·破障：法术直伤 +3%(300bps)，首段主目标破盾 +12%(1200bps)
+    {kElementMetal, kStanceYang, 0u, 300u, 1200u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u},
+    // (1,2) 阴金·敛锋：法术直伤 +1.5%(150bps)，回合初回复 2% 法力，受法术直伤 -3%
+    {kElementMetal, kStanceYin,  0u, 150u, 0u,    2u, 3u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u},
+    // (2,1) 阳木·蔓生：治疗与护盾 +4%，持续伤害（毒/灼烧）+6%
+    {kElementWood,  kStanceYang, 0u, 0u,   0u,    0u, 0u, 4u, 6u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u},
+    // (2,2) 阴木·盘根：战斗最大气血 +4%，自身受疗与受盾 +4%
+    {kElementWood,  kStanceYin,  0u, 0u,   0u,    0u, 0u, 0u, 0u, 4u, 4u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u},
+    // (3,1) 阳水·寒潮：行动控制命中 +3%(300bps)，对受控目标直伤 +5%
+    {kElementWater, kStanceYang, 0u, 0u,   0u,    0u, 0u, 0u, 0u, 0u, 0u, 300u, 5u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u},
+    // (3,2) 阴水·澄心：防御 +4%，控制抗性 +5%
+    {kElementWater, kStanceYin,  0u, 0u,   0u,    0u, 0u, 0u, 0u, 0u, 0u, 0u,   0u, 4u, 5u, 0u, 0u, 0u, 0u, 0u, 0u, 0u},
+    // (4,1) 阳火·燎原：仅人物速度 +1%（灵宠不享），前 3 回合直伤 +4%
+    {kElementFire,  kStanceYang, 0u, 0u,   0u,    0u, 0u, 0u, 0u, 0u, 0u, 0u,   0u, 0u, 0u, 1u, 4u, 0u, 0u, 0u, 0u, 0u},
+    // (4,2) 阴火·余烬：暴击率 +3%，气血低于 50% 时受直伤 -5%
+    {kElementFire,  kStanceYin,  0u, 0u,   0u,    0u, 0u, 0u, 0u, 0u, 0u, 0u,   0u, 0u, 0u, 0u, 0u, 3u, 5u, 0u, 0u, 0u},
+    // (5,1) 阳土·裂岳：物理直伤 +3%(300bps)，物理直击无视目标 4%(400bps) 护甲与防御
+    {kElementEarth, kStanceYang, 300u, 0u, 0u,    0u, 0u, 0u, 0u, 0u, 0u, 0u,   0u, 0u, 0u, 0u, 0u, 0u, 0u, 400u, 0u, 0u},
+    // (5,2) 阴土·镇岳：开局获得 4% 最大气血护盾，反震伤害比例 +8%
+    {kElementEarth, kStanceYin,  0u, 0u,   0u,    0u, 0u, 0u, 0u, 0u, 0u, 0u,   0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u,   4u, 8u},
+}};
+
+constexpr WuxingAffinityStanceDef AffinityStanceOf(uint32_t element, uint32_t stance) {
+    if (!IsValidWuxingElement(element)) {
+        return WuxingAffinityStanceDef{};
+    }
+    const uint32_t normStance = NormalizeYinYangStance(stance);
+    return kAffinityStances[(element - 1u) * 2u + (normStance - 1u)];
 }
 
 constexpr bool AreElementsMutuallyGenerating(uint32_t first, uint32_t second) {

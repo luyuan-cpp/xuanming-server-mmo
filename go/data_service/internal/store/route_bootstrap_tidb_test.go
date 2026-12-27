@@ -18,14 +18,19 @@ func TestTiDBEmptyRouteBootstrapDoesNotTreatExistingPlayerHistoryAsFresh(t *test
 	ctx, cancel := context.WithTimeout(context.Background(), 60*time.Second)
 	defer cancel()
 	// 复用随机自有storage及正规PB建表；额外两表与GoDB TablesFromJSON的正式迁移布局相同。
+	// 建表、删表走 Schema 池（与迁移同一身份）；rows 是写者池，只收数据语句。
 	id, name, rows := roleProofStorage(t, db, 11, fixture)
+	schema, err := fixture.SQL.OpenSchema(ctx, name)
+	require.NoError(t, err)
+	legacy := []proto.Message{&dbpb.PlayerCentreDatabase{}, &dbpb.UserAccounts{}}
 	model := proto2mysql.NewDB()
-	require.NoError(t, model.OpenDB(rows, name))
-	for _, row := range []proto.Message{&dbpb.PlayerCentreDatabase{}, &dbpb.UserAccounts{}} {
+	require.NoError(t, model.OpenDB(schema, name))
+	for _, row := range legacy {
 		model.RegisterTable(row)
 		require.NoError(t, model.CreateOrUpdateTable(row))
 	}
-	_, err := db.ExecContext(ctx, "DELETE FROM player_route WHERE route_shard=? AND player_id=?", placement.RouteRowShard(11), 11)
+	require.NoError(t, fixture.SQL.GrantProtoTables(ctx, name, legacy))
+	_, err = db.ExecContext(ctx, "DELETE FROM player_route WHERE route_shard=? AND player_id=?", placement.RouteRowShard(11), 11)
 	require.NoError(t, err)
 	route := &RouteStore{pools: singleShardPools(db, "")}
 	any, err := route.HasAnyRoute(ctx)
@@ -69,17 +74,17 @@ func TestTiDBEmptyRouteBootstrapDoesNotTreatExistingPlayerHistoryAsFresh(t *test
 	require.True(t, history, "目录有原角色也不能按新环境启动")
 	_, err = db.ExecContext(ctx, "DELETE FROM account_role WHERE player_id=22")
 	require.NoError(t, err)
-	_, err = rows.ExecContext(ctx, "DROP TABLE player_centre_database")
+	_, err = schema.ExecContext(ctx, "DROP TABLE player_centre_database")
 	require.NoError(t, err)
 	_, err = d.HasHistoricalPlayers(ctx, []uint32{id})
 	require.Error(t, err, "缺正规centre表不是空历史证明")
 	require.NoError(t, model.CreateOrUpdateTable(&dbpb.PlayerCentreDatabase{}))
-	_, err = rows.ExecContext(ctx, "DROP TABLE user_accounts")
+	_, err = schema.ExecContext(ctx, "DROP TABLE user_accounts")
 	require.NoError(t, err)
 	_, err = d.HasHistoricalPlayers(ctx, []uint32{id})
 	require.Error(t, err, "缺正规旧目录表不是空历史证明")
 	require.NoError(t, model.CreateOrUpdateTable(&dbpb.UserAccounts{}))
-	_, err = rows.ExecContext(ctx, "DROP TABLE player_store")
+	_, err = schema.ExecContext(ctx, "DROP TABLE player_store")
 	require.NoError(t, err)
 	_, err = d.HasHistoricalPlayers(ctx, []uint32{id})
 	require.Error(t, err, "缺正规schema不是空历史证明")

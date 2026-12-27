@@ -28,7 +28,7 @@
 - 实测默认 `--cs 0.25` 体素大于该边缘条宽，导致 `col=22, row=249` 处出现 1 格轮廓外溢被烘焙器安全拦截；采用 `--cs 0.125` 后，Recast 生成 103 块 tile（`206,024` 字节），全部 `94,864` 格 `mismatches=0`、单连通分量 `6,389` 格 `cross_component_bridges=0`、全部 21 个地标探针落网。
 
 ### 2.3 `WorldMapPlay` 灵潮池边界
-- 按 [world-map-play-v2.md](../planning/world-map-play-v2.md) §1.1 D2「开服严控 1+3 常驻灵潮池」定调，`OpenWorldMapIds` 默认 `[1, 2, 3, 5]` 与 `TideCandidateMapIds` 默认 `[2, 3, 5]` 保持不变；玩家经大地图「游历」抽屉选择青岚镇（春节/中秋双景与分线）即可正常联机传送进入场景 4，后续需要纳入灵潮轮换时仅改配置项即可。
+- 按 [world-map-play-v2.md](../planning/world-map-play-v2.md) §1.1 D2「开服严控 1+3 常驻灵潮池」定调，`OpenWorldMapIds` 默认 `[1, 2, 3, 5]` 与 `TideCandidateMapIds` 默认 `[2, 3, 5]` 保持不变；玩家经大地图「游历」抽屉选择青岚镇（春节/中秋双景与分线）即可正常联机传送进入场景 4，后续需要纳入灵潮轮换时仅改配置项即可（2026-12-25 起灵潮的地图池在配置表 `WorldTideRule`，`TideCandidateMapIds` 这个配置项已删）。
 
 ### 2.4 双版 Java 服务端同步
 - 通过 `java tools/ContractSync.java --mmorpg <cpp仓> --scope current-maps` 单域同步 `basescene.pb`、`manifest.json`、`config-data/navmesh/current_maps/qinglan-town/qinglan-20261127-v002/{source.json,walkmask.txt}` 与 `contract/SOURCE.properties` 中的 `maps.*` 键，零干扰其他在途契约。

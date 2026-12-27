@@ -72,7 +72,6 @@ public:
     static constexpr uint32_t kMaxSquadPresetSlots = 5u;
     static constexpr uint32_t kMaxPetsPerSquadPreset = 3u;
     static constexpr uint32_t kMaxSquadPresetTag = 3u;
-    static constexpr uint64_t kSquadPresetSlotPriceDiamond = 60ULL;
     static void SaveSquadPreset(entt::entity player, const SavePetSquadPresetRequest& request, SavePetSquadPresetResponse& response);
     static void UnlockSquadPresetSlot(entt::entity player, const UnlockPetSquadPresetSlotRequest& request, UnlockPetSquadPresetSlotResponse& response);
 	// 从 DB 加载 / 首登后调用:清理已失效引用、同步等级、按上限夹当前 HP/MP。

@@ -13,6 +13,8 @@
 //     有条目而还没有这样的快照(刚加载,或结算那一笔还没落定)时每 mail_outbox_rules::kResaveIntervalMs 请求一次存盘:
 //     加载之后第一笔存盘哪怕没有脏行也会写(SavePlayerImpl),存档里带回来的条目因此很快可寄。
 //   - 玩家此刻可改(player_mutability)才寄:删条目是存档改动;交接、退出中、没有归属围栏时由下一个持有者再寄。
+//   - 离场(OnPlayerLeaving):退出存盘提交之后、实体销毁之前,还欠着的各寄一次,不等结果,条目照样留在存档里。他下次上线会再寄
+//     一遍,拿回的是同一封。没有这一次的话,他成交后马上下线、再也不上线,宗师的代打分成就一直压在他的存档里。
 //   - 以 battle 身份签 MailAdmin.SendPersonalMail(密钥 MAIL_PRODUCER_SECRET_BATTLE,只有 scene 与 mail 两端持有)。
 //     请求由条目逐字段确定性重建、不带过期时刻(邮件按首次落库那一刻算有效期);邮件按 (sender_kind, request_id) 先判重,
 //     同一条重寄只会拿回原邮件。
@@ -129,6 +131,9 @@ public:
 	static void Tick();
 	// 同 Tick,时刻由调用方给(单测用显式时刻驱动)。
 	static void TickAt(uint64_t nowMs);
+	// 离场收尾:退出存盘已收敛、实体随后销毁(PlayerLifecycleSystem::FinishExitAfterPersist 一行调用)。把已提交的快照里还有的条目
+	// 各寄一次;在途的那一封不重复寄。只发请求,不改存档、不等回包:没寄到的由下一个持有者按常规节奏接着寄。
+	static void OnPlayerLeaving(entt::entity player);
 
 	// 一次寄送的回包要点。callOk:传输层拿到了回包。
 	struct SendOutcome

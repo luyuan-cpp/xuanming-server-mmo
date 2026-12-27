@@ -1253,9 +1253,13 @@ type BagInfo struct {
 	Currency *component.CurrencyComp `protobuf:"bytes,3,opt,name=currency,proto3" json:"currency,omitempty"`
 	// 仅人物背包(bag_type = 0):被占住的数量,按 config_id 升序、互不重复;没有时为空。别的包恒为空。
 	// 客户端据此显示「战斗结算中」的数量,并在选物品交易时只让选没被占住的部分;能不能出包仍由服务器裁决。
-	HeldItems     []*BagHeldItemInfo `protobuf:"bytes,4,rep,name=held_items,json=heldItems,proto3" json:"held_items,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
+	HeldItems []*BagHeldItemInfo `protobuf:"bytes,4,rep,name=held_items,json=heldItems,proto3" json:"held_items,omitempty"`
+	// 仅仓库(bag_type = 1):下一次扩容的报价(真实灵石)与加几格,来自 UtilityExpandRule 表。两项都是 0 = 已到上限或当前不卖,
+	// 客户端不显示扩容入口;要买就把价格原样填进 ExpandBagCapacityRequest.expected_price_diamond,客户端不自己写数。
+	NextExpandPriceDiamond uint64 `protobuf:"varint,5,opt,name=next_expand_price_diamond,json=nextExpandPriceDiamond,proto3" json:"next_expand_price_diamond,omitempty"`
+	NextExpandSlots        uint32 `protobuf:"varint,6,opt,name=next_expand_slots,json=nextExpandSlots,proto3" json:"next_expand_slots,omitempty"`
+	unknownFields          protoimpl.UnknownFields
+	sizeCache              protoimpl.SizeCache
 }
 
 func (x *BagInfo) Reset() {
@@ -1314,6 +1318,20 @@ func (x *BagInfo) GetHeldItems() []*BagHeldItemInfo {
 		return x.HeldItems
 	}
 	return nil
+}
+
+func (x *BagInfo) GetNextExpandPriceDiamond() uint64 {
+	if x != nil {
+		return x.NextExpandPriceDiamond
+	}
+	return 0
+}
+
+func (x *BagInfo) GetNextExpandSlots() uint32 {
+	if x != nil {
+		return x.NextExpandSlots
+	}
+	return 0
 }
 
 type GetBagRequest struct {
@@ -4498,6 +4516,8 @@ type EquipLoadoutSchemeInfo struct {
 	MissingCount            uint32                  `protobuf:"varint,8,opt,name=missing_count,json=missingCount,proto3" json:"missing_count,omitempty"`                                      // 实时缺失槽位数
 	LinkedPetId             uint64                  `protobuf:"varint,9,opt,name=linked_pet_id,json=linkedPetId,proto3" json:"linked_pet_id,omitempty"`                                       // 0 = 不联动；>0 = 关联首发灵宠永久 pet_id
 	LinkedFormationId       uint32                  `protobuf:"varint,10,opt,name=linked_formation_id,json=linkedFormationId,proto3" json:"linked_formation_id,omitempty"`                    // 0 = 不联动；1..5 = 关联免费五行阵法 ID
+	LinkedWuxingElement     uint32                  `protobuf:"varint,11,opt,name=linked_wuxing_element,json=linkedWuxingElement,proto3" json:"linked_wuxing_element,omitempty"`              // 0 = 不联动；1..5 = 关联已参悟本命五行
+	LinkedYinyangStance     uint32                  `protobuf:"varint,12,opt,name=linked_yinyang_stance,json=linkedYinyangStance,proto3" json:"linked_yinyang_stance,omitempty"`              // 0 = 不联动；1..2 = 关联阴阳攻守拨片
 	unknownFields           protoimpl.UnknownFields
 	sizeCache               protoimpl.SizeCache
 }
@@ -4598,6 +4618,20 @@ func (x *EquipLoadoutSchemeInfo) GetLinkedPetId() uint64 {
 func (x *EquipLoadoutSchemeInfo) GetLinkedFormationId() uint32 {
 	if x != nil {
 		return x.LinkedFormationId
+	}
+	return 0
+}
+
+func (x *EquipLoadoutSchemeInfo) GetLinkedWuxingElement() uint32 {
+	if x != nil {
+		return x.LinkedWuxingElement
+	}
+	return 0
+}
+
+func (x *EquipLoadoutSchemeInfo) GetLinkedYinyangStance() uint32 {
+	if x != nil {
+		return x.LinkedYinyangStance
 	}
 	return 0
 }
@@ -5052,6 +5086,8 @@ type SaveEquipLoadoutRequest struct {
 	RequestId               string                               `protobuf:"bytes,9,opt,name=request_id,json=requestId,proto3" json:"request_id,omitempty"`                                                // 16..64 字节 ASCII 幂等键
 	LinkedPetId             uint64                               `protobuf:"varint,10,opt,name=linked_pet_id,json=linkedPetId,proto3" json:"linked_pet_id,omitempty"`                                      // 0 = 不联动；>0 = 联动首发灵宠永久 pet_id
 	LinkedFormationId       uint32                               `protobuf:"varint,11,opt,name=linked_formation_id,json=linkedFormationId,proto3" json:"linked_formation_id,omitempty"`                    // 0 = 不联动；1..5 = 联动免费五行阵法 ID
+	LinkedWuxingElement     uint32                               `protobuf:"varint,12,opt,name=linked_wuxing_element,json=linkedWuxingElement,proto3" json:"linked_wuxing_element,omitempty"`              // 0 = 不联动；1..5 = 联动已参悟本命五行
+	LinkedYinyangStance     uint32                               `protobuf:"varint,13,opt,name=linked_yinyang_stance,json=linkedYinyangStance,proto3" json:"linked_yinyang_stance,omitempty"`              // 0 = 不联动；1..2 = 联动阴阳攻守拨片
 	unknownFields           protoimpl.UnknownFields
 	sizeCache               protoimpl.SizeCache
 }
@@ -5159,6 +5195,20 @@ func (x *SaveEquipLoadoutRequest) GetLinkedPetId() uint64 {
 func (x *SaveEquipLoadoutRequest) GetLinkedFormationId() uint32 {
 	if x != nil {
 		return x.LinkedFormationId
+	}
+	return 0
+}
+
+func (x *SaveEquipLoadoutRequest) GetLinkedWuxingElement() uint32 {
+	if x != nil {
+		return x.LinkedWuxingElement
+	}
+	return 0
+}
+
+func (x *SaveEquipLoadoutRequest) GetLinkedYinyangStance() uint32 {
+	if x != nil {
+		return x.LinkedYinyangStance
 	}
 	return 0
 }
@@ -5592,13 +5642,13 @@ func (x *UnlockEquipLoadoutResponse) GetSnapshot() *EquipLoadoutSnapshot {
 	return nil
 }
 
-// 仓库容量扩容（仅支持 bag_type=1 仓库，每次 +20 格、最多扩 5 次至 300 格，60 真实灵石/次，零战力纯整理便利）。
+// 仓库容量扩容（仅支持 bag_type=1 仓库，最多到 300 格，零战力纯整理便利）。每次加几格、多少真实灵石见 BagInfo 的 next_expand_*。
 type ExpandBagCapacityRequest struct {
 	state                protoimpl.MessageState `protogen:"open.v1"`
 	ClientRequestId      uint64                 `protobuf:"varint,1,opt,name=client_request_id,json=clientRequestId,proto3" json:"client_request_id,omitempty"`                // 持久化幂等键（必须非 0）
 	BagType              uint32                 `protobuf:"varint,2,opt,name=bag_type,json=bagType,proto3" json:"bag_type,omitempty"`                                          // 必须为 1（kWarehouse 仓库）
 	ExpectedCapacity     uint32                 `protobuf:"varint,3,opt,name=expected_capacity,json=expectedCapacity,proto3" json:"expected_capacity,omitempty"`               // 客户端看到的当前仓库格数（防连点连扩）
-	ExpectedPriceDiamond uint64                 `protobuf:"varint,4,opt,name=expected_price_diamond,json=expectedPriceDiamond,proto3" json:"expected_price_diamond,omitempty"` // 客户端看到的本次报价（真实灵石，防价差）
+	ExpectedPriceDiamond uint64                 `protobuf:"varint,4,opt,name=expected_price_diamond,json=expectedPriceDiamond,proto3" json:"expected_price_diamond,omitempty"` // 客户端看到的本次报价（BagInfo.next_expand_price_diamond 原样回传，防价差）
 	unknownFields        protoimpl.UnknownFields
 	sizeCache            protoimpl.SizeCache
 }
@@ -5857,13 +5907,15 @@ const file_proto_scene_player_bag_proto_rawDesc = "" +
 	"equipSlots\"D\n" +
 	"\x0fBagHeldItemInfo\x12\x1b\n" +
 	"\tconfig_id\x18\x01 \x01(\rR\bconfigId\x12\x14\n" +
-	"\x05count\x18\x02 \x01(\x04R\x05count\"\xb1\x01\n" +
+	"\x05count\x18\x02 \x01(\x04R\x05count\"\x98\x02\n" +
 	"\aBagInfo\x12\"\n" +
 	"\x05items\x18\x01 \x03(\v2\f.BagItemInfoR\x05items\x12&\n" +
 	"\x06layout\x18\x02 \x01(\v2\x0e.BagLayoutInfoR\x06layout\x12)\n" +
 	"\bcurrency\x18\x03 \x01(\v2\r.CurrencyCompR\bcurrency\x12/\n" +
 	"\n" +
-	"held_items\x18\x04 \x03(\v2\x10.BagHeldItemInfoR\theldItems\"*\n" +
+	"held_items\x18\x04 \x03(\v2\x10.BagHeldItemInfoR\theldItems\x129\n" +
+	"\x19next_expand_price_diamond\x18\x05 \x01(\x04R\x16nextExpandPriceDiamond\x12*\n" +
+	"\x11next_expand_slots\x18\x06 \x01(\rR\x0fnextExpandSlots\"*\n" +
 	"\rGetBagRequest\x12\x19\n" +
 	"\bbag_type\x18\x01 \x01(\rR\abagType\"b\n" +
 	"\x0eGetBagResponse\x124\n" +
@@ -6146,7 +6198,7 @@ const file_proto_scene_player_bag_proto_rawDesc = "" +
 	"equip_kind\x18\x03 \x01(\rR\tequipKind\x12\x1b\n" +
 	"\titem_guid\x18\x04 \x01(\x04R\bitemGuid\x12/\n" +
 	"\x06status\x18\x05 \x01(\x0e2\x17.EquipLoadoutSlotStatusR\x06status\x12 \n" +
-	"\x04item\x18\x06 \x01(\v2\f.BagItemInfoR\x04itemJ\x04\b\x02\x10\x03R\tslot_name\"\x98\x03\n" +
+	"\x04item\x18\x06 \x01(\v2\f.BagItemInfoR\x04itemJ\x04\b\x02\x10\x03R\tslot_name\"\x80\x04\n" +
 	"\x16EquipLoadoutSchemeInfo\x12\x1b\n" +
 	"\tscheme_id\x18\x01 \x01(\rR\bschemeId\x12\x1a\n" +
 	"\bunlocked\x18\x02 \x01(\bR\bunlocked\x12\x12\n" +
@@ -6158,7 +6210,9 @@ const file_proto_scene_player_bag_proto_rawDesc = "" +
 	"\rmissing_count\x18\b \x01(\rR\fmissingCount\x12\"\n" +
 	"\rlinked_pet_id\x18\t \x01(\x04R\vlinkedPetId\x12.\n" +
 	"\x13linked_formation_id\x18\n" +
-	" \x01(\rR\x11linkedFormationId\"f\n" +
+	" \x01(\rR\x11linkedFormationId\x122\n" +
+	"\x15linked_wuxing_element\x18\v \x01(\rR\x13linkedWuxingElement\x122\n" +
+	"\x15linked_yinyang_stance\x18\f \x01(\rR\x13linkedYinyangStance\"f\n" +
 	"\x18EquipLoadoutLinkedOption\x12\x1b\n" +
 	"\tscheme_id\x18\x01 \x01(\rR\bschemeId\x12\x12\n" +
 	"\x04name\x18\x02 \x01(\tR\x04name\x12\x19\n" +
@@ -6199,7 +6253,7 @@ const file_proto_scene_player_bag_proto_rawDesc = "" +
 	"\x17GetEquipLoadoutsRequest\"\x83\x01\n" +
 	"\x18GetEquipLoadoutsResponse\x124\n" +
 	"\rerror_message\x18\x01 \x01(\v2\x0f.TipInfoMessageR\ferrorMessage\x121\n" +
-	"\bsnapshot\x18\x02 \x01(\v2\x15.EquipLoadoutSnapshotR\bsnapshot\"\xd9\x03\n" +
+	"\bsnapshot\x18\x02 \x01(\v2\x15.EquipLoadoutSnapshotR\bsnapshot\"\xc1\x04\n" +
 	"\x17SaveEquipLoadoutRequest\x12\x1b\n" +
 	"\tscheme_id\x18\x01 \x01(\rR\bschemeId\x12\x12\n" +
 	"\x04name\x18\x02 \x01(\tR\x04name\x12\x19\n" +
@@ -6213,7 +6267,9 @@ const file_proto_scene_player_bag_proto_rawDesc = "" +
 	"request_id\x18\t \x01(\tR\trequestId\x12\"\n" +
 	"\rlinked_pet_id\x18\n" +
 	" \x01(\x04R\vlinkedPetId\x12.\n" +
-	"\x13linked_formation_id\x18\v \x01(\rR\x11linkedFormationId\"\xbe\x01\n" +
+	"\x13linked_formation_id\x18\v \x01(\rR\x11linkedFormationId\x122\n" +
+	"\x15linked_wuxing_element\x18\f \x01(\rR\x13linkedWuxingElement\x122\n" +
+	"\x15linked_yinyang_stance\x18\r \x01(\rR\x13linkedYinyangStance\"\xbe\x01\n" +
 	"\x18SaveEquipLoadoutResponse\x124\n" +
 	"\rerror_message\x18\x01 \x01(\v2\x0f.TipInfoMessageR\ferrorMessage\x121\n" +
 	"\bsnapshot\x18\x02 \x01(\v2\x15.EquipLoadoutSnapshotR\bsnapshot\x12\x1d\n" +

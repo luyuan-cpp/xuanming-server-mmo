@@ -58,3 +58,7 @@ constexpr uint32_t SceneSeasonClientPlayerResolveWuxingRealmEventIndex = 12;
 constexpr uint32_t SceneSeasonClientPlayerExpandSavedBuildSlotsMessageId = 603;
 constexpr uint32_t SceneSeasonClientPlayerExpandSavedBuildSlotsIndex = 13;
 #define SceneSeasonClientPlayerExpandSavedBuildSlotsMethod  ::SceneSeasonClientPlayer_Stub::descriptor()->method(13)
+
+constexpr uint32_t SceneSeasonClientPlayerConfigureWuxingAffinityMessageId = 616;
+constexpr uint32_t SceneSeasonClientPlayerConfigureWuxingAffinityIndex = 14;
+#define SceneSeasonClientPlayerConfigureWuxingAffinityMethod  ::SceneSeasonClientPlayer_Stub::descriptor()->method(14)

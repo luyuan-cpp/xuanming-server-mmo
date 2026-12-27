@@ -45,6 +45,11 @@ func legalShops() []*tablepb.GuildShopTable {
 	}
 }
 
+// legalEmblems 故意不按编号排:FindAll 的先后不作保证。
+func legalEmblems() []*tablepb.GuildEmblemTable {
+	return []*tablepb.GuildEmblemTable{{Id: 2, PriceDiamond: 300}, {Id: 1, PriceDiamond: 180}}
+}
+
 // legalItemStacks:商品引用的物品及其 max_stack_size(05 §5.10 已核:15–23 为 999,12、13 为 1)。
 func legalItemStacks() map[uint32]uint32 {
 	return map[uint32]uint32{12: 1, 13: 1, 15: 999, 16: 999, 17: 999, 18: 999, 19: 999, 20: 999, 21: 999, 22: 999, 23: 999}
@@ -64,6 +69,7 @@ func legalEconomyTables() economyTables {
 		levels:       legalGuildLevels(),
 		donates:      legalDonates(),
 		shops:        legalShops(),
+		emblems:      legalEmblems(),
 		itemMaxStack: stackLookup(legalItemStacks()),
 	}
 }
@@ -130,6 +136,17 @@ func TestValidateEconomyTablesRejects(t *testing.T) {
 		{"限购却填 0 份", func(e *economyTables) { e.shops[0].LimitCount = 0 }, "limit_count"},
 		{"缺节庆分类", func(e *economyTables) { e.shops = e.shops[:8] }, "category=3"},
 		{"缺物品表查询", func(e *economyTables) { e.itemMaxStack = nil }, "Item"},
+
+		// GuildEmblem。
+		{"帮徽表为空", func(e *economyTables) { e.emblems = nil }, "GuildEmblem"},
+		{"帮徽超过位图宽度", func(e *economyTables) {
+			e.emblems = make([]*tablepb.GuildEmblemTable, constants.MaxGuildEmblemID+1)
+		}, "GuildEmblem"},
+		{"帮徽有空行", func(e *economyTables) { e.emblems[0] = nil }, "GuildEmblem.id"},
+		{"帮徽编号重复", func(e *economyTables) { e.emblems[0].Id = 1 }, "GuildEmblem.id"},
+		{"帮徽编号断开", func(e *economyTables) { e.emblems[0].Id = 3 }, "GuildEmblem.id"},
+		{"帮徽价格为 0", func(e *economyTables) { e.emblems[0].PriceDiamond = 0 }, "price_diamond"},
+		{"帮徽价格超过 MaxInt64", func(e *economyTables) { e.emblems[0].PriceDiamond = 1 << 63 }, "price_diamond"},
 	}
 	for _, tc := range cases {
 		t.Run(tc.name, func(t *testing.T) {

@@ -25,7 +25,7 @@ const (
 	assetKindEmblemUnlock          = "emblem_unlock"
 )
 
-// UnlockGuildEmblem 帮主自愿以个人真实灵石买断本帮永久定制徽记（1..3=180 灵石，4..6=300 灵石，零数值加成）。
+// UnlockGuildEmblem 帮主自愿以个人真实灵石买断本帮永久定制徽记（价格在 GuildEmblem 表，零数值加成）。
 func (l *GuildLogic) UnlockGuildEmblem(ctx context.Context, req *pb.UnlockGuildEmblemRequest) (*pb.UnlockGuildEmblemResponse, error) {
 	eco := l.economy
 	if eco == nil {
@@ -54,7 +54,6 @@ func (l *GuildLogic) replayEmblemUnlock(ctx context.Context, eco *EconomyDeps, r
 		return &pb.UnlockGuildEmblemResponse{ErrorMessage: tip}, resultRequestConflict, true, nil
 	}
 	order, reason := orderViewOf(hit.Op.Status, hit.Op.LastReason, hit.Op.ReasonTipID)
-	price, _ := constants.GuildEmblemPriceDiamond(hit.Op.RefID)
 	return &pb.UnlockGuildEmblemResponse{
 		ErrorMessage: donationRejectTip(order, reason),
 		Replayed:     true,
@@ -62,9 +61,24 @@ func (l *GuildLogic) replayEmblemUnlock(ctx context.Context, eco *EconomyDeps, r
 		Status:       order,
 		ReasonTipId:  reason,
 		EmblemId:     hit.Op.RefID,
-		CostDiamond:  price,
+		CostDiamond:  chargedDiamond(hit.Op),
 		Guild:        l.freshGuildInfo(ctx, hit.Op.GuildID, playerID),
 	}, resultReplayed, true, nil
+}
+
+// chargedDiamond 是这笔买断下单时要扣的灵石,从指令载荷里读。不能拿表里的现价顶替:下单之后价格可能调过。
+// 载荷解不开时回 0,只影响重放回包里的展示。
+func chargedDiamond(row data.AssetOpRow) uint64 {
+	op, err := row.AssetOp()
+	if err != nil {
+		logx.Errorf("[GuildEmblem] Read charged price for replay failed op_id=%d: %v", row.OpID, err)
+		return 0
+	}
+	var total uint64
+	for _, c := range op.Bundle.GetCurrencies() {
+		total += c.GetAmount()
+	}
+	return total
 }
 
 func (l *GuildLogic) unlockEmblemOnce(ctx context.Context, eco *EconomyDeps, req *pb.UnlockGuildEmblemRequest) (*pb.UnlockGuildEmblemResponse, string, error) {
@@ -79,7 +93,7 @@ func (l *GuildLogic) unlockEmblemOnce(ctx context.Context, eco *EconomyDeps, req
 	if eco.Loop == nil {
 		return &pb.UnlockGuildEmblemResponse{ErrorMessage: assetChannelDisabledTip()}, resultDisabled, nil
 	}
-	price, ok := constants.GuildEmblemPriceDiamond(req.GetEmblemId())
+	price, ok := guildEmblemPrice(req.GetEmblemId())
 	if !ok {
 		return &pb.UnlockGuildEmblemResponse{
 			ErrorMessage: tipErr(constants.ErrEmblemInvalid),
@@ -277,13 +291,13 @@ func (l *GuildLogic) fanOutEmblemChanged(ctx context.Context, g *data.GuildData,
 	l.notify(ctx, pb.GuildChangeKind_GUILD_CHANGE_KIND_EMBLEM_CHANGED, g.GuildID, 0, buyerID, membersExcept(g))
 }
 
-// EquipGuildEmblem 帮主免费在默认帮徽（0）与本帮已解锁的定制帮徽（1..6）之间切换。
+// EquipGuildEmblem 帮主免费在默认帮徽（0）与本帮已解锁的定制帮徽之间切换。
 func (l *GuildLogic) EquipGuildEmblem(ctx context.Context, req *pb.EquipGuildEmblemRequest) (*pb.EquipGuildEmblemResponse, error) {
 	who := callerOf(ctx, 0)
 	if err := requireClientSession(who); err != nil {
 		return nil, err
 	}
-	if req.GetEmblemId() > constants.MaxGuildEmblemID {
+	if _, exists := guildEmblemPrice(req.GetEmblemId()); !exists && req.GetEmblemId() != 0 {
 		return &pb.EquipGuildEmblemResponse{
 			ErrorMessage: tipErr(constants.ErrEmblemInvalid),
 		}, nil

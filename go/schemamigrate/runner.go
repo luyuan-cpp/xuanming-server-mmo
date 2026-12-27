@@ -2,7 +2,9 @@ package schemamigrate
 
 import (
 	"context"
+	"crypto/sha256"
 	"database/sql"
+	"encoding/hex"
 	"fmt"
 	"sort"
 	"sync/atomic"
@@ -143,13 +145,17 @@ func ceilSeconds(d time.Duration, max int64) int64 {
 // advisoryLockName 返回库对应的迁移锁名。
 //
 // 锁名带库名是刻意的:不同库互不阻塞,同一个库的多个副本 / 多次部署必须串行。
-// 超过 64 字节时截断,与 go/db 相同(保证两个工具对同一个库算出同一把锁)。
+// 超过上限时保留开头、末尾换成整个名字的摘要:只截断的话,只有末尾不同的两个长库名会共用一把锁。
+// 和 go/shared/authoritysql 的 LockName 是同一算法(本 module 不许依赖 shared,所以各有一份):
+// go/db 用那一份,两个工具对同一个库要算出同一把锁,两边的测试钉着同一个样本。
 func advisoryLockName(database string) string {
 	name := advisoryLockPrefix + database
-	if len(name) > maxAdvisoryLockNameLen {
-		name = name[:maxAdvisoryLockNameLen]
+	if len(name) <= maxAdvisoryLockNameLen {
+		return name
 	}
-	return name
+	sum := sha256.Sum256([]byte(name))
+	digest := hex.EncodeToString(sum[:8])
+	return name[:maxAdvisoryLockNameLen-1-len(digest)] + "." + digest
 }
 
 // acquireLock 在会话连接上取跨实例互斥锁,返回释放函数。

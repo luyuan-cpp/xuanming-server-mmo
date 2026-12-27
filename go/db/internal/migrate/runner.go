@@ -10,6 +10,8 @@ import (
 	"time"
 
 	"db/internal/dbguard"
+
+	"shared/authoritysql"
 )
 
 // SchemaMigrationsTable 是版本台账表名。
@@ -19,7 +21,7 @@ const SchemaMigrationsTable = "schema_migrations"
 //
 // 锁名带库名是刻意的:不同 zone 是不同的库、不同的表,让它们并行迁移;
 // 同一个库的多个副本 / 多次部署则必须串行 —— 那正是「并发 ALTER 同一张大表
-// 把整个 zone 的存盘拖停」的场景。MySQL 的 GET_LOCK 名字上限 64 字节。
+// 把整个 zone 的存盘拖停」的场景。超过名字上限的收法见 authoritysql.LockName。
 const advisoryLockPrefix = "mmorpg_db_migrate:"
 
 // ErrDirtySchema 表示上一次迁移中途失败,库结构处于未知状态。
@@ -312,11 +314,7 @@ func (r *Runner) acquireAdvisoryLock(ctx context.Context, conn *sql.Conn, databa
 }
 
 func advisoryLockName(database string) string {
-	name := advisoryLockPrefix + database
-	if len(name) > 64 {
-		name = name[:64]
-	}
-	return name
+	return authoritysql.LockName(advisoryLockPrefix + database)
 }
 
 // ensureLedger 建版本台账表。它本身也是 DDL,同样走带超时的执行路径。

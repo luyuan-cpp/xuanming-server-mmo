@@ -1,0 +1,12 @@
+{
+ "data": [
+  {
+   "id": 1,
+   "loadout_slot_price_diamond": 60,
+   "pet_squad_slot_price_diamond": 60,
+   "saved_build_expand_price_diamond": 60,
+   "warehouse_expand_price_diamond": 60,
+   "warehouse_expand_slots": 20
+  }
+ ]
+}

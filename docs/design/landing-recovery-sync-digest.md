@@ -291,7 +291,9 @@ message SyncDigestS2C {
 
 - 指标：`assetop_pending_rows{service,stream,class}`（gauge）、`assetop_pending_class_oldest_age_seconds{service,stream,class}`（gauge，按类拆分）。原有的 `assetop_pending_oldest_age_seconds{service,stream}` 保留不动；同一个指标名不能有两套 label，所以按类拆分的 gauge 必须用新名字。
 - guild 与 trade 都运行；多副本时用 `go/shared/leader` 选一个副本执行，其余副本不报这组 gauge。
-- 没做成的一轮 10 分钟后再试，不等到明天（2026-12-25）：一天才算一次，一次超时会让读这两组 gauge 的告警瞎一整天。没人当选、或一直算不出来，由 `GaugeReadingStale{reading="guild.asset_op_audit"}`、`{reading="trade.asset_op_audit"}` 报（[alert-reading-freshness.md](alert-reading-freshness.md)）。
+- mail 也运行（2026-12-25；此前配置写死成 0，附件卡住时 `AssetOpOnlineRetryStuck`、`AssetOpAlertClassRows` 都看不见）。它不选主，stable 副本各算一份：选主是为了自动放弃不重复扫，附件不自动放弃，剩下的对账只读，告警本来就按 `max` 取，多几份读数没有影响，也不用为它多连一个控制集群。data_service 的回收量小，仍不跑，看最老年龄。
+- 对账只读，读失败不打排空 HOLD，停服时随 ctx 立即中断（2026-12-25 修）。原来它和自动放弃共用一段「出错就打 HOLD」的外壳：夜里一次读超时，这个进程的停服排空证明就停在「结局不明」，要重启才清得掉；反过来，自动放弃那边真正的写（提交放弃、按已见结局终结、还租约）失败只记了日志，没有打。现在由写点各自打，确定没写的闸门冻结不打，列候选失败也是只读、不打（`go/shared/assetop/frozen_hold_test.go` 的 `TestMaintenanceHoldsOnlyOnUnknownWrites`）。
+- 没做成的一轮 10 分钟后再试，不等到明天（2026-12-25）：一天才算一次，一次超时会让读这两组 gauge 的告警瞎一整天。没人当选、或一直算不出来，由 `GaugeReadingStale{reading="guild.asset_op_audit"}`、`{reading="trade.asset_op_audit"}`、`{reading="mail.asset_op_audit"}` 报（[alert-reading-freshness.md](alert-reading-freshness.md)）。
 
 ### 6.3 自动放弃（ABANDONED）
 

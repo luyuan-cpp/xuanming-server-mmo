@@ -68,6 +68,7 @@
 #include "GlobalVariableTable.h"
 #include "GuildActivityTable.h"
 #include "GuildDonateTable.h"
+#include "GuildEmblemTable.h"
 #include "GuildLevelTable.h"
 #include "GuildRuleTable.h"
 #include "GuildShopTable.h"
@@ -111,7 +112,9 @@
 #include "TrialJournalEntryTable.h"
 #include "TrialJournalMilestoneTable.h"
 #include "TrialJournalSealTable.h"
+#include "UtilityExpandRuleTable.h"
 #include "WorldTable.h"
+#include "WorldTideRuleTable.h"
 #include "ZoneGroupTable.h"
 
 #include "ConfigSubsystem.generated.h"
@@ -151,7 +154,7 @@ class MMORPGCONFIG_API UConfigSubsystem : public UGameInstanceSubsystem
 
 public:
 	/// 本产物覆盖的表数量。
-	static constexpr int32 TableCount = 84;
+	static constexpr int32 TableCount = 87;
 
 	UFUNCTION(BlueprintPure, Category = "Config", meta = (WorldContext = "WorldContextObject"))
 	static UConfigSubsystem* Get(const UObject* WorldContextObject);
@@ -320,6 +323,9 @@ public:
 	UGuildDonateTable* GetGuildDonateTable() const { return GuildDonateTable; }
 
 	UFUNCTION(BlueprintPure, Category = "Config|Tables")
+	UGuildEmblemTable* GetGuildEmblemTable() const { return GuildEmblemTable; }
+
+	UFUNCTION(BlueprintPure, Category = "Config|Tables")
 	UGuildLevelTable* GetGuildLevelTable() const { return GuildLevelTable; }
 
 	UFUNCTION(BlueprintPure, Category = "Config|Tables")
@@ -449,7 +455,13 @@ public:
 	UTrialJournalSealTable* GetTrialJournalSealTable() const { return TrialJournalSealTable; }
 
 	UFUNCTION(BlueprintPure, Category = "Config|Tables")
+	UUtilityExpandRuleTable* GetUtilityExpandRuleTable() const { return UtilityExpandRuleTable; }
+
+	UFUNCTION(BlueprintPure, Category = "Config|Tables")
 	UWorldTable* GetWorldTable() const { return WorldTable; }
+
+	UFUNCTION(BlueprintPure, Category = "Config|Tables")
+	UWorldTideRuleTable* GetWorldTideRuleTable() const { return WorldTideRuleTable; }
 
 	UFUNCTION(BlueprintPure, Category = "Config|Tables")
 	UZoneGroupTable* GetZoneGroupTable() const { return ZoneGroupTable; }
@@ -533,6 +545,8 @@ private:
 	TObjectPtr<UGuildActivityTable> GuildActivityTable;
 	UPROPERTY(Transient)
 	TObjectPtr<UGuildDonateTable> GuildDonateTable;
+	UPROPERTY(Transient)
+	TObjectPtr<UGuildEmblemTable> GuildEmblemTable;
 	UPROPERTY(Transient)
 	TObjectPtr<UGuildLevelTable> GuildLevelTable;
 	UPROPERTY(Transient)
@@ -620,7 +634,11 @@ private:
 	UPROPERTY(Transient)
 	TObjectPtr<UTrialJournalSealTable> TrialJournalSealTable;
 	UPROPERTY(Transient)
+	TObjectPtr<UUtilityExpandRuleTable> UtilityExpandRuleTable;
+	UPROPERTY(Transient)
 	TObjectPtr<UWorldTable> WorldTable;
+	UPROPERTY(Transient)
+	TObjectPtr<UWorldTideRuleTable> WorldTideRuleTable;
 	UPROPERTY(Transient)
 	TObjectPtr<UZoneGroupTable> ZoneGroupTable;
 

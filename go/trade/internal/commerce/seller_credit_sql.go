@@ -136,15 +136,15 @@ func (t sqlSellerCreditTx) SaveProfile(ctx context.Context, p SellerCreditProfil
 	return err
 }
 
-func (t sqlSellerCreditTx) ReviewByOrder(ctx context.Context, orderID string) (*SellerReviewRecord, error) {
-	rec := &tradepb.TradeSellerReviewRecord{}
+func (t sqlSellerCreditTx) ReviewByContract(ctx context.Context, contractID uint64) (*SellerReviewRecord, error) {
+	rec := &SellerReviewRecord{}
 	err := t.tx.QueryRowContext(ctx,
-		"SELECT order_id,seller_player_id,seller_owner_revision,buyer_player_id,buyer_account,buyer_ip,buyer_device_id,rating,counted_for_score,created_ms "+
-			"FROM trade_seller_review WHERE order_id=?",
-		orderID,
+		"SELECT commerce_id,seller_player_id,seller_owner_revision,buyer_player_id,buyer_account,buyer_ip,buyer_device_id,rating,counted_for_score,created_ms "+
+			"FROM trade_seller_review WHERE commerce_id=?",
+		contractID,
 	).Scan(
-		&rec.OrderId, &rec.SellerPlayerId, &rec.SellerOwnerRevision, &rec.BuyerPlayerId,
-		&rec.BuyerAccount, &rec.BuyerIp, &rec.BuyerDeviceId, &rec.Rating, &rec.CountedForScore, &rec.CreatedMs,
+		&rec.ContractID, &rec.SellerPlayerID, &rec.SellerOwnerRevision, &rec.BuyerPlayerID,
+		&rec.BuyerAccount, &rec.BuyerIP, &rec.BuyerDeviceID, &rec.Rating, &rec.CountedForScore, &rec.CreatedAtMs,
 	)
 	if errors.Is(err, sql.ErrNoRows) {
 		return nil, nil
@@ -152,18 +152,7 @@ func (t sqlSellerCreditTx) ReviewByOrder(ctx context.Context, orderID string) (*
 	if err != nil {
 		return nil, err
 	}
-	return &SellerReviewRecord{
-		OrderID:             rec.OrderId,
-		SellerPlayerID:      rec.SellerPlayerId,
-		SellerOwnerRevision: rec.SellerOwnerRevision,
-		BuyerPlayerID:       rec.BuyerPlayerId,
-		BuyerAccount:        rec.BuyerAccount,
-		BuyerIP:             rec.BuyerIp,
-		BuyerDeviceID:       rec.BuyerDeviceId,
-		Rating:              SellerReviewRating(rec.Rating),
-		CountedForScore:     rec.CountedForScore,
-		CreatedAtMs:         rec.CreatedMs,
-	}, nil
+	return rec, nil
 }
 
 func (t sqlSellerCreditTx) CountPairScoredReviews(ctx context.Context, key SellerCreditKey, buyerKey, buyerIP, buyerDeviceID string, sinceMs, nowMs uint64) (int, error) {
@@ -180,9 +169,9 @@ func (t sqlSellerCreditTx) CountPairScoredReviews(ctx context.Context, key Selle
 
 func (t sqlSellerCreditTx) SaveReview(ctx context.Context, rec SellerReviewRecord) error {
 	_, err := t.tx.ExecContext(ctx,
-		"INSERT INTO trade_seller_review (order_id,seller_player_id,seller_owner_revision,buyer_player_id,buyer_account,buyer_ip,buyer_device_id,rating,counted_for_score,comment,created_ms) "+
+		"INSERT INTO trade_seller_review (commerce_id,seller_player_id,seller_owner_revision,buyer_player_id,buyer_account,buyer_ip,buyer_device_id,rating,counted_for_score,comment,created_ms) "+
 			"VALUES (?,?,?,?,?,?,?,?,?,?,?)",
-		rec.OrderID, rec.SellerPlayerID, rec.SellerOwnerRevision, rec.BuyerPlayerID,
+		rec.ContractID, rec.SellerPlayerID, rec.SellerOwnerRevision, rec.BuyerPlayerID,
 		rec.BuyerAccount, rec.BuyerIP, rec.BuyerDeviceID, uint32(rec.Rating), rec.CountedForScore, rec.Comment, rec.CreatedAtMs,
 	)
 	return err

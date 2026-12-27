@@ -110,7 +110,7 @@ static void RewardedAdSlotTableCheckNarrowedRow(const TSharedPtr<FJsonObject>& R
 	RewardedAdSlotTableCheckNarrowedField(RowObject, TEXT("id"), TEXT("id"), RowIndex, 2147483647.0, TEXT("uint32"));
 	RewardedAdSlotTableCheckNarrowedField(RowObject, TEXT("enabled"), TEXT("enabled"), RowIndex, 2147483647.0, TEXT("uint32"));
 	RewardedAdSlotTableCheckNarrowedField(RowObject, TEXT("min_level"), TEXT("min_level"), RowIndex, 2147483647.0, TEXT("uint32"));
-	RewardedAdSlotTableCheckNarrowedField(RowObject, TEXT("daily_limit"), TEXT("daily_limit"), RowIndex, 2147483647.0, TEXT("uint32"));
+	RewardedAdSlotTableCheckNarrowedField(RowObject, TEXT("weekly_limit"), TEXT("weekly_limit"), RowIndex, 2147483647.0, TEXT("uint32"));
 	RewardedAdSlotTableCheckNarrowedField(RowObject, TEXT("cooldown_sec"), TEXT("cooldown_sec"), RowIndex, 2147483647.0, TEXT("uint32"));
 	RewardedAdSlotTableCheckNarrowedField(RowObject, TEXT("min_watch_sec"), TEXT("min_watch_sec"), RowIndex, 2147483647.0, TEXT("uint32"));
 	RewardedAdSlotTableCheckNarrowedField(RowObject, TEXT("session_ttl_sec"), TEXT("session_ttl_sec"), RowIndex, 2147483647.0, TEXT("uint32"));

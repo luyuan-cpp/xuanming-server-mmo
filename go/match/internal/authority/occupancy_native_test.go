@@ -386,7 +386,7 @@ func TestPendingTiDBMatchBlocksFreezeAndRemoval(t *testing.T) {
 		{"team-member", "team_membership", "team_membership", &teampb.TeamMembershipRecord{PlayerId: 11, TeamId: 51, Epoch: 2}, "player_id=11"},
 		{"team-invite", "team_invite_index", "team_invite_index", &teampb.TeamInviteIndexRecord{InviteeId: 11, TeamId: 51, ExpiresMs: ^uint64(0)}, "invitee_id=11"},
 		{"team-application", "team_application_index", "team_application_index", &teampb.TeamApplicationIndexRecord{ApplicantId: 11, TeamId: 51, ExpiresMs: ^uint64(0)}, "applicant_id=11"},
-		{"team-launch-missing-original", "team_launch_role", "team_launch_role", &teampb.TeamLaunchRoleRecord{PlayerId: 11, ActorId: 12, RequestHigh: 51, State: 5}, "player_id=11"},
+		{"team-launch-missing-original", "team_launch_role", "team_launch_role", &teampb.TeamLaunchRoleRecord{PlayerId: 11, ActorId: 12, RequestHigh: 51, State: 3}, "player_id=11"},
 		{"spectator-pending", "match_spectator", "match_spectator", &pb.MatchSpectatorRecord{PlayerId: 11, State: 1}, "player_id=11"},
 		{"spectator-active", "match_spectator", "match_spectator", &pb.MatchSpectatorRecord{PlayerId: 11, State: 2}, "player_id=11"},
 		{"spectator-cancelling", "match_spectator", "match_spectator", &pb.MatchSpectatorRecord{PlayerId: 11, State: 3}, "player_id=11"},

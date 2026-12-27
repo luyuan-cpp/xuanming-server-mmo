@@ -1,12 +1,19 @@
-"""30-day Monte Carlo multi-persona economy simulation across silver, materials, pages, and diamonds."""
+"""四类玩家的经济闭环蒙特卡洛:银两、材料、残页的产出与消耗,默认跑 26 周。
+
+花钱顺序按玩家会做的来:先把当前等级学得到的技能学满,再逛神秘商人,最后有余钱才给帮会捐献。
+"""
 
 from __future__ import annotations
 
+from bisect import bisect_right
 from dataclasses import dataclass
 import random
 from typing import Any
 
 from .xlsx_loader import TableBundle
+
+ROLLOVER_WEEKS = 3  # battle_progression_rules.h kSilverRolloverMaxWeeks
+SEASON_DAYS = 56  # 锦标赛每赛季一届,season-team-tournament-v1.md §2.1
 
 
 @dataclass(frozen=True)
@@ -16,7 +23,7 @@ class PlayerPersona:
     pvp_share: float
     hard_boss_share: float
     weekly_guild_donate_count: int
-    participates_guild_war: bool
+    guild_war_battles_per_week: int
     participates_tournament: bool
     buys_mystery_merchant: bool
     buys_travel_pass_premium: bool
@@ -32,7 +39,7 @@ PERSONAS = [
         pvp_share=0.33,
         hard_boss_share=0.25,
         weekly_guild_donate_count=1,
-        participates_guild_war=False,
+        guild_war_battles_per_week=0,
         participates_tournament=False,
         buys_mystery_merchant=False,
         buys_travel_pass_premium=False,
@@ -46,7 +53,7 @@ PERSONAS = [
         pvp_share=0.40,
         hard_boss_share=0.50,
         weekly_guild_donate_count=3,
-        participates_guild_war=True,
+        guild_war_battles_per_week=8,
         participates_tournament=True,
         buys_mystery_merchant=True,
         buys_travel_pass_premium=False,
@@ -60,7 +67,7 @@ PERSONAS = [
         pvp_share=0.45,
         hard_boss_share=0.60,
         weekly_guild_donate_count=3,
-        participates_guild_war=True,
+        guild_war_battles_per_week=20,
         participates_tournament=True,
         buys_mystery_merchant=True,
         buys_travel_pass_premium=False,
@@ -74,7 +81,7 @@ PERSONAS = [
         pvp_share=0.40,
         hard_boss_share=0.50,
         weekly_guild_donate_count=3,
-        participates_guild_war=True,
+        guild_war_battles_per_week=8,
         participates_tournament=True,
         buys_mystery_merchant=True,
         buys_travel_pass_premium=True,
@@ -85,39 +92,45 @@ PERSONAS = [
 ]
 
 
-def _battle_silver_payout(
-    weekly_earned: int, raw_gain: int, soft_cap: int, dim_rate: float, hard_cap: int
-) -> tuple[int, int]:
-    """Mirror BattleProgressionRule soft cap (30k @ 20% -> 45k hard cap)."""
-    if weekly_earned >= hard_cap or raw_gain <= 0:
-        return 0, weekly_earned
-    gained = 0
-    if weekly_earned < soft_cap:
-        normal_room = soft_cap - weekly_earned
-        if raw_gain <= normal_room:
-            gained = raw_gain
-            return gained, weekly_earned + gained
-        gained += normal_room
-        rem_raw = raw_gain - normal_room
-        dim_gain = int(rem_raw * dim_rate)
-        cap_room = hard_cap - soft_cap
-        actual_dim = min(cap_room, dim_gain)
-        gained += actual_dim
-        return gained, weekly_earned + gained
-    else:
-        cap_room = hard_cap - weekly_earned
-        dim_gain = min(cap_room, max(1, int(raw_gain * dim_rate)))
-        return dim_gain, weekly_earned + dim_gain
+# 帮战真人局每人的(帮贡, 银两):负或平 / 胜。go/guild/internal/war/rules.go 的 ComputeSideReward,不含金脉、宿敌加成与连胜、破旗、追杀令的额外奖励。
+GUILD_WAR_PVP_REWARD = ((35, 1200), (80, 3000))
+
+
+def _battle_silver_payout(used: int, raw: int, soft_cap: int, permyriad: int, hard_cap: int) -> tuple[int, int]:
+    """EvaluateWeeklySilverCap:软上限内全额,超出部分打折,累计不过硬上限。返回 (实得, 本周已用)。"""
+    full = min(raw, max(0, soft_cap - used))
+    gained = min(full + (raw - full) * permyriad // 10000, max(0, hard_cap - used))
+    return gained, used + gained
+
+
+def _next_week_cap(cap: int, used: int, weekly: int) -> int:
+    """PrepareEconomyLedger:本周没用完的额度滚到下周,最多攒三周。"""
+    return min(ROLLOVER_WEEKS * weekly, max(0, cap - used) + weekly)
+
+
+def _class_skill_purchases(bundle: TableBundle, class_id: int) -> list[tuple[int, int]]:
+    """学满一个职业的八个技能要买的每一重:(要到的人物等级, 银两),按等级、价格排好。class_skill_rules.h 的 RankLimit 与 UpgradeCost。"""
+    seeds = {int(s) for s in bundle.get("Class", class_id)["skill"] if s}
+    out = []
+    for s in bundle.rows("Skill"):
+        if int(s.get("class_id", 0) or 0) == class_id:
+            unlock = int(s["unlock_level"])
+            for rank in range(2 if int(s["id"]) in seeds else 1, int(s["max_rank"]) + 1):
+                out.append((unlock + 2 * (rank - 1), 100 * rank * rank + 10 * unlock))
+    return sorted(out)
 
 
 def run_economy_simulation(
-    bundle: TableBundle, rng: random.Random, days: int = 30, trials: int = 400
+    bundle: TableBundle, rng: random.Random, days: int = 182, trials: int = 400
 ) -> dict[str, Any]:
-    """Simulate 30 days across all 4 player personas with seeded stochastic battles/craft/enhance."""
     bp_rule = bundle.rows("BattleProgressionRule")[0]
-    soft_cap = int(bp_rule["weekly_silver_soft_cap"])  # 30000
-    dim_rate = int(bp_rule["diminished_rate_permyriad"]) / 10000.0  # 0.20
-    hard_cap = int(bp_rule["weekly_silver_hard_cap"])  # 45000
+    weekly_soft = int(bp_rule["weekly_silver_soft_cap"])  # 30000
+    dim_rate = int(bp_rule["diminished_rate_permyriad"])  # 2000
+    weekly_hard = int(bp_rule["weekly_silver_hard_cap"])  # 45000
+    # (模式, 难度, 1 = 胜 / 2 = 达标的平负) -> (经验, 银两);打怪取单人本,对人取 3V3,各模式同值
+    battle_rewards = {(int(r["match_mode"]), int(r.get("difficulty") or 0), int(r["outcome_tier"])): (int(r["exp_gain"]), int(r["silver_gain"]))
+                      for r in bundle.rows("BattleProgressionReward")}
+    level_exp = [int(r["required_total_exp"] or 0) for r in sorted(bundle.rows("PlayerLevelExp"), key=lambda r: int(r["id"]))]
 
     # Parse Enhance profile=1 table
     enh_rows = {
@@ -129,23 +142,13 @@ def run_economy_simulation(
     donate_cost = int(donate_row["cost_amount"])
     donate_contrib = int(donate_row["contribution_gain"])
 
-    tp_season = bundle.rows("TravelPassSeason")[0]
-    tp_tiers = [r for r in bundle.rows("TravelPassTier") if int(r["pass_id"]) == 1]
+    # 全部开放的战令按架上顺序一期接一期推进(ResolveActivePassId:当前这期满了,积分自动记到下一期)
+    tp_seasons = sorted((s for s in bundle.rows("TravelPassSeason") if int(s["enabled"] or 0)), key=lambda s: int(s["sort_order"]))
+    tp_tiers = {int(s["id"]): sorted((r for r in bundle.rows("TravelPassTier") if int(r["pass_id"]) == int(s["id"])),
+                                     key=lambda r: int(r["required_points"])) for s in tp_seasons}
 
-    # Required costs benchmarks
-    # Class skill 1..10 max silver (avg across 4 classes)
-    avg_class_skill_silver = 30000  # Exact per progression_audit computed dynamically below
-    skill_costs = []
-    for cid in (1, 2, 3, 4):
-        cg = 0
-        for s in bundle.rows("Skill"):
-            if int(s.get("class_id", 0) or 0) == cid:
-                ul = int(s.get("unlock_level", 1) or 1)
-                mr = int(s.get("max_rank", 10) or 10)
-                for rk in range(1, mr):
-                    cg += 100 * ((rk + 1) ** 2) + 10 * ul
-        skill_costs.append(cg)
-    avg_class_skill_silver = int(sum(skill_costs) / len(skill_costs))
+    skill_purchases = [_class_skill_purchases(bundle, cid) for cid in (1, 2, 3, 4)]
+    avg_class_skill_silver = sum(cost for purchases in skill_purchases for _, cost in purchases) // len(skill_purchases)
 
     # First-set V1 gear cost (from economy-95to5-time-value-v1.md + Item.xlsx):
     # 4 base V1 items (20 * 3001 each = 80) + 4 base V1 affixes (10 * 3001 each = 40) + 4x +10 enhance (75 * 3002 each = 300)
@@ -163,18 +166,20 @@ def run_economy_simulation(
         pages_list: list[int] = []
         rare_scroll_list: list[int] = []
         contrib_list: list[int] = []
+        donations_list: list[int] = []
+        skills_done_weeks: list[float] = []
+        late_days = late_in = late_kept = 0  # 学满技能之后的天数、银两产出、银两增量
         reached_plus10_cnt = 0
-        reached_skill_cap_cnt = 0
         best_enhance_sum_list: list[int] = []
         rmb_spent_cny = (18.0 if p.buys_travel_pass_premium else 0.0) + (30.0 if p.buys_afk_pass else 0.0) + (30.0 if p.buys_spirit_starter_pack else 0.0)
 
-        for _ in range(trials):
+        for trial in range(trials):
             silver = 0
             silver_faucet = 0
             silver_sink = 0
-            weekly_silver_earned = 0
-            tp_points = 0
-            tp_claimed: set[int] = set()
+            exp = 0
+            soft_cap, hard_cap, weekly_silver_earned = weekly_soft, weekly_hard, 0
+            tp_index = tp_points = tp_claimed = 0  # 当前推进第几期、这一期的积分、已领到第几档
             contrib = 0
             sand = 0
             pages = 0
@@ -196,13 +201,15 @@ def run_economy_simulation(
             # 4 pieces +0..+15 tracking
             gear_enh = [0, 0, 0, 0]
             gear_pity = [0, 0, 0, 0]
-            skill_spent = 0
-            donated_this_week = 0
+            to_learn = skill_purchases[trial % len(skill_purchases)][::-1]  # 末尾是下一重要买的
+            donations = 0
+            done_day = silver_when_done = faucet_when_done = 0
 
             for day in range(1, days + 1):
-                if day % 7 == 1:
+                if day % 7 == 1 and day > 1:
+                    soft_cap = _next_week_cap(soft_cap, weekly_silver_earned, weekly_soft)
+                    hard_cap = max(soft_cap, _next_week_cap(hard_cap, weekly_silver_earned, weekly_hard))
                     weekly_silver_earned = 0
-                    donated_this_week = 0
                     if s1_pool_rem == 0:
                         s2_pool_avail = min(600, s2_pool_avail + 150)
 
@@ -214,45 +221,36 @@ def run_economy_simulation(
                     is_hard = (not is_pvp) and (rng.random() < p.hard_boss_share)
                     win = rng.random() < (0.50 if is_pvp else (0.78 if is_hard else 0.90))
                     if win or is_pvp:
-                        raw_s = 1000 if (is_hard or (is_pvp and win)) else (600 if not is_pvp else 500)
+                        exp_gain, raw_s = battle_rewards[(3, 0, 1 if win else 2) if is_pvp else (4, 2 if is_hard else 1, 1)]
+                        exp += exp_gain
                         got_s, weekly_silver_earned = _battle_silver_payout(
                             weekly_silver_earned, raw_s, soft_cap, dim_rate, hard_cap
                         )
                         silver += got_s
                         silver_faucet += got_s
 
-                        # TravelPass points
-                        tp_pts_add = (
-                            int(tp_season["hard_or_pvp_win_points"])
-                            if (is_hard or (is_pvp and win))
-                            else (int(tp_season["pvp_qualified_other_points"]) if is_pvp else int(tp_season["pve_win_points"]))
-                        )
-                        tp_points += tp_pts_add
-                        for tr in tp_tiers:
-                            tid = int(tr["id"])
-                            if tid not in tp_claimed and tp_points >= int(tr["required_points"]):
-                                tp_claimed.add(tid)
-                                fg = int(tr.get("free_gold", 0) or 0)
-                                silver += fg
-                                silver_faucet += fg
-                                fitem = int(tr.get("free_item_id", 0) or 0)
-                                fcnt = int(tr.get("free_item_count", 0) or 0)
-                                if fitem == 3403:
-                                    sand += fcnt
-                                elif fitem == 3406:
-                                    pages += fcnt
-                                if p.buys_travel_pass_premium:
-                                    pg = int(tr.get("premium_gold", 0) or 0)
-                                    silver += pg
-                                    silver_faucet += pg
-                                    pitem = int(tr.get("premium_item_id", 0) or 0)
-                                    pcnt = int(tr.get("premium_item_count", 0) or 0)
-                                    if pitem == 3403:
-                                        sand += pcnt
-                                    elif pitem == 3407:
-                                        rare_scrolls += pcnt
-                                    elif pitem == 3408:
-                                        ink += pcnt
+                        if tp_index < len(tp_seasons):
+                            season = tp_seasons[tp_index]
+                            tp_points = min(int(season["max_points"]), tp_points + int(
+                                season["hard_or_pvp_win_points"] if (is_hard or (is_pvp and win))
+                                else season["pvp_qualified_other_points" if is_pvp else "pve_win_points"]))
+                            tiers = tp_tiers[int(season["id"])]
+                            while tp_claimed < len(tiers) and tp_points >= int(tiers[tp_claimed]["required_points"]):
+                                tr = tiers[tp_claimed]
+                                tp_claimed += 1
+                                # 典藏轨只买第一期
+                                for track in ("free", "premium") if p.buys_travel_pass_premium and tp_index == 0 else ("free",):
+                                    gold, item_id, count = (int(tr.get(f"{track}_{k}", 0) or 0) for k in ("gold", "item_id", "item_count"))
+                                    silver += gold
+                                    silver_faucet += gold
+                                    if item_id == 3403:
+                                        sand += count
+                                    elif item_id == 3406:
+                                        pages += count
+                                    elif item_id == 3407:
+                                        rare_scrolls += count
+                            if tp_points >= int(season["max_points"]):
+                                tp_index, tp_points, tp_claimed = tp_index + 1, 0, 0
 
                         # Material credit (30 per qualifying victory up to pool)
                         if win:
@@ -282,15 +280,16 @@ def run_economy_simulation(
 
                 # Weekly events on Sundays (day 7, 14, 21, 28)
                 if day % 7 == 0:
-                    # Guild Donate up to persona budget
-                    for _d in range(p.weekly_guild_donate_count):
-                        if silver >= donate_cost and donated_this_week < 3:
-                            silver -= donate_cost
-                            silver_sink += donate_cost
-                            contrib += donate_contrib
-                            donated_this_week += 1
-                    # Guild War milestones (avg 2 tiers/wk for Moderate, 4 tiers for Heavy)
-                    if p.participates_guild_war:
+                    # 帮战:每场的银两走每人每周额度(war.WeeklySilverRule,与平时战斗同一行数值、各记各的账、不结转),周里程碑另算
+                    if p.guild_war_battles_per_week:
+                        war_silver = 0
+                        for _ in range(p.guild_war_battles_per_week):
+                            war_contrib, raw_s = GUILD_WAR_PVP_REWARD[rng.random() < 0.5]
+                            contrib += war_contrib
+                            _, war_silver = _battle_silver_payout(war_silver, raw_s, weekly_soft, dim_rate, weekly_hard)
+                        silver += war_silver
+                        silver_faucet += war_silver
+                        # Guild War milestones (avg 2 tiers/wk for Moderate, 4 tiers for Heavy)
                         gw_tiers = bundle.rows("GuildWarMilestone")[: (4 if p.battles_per_week >= 30 else 2)]
                         for gwt in gw_tiers:
                             gs = int(gwt["reward_silver"])
@@ -318,19 +317,26 @@ def run_economy_simulation(
                             contrib -= 100
                             pages += 1
 
-                    # Mystery Merchant silver sinks (pet food / reforge / scrolls ~60% discount)
+                # 先把当前等级能学的学满
+                level = bisect_right(level_exp, exp)
+                while to_learn and to_learn[-1][0] <= level and silver >= to_learn[-1][1]:
+                    cost = to_learn.pop()[1]
+                    silver -= cost
+                    silver_sink += cost
+                if not to_learn and not done_day:
+                    done_day, silver_when_done, faucet_when_done = day, silver, silver_faucet
+
+                # 周日再花余钱:神秘商人(每周至多 6,000),然后随缘捐献;还有学得到却差钱的技能时两样都不碰
+                if day % 7 == 0 and not (to_learn and to_learn[-1][0] <= level):
                     if p.buys_mystery_merchant and silver > 25000:
                         spend_mm = min(silver - 15000, 6000)
                         silver -= spend_mm
                         silver_sink += spend_mm
-
-                # Skill upgrades & Equipment +1..+15 spending
-                if skill_spent < avg_class_skill_silver and silver > 2000:
-                    pay = min(silver - 1000, avg_class_skill_silver - skill_spent)
-                    if pay > 0:
-                        silver -= pay
-                        silver_sink += pay
-                        skill_spent += pay
+                    for _d in range(min(p.weekly_guild_donate_count, silver // donate_cost)):
+                        silver -= donate_cost
+                        silver_sink += donate_cost
+                        contrib += donate_contrib
+                        donations += 1
 
                 # Try upgrading lowest gear slot if we have crafted 4 base pieces (cost 80+40=120 3001)
                 if m3001 >= 120:
@@ -356,11 +362,9 @@ def run_economy_simulation(
                         else:
                             break
 
-            # End of month Tournament payout (Day 30 snapshot)
-            if p.participates_tournament:
-                # Top16 (row 5) for Committed, Participant guaranteed (row 6) for Moderate/Spender
-                trow = bundle.get("TournamentReward", 5 if p.battles_per_week >= 30 else 6)
-                if trow:
+                # Tournament payout at season end: Top16 (row 5) for Committed, Participant guaranteed (row 6) for Moderate/Spender
+                if p.participates_tournament and day % SEASON_DAYS == 0:
+                    trow = bundle.get("TournamentReward", 5 if p.battles_per_week >= 30 else 6)
                     tg = int(trow["gold_amount"])
                     silver += tg
                     silver_faucet += tg
@@ -372,6 +376,12 @@ def run_economy_simulation(
                         elif int(iid) == 3407:
                             rare_scrolls += int(icnt)
 
+            donations_list.append(donations)
+            if done_day:
+                skills_done_weeks.append(done_day / 7)
+                late_days += days - done_day
+                late_in += silver_faucet - faucet_when_done
+                late_kept += silver - silver_when_done
             silver_in_list.append(silver_faucet)
             silver_out_list.append(silver_sink)
             silver_net_list.append(silver)
@@ -383,8 +393,6 @@ def run_economy_simulation(
             best_enhance_sum_list.append(sum(gear_enh))
             if all(x >= 10 for x in gear_enh):
                 reached_plus10_cnt += 1
-            if skill_spent >= avg_class_skill_silver:
-                reached_skill_cap_cnt += 1
 
         def mean(xs: list[int | float]) -> float:
             return round(sum(xs) / max(1, len(xs)), 1)
@@ -395,51 +403,32 @@ def run_economy_simulation(
         sink_ratio = round(m_out / max(1.0, m_in), 3)
         persona_reports.append({
             "persona": p.name,
-            "rmb_spent_30d_cny": rmb_spent_cny,
-            "silver_in_30d_mean": m_in,
-            "silver_out_30d_mean": m_out,
-            "silver_net_30d_mean": mean(silver_net_list),
+            "rmb_spent_cny": rmb_spent_cny,
+            "silver_in_mean": m_in,
+            "silver_out_mean": m_out,
+            "silver_net_mean": mean(silver_net_list),
             "silver_sink_to_faucet_ratio": sink_ratio,
-            "equip_4pc_plus10_rate_30d": round(reached_plus10_cnt / trials, 4),
+            "class_skills_maxed_rate": round(len(skills_done_weeks) / trials, 4),
+            "class_skills_maxed_week_mean": mean(skills_done_weeks),
+            "donations_per_week_mean": round(sum(donations_list) / trials / (days / 7), 2),
+            "weekly_silver_in_after_skills": round(late_in / max(1, late_days) * 7),
+            "weekly_silver_kept_after_skills": round(late_kept / max(1, late_days) * 7),
+            "equip_4pc_plus10_rate": round(reached_plus10_cnt / trials, 4),
             "equip_total_enhance_levels_mean": mean(best_enhance_sum_list),  # max 60 = 4 x +15
-            "class_skills_rank10_rate_30d": round(reached_skill_cap_cnt / trials, 4),
             "reforge_sand_3403_earned": mean(sand_list),
             "enlightenment_pages_3406_earned": mean(pages_list),
             "rare_scrolls_3407_earned": mean(rare_scroll_list),
             "scroll_random_crafts_possible": round(mean(pages_list) / 20.0, 2),
         })
 
-    # Steady-state bottleneck diagnostics
-    findings = []
-    # Check GuildDonate vs Weekly Battle Silver Cap
-    if 3 * donate_cost >= soft_cap:
-        findings.append({
-            "id": "ECON_GUILD_DONATE_VS_BATTLE_CAP",
-            "severity": "HIGH",
-            "detail": f"3次/周随缘银两添香耗费 {3*donate_cost:,} 银两，已占满周战斗银两软上限 {soft_cap:,} 的 {100*3*donate_cost/soft_cap:.0f}%！零氪主力玩家前30天将陷入【技能升级({avg_class_skill_silver:,}) vs 帮会捐献】抢银两僵局。",
-        })
-    # Check +11..+15 material bottleneck vs Stage-2 pool
-    # Expected 4-pc +11..+15 is ~13,914 mats vs 150/wk Stage-2 pool = ~92.8 weeks (~1.8 years)
-    findings.append({
-        "id": "ECON_PLUS15_STAGE2_WALL",
-        "severity": "CRITICAL",
-        "detail": "EquipEnhance 1011..1015 (10%概率/20保底) 每级期望需 8.784 次尝试：单件+10→+15期望耗材 3,479 份（4件共 13,914 份，最差保底 31,680 份），而阶段二每周仅产出 150 份绑定材料，零氪需 92.8 周（约1.8年）才满4件+15，且+11~+15与商城205/206/207直购存在巨大时间落差。",
-    })
-    # Check Tournament Champion 120,000 gold payout vs weekly cap
-    findings.append({
-        "id": "ECON_TOURNAMENT_SILVER_INJECTION",
-        "severity": "MEDIUM",
-        "detail": "TournamentReward 第1~4名一次性注入 50,000~120,000 银两，相当于常规 1.7~4 周战斗软上限；配合 30 天后技能升满、精炼石/银两集市缺少高耗散消耗口，老区易产生头部银两淤积。",
-    })
-
     return {
         "days": days,
         "trials_per_persona": trials,
-        "silver_soft_cap_weekly": soft_cap,
-        "silver_hard_cap_weekly": hard_cap,
+        "silver_soft_cap_weekly": weekly_soft,
+        "silver_hard_cap_weekly": weekly_hard,
+        "guild_donate_cost_silver": donate_cost,
         "avg_class_skills_rank10_silver": avg_class_skill_silver,
         "first_v1_set_craft_3001": first_set_3001,
         "first_v1_set_plus10_3002": first_set_3002_to_plus10,
         "personas": persona_reports,
-        "economic_findings": findings,
     }

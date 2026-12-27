@@ -33,6 +33,7 @@ const (
 	SceneSeasonClientPlayer_ChooseWuxingRealmBranch_FullMethodName   = "/SceneSeasonClientPlayer/ChooseWuxingRealmBranch"
 	SceneSeasonClientPlayer_ResolveWuxingRealmEvent_FullMethodName   = "/SceneSeasonClientPlayer/ResolveWuxingRealmEvent"
 	SceneSeasonClientPlayer_ExpandSavedBuildSlots_FullMethodName     = "/SceneSeasonClientPlayer/ExpandSavedBuildSlots"
+	SceneSeasonClientPlayer_ConfigureWuxingAffinity_FullMethodName   = "/SceneSeasonClientPlayer/ConfigureWuxingAffinity"
 )
 
 // SceneSeasonClientPlayerClient is the client API for SceneSeasonClientPlayer service.
@@ -54,6 +55,7 @@ type SceneSeasonClientPlayerClient interface {
 	ChooseWuxingRealmBranch(ctx context.Context, in *ChooseWuxingRealmBranchRequest, opts ...grpc.CallOption) (*ChooseWuxingRealmBranchResponse, error)
 	ResolveWuxingRealmEvent(ctx context.Context, in *ResolveWuxingRealmEventRequest, opts ...grpc.CallOption) (*ResolveWuxingRealmEventResponse, error)
 	ExpandSavedBuildSlots(ctx context.Context, in *ExpandSavedBuildSlotsRequest, opts ...grpc.CallOption) (*ExpandSavedBuildSlotsResponse, error)
+	ConfigureWuxingAffinity(ctx context.Context, in *ConfigureWuxingAffinityRequest, opts ...grpc.CallOption) (*ConfigureWuxingAffinityResponse, error)
 }
 
 type sceneSeasonClientPlayerClient struct {
@@ -204,6 +206,16 @@ func (c *sceneSeasonClientPlayerClient) ExpandSavedBuildSlots(ctx context.Contex
 	return out, nil
 }
 
+func (c *sceneSeasonClientPlayerClient) ConfigureWuxingAffinity(ctx context.Context, in *ConfigureWuxingAffinityRequest, opts ...grpc.CallOption) (*ConfigureWuxingAffinityResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(ConfigureWuxingAffinityResponse)
+	err := c.cc.Invoke(ctx, SceneSeasonClientPlayer_ConfigureWuxingAffinity_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
 // SceneSeasonClientPlayerServer is the server API for SceneSeasonClientPlayer service.
 // All implementations must embed UnimplementedSceneSeasonClientPlayerServer
 // for forward compatibility.
@@ -223,6 +235,7 @@ type SceneSeasonClientPlayerServer interface {
 	ChooseWuxingRealmBranch(context.Context, *ChooseWuxingRealmBranchRequest) (*ChooseWuxingRealmBranchResponse, error)
 	ResolveWuxingRealmEvent(context.Context, *ResolveWuxingRealmEventRequest) (*ResolveWuxingRealmEventResponse, error)
 	ExpandSavedBuildSlots(context.Context, *ExpandSavedBuildSlotsRequest) (*ExpandSavedBuildSlotsResponse, error)
+	ConfigureWuxingAffinity(context.Context, *ConfigureWuxingAffinityRequest) (*ConfigureWuxingAffinityResponse, error)
 	mustEmbedUnimplementedSceneSeasonClientPlayerServer()
 }
 
@@ -274,6 +287,9 @@ func (UnimplementedSceneSeasonClientPlayerServer) ResolveWuxingRealmEvent(contex
 }
 func (UnimplementedSceneSeasonClientPlayerServer) ExpandSavedBuildSlots(context.Context, *ExpandSavedBuildSlotsRequest) (*ExpandSavedBuildSlotsResponse, error) {
 	return nil, status.Error(codes.Unimplemented, "method ExpandSavedBuildSlots not implemented")
+}
+func (UnimplementedSceneSeasonClientPlayerServer) ConfigureWuxingAffinity(context.Context, *ConfigureWuxingAffinityRequest) (*ConfigureWuxingAffinityResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method ConfigureWuxingAffinity not implemented")
 }
 func (UnimplementedSceneSeasonClientPlayerServer) mustEmbedUnimplementedSceneSeasonClientPlayerServer() {
 }
@@ -549,6 +565,24 @@ func _SceneSeasonClientPlayer_ExpandSavedBuildSlots_Handler(srv interface{}, ctx
 	return interceptor(ctx, in, info, handler)
 }
 
+func _SceneSeasonClientPlayer_ConfigureWuxingAffinity_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(ConfigureWuxingAffinityRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(SceneSeasonClientPlayerServer).ConfigureWuxingAffinity(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: SceneSeasonClientPlayer_ConfigureWuxingAffinity_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(SceneSeasonClientPlayerServer).ConfigureWuxingAffinity(ctx, req.(*ConfigureWuxingAffinityRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
 // SceneSeasonClientPlayer_ServiceDesc is the grpc.ServiceDesc for SceneSeasonClientPlayer service.
 // It's only intended for direct use with grpc.RegisterService,
 // and not to be introspected or modified (even as a copy)
@@ -611,6 +645,10 @@ var SceneSeasonClientPlayer_ServiceDesc = grpc.ServiceDesc{
 		{
 			MethodName: "ExpandSavedBuildSlots",
 			Handler:    _SceneSeasonClientPlayer_ExpandSavedBuildSlots_Handler,
+		},
+		{
+			MethodName: "ConfigureWuxingAffinity",
+			Handler:    _SceneSeasonClientPlayer_ConfigureWuxingAffinity_Handler,
 		},
 	},
 	Streams:  []grpc.StreamDesc{},

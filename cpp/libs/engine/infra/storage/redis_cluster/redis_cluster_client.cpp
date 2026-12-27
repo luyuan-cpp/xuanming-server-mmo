@@ -80,7 +80,7 @@ namespace
 		// 路由层接受的命令在拿到最终结果之前都算进程未结清:排队与退避中的命令不在任何连接上,维护排空不能漏掉它们。
 		std::shared_ptr<hiredis::Hiredis::MaintenanceState> maintenance;
 		bool known = false;
-		// 调用方声明的只读命令(SideEffects::kNone):任何结局都按「结果确定」记账。
+		// 只读命令(命令表标了只读,或调用方声明 SideEffects::kNone):任何结局都按「结果确定」记账。
 		bool noSideEffect = false;
 	};
 
@@ -278,7 +278,6 @@ public:
 		auto command = std::make_shared<PendingCommand>();
 		command->formatted.reset(raw);
 		command->formattedLength = length;
-		command->noSideEffect = sideEffects == SideEffects::kNone;
 
 		const CommandRoute route = redis_cluster::ResolveCommandRoute(
 			std::string_view(raw, command->formattedLength), routingKey, options.hashTagPolicy, options.keyDomain);
@@ -289,6 +288,7 @@ public:
 					  << std::string(redis_cluster::RouteRejectReasonName(route.reason)) << " key=" << Loggable(route.offendingKey);
 			return REDIS_ERR;
 		}
+		command->noSideEffect = route.readOnly || sideEffects == SideEffects::kNone;
 
 		const QueueIndex queue = route.kind == RouteKind::kAnyNode ? kAnyNodeQueue : route.slot;
 		if (!CanAccept(queue))

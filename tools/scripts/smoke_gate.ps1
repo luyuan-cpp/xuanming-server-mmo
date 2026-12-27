@@ -156,7 +156,7 @@ try {
             # robot 从 robot/ 目录跑(配置里的 table_dir 是相对路径)。
             $configArgument = "etc/$config"
             if ($config -eq 'guild_smoke.yaml') {
-                # 捐献和活动的个人次数按游戏日记:每次换新账号,同一天才能跑多次(见 New-SmokeGateGuildSmokeConfigText)。
+                # 捐献次数按周、活动次数按游戏日记:每次换新账号,才能反复跑(见 New-SmokeGateGuildSmokeConfigText)。
                 # 标记用秒级时间戳就够(一次门禁要跑几分钟),账号名也比毫秒级短三位。
                 $configArgument = Join-Path $gateDir 'guild_smoke.yaml'
                 $derivedText = New-SmokeGateGuildSmokeConfigText -BaseText (Get-Content -LiteralPath (Join-Path $robotDir "etc/$config") -Raw) `

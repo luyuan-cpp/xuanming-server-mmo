@@ -43,7 +43,7 @@ func TestSellerCreditAccumulatesAndResetsCompletelyOnOwnerTransfer(t *testing.T)
 	// 1) 原号主通过 20 名不同买家的真实托管成交累积成为五星高信誉老店（Trusted）
 	for i := 1; i <= 20; i++ {
 		fact := CompletedTradeFact{
-			OrderID:             fmt.Sprintf("order-old-%02d", i),
+			ContractID:          uint64(i),
 			SellerPlayerID:      1001,
 			SellerAccount:       "old-owner-acct",
 			SellerOwnerRevision: 1,
@@ -89,7 +89,7 @@ func TestSellerCreditAccumulatesAndResetsCompletelyOnOwnerTransfer(t *testing.T)
 
 	// 3) 过户前旧交易的迟到好评与迟到结案此时到达，评价只留痕、成交不记，绝不污染新号主（revision=2）的信用！
 	lateOldOrder := CompletedTradeFact{
-		OrderID:             "order-old-late-99",
+		ContractID:          99,
 		SellerPlayerID:      1001,
 		SellerAccount:       "old-owner-acct",
 		SellerOwnerRevision: 1,
@@ -131,7 +131,7 @@ func TestSellerCreditPreventsSelfReviewWashBoostingAndPenalizesViolations(t *tes
 	// 1) 同账号自买自评直接拒绝
 	_, _, _, err := svc.SubmitReview(ctx, SellerReviewRequest{
 		Trade: CompletedTradeFact{
-			OrderID: "self-order", SellerPlayerID: 3001, SellerAccount: "seller-acct", SellerOwnerRevision: 1,
+			ContractID: 1, SellerPlayerID: 3001, SellerAccount: "seller-acct", SellerOwnerRevision: 1,
 			BuyerPlayerID: 3002, BuyerAccount: "seller-acct", AmountMinor: 1000, SettledAtMs: now,
 		},
 		Rating: SellerRatingPositive,
@@ -141,7 +141,7 @@ func TestSellerCreditPreventsSelfReviewWashBoostingAndPenalizesViolations(t *tes
 	// 2) 1 银两小额低于计分门槛（MinScoreAmountMinor=100）：留痕但不涨分
 	recLow, profLow, _, err := svc.SubmitReview(ctx, SellerReviewRequest{
 		Trade: CompletedTradeFact{
-			OrderID: "tiny-order", SellerPlayerID: 3001, SellerAccount: "seller-acct", SellerOwnerRevision: 1,
+			ContractID: 2, SellerPlayerID: 3001, SellerAccount: "seller-acct", SellerOwnerRevision: 1,
 			BuyerPlayerID: 4001, BuyerAccount: "buyer-a", AmountMinor: 1, SettledAtMs: now,
 		},
 		Rating: SellerRatingPositive,
@@ -153,7 +153,7 @@ func TestSellerCreditPreventsSelfReviewWashBoostingAndPenalizesViolations(t *tes
 
 	// 3) 同买家 7 天内连续两笔达标好评：第 1 笔计分，第 2 笔不计分（防刷五星），重放第 1 笔幂等，改评冲突拒回
 	firstTrade := CompletedTradeFact{
-		OrderID: "pair-order-1", SellerPlayerID: 3001, SellerAccount: "seller-acct", SellerOwnerRevision: 1,
+		ContractID: 3, SellerPlayerID: 3001, SellerAccount: "seller-acct", SellerOwnerRevision: 1,
 		BuyerPlayerID: 4002, BuyerAccount: "buyer-b", AmountMinor: 500, SettledAtMs: now,
 	}
 	rec1, prof1, replayed, err := svc.SubmitReview(ctx, SellerReviewRequest{Trade: firstTrade, Rating: SellerRatingPositive}, now+200)
@@ -170,7 +170,7 @@ func TestSellerCreditPreventsSelfReviewWashBoostingAndPenalizesViolations(t *tes
 	require.ErrorIs(t, err, ErrReplay)
 
 	secondTradeSamePair := firstTrade
-	secondTradeSamePair.OrderID = "pair-order-2"
+	secondTradeSamePair.ContractID = 4
 	rec2, prof2, _, err := svc.SubmitReview(ctx, SellerReviewRequest{Trade: secondTradeSamePair, Rating: SellerRatingPositive}, now+400)
 	require.NoError(t, err)
 	require.False(t, rec2.CountedForScore, "同买家 7 天内超出上限不得重复刷分")
@@ -232,7 +232,7 @@ func TestSellerCreditClearsToZeroOnRemoteNewDeviceAndBlocksSameEnvWashReviews(t 
 	for i := 1; i <= 2; i++ {
 		_, _, _, err = svc.SubmitReview(ctx, SellerReviewRequest{
 			Trade: CompletedTradeFact{
-				OrderID: fmt.Sprintf("init-good-%d", i), SellerPlayerID: 5001, SellerAccount: "seller-env", SellerOwnerRevision: 1,
+				ContractID: uint64(i), SellerPlayerID: 5001, SellerAccount: "seller-env", SellerOwnerRevision: 1,
 				BuyerPlayerID: uint64(5900 + i), BuyerAccount: fmt.Sprintf("init-buyer-%d", i),
 				BuyerIP: fmt.Sprintf("192.0.2.%d", i), BuyerDeviceID: fmt.Sprintf("init-dev-%d", i),
 				AmountMinor: 500, SettledAtMs: now + 500,
@@ -290,7 +290,7 @@ func TestSellerCreditClearsToZeroOnRemoteNewDeviceAndBlocksSameEnvWashReviews(t 
 	// 6) 刚异地换机清 0 后 2 秒内（< PostEnvChangeScoreCooldownMs 5s）突击刷好评：留痕但不涨分（仍为 0）
 	recDuringCool, pCool, _, err := svc.SubmitReview(ctx, SellerReviewRequest{
 		Trade: CompletedTradeFact{
-			OrderID: "env-cool-order-1", SellerPlayerID: 5001, SellerAccount: "seller-env", SellerOwnerRevision: 1,
+			ContractID: 3, SellerPlayerID: 5001, SellerAccount: "seller-env", SellerOwnerRevision: 1,
 			BuyerPlayerID: 6001, BuyerAccount: "buyer-clean-1", BuyerIP: "192.0.2.10", BuyerDeviceID: "dev-buyer-1",
 			AmountMinor: 500, SettledAtMs: now + 9_000,
 		},
@@ -303,7 +303,7 @@ func TestSellerCreditClearsToZeroOnRemoteNewDeviceAndBlocksSameEnvWashReviews(t 
 	// 7) 过冷静期后，买卖双方同 IP（192.0.2.200）或同设备（dev-ccc）互评：严格拦截不计分（仍为 0）！
 	recSameIP, pSameIP, _, err := svc.SubmitReview(ctx, SellerReviewRequest{
 		Trade: CompletedTradeFact{
-			OrderID: "same-ip-order", SellerPlayerID: 5001, SellerAccount: "seller-env", SellerOwnerRevision: 1,
+			ContractID: 4, SellerPlayerID: 5001, SellerAccount: "seller-env", SellerOwnerRevision: 1,
 			BuyerPlayerID: 6002, BuyerAccount: "buyer-same-ip", BuyerIP: "192.0.2.200", BuyerDeviceID: "dev-buyer-2",
 			AmountMinor: 500, SettledAtMs: now + 14_000,
 		},
@@ -315,7 +315,7 @@ func TestSellerCreditClearsToZeroOnRemoteNewDeviceAndBlocksSameEnvWashReviews(t 
 
 	recSameDev, pSameDev, _, err := svc.SubmitReview(ctx, SellerReviewRequest{
 		Trade: CompletedTradeFact{
-			OrderID: "same-dev-order", SellerPlayerID: 5001, SellerAccount: "seller-env", SellerOwnerRevision: 1,
+			ContractID: 5, SellerPlayerID: 5001, SellerAccount: "seller-env", SellerOwnerRevision: 1,
 			BuyerPlayerID: 6003, BuyerAccount: "buyer-same-dev", BuyerIP: "192.0.2.30", BuyerDeviceID: "dev-ccc",
 			AmountMinor: 500, SettledAtMs: now + 14_000,
 		},
@@ -329,7 +329,7 @@ func TestSellerCreditClearsToZeroOnRemoteNewDeviceAndBlocksSameEnvWashReviews(t 
 	// 换不同小号但共用同一买家设备或同一买家 IP 7 天内再评：一律拦截不计分！
 	recFirstReal, pReal, _, err := svc.SubmitReview(ctx, SellerReviewRequest{
 		Trade: CompletedTradeFact{
-			OrderID: "real-buyer-1", SellerPlayerID: 5001, SellerAccount: "seller-env", SellerOwnerRevision: 1,
+			ContractID: 6, SellerPlayerID: 5001, SellerAccount: "seller-env", SellerOwnerRevision: 1,
 			BuyerPlayerID: 6010, BuyerAccount: "alt-acct-1", BuyerIP: "192.0.2.50", BuyerDeviceID: "emu-phone-1",
 			AmountMinor: 500, SettledAtMs: now + 15_000,
 		},
@@ -341,7 +341,7 @@ func TestSellerCreditClearsToZeroOnRemoteNewDeviceAndBlocksSameEnvWashReviews(t 
 
 	recAltSameDev, pAlt1, _, err := svc.SubmitReview(ctx, SellerReviewRequest{
 		Trade: CompletedTradeFact{
-			OrderID: "alt-same-dev", SellerPlayerID: 5001, SellerAccount: "seller-env", SellerOwnerRevision: 1,
+			ContractID: 7, SellerPlayerID: 5001, SellerAccount: "seller-env", SellerOwnerRevision: 1,
 			BuyerPlayerID: 6011, BuyerAccount: "alt-acct-2", BuyerIP: "192.0.2.51", BuyerDeviceID: "emu-phone-1",
 			AmountMinor: 500, SettledAtMs: now + 15_000,
 		},
@@ -353,7 +353,7 @@ func TestSellerCreditClearsToZeroOnRemoteNewDeviceAndBlocksSameEnvWashReviews(t 
 
 	recAltSameIP, pAlt2, _, err := svc.SubmitReview(ctx, SellerReviewRequest{
 		Trade: CompletedTradeFact{
-			OrderID: "alt-same-ip", SellerPlayerID: 5001, SellerAccount: "seller-env", SellerOwnerRevision: 1,
+			ContractID: 8, SellerPlayerID: 5001, SellerAccount: "seller-env", SellerOwnerRevision: 1,
 			BuyerPlayerID: 6012, BuyerAccount: "alt-acct-3", BuyerIP: "192.0.2.50", BuyerDeviceID: "emu-phone-2",
 			AmountMinor: 500, SettledAtMs: now + 15_000,
 		},
@@ -421,7 +421,7 @@ func TestSettledTradeFactExtractsOfficialEscrowAndIgnoresFaceToFaceOrSelf(t *tes
 		&tradepb.TradeCommerceRecord{CommerceId: 12, Kind: 3, Status: Settled, SellerPlayerId: 101, BuyerPlayerId: 202, UnitPrice: 8800},
 		&tradepb.TradeCommerceWorkflow{SellerIdentity: idSeller, BuyerIdentity: idBuyer}, now)
 	require.True(t, ok)
-	require.Equal(t, "commerce:12", factConsign.OrderID)
+	require.EqualValues(t, 12, factConsign.ContractID)
 	require.EqualValues(t, 8800, factConsign.AmountMinor)
 	require.EqualValues(t, 2, factConsign.SellerOwnerRevision)
 
@@ -445,7 +445,7 @@ func TestSettledTradeFactExtractsOfficialEscrowAndIgnoresFaceToFaceOrSelf(t *tes
 	require.EqualValues(t, 303, factLot.BuyerPlayerID)
 	require.EqualValues(t, 12000, factLot.AmountMinor)
 
-	// 5) 人民币非角色寄售（kind=6, CharacterPlayerId==0）计入且优先复用 MallOrderId；角色过户（CharacterPlayerId!=0）走清空链路不计入
+	// 5) 人民币非角色寄售（kind=6, CharacterPlayerId==0）计入，认合同号、不认商城单号；角色过户（CharacterPlayerId!=0）走清空链路不计入
 	factRmbItem, ok := SettledTradeFact(
 		&tradepb.TradeCommerceRecord{CommerceId: 16, Kind: 6, Status: Settled, SellerPlayerId: 101, BuyerPlayerId: 202},
 		&tradepb.TradeCommerceWorkflow{Rmb: &tradepb.TradeRmbConsignmentWorkflow{
@@ -453,7 +453,7 @@ func TestSettledTradeFactExtractsOfficialEscrowAndIgnoresFaceToFaceOrSelf(t *tes
 			PriceFen: 3500, MallOrderId: "00112233-4455-6677-8899-aabbccddeeff",
 		}}, now)
 	require.True(t, ok)
-	require.Equal(t, "00112233-4455-6677-8899-aabbccddeeff", factRmbItem.OrderID)
+	require.EqualValues(t, 16, factRmbItem.ContractID)
 	require.EqualValues(t, 3500, factRmbItem.AmountMinor)
 
 	_, ok = SettledTradeFact(
@@ -777,29 +777,29 @@ func TestContractSellerNeedsAContractWithASeller(t *testing.T) {
 	}
 }
 
-// 角色换主之后,前任写过的评价只留订单号与评分;新主人写的、别人写的不动。一批抹不完接着抹。
+// 角色换主之后,前任写过的评价只留合同号与评分;新主人写的、别人写的不动。一批抹不完接着抹。
 func TestForgetFormerBuyerKeepsTheNewOwnersReviews(t *testing.T) {
 	ctx := context.Background()
 	store := NewMemorySellerCreditStore()
 	svc := &SellerCreditService{Store: store}
-	review := func(orderID string, buyer uint64, account string) {
+	review := func(contractID, buyer uint64, account string) {
 		t.Helper()
-		require.NoError(t, store.SaveReview(ctx, SellerReviewRecord{OrderID: orderID, SellerPlayerID: 1, BuyerPlayerID: buyer,
+		require.NoError(t, store.SaveReview(ctx, SellerReviewRecord{ContractID: contractID, SellerPlayerID: 1, BuyerPlayerID: buyer,
 			BuyerAccount: account, BuyerIP: "192.0.2.1", BuyerDeviceID: "dev-1", Rating: SellerRatingPositive, Comment: "good"}))
 	}
-	const former = 2*rolefence.PurgeBatchRows + 1
-	for n := range former {
-		review(fmt.Sprintf("former-%d", n), 7, "acct-old")
+	const former uint64 = 2*rolefence.PurgeBatchRows + 1
+	newOwner, someoneElse := former+1, former+2
+	for contractID := uint64(1); contractID <= former; contractID++ {
+		review(contractID, 7, "acct-old")
 	}
-	review("new-owner", 7, "acct-new")
-	review("someone-else", 8, "acct-old")
+	review(newOwner, 7, "acct-new")
+	review(someoneElse, 8, "acct-old")
 
 	require.NoError(t, svc.ForgetFormerBuyer(ctx, 7, "acct-new"))
-	for n := range former {
-		orderID := fmt.Sprintf("former-%d", n)
-		require.Equal(t, SellerReviewRecord{OrderID: orderID, SellerPlayerID: 1, BuyerPlayerID: 7, Rating: SellerRatingPositive}, store.reviews[orderID])
+	for contractID := uint64(1); contractID <= former; contractID++ {
+		require.Equal(t, SellerReviewRecord{ContractID: contractID, SellerPlayerID: 1, BuyerPlayerID: 7, Rating: SellerRatingPositive}, store.reviews[contractID])
 	}
-	require.Equal(t, "acct-new", store.reviews["new-owner"].BuyerAccount)
-	require.Equal(t, "good", store.reviews["new-owner"].Comment)
-	require.Equal(t, "acct-old", store.reviews["someone-else"].BuyerAccount)
+	require.Equal(t, "acct-new", store.reviews[newOwner].BuyerAccount)
+	require.Equal(t, "good", store.reviews[newOwner].Comment)
+	require.Equal(t, "acct-old", store.reviews[someoneElse].BuyerAccount)
 }

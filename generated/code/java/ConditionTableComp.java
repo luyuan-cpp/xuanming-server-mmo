@@ -53,6 +53,12 @@ public final class ConditionTableComp {
         }
     }
 
+    public record Description(String value) {
+        public static Description from(ConditionTable row) {
+            return new Description(row.getDescription());
+        }
+    }
+
     public record Condition1(List<Integer> values) {
         public static Condition1 from(ConditionTable row) {
             return new Condition1(row.getCondition1List());

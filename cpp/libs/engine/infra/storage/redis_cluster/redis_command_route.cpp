@@ -22,29 +22,30 @@ namespace redis_cluster
 		{
 			std::string_view name;
 			KeyLayout layout;
+			bool readOnly = false; // 命令本身不改数据;脚本从名字上看不出来,一律按可能写
 		};
 
 		constexpr CommandKeySpec kCommandKeySpecs[] = {
 			{"EVAL", KeyLayout::kScriptNumKeys},
 			{"EVALSHA", KeyLayout::kScriptNumKeys},
-			{"GET", KeyLayout::kFirstArg},
+			{"GET", KeyLayout::kFirstArg, /*readOnly=*/true},
 			{"SET", KeyLayout::kFirstArg},
-			{"HGET", KeyLayout::kFirstArg},
+			{"HGET", KeyLayout::kFirstArg, /*readOnly=*/true},
 			{"HSET", KeyLayout::kFirstArg},
 			{"HSETNX", KeyLayout::kFirstArg},
 			{"HDEL", KeyLayout::kFirstArg},
 			{"HINCRBY", KeyLayout::kFirstArg},
-			{"HMGET", KeyLayout::kFirstArg},
-			{"HGETALL", KeyLayout::kFirstArg},
+			{"HMGET", KeyLayout::kFirstArg, /*readOnly=*/true},
+			{"HGETALL", KeyLayout::kFirstArg, /*readOnly=*/true},
 			{"ZADD", KeyLayout::kFirstArg},
-			{"ZRANGE", KeyLayout::kFirstArg},
+			{"ZRANGE", KeyLayout::kFirstArg, /*readOnly=*/true},
 			{"ZREM", KeyLayout::kFirstArg},
 			{"EXPIRE", KeyLayout::kFirstArg},
 			{"SPUBLISH", KeyLayout::kFirstArg},
 			{"DEL", KeyLayout::kAllArgs},
-			{"EXISTS", KeyLayout::kAllArgs},
-			{"MGET", KeyLayout::kAllArgs},
-			{"PING", KeyLayout::kNoKeys},
+			{"EXISTS", KeyLayout::kAllArgs, /*readOnly=*/true},
+			{"MGET", KeyLayout::kAllArgs, /*readOnly=*/true},
+			{"PING", KeyLayout::kNoKeys, /*readOnly=*/true},
 			{"SCRIPT", KeyLayout::kScriptAdmin},
 		};
 
@@ -128,12 +129,13 @@ namespace redis_cluster
 			return route;
 		}
 
-		CommandRoute RouteToSlot(uint16_t slot, std::string_view commandName)
+		CommandRoute RouteToSlot(uint16_t slot, std::string_view commandName, bool readOnly)
 		{
 			CommandRoute route;
 			route.kind = RouteKind::kSlot;
 			route.slot = slot;
 			route.commandName = commandName;
+			route.readOnly = readOnly;
 			return route;
 		}
 
@@ -276,7 +278,7 @@ namespace redis_cluster
 			{
 				return Reject(RouteRejectReason::kWrongDomainTag, name, *routingKey);
 			}
-			return RouteToSlot(redis_slot::HashSlot(*routingKey), name);
+			return RouteToSlot(redis_slot::HashSlot(*routingKey), name, spec->readOnly);
 		}
 
 		for (std::size_t i = firstKey; i < firstKey + keyCount; ++i)
@@ -320,6 +322,6 @@ namespace redis_cluster
 				return Reject(RouteRejectReason::kRoutingKeyMismatch, name, *routingKey);
 			}
 		}
-		return RouteToSlot(slot, name);
+		return RouteToSlot(slot, name, spec->readOnly);
 	}
 }

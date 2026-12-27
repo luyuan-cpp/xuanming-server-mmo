@@ -16177,3 +16177,156 @@ TiDB 读已提交下，`SELECT … FOR UPDATE` 查不到行时什么都没锁。
 - **只读检查**：两个文件语法检查通过，`git diff --check` 通过，全是 LF。
 - **Gemini 待做**：命令和同日那一条一样。`tests/test_scene_team.py` 多了一条，所以那边第 1 步的预期从 25 条变成 26 条。
 - **提交状态**：未执行 `git commit` / `git push`，没开分支。除本条外只改了 Python 仓的 `src/xuanming/nodes/scene_team.py` 和 `tests/test_scene_team.py`，里面还有同日那一条和更早的没提交的改动。
+
+
+## 2026-12-25 Gemini：落地「以弱胜强（方案 A + C）」「小游戏分享直达（DeepLink Query）」与「冷启动防鬼服」三大拉新留存闭环（C++/Go 单测全绿，客户端四平台编译与单测全绿）
+
+- **设计落盘**：
+  - 服务端：`docs/design/growth-underdog-deeplink-and-coldstart-v1.md`（已刷新 `docs/README.md` 索引）。
+  - 客户端：`mmorpg-client/Docs/design/growth-underdog-deeplink-and-coldstart-v1.md`。
+- **服务端（C++ `battle`/`scene` + Go `match`）**：
+  - **以弱胜强 A + C**：`TurnBattleEngine` 支持试炼志 3 档自愿「束修破境（85% / 70% / 55%）」（终局恢复原修为快照防污染，按折算后有效修为入榜）、统计 4 类首领试炼战败破招事实（慢速重劈未防御致死、回春护卫奶超 15% 未断疗、灵障未破吃满强法、被控 ≥2 回合零净化），并在正式真修为 PVP 胜方均修为低于败方 ≥12% 时授 `BATTLE_HIGHLIGHT_UNDERDOG_REVERSAL = 6` 金印；Go `match` 新增 `match_trial_underdog_solution`（每关单人最低修为 Top 5 + 哨兵行锁与 `ref_count` 钉住）与 `match_ranked_underdog_battle`（每季满装 ≥8 件 + 携宠 + ≥4 回合 + 非逃跑投降 Top 10 反杀榜，换季释放 `ref_count`）。
+  - **分享直达与公开约战券**：Go `match` 新增 `match_shared_battle_report`（14 天有效 `#BR:<share_id>#`，每玩家 10 张 FIFO 淘汰并维护 `ref_count`，严守 `BR-9` 他人隐私与公开观战设置）及 `CreateBattleShareCard` / `GetBattleShareCard` / `GetSharedBattleReplay`；`ChallengePlayer(target_player_id=0)` 支持签发 10 分钟 1V1 公开约战卡 `#DUEL:<challenge_id>#`（`PreviewChallengeInvite` 预览，首名应战者 CAS 原子抢占目标位）。
+  - **冷启动防鬼服**：`GetQueueStatus` 120 秒转单人试炼提示覆盖 `POLARITY_5V5`、`1V1`、`5V5` 与多人 `PVE_TEAM`；`Catalog` 读取 `Dungeon.scene_id` 放行野外三图明雷首领入战。
+  - **服务端验证证据**：`turn_battle_engine_test` `601/601` 全绿；`player_battle.cpp` 独立编译 0 错误；`go/match` 全包 `go test ./...` 全绿；`check_hot_tail_indexes.py`、`check_sql_read_bounds_and_row_locks.py`、`check_log_text_english.py`、`test_cpp_no_raw_pointer_member.py`、`test_cpp_async_callback_capture.py` 全部 0 告警通过；双语文本 `UiText_Game.xlsx`（`304066..304110`）已导出。
+- **客户端（`mmorpg-client`）**：
+  - `MmorpgMiniGame.jslib` + `MiniGameShareBridge` + `MiniGameDeepLinkModels` + `MiniGameDeepLinkCoordinator` 打通微信/抖音（先判 `tt` 再判 `wx`）冷启动 `getLaunchOptionsSync().query`、热启动 `onShow(res.query)`、`shareAppMessage` 与剪贴板 `#TJC:` / `#BR:` / `#DUEL:` 口令直达；接入 `CoreSettlementRewardSection`（PVE 战败破招诊断 + 直跳最低修为破关录）、`TrialJournalWindow`（3 档束修选择 + Top 5 解法榜看回放/套用已拥有配招 + 野外首领跨图携带誓约/束修）、`BattleResultPanel` / `RankedSettlementPanel`（以弱胜强金印 + 看回放/分享战报）、`RankedSharedDrawer`（问道名局新增「以弱胜强神局」子榜）、`CustomDuelChallengePanel`（生成好友约战卡 + 口令直达）、`SocialWindow`（`#BR:` / `#DUEL:` 聊天气泡内嵌直达卡 + 口令直达）以及 `RankedLobbyPanel` / `BattleQueuePanel` / `BattleMatchEntryClient`（冷启动锁 `1V1 / 3V3` + 120s 提示）。
+  - **客户端验证证据**：`Editor` / `WebGL` / `Android` / `iOS` 四平台宏编译通过，新增 `GrowthUnderdogAndDeepLinkTests` 与 `PlayerTextLiteralTests` / `RewardedAdModelAndComplianceTests` 等合规单测全绿。
+- **Java / Python 版（AGENTS §12）**：已在 `xuanming-server-mmo/PARITY.md` 登记待同步。
+- **提交状态**：服务端部分已随工作区批量提交 `9c01dc67d` 入库，本条 `PROGRESS.md`、`PARITY.md` 与客户端改动保留在 `main` 工作区未擅自 `git commit` / `git push`。
+
+## 2026-12-25 Claude：雁行、五行的侧翼队员拐弯不再一下甩到弯的另一侧——三版一起改成每步都不超过追赶速度（C++ / Java / Python / 文档；代码已随负责人的提交入库，一部分用例和文档还没提交；未跑测试，待 Gemini；Opus 5.6 Max）
+
+- **来由**：同日「Python 版队长切跑图阵型生效了」那一条量出来的，三版都有。
+- **玩家原来看到的**：队长带队拐弯，两侧的队员两三步之内就被甩到弯的另一侧。直角弯、队长 9 米/秒时，雁行最外侧的人一步最多挪 3.24 米（约 65 米/秒）。先看过客户端，它抹不平：`ActorWorld` 按上报的速度往前推，上报多快，屏幕上就走多快。照它的代码算，屏幕上最快约 80 米/秒；超过 40 米/秒，角色动画还会当成瞬移，定住姿势滑过去。
+- **现在**：每名队员每步实际挪动的距离都不超过追赶上限（10.8 米/秒，也就是一步 0.54 米；队长自己走得更快时按他的速度）。屏幕上最快约 14 米/秒，和长蛇差不多。代价有两个，玩家看得到：拐直角弯时，弯内侧的人会原地停 0.3～0.45 秒；弯外侧的人要晚 1.5～2.9 秒才归位。
+- **怎么改的**（三版同一套；站位、步骤、比较过的几种做法都写进了 `docs/design/team-follow-server-trail.md` §3.8）：
+  - 队员记住自己实际站的点，每步从那里朝翼位走。拐弯把翼位甩到身后时，原地等它过来，不倒着走。
+  - 走不通时，沿上次验过的那条直线退回队长走过的路；路宽了再从路上走出去。
+  - 顺带修掉同一类的另一处：严格位图的地图上走不到翼位时，原来是场景层悄悄把人放回路上，队形却还当他在翼位，下一步走得到了就一步横跳 2～3.6 米。场景层这段退路已删，退不退由队形决定。
+  - 窄道里收拢、走着换阵型、有人离队后补位，都按同一个上限走。没走到位不算停，广播的速度就是这一步的实际位移。
+- **长蛇纵队没变**：走的还是原来那段代码。Python 版拿 80 条随机路线新旧对照过，位置和移动距离逐位相同；C++、Java 是同一种写法，没有单独跑过。
+- **用例**（没运行；期望值用没入库的草稿脚本算过）：
+  - 三版各加两条，数值相同：拐直角弯（三种阵型 × 左右转 × 9 个拐角位置，每步不超过 0.54 米、不倒着走、最后都到位）；穿 1 米宽的门（不穿墙、不横跳，过了门回到翼位）。
+  - 三版各加一处场景级断言：写进场景的位移和广播速度都不超过上限。C++ 是 `TeamFollowDriveTest.EchelonFlankTurnsTheCornerWithinTheCatchUpSpeed`，Java 是 `TeamFollowDriveTest.雁行外侧拐直角弯_位置和速度都不超过追赶上限`，Python 接在原有的阵型用例后面。
+  - 改了期望的：窄道收拢那条，三版原来都要求一进窄道就已经收到中线，那正是一步横跳 2.4 米，现在改成每步不超过上限、最后站在中线上。Python 另有三条的中间位置和单步上限跟着重算。
+  - 长蛇的断言一条没改。Python 有一条三种阵型共用的断言要看 `trail_position`，这个字段删了，改看「里程对应的路上那一点」，意思一样。
+- **文档**：设计文档补了 §3.8（三种阵型原来完全没写），§3.5、§6、§7、§8 跟着改，§9 里「Java 版待做」已经过时，就地更正。Java 仓的 `docs/design/afk-follow-ws-and-clockcheck.md` §8 改掉「被挡就退回中心点」的旧说法，`PARITY.md` 顶部加一节，11-25 那一行也改准。
+- **只读检查**：`test_cpp_no_raw_pointer_member.py`、`test_cpp_async_callback_capture.py`、`check_log_text_english.py`、`check_docs_repo_paths.py` 都通过；Python 四个文件语法检查通过；`git diff --check` 通过，全是 LF。
+- **没验证的**：三版都没跑单测，没联机，没开客户端看，也没压测。编译只有一部分：C++ 的 `team_follow_formation.cpp`、`team_follow_system.cpp` 当天 06:43 已在本机用 MSVC 编过（别的窗口编的，看 `.obj` 的时间比源文件新）；C++ 用例、Java 都没编过。侧翼队员走着时每人每步要做 2 次「能不能直着走」的判断，C++、Java 和原来一样，Python 比原来多 1 次。
+- **Gemini 待做**（红了保留第一条报错原文交回 Claude Code，不要改用例绕过；跳过不算通过）：
+  1. `pwsh -File tools/scripts/run_cpp_tests.ps1 -Build -Filter aoi_test -LogDir build/verification/team-follow-turn-20261225`，再把 `-Filter` 换成 `cross_zone_test` 跑一次，预期 0 失败，重点看 `TeamFollowFormationTest.*` 和 `TeamFollowDriveTest.*`。
+  2. Java 仓根目录：`.\mvnw.cmd -B -pl game-scene -am test "-Dtest=TeamFollow*Test,AfkPassHostingAndTeamFollowTest" "-Dsurefire.failIfNoSpecifiedTests=false"`，预期 0 失败。
+  3. Python 仓根目录：`.venv\Scripts\python.exe -m pytest tests/test_team_follow_formation.py tests/test_scene_team.py tests/test_scene_required_navigation.py -q`，预期 34 条全绿。
+  4. 开客户端看一次：五人组队，三种阵型各带队拐几个直角弯、掉一次头、穿一段窄道、急停一次。两侧的人应该绕过去，不闪、不穿墙，停下后站回翼位。
+- **顺带看到、不在本条范围**（都会让 CI 编不到跟随队形的代码）：
+  - C++ 构建门禁在 `9c01dc67d` 上红了：`cpp/libs/services/battle/system/turn_battle_engine.cpp` 有两处 `std::min(… : 0ULL, cappedHp)`（工作区里现在是 881、1033 行），Linux 上 `uint64_t` 是 `unsigned long`，两边类型不同，GCC 编不过；MSVC 不报。把 `0ULL` 换成 `uint64_t{0}` 就行。那个文件别的窗口正在改，没有去碰。
+  - Java 主分支 CI 红在 `game-proto` 的 `MessageIdRegistryTest`，没编到场景模块。
+- **提交状态**：这次没有 `git commit` / `git push`，没开分支。
+  - 已在负责人的提交里：C++ `9c01dc67d`（生产代码和用例）、Java `fd0e9e83`（生产代码和 `TeamFollowFormationTest`）、Python `0c4a1e2`（只有生产代码）。
+  - **Python 仓要尽快补提交**：`0c4a1e2` 里代码是新的、用例还是旧的，`test_team_follow_formation.py` 会红 6 条，要等下面这两个用例文件也提交才会好。
+  - 还没提交的：Python 的 `tests/test_team_follow_formation.py`、`tests/test_scene_team.py`；Java 的 `game-scene/src/test/java/com/game/scene/world/TeamFollowDriveTest.java`、`docs/design/afk-follow-ws-and-clockcheck.md`、`PARITY.md`（里面还有别的窗口的改动）；本仓的 `docs/design/team-follow-server-trail.md` 和本条。
+
+## 2026-12-25 Claude：一键启动先核对程序和配置表对不对得上，对不上就点名并停下（`start_game.ps1` 第 1 步；未提交、新用例未跑，待 Gemini；Opus 5.6）
+
+- **来由**：当天 07:01 起服，`gate.exe` 和 `scene.exe` 各弹一个 `abort() has been called`。配置表 06:56 重新导出过，C++ 程序还是 06:47～06:51 编的，两边的表结构指纹（`schema_digest`）对不上，程序一启动就主动退出。启动器事先不查，只能等弹窗和超时。负责人定了加预检。
+- **怎么改的**（`tools/scripts/start_game.ps1`）：第 1 步用各程序自带的 `--validate-tables` 核对 `generated/tables`，共 10 个程序：gate、scene、battle 和 7 个读表的 Go 服务。有没通过的就一次列全并停下，不起 Docker 和任何服务，提示改跑 `build_and_start_game.ps1`。
+  - 份数已经起齐的程序不查，所以服务都在跑时再双击打开客户端，不会因为后来导过表而被拦。缺一份的要查，补起的那份会重新读表。
+  - 缺 exe 被跳过的可选服务不查；设了 `MMORPG_TABLE_BUNDLE_ROOT` 时整项不查，那时进程先从表包取表。
+  - 几个程序同时查，第 1 步从约 3 秒变成约 8 秒。
+- **实测**（在草稿目录的独立副本里跑整条 `start_game.ps1 -CheckOnly`，没起任何服务，副本已删）：
+  - 只有 `scene_manager.exe` 过期：只点它的名，退出码 1。
+  - 全部对得上（用已更新的 `guild.exe` 顶替 `scene_manager.exe`）：放行，退出码 0。
+  - 改掉配置表指纹、按两个区启动、scene 和 battle 各有一份在跑、删掉 `trade.exe`：scene 照查，battle 和 trade 不查，其余全部列出。
+  - 同样的错指纹，但设了表包目录：不拦。
+- **用例**（没运行）：`tools/scripts/tests/start_game_command_contract.tests.ps1` 新加两条。一条管哪些查、哪些不查、一次报全、一直不退出也算没通过；另一条核对名单等于 `go/*/*.go` 里全部接了 `--validate-tables` 的服务，以后新增读表的服务忘了加就会红。`.github/workflows/deploy-config-tests.yml` 的两处触发清单相应加了 `go/*/*.go`。
+- **已知限制**：只数在跑的份数，不认区号。旧的几个区还在跑、又换成别的区启动时会漏查，代码里留了 `shortcut:` 注释。
+- **Gemini 待做**（仓库根目录；红了把第一条报错原文交回 Claude Code，不要改用例绕过）：
+  1. `pwsh -NoProfile -File tools/scripts/tests/start_game_command_contract.tests.ps1`，预期全绿。
+  2. 同目录另外六套也读这个启动器，预期结果和改之前一样：`previous_run_log_archive`、`go_services_local_mysql`、`smoke_gate`、`start_game_java`、`build_and_start_game`、`sql_boot_catalog_local`（文件名都以 `.tests.ps1` 结尾）。`k8s_deploy_contract` 只核对启动器里的 Kafka 主题清单，这次没动，可以不跑。
+- **现在还起不来服**：07:33 时只剩 `bin/go_services/scene_manager.exe` 是旧的（06:53）。它的代码已经用到新表 `WorldTideRule`，而 `WorldTideRule`、`GuildEmblem`、`UtilityExpandRule` 三张新表还没导出，没有生成代码，现在编不过；`go/guild` 用到 `GuildEmblem`，同理。要先导表，再按同日「修 `trade -migrate` 必然失败」那一条的第 1 步重新生成协议（`go/trade` 的新代码要新协议才编得过，启动脚本不会自己生成），最后跑一遍 `build_and_start_game.ps1`，不带 `-SkipGo` 和 `-SkipCpp`。
+- **提交状态**：未执行 `git commit` / `git push`，没开分支。除本条外改了 `tools/scripts/start_game.ps1`、`tools/scripts/tests/start_game_command_contract.tests.ps1`、`tools/scripts/README.md` 和 `.github/workflows/deploy-config-tests.yml`；最后一个里还有别的窗口没提交的改动。
+
+## 2026-12-25 Claude：四处「同一个数写了好几份」改成只在配置表里写一份——灵潮时间表、60 灵石的四项扩容、帮徽价、追杀令文字（C++ / Go / 客户端 / 配表 / 文案；未提交、未生成、未编译、未跑测试，待 Gemini；Opus 5.6）
+
+- **来由**：负责人让查「该是配置的写死在代码里」。这四处最要紧，改一处别处还是旧的：灵潮改了配置，地图说「在潮」点进去却被拒；灵石改了价，客户端照旧报旧价，全部被拒。
+- **怎么改的**（[hardcoded-config-to-tables.md](design/hardcoded-config-to-tables.md)）：新表 `WorldTideRule`、`UtilityExpandRule`、`GuildEmblem`；灵石价由服务端下发，客户端只显示和回传；追杀令文字读 `GuildWarRule`。**数值一个没变。** 价格填 0 等于当前不卖，不会变成白送。
+- **协议**：`BagInfo` 加 5、6 号字段，`GuildInfo` 加 19 号字段。
+- **配置项**：`scene_manager` 删掉 `TideCandidateMapIds`、`TideIntervalSeconds`、`TideDurationSeconds`。仓库里的 yaml 没写过它们；别处的部署配置要是写了，会失效，要改到表里。
+- **先导表才能编**：代码已经用到三张新表，导表之前 scene、scene_manager、guild 和客户端都编不过。同日「一键启动先核对程序和配置表对不对得上」那条说的「现在还起不来服」，等的就是这一步。
+- **Gemini 待做**：按设计文档 §6.2 的表从上往下做，第 1 步是 `mmorpg-client` 目录的 `.\gen.bat`，不带参数，表、协议、客户端一次生成。红了把第一条报错原文交回 Claude Code，不要改用例绕过。
+- **第一次真正改灵石价之前**，要先让新客户端铺开。旧客户端会照旧报 60 / 180 / 300，只会被拒，不会少扣。
+- **顺手修的**：`SkillPanelPresentationTests` 的席位用例还在点「按月租」的按钮，那个按钮 12-07 改成永久买断时就没了，改成按永久买断断言。
+- **Java 版、Python 版**：待做，已登记在 [todo_zh.md](notes/todo_zh.md) 与 Java 仓 `PARITY.md` 文末。
+- **没做**：只写了一份、但写在代码里的数，NPC 与副本卡片的数据，界面坐标。顺序见设计文档 §6.4。
+- **提交状态**：未执行 `git commit` / `git push`，没开分支。工作区里还有别的会话的改动，提交时要挑文件。
+
+## 2026-12-25 Claude：修 `trade -migrate` 必然失败——卖家评价表的主键从字符串订单号换成合同号，再加一条不连库的建表规格单测（Go / proto / 文档；未提交、未生成协议、未编译、未运行，待 Gemini；Opus 5.6 Max）
+
+- **来由**：本机启动一直跳过 trade，聚宝斋请求不可用。`9637643df`（12-23）把 `trade_seller_review` 的主键改成了字符串 `order_id`，而 `go/schemamigrate` 只准整数或枚举列做主键（D-14 规则 2），所以每次 `trade -migrate` 都以退出码 1 停下。CI 也红在同一句：真库作业 `go-real-db-tests.yml` 当天第一次在主分支上跑完整（提交 `30615a111`），`go/trade` 红了 139 条，逐条分过，全是这一个原因。
+- **动手前查到的**：评价的订单号有两个来源，不止 `"commerce:" + 合同号`。非角色的人民币寄售（kind=6）用的是商城的 UUID 单号，转不回数字。所以没有去解析订单号，主键直接取合同自己的 `commerce_id`：一张合同只结案一次、只有一个买家，最多一条评价，和旁边的 `trade_seller_violation` 同一口径。
+- **怎么改的**（主键规则没有放宽，客户端协议没有动）：
+  - `proto/trade/trade_table.proto`：`TradeSellerReviewRecord` 的主键换成新字段 `uint64 commerce_id = 13`，2 号 `order_id` 进 `reserved`，索引不变。
+  - `go/trade/internal/commerce`：评价的结构、存取接口和 SQL 都改认合同号（`OrderID string` 换成 `ContractID uint64`，`ReviewByOrder` 换成 `ReviewByContract`），结案事实不再借用商城单号；测试夹具跟着换。
+  - 文档：`docs/design/jubaozhai-market.md` §15.12、`docs/design/account-deletion.md`、`docs/design/horizontal-scale-logical-db.md`。
+- **新用例**：`go/trade/trade_test.go` 的 `TestTablesPassMigrationSpecCheck` 对登记的全部表跑一遍 `-migrate` 用的建表规格检查，不连数据库。以后再写出不合规的主键，普通的 `go test` 就会红，不用等到真库作业或启动。
+- **本机的交易库要删掉重建**（只读查过，没有动它）：`mmorpg_trade` 是 12-18 的旧布局，`trade_asset_op`、`trade_seller_credit`、`trade_seller_review`、`trade_seller_violation` 四张表的主键都和契约对不上。代码修好以后，不重建的话 `trade -migrate` 预计停在退出码 4。库里的业务数据只有 3 条 `SMK-` 开头的冒烟挂单，合同、资产指令、收藏、信用、评价都是 0 行。其余是 4 行角色护栏副本（缺了会自己从目录补回）和以前启动留下的 10 份写者登记（每次启动都重新登记，只看这个库自己的记录）。
+- **只读检查**：`check_sql_read_bounds_and_row_locks.py`、`check_hot_tail_indexes.py`、`check_launch_irreversible_parameters.py`、`check_log_text_english.py`、`check_go_format.py`、`check_docs_repo_paths.py` 和 `git diff --check` 通过。红的两项都不涉及 trade：`check_commit_completeness.py` 10 项，全是 `robot/vendor` 落后（下面第 2 步会消掉）；`check_account_deletion_inventory.py` 3 项，是 match 的三张新表没归类。
+- **没验证的**：协议没生成，代码没编译，用例一条没跑，`trade -migrate` 也没有重跑。那 139 条真库用例现在都停在建表这一步，修好后才会跑到业务断言，可能露出被盖住的红。已知两处要留意：
+  - `TestAbandonOnce_EndToEndWithTradeStore` 的替身原来和期望矛盾，建表修好后会接着红。别的窗口已在 `go/trade/internal/data/asset_op_landing_integration_test.go` 里改好替身，要和这次的改动一起提交。
+  - `go/trade` 用到的 `go/shared/authoritysql` 有别的窗口改完、还没跑过的代码。下面第 3、4 步的报错落在那里时，先交给那个窗口。
+- **Gemini 待做**（仓库根目录，按顺序；红了把第一条报错原文交回 Claude Code，不要改用例绕过，跳过不算通过）：
+  1. 生成协议：`pwsh -NoProfile -File tools/scripts/dev_tools.ps1 -Command proto-gen-run -ConfigPath tools/proto_generator/protogen/etc/proto_gen.no-unity.yaml`。这份 proto 不是客户端契约，不用写客户端仓；工作区里别的窗口改的 5 个 proto 会一起生成。通过：`go/proto/trade/trade_table.pb.go` 的 `TradeSellerReviewRecord` 有 `CommerceId`、没有 `OrderId`。没做这一步之前，`internal/commerce` 的用例编不过、新用例是红的，属于预期。
+  2. 机器人的依赖副本：`go -C robot mod vendor`，再 `go -C robot build ./...`。
+  3. 编译和单测：`go -C go/trade vet ./...`，再 `go -C go/trade test ./... -count=1`，预期 0 失败。重点看 `TestTablesPassMigrationSpecCheck`、`TestSettledTradeFactExtractsOfficialEscrowAndIgnoresFaceToFaceOrSelf`、`TestForgetFormerBuyerKeepsTheNewOwnersReviews`。
+  4. 真库用例：`python tools/scripts/go_real_db_tests.py go/trade`（要 Docker，自己起一次性容器，不碰本机的库）。预期 CI 上红的 139 条全绿，只允许跳过 `TestFullstackCrossZoneConsignmentPaysAndTransfersOriginalItem`。
+  5. 重编程序：`pwsh -NoProfile -File tools/scripts/dev_tools.ps1 -Command go-svc-build -GoServices trade`。本机建表用的是编好的 `trade.exe`，不重编还是旧错。
+  6. 删本机旧库，**先要负责人同意**，删了找不回来（什么时候删都行，trade 现在本来就被跳过）：`docker --context desktop-linux exec mysql sh -c 'echo DROP DATABASE mmorpg_trade | MYSQL_PWD=$MYSQL_ROOT_PASSWORD mysql -uroot'`。
+  7. 本机跑 `trade -migrate`：`pwsh -NoProfile -File tools/scripts/dev_tools.ps1 -Command sql-boot-catalog-local -GoServices trade`，不依赖一键启动。它会重新建库、建表，预期输出 `[sql-boot] schema ready: trade`；报退出码 4 就是第 6 步没做。它会把本机启动目录换成只含 trade 的一份，下次一键启动会重新生成。不要直接跑 `trade -f etc/trade.yaml -migrate`：那份配置是常驻账号，没有建表权限。
+  8. C++：`msbuild game.sln /m:1 /p:Configuration=Debug /p:Platform=x64`。没有 C++ 代码用这张表，只有协议库要重编，编过即可。
+- **Java 版**：有同样的字符串主键（`game-trade` 的 `trade_tables.proto`，订单号也是同样两个来源），但它的建表工具允许字符串主键，启动不受影响（只读过代码，没有跑）。它的 `TradeTablesTest` 会拿自己的表和同步过去的契约逐字比对，所以同步这份契约时，主键、`SellerCreditService` 和相关用例要一起换成合同号，否则那条用例会红。Java 仓规定契约改动两边同批提交，它的 `ContractSync` 默认同步整份契约，所以要等本仓这次改动提交后再做，不要从现在的工作区同步。这次没有改 Java 仓，`PARITY.md` 也没有写。
+- **Python 版**：`config/trade_schema.sql` 里同样是字符串主键，它的迁移工具没有「主键必须是整数」这条规则，不受影响；没有改。
+- **顺带看到、不在本条范围**：本机 `payment`、`player_inbox` 两个库的索引列也是旧布局，当天启动日志里它们的迁移都停在退出码 4。
+- **提交状态**：没有 `git commit` / `git push`，没开分支。改了 `proto/trade/trade_table.proto`、`go/trade/trade_test.go`、`go/trade/internal/commerce/` 下的 `engine.go`、`seller_credit.go`、`seller_credit_sql.go`、`role_fence_purge.go` 和四个用例文件、上面三份文档，以及本条。`go/trade` 里的 `tick_isolation.go` 和 `asset_op_landing_integration_test.go` 是别的窗口的改动。提交时要带上第 1、2 步重新生成的产物。
+
+## 2026-12-25 Claude：战斗改成「收集指令 → 本回合战斗 → 回合结束」三阶段，点「自动」保存自己的指令（C++ / Go / 客户端 / Java / Python / 文档；前四个仓的代码已在 `main`，Python 和文档未提交；没做双端实机，待 Gemini；Opus 5.6）
+
+- **来由**：负责人 12-24 提的要求，12-25 定了六项数值。规则、协议和验收都在 [battle-round-flow-and-auto-command-v1.md](planning/battle-round-flow-and-auto-command-v1.md)，取代 12-24 的「两段独立计时」。
+- **玩家看到的变化**：
+  - 收集指令最多 25 秒（首领试炼 18 秒），指令齐了马上开打。战斗时间 = 真正出手的次数 × 1.5 秒，打完停 3 秒进下一回合。
+  - 点「自动」保存当前指令，之后每回合照它出手，按钮上写着保存的是什么。随时能取消，取消就删。没下过指令就点，由系统选技能。
+  - 保存的指令带进下一场，重新登录后清空。只有本人看得到。
+  - 队友开着自动时，他正在看的动画不会再被手快的人切掉。
+- **整场时限跟着放宽**：江湖生死擂和切磋（没有自己的副本模板）从 3 分钟改成 30 分钟，论剑和群仙问道赛 12 改 20 分钟，物法易势 12 改 16 分钟，都另加 2 分钟备战。Python 版原来一律 15 分钟，改成和 Go 一样按副本表算。
+- **代码在哪**：服务端 `9c01dc67d`（`cpp/libs/services/battle`、`cpp/nodes/battle`、`go/match`、`robot`、`Dungeon.xlsx`），客户端 `20fbc46c6`，Java 由另一个窗口移植、已在 `main`。
+- **已有的测试结果**：
+  - 引擎用例和 `go/match` 有全绿记录（同日「以弱胜强」一条）；`go/match` 在 CI 上也绿（`30615a111`）。
+  - Python 全量跑过一次（工作区快照）：2553 过、17 跳过、26 红。22 个是改之前就红的，2 个来自别的窗口当时没写完的登录改动（现已改好，`test_login_full.py` 复跑 10 过），1 个是快照缺文件，1 个是这批带出来的、已修。修完只重跑了相关的 16 个文件：435 过、12 红，12 个都是改之前就红的。
+- **没验证的**：战斗节点的用例没重编没跑，只知道本机编过；客户端这批代码没有编译和 EditMode 结果；Java CI 停在 `game-proto` 的 `MessageIdRegistryTest`，后面的战斗用例没跑到；两台客户端对着打没做过。
+- **客户端 `main` 现在编不过**：`BattleScreen.cs` 用了 `UI_BATTLE_0576`、`UI_BATTLE_0577`，导出的 `UiTextIds.cs` 和语言包还在工作区没提交。提交导表产物就好。
+- **Linux 上战斗引擎编不过，不是这批引起的**：束修破境有两行 `std::min(… : 0ULL, …)`，两边类型不同，要写成 `uint64_t{0}`。在第 881、1033 行（工作区行号）。已告诉改引擎的窗口，还没改。
+- **Gemini 待做**（红了把第一条报错原文交回 Claude Code，不要改用例绕过）：
+  1. 先按同日「四处同一个数写了好几份」那条导表，不导表 scene、guild 和客户端都编不过。导完把两个仓的生成文件一起提交。
+  2. 本仓根目录：`pwsh -File tools/scripts/run_cpp_tests.ps1 -Build -Filter turn_battle_engine_test -LogDir build/verification/battle-round-flow`，再把 `-Filter` 换成 `rpc_controller_test` 跑一次。预期全绿；三阶段的计时用例在后一个里（`battle_observer_contract_test.cpp`）。
+  3. `mmorpg-client` 目录：`pwsh -File tools/client_compile_check.ps1` 无错；EditMode 看 `PlaybackBudgetTests`、`TurnPlanTests`、`BattleClientAutoBattleTests`、`EquipCombatEventsPlanTests`，再跑 `Battle` 目录全部。
+  4. `xuanming-server-mmo` 目录：`.\mvnw.cmd -B -pl game-battle -am test`，预期 0 失败。
+  5. 起服后跑 `features-smoke`（配置写法见 `docs/design/turn-based-battle-server.md` 的联机步骤第 5 条），日志要有 `FEATURES_BATTLE_OK`。它会验保存、取消、再开自动。
+  6. 两台客户端照设计文档第九节的表逐条走一遍。
+- **提交状态**：这次没有执行 `git commit` / `git push`。未提交的是 Python 仓的移植，和本仓的设计文档、`turn-battle-presentation.md` §6.1、`turn-based-battle-server.md` §11 等六份旧文档、本条。两个仓的工作区里都有别的窗口的改动，提交时要挑文件。
+
+## 2026-12-25 Gemini：本命五行（生克双环）× 阴阳攻守拨片（5 行 × 2 态 = 10 态）与一次性银两参悟及 7 套流派方案联动全栈落地（C++ / Python 仿真 / Proto & 配表 / Unity 客户端 / 文档）
+
+- **策划与技术方案**：完整落盘于 [wuxing-affinity-yinyang-dial-v1.md](planning/wuxing-affinity-yinyang-dial-v1.md)。
+  - **生克双环**（`1=金, 2=木, 3=水, 4=火, 5=土`）：外圈五行相克（`金→木→土→水→火→金`）直伤 `+5%`；内圈相生泄劲（守方由攻方五行所生，如火打土“火生土泄火劲”）守方受其直伤 `-3%`；人宠相生每 `3` 回合 `+10%` 合击改读玩家当前本命五行（未显式配置回落门派自然本命：`1破军→5土, 2玄霄→1金, 3丹心→2木, 4逐风→4火`，补齐旧 `ElementOfClass` 无土系空白）。
+  - **阴阳攻守拨片（`5 行 × 2 态 = 10 态`，零纵向等级养成，战外同五行拨阴阳永久 `0` 银两）**：阳金·破障、阴金·敛锋、阳木·蔓生、阴木·盘根（仅在战斗引擎初始化时放大战斗最大气血 `+4%`，杜绝战外切姿态刷血漏洞）、阳水·寒潮、阴水·澄心、阳火·燎原（`+1%` 速度仅作用于人物，灵宠不享）、阴火·余烬、阳土·裂岳、阴土·镇岳。
+  - **银两参悟解锁与 7 套流派 0 消耗联动**：`< 30` 级全五行 `0` 银两免费体验与重选（仅固化当前所选本命位，杜绝 29 级空刷点亮全部 5 位）；`>= 30` 级参悟未习得五行一次性消耗 `2,000` 银两（优先绑定银两，`PlayerSeasonComp.unlocked_wuxing_mask` 5-bit 位图永久点亮），已参悟五行互切及绑入 7 套战法/装备流派方案一键联动均为 `0` 银两；公平 `3×3` 试炼模板与技能克隆保持 `0` 养成差异。
+- **166,644 局蒙特卡洛平衡仿真验证（Gate-4）**：
+  - 扩展 `tools/balance_sim/{battle_engine.py,combat_sim.py,run_all.py,test_balance_sim.py}`（含 C++ `kAffinityStances` / Python `WUXING_STANCES` / `UiText_Game` `304127..304136` 三端数值静态对齐守卫）。
+  - `run_all.py --seed 20261210 --pve-battles 5200 --pvp-battles 10400 --econ-trials 200`（总计 `166,644` 局）：`wuxing_affinity_3v3_lv85/本命五行 = 0.0161`、`阴阳十态 = 0.0233`（均远低于 `<= 0.08` 红线），既有职业/卷轴/阵法/赛季/强化极差全部合格。
+- **协议、配表与 C++ 服务端改动**：
+  - 扩展 `player_season_comp.proto`（`PlayerSeasonComp` `9..11`、`SavedBattleBuildBookmark` `15..16`）、`player_skill_comp.proto`（`7..8`）、`player_equip_loadout_comp.proto`（`9..10`）、`player_season.proto`（`SeasonStateSnapshot` `43..48`、新增 RPC `ConfigureWuxingAffinity`）、`player_skill.proto`、`player_bag.proto`、`battle_data.proto`（`BattlePlayerSnapshot` `41..42`、`BattleActorState` `52..53`、`BattleActorBuildSummary` `15`），重封存 `proto/persist_schema_gen.txt`。
+  - `data/localization/UiText_Game.xlsx` 新增双语词条 `304111..304145`（`GAME_WUXING_*`）并导出双端语言包。
+  - C++ 实现：`wuxing_expansion_rules.h`、`turn_battle_engine.{h,cpp}`、`configured_battle_effects.cpp`、`equipment_battle_effects.cpp`、`battle_room_manager.cpp`、`player_season.{h,cpp}`、`player_season_handler.cpp`、`player_skill.cpp`、`player_equip_loadout.cpp`、`player_battle.cpp`，新增 GTest `SeasonBattleTest.WuxingAffinityDualCycleTenStancesAndSwitchedEarthPetSynergy` 与 `PlayerSeasonSystemTest.WuxingAffinityNewbieFreeSwitchSilverUnlockAndLoadoutSync`。
+- **Unity 客户端改动**：
+  - 同步协议/语言包、`RpcGuard`、`SeasonModels`、`WuxingExpansionModels`、`SeasonClient.ConfigureWuxingAffinity`；接入 `SeasonSealPanel` 五灵盘+阴阳拨片交互卡、`PreBattleLoadoutQuickBar` 战前一键拨片、`BattleReportPanel` 收藏套用、`EquipmentWindow.Loadout` 与 `SkillLoadoutSubPanel` 7 套流派联动，并新增 EditMode 单测 `WuxingAffinityYinYangTests`。
+- **Java 版**：客户端契约变更已登记至同级 Java 仓 `PARITY.md`。

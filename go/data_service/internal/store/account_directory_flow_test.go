@@ -1546,6 +1546,27 @@ func TestBeginProbeReadFailure(t *testing.T) {
 	require.NotErrorIs(t, err, accountdirectory.ErrRetryLater)
 }
 
+// 试探先读收据、再读令牌。同一笔的另一次 Begin 在两次读之间提交时,读到的令牌是这笔自己的:要放行到第 1 步去重放,
+// 不能当成被别的 listing 占着。真库上由 TestTiDBRoleTradeFreezeCancelDoesNotRefreezeOrClearNewListing 的 8 路并发撞出来。
+func TestBeginProbeSeesItsOwnTokenWrittenBetweenReads(t *testing.T) {
+	for _, own := range []struct {
+		name           string
+		prepare, final uint64
+	}{{"准备中", 101, 0}, {"已冻结", 0, 101}} {
+		t.Run(own.name, func(t *testing.T) {
+			trades, steps, fences, in := newFlowBegin()
+			steps.before["readFence"] = func() {
+				steps.owners[11].PrepareToken, steps.owners[11].TradeListingId = own.prepare, own.final
+			}
+			require.NoError(t, trades.probeBegin(context.Background(), in))
+			require.Zero(t, fences.probedCount(), "收据已经在了,不用再试探")
+		})
+	}
+	trades, steps, _, in := newFlowBegin()
+	steps.before["readFence"] = func() { steps.owners[11].PrepareToken = 102 }
+	require.ErrorIs(t, trades.probeBegin(context.Background(), in), accountdirectory.ErrConflict, "别的 listing 的令牌照旧拒绝")
+}
+
 // 只数真相是这个账号的角色。陈旧的 ref 不算,读不到要回错误,不能当成有名额。
 func TestRoleSlotFullCountsLiveRoles(t *testing.T) {
 	ctx := context.Background()

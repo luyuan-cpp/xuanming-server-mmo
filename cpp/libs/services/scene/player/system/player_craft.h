@@ -100,6 +100,9 @@ public:
     static void SyncPlayerProxyStall(entt::entity player);
     // 从存档建好实体并进了场景之后调:开着摊的宗师照实体发布一次。不能更早:归属区由进场写进实体,早了不知道该挂到哪个区。
     static void OnPlayerLoaded(entt::entity player);
+    // 寄给这名宗师的代工费被邮件服务退回「收件人已删角」之后调:注销时他的摊位已经摘过,还能下到单,说明有一次迟到的写入
+    // 又把条目带了回来(设计稿 §9.5 第 7 条),从本区目录再摘一次。
+    static void RemoveDeletedMasterStall(uint64_t masterPlayerId);
     static void RecordProxyOrderReputation(uint64_t masterPlayerId, uint32_t supremeDelta, uint32_t rareDelta,
                                            uint64_t netGoldEarned, const std::string& buyerName);
     // 宗师在线且可改时发起一次回账:从共享台账原子取走他的待回账再记进存档(r2-craft#4)。回 true = 已发起,

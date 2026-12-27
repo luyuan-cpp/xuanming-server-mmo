@@ -48,7 +48,7 @@ rewarded_ad_rules::SlotConfig ToSlotConfig(const RewardedAdSlotTable &row)
 	cfg.slotId = row.id();
 	cfg.enabled = row.enabled() != 0;
 	cfg.minLevel = row.min_level();
-	cfg.dailyLimit = row.daily_limit();
+	cfg.weeklyLimit = row.weekly_limit();
 	cfg.cooldownSec = row.cooldown_sec();
 	cfg.minWatchSec = row.min_watch_sec();
 	cfg.sessionTtlSec = row.session_ttl_sec();
@@ -105,7 +105,7 @@ uint64_t GenerateSessionId(uint64_t avoidId)
 
 void FillSlotView(const rewarded_ad_rules::SlotConfig &cfg, const RewardedAdLedger &adLedger,
 				  uint32_t clientPlatform, uint32_t playerLevel,
-				  uint64_t dayStartMs, uint64_t nextDayMs, uint64_t nowMs,
+				  uint64_t weekStartMs, uint64_t nextWeekMs, uint64_t nowMs,
 				  RewardedAdSlotView &out)
 {
 	out.Clear();
@@ -113,9 +113,9 @@ void FillSlotView(const rewarded_ad_rules::SlotConfig &cfg, const RewardedAdLedg
 	const bool platformOk = clientPlatform == 0u || rewarded_ad_rules::IsPlatformAllowed(clientPlatform, cfg.platformMask);
 	out.set_enabled(cfg.enabled && platformOk && playerLevel >= cfg.minLevel);
 	out.set_min_level(cfg.minLevel);
-	out.set_daily_limit(cfg.dailyLimit);
-	out.set_claimed_today(rewarded_ad_rules::EffectiveSlotClaimed(adLedger, cfg.slotId, dayStartMs));
-	out.set_next_reset_ms(nextDayMs);
+	out.set_weekly_limit(cfg.weeklyLimit);
+	out.set_claimed_this_week(rewarded_ad_rules::EffectiveSlotClaimed(adLedger, cfg.slotId, weekStartMs));
+	out.set_next_reset_ms(nextWeekMs);
 	const uint64_t cooldownUntil = rewarded_ad_rules::CooldownUntilMs(adLedger, cfg.cooldownSec);
 	out.set_cooldown_until_ms(cooldownUntil > nowMs ? cooldownUntil : 0u);
 	out.set_currency_type(cfg.currencyType);
@@ -260,7 +260,7 @@ uint32_t PlayerRewardedAdSystem::BeginSession(entt::entity player, const BeginRe
 	auto &ledger = tlsEcs.actorRegistry.get<ClientRequestLedgerComp>(player);
 	auto &adLedger = *ledger.mutable_rewarded_ad();
 	const uint32_t claimedInPeriod = rewarded_ad_rules::EffectiveSlotClaimed(adLedger, cfg.slotId, weekStartMs);
-	if (claimedInPeriod >= cfg.dailyLimit)
+	if (claimedInPeriod >= cfg.weeklyLimit)
 	{
 		return kRewardedAdDailyLimitReached;
 	}
@@ -303,7 +303,7 @@ uint32_t PlayerRewardedAdSystem::BeginSession(entt::entity player, const BeginRe
 		}
 	}
 
-	rewarded_ad_rules::AdvanceDayIfNeeded(adLedger, weekStartMs);
+	rewarded_ad_rules::AdvanceWeekIfNeeded(adLedger, weekStartMs);
 	const uint64_t sessionId = GenerateSessionId(adLedger.active_session_id());
 	adLedger.set_active_session_id(sessionId);
 	adLedger.set_active_session_issued_ms(nowMs);
@@ -416,7 +416,7 @@ uint32_t PlayerRewardedAdSystem::Claim(entt::entity player, const ClaimRewardedA
 
 	auto &ledger = tlsEcs.actorRegistry.get<ClientRequestLedgerComp>(player);
 	const auto &adLedger = ledger.rewarded_ad();
-	if (rewarded_ad_rules::EffectiveSlotClaimed(adLedger, cfg.slotId, weekStartMs) >= cfg.dailyLimit)
+	if (rewarded_ad_rules::EffectiveSlotClaimed(adLedger, cfg.slotId, weekStartMs) >= cfg.weeklyLimit)
 	{
 		return kRewardedAdDailyLimitReached;
 	}
@@ -511,7 +511,7 @@ uint32_t PlayerRewardedAdSystem::Claim(entt::entity player, const ClaimRewardedA
 
 	ClientRequestLedgerComp candidateLedger = ledger;
 	auto &candidateAd = *candidateLedger.mutable_rewarded_ad();
-	rewarded_ad_rules::AdvanceDayIfNeeded(candidateAd, weekStartMs);
+	rewarded_ad_rules::AdvanceWeekIfNeeded(candidateAd, weekStartMs);
 	rewarded_ad_rules::IncrementSlotClaimed(candidateAd, cfg.slotId);
 	candidateAd.set_last_claim_at_ms(nowMs);
 	if (candidateAd.total_claimed_lifetime() < std::numeric_limits<uint64_t>::max())

@@ -1,236 +1,130 @@
 {
  "data": [
   {
-   "auto_reward": 1,
+   "auto_reward": 0,
    "condition_id": [
-    1,
-    2,
-    3,
-    4,
-    4,
-    4
+    30
    ],
    "condition_order": 0,
-   "id": 1,
+   "description": "选一场首领试炼、野外首领或灵宠战斗，打赢就好。输了随时再来，没有时限。结束时自己还站着才算。",
+   "id": 18,
    "mission_sub_type": 1,
    "mission_type": 1,
-   "reward_id": 1
+   "name": "初试身手",
+   "next_mission_id": [
+    19
+   ],
+   "reward_id": 8
   },
   {
    "auto_reward": 0,
    "condition_id": [
-    1,
-    6,
-    3,
-    8,
-    8,
-    8
-   ],
-   "condition_order": 1,
-   "id": 2,
-   "mission_sub_type": 2,
-   "mission_type": 1,
-   "reward_id": 1
-  },
-  {
-   "auto_reward": 1,
-   "condition_order": 0,
-   "id": 3,
-   "mission_sub_type": 2,
-   "mission_type": 1,
-   "reward_id": 1
-  },
-  {
-   "auto_reward": 1,
-   "condition_id": [
-    1
+    31,
+    32,
+    33,
+    34
    ],
    "condition_order": 0,
-   "id": 4,
+   "description": "四种首领阵各有破法：断回春、拆护势、破灵障、解玄毒。先后不论，普通难度即可。结束时自己还站着才算。",
+   "id": 19,
    "mission_sub_type": 1,
    "mission_type": 1,
-   "reward_id": 1
+   "name": "四阵识途",
+   "next_mission_id": [
+    20
+   ],
+   "reward_id": 9
   },
   {
-   "auto_reward": 1,
-   "condition_order": 0,
-   "id": 5,
-   "mission_sub_type": 1,
-   "mission_type": 1,
-   "reward_id": 1
-  },
-  {
-   "auto_reward": 1,
+   "auto_reward": 0,
    "condition_id": [
-    1,
-    15,
-    19,
-    22,
-    24,
+    35,
+    36,
+    37
+   ],
+   "condition_order": 0,
+   "description": "三处野外各有一位妖尊盘踞，走到当地就能挑战。独行或结伴都行，先后不论。结束时自己还站着才算。",
+   "id": 20,
+   "mission_sub_type": 1,
+   "mission_type": 1,
+   "name": "三境问首",
+   "reward_id": 10
+  },
+  {
+   "auto_reward": 0,
+   "condition_id": [
+    38
+   ],
+   "condition_order": 0,
+   "description": "打赢历练会攒下经验。升到 10 级就能来领，早到晚到都一样。",
+   "id": 21,
+   "mission_sub_type": 2,
+   "mission_type": 1,
+   "name": "初窥门径",
+   "next_mission_id": [
+    22
+   ],
+   "reward_id": 11
+  },
+  {
+   "auto_reward": 0,
+   "condition_id": [
+    39
+   ],
+   "condition_order": 0,
+   "description": "招式渐熟，装备也慢慢成形了。升到 30 级就能来领，没有时限。",
+   "id": 22,
+   "mission_sub_type": 2,
+   "mission_type": 1,
+   "name": "渐入佳境",
+   "next_mission_id": [
     23
    ],
-   "condition_order": 0,
-   "id": 6,
-   "mission_sub_type": 1,
-   "mission_type": 1,
-   "reward_id": 1
-  },
-  {
-   "auto_reward": 1,
-   "condition_id": [
-    1
-   ],
-   "condition_order": 0,
-   "id": 7,
-   "mission_sub_type": 1,
-   "mission_type": 1,
-   "next_mission_id": [
-    8
-   ],
-   "reward_id": 1,
-   "target_count": [
-    8,
-    8
-   ]
-  },
-  {
-   "auto_reward": 1,
-   "condition_id": [
-    1
-   ],
-   "condition_order": 0,
-   "id": 8,
-   "mission_sub_type": 1,
-   "mission_type": 1,
-   "next_mission_id": [
-    9
-   ],
-   "reward_id": 1,
-   "target_count": [
-    9,
-    9
-   ]
-  },
-  {
-   "auto_reward": 1,
-   "condition_id": [
-    2
-   ],
-   "condition_order": 0,
-   "id": 9,
-   "mission_sub_type": 1,
-   "mission_type": 1,
-   "next_mission_id": [
-    10
-   ],
-   "reward_id": 1,
-   "target_count": [
-    10,
-    10
-   ]
-  },
-  {
-   "auto_reward": 1,
-   "condition_id": [
-    3
-   ],
-   "condition_order": 0,
-   "id": 10,
-   "mission_sub_type": 1,
-   "mission_type": 1,
-   "next_mission_id": [
-    11
-   ],
-   "reward_id": 1,
-   "target_count": [
-    11,
-    11
-   ]
-  },
-  {
-   "auto_reward": 1,
-   "condition_id": [
-    4
-   ],
-   "condition_order": 0,
-   "id": 11,
-   "mission_sub_type": 1,
-   "mission_type": 1,
-   "next_mission_id": [
-    12
-   ],
-   "reward_id": 1,
-   "target_count": [
-    12,
-    12
-   ]
+   "reward_id": 12
   },
   {
    "auto_reward": 0,
    "condition_id": [
-    1
+    40
    ],
    "condition_order": 0,
-   "id": 12,
-   "mission_sub_type": 1,
-   "mission_type": 1,
-   "reward_id": 1
-  },
-  {
-   "auto_reward": 1,
-   "condition_id": [
-    5
-   ],
-   "condition_order": 0,
-   "id": 13,
-   "mission_sub_type": 1,
-   "mission_type": 9,
-   "reward_id": 1
-  },
-  {
-   "auto_reward": 1,
-   "condition_id": [
-    27,
-    28
-   ],
-   "condition_order": 0,
-   "id": 14,
-   "mission_sub_type": 1,
-   "mission_type": 3,
-   "reward_id": 1
-  },
-  {
-   "auto_reward": 1,
-   "condition_id": [
-    1
-   ],
-   "condition_order": 0,
-   "id": 15,
+   "description": "走到这一步，首套装备大多已经齐整。升到 60 级就能来领，没有时限。",
+   "id": 23,
    "mission_sub_type": 2,
-   "mission_type": 2,
-   "reward_id": 1
+   "mission_type": 1,
+   "name": "登堂入室",
+   "next_mission_id": [
+    24
+   ],
+   "reward_id": 13
   },
   {
-   "auto_reward": 1,
+   "auto_reward": 0,
    "condition_id": [
-    1
+    41
    ],
    "condition_order": 0,
-   "id": 16,
-   "mission_sub_type": 1,
-   "mission_type": 2,
-   "reward_id": 1
+   "description": "修为已到顶点。升到 85 级就能来领，去主城放一场烟花吧。",
+   "id": 24,
+   "mission_sub_type": 2,
+   "mission_type": 1,
+   "name": "功行圆满",
+   "reward_id": 14
   },
   {
-   "auto_reward": 1,
+   "auto_reward": 0,
    "condition_id": [
-    29
+    42,
+    43,
+    44
    ],
    "condition_order": 0,
-   "id": 17,
-   "mission_sub_type": 1,
-   "mission_type": 2,
-   "reward_id": 1
+   "description": "三处野外各有灵宠栖息。去当地遇上它们，打赢并击败一只寻常灵宠就算来过；收服的和珍稀灵宠不算。",
+   "id": 25,
+   "mission_sub_type": 3,
+   "mission_type": 1,
+   "name": "三境寻灵",
+   "reward_id": 15
   }
  ]
 }

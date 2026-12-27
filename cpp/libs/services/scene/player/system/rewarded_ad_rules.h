@@ -13,10 +13,9 @@ namespace rewarded_ad_rules
 {
 inline constexpr uint64_t kDayMs = 86400000ULL;
 inline constexpr uint64_t kWeekMs = 7ULL * kDayMs;
-inline constexpr uint64_t kShiftMs = 10800000ULL; // UTC+8 05:00 切日(同 player_equipment_material_reward.cpp)
 // 1970-01-04 21:00:00 UTC = 1970-01-05 05:00:00 UTC+8（首个完整周一 05:00 切周点，与材料/战斗银两完全同源）。
 inline constexpr uint64_t kFirstMonday05Utc8Ms = 3ULL * kDayMs + 21ULL * 3600000ULL;
-inline constexpr uint32_t kMaxDailyLimit = 20u;
+inline constexpr uint32_t kMaxWeeklyLimit = 20u;
 inline constexpr uint32_t kMaxSessionTtlSec = 3600u;
 inline constexpr uint64_t kMaxRewardAmount = 100000ULL;
 inline constexpr uint32_t kAllPlatformMask = 0x0Fu; // bits 0..3: 微信小游戏/抖音小游戏/iOS/Android
@@ -39,7 +38,7 @@ struct SlotConfig
 	uint32_t slotId{0};
 	bool enabled{false};
 	uint32_t minLevel{0};
-	uint32_t dailyLimit{0};
+	uint32_t weeklyLimit{0};
 	uint32_t cooldownSec{0};
 	uint32_t minWatchSec{0};
 	uint32_t sessionTtlSec{0};
@@ -76,20 +75,6 @@ inline bool ResolveGameWeek(uint64_t nowMs, uint64_t &weekStartOut, uint64_t &ne
 	return true;
 }
 
-// 解析 nowMs 所属游戏日区间 [dayStartOut, nextDayOut),切点 UTC+8 每日 05:00(保留供兼容单测)。
-inline bool ResolveGameDay(uint64_t nowMs, uint64_t &dayStartOut, uint64_t &nextDayOut)
-{
-	if (nowMs > std::numeric_limits<uint64_t>::max() - kShiftMs - kDayMs)
-	{
-		return false;
-	}
-	const uint64_t shifted = nowMs + kShiftMs;
-	const uint64_t dayIndex = shifted / kDayMs;
-	dayStartOut = dayIndex == 0 ? 0ULL : (dayIndex * kDayMs - kShiftMs);
-	nextDayOut = (dayIndex + 1ULL) * kDayMs - kShiftMs;
-	return true;
-}
-
 inline uint32_t PlatformBit(uint32_t clientPlatform)
 {
 	if (clientPlatform < 1u || clientPlatform > 4u)
@@ -114,9 +99,9 @@ inline bool ValidateSlotConfig(const SlotConfig &cfg, const char *&reasonOut)
 		reasonOut = "slot id is 0";
 		return false;
 	}
-	if (cfg.dailyLimit == 0u || cfg.dailyLimit > kMaxDailyLimit)
+	if (cfg.weeklyLimit == 0u || cfg.weeklyLimit > kMaxWeeklyLimit)
 	{
-		reasonOut = "daily_limit out of range 1..20";
+		reasonOut = "weekly_limit out of range 1..20";
 		return false;
 	}
 	if (cfg.minWatchSec == 0u || cfg.sessionTtlSec == 0u ||
@@ -167,20 +152,10 @@ inline bool ValidateSlotConfig(const SlotConfig &cfg, const char *&reasonOut)
 	return true;
 }
 
-// 抗时钟回拨的本周期已领次数查询(旧单槽入口，兼容单测)。
-inline uint32_t EffectiveClaimedToday(const RewardedAdLedger &ledger, uint64_t currentDayStartMs)
-{
-	if (currentDayStartMs > ledger.day_starts_at_ms())
-	{
-		return 0u;
-	}
-	return ledger.claimed_today();
-}
-
-// 抗时钟回拨的按槽位本周已领次数查询（slot 1 兼容旧 claimed_today 字段）。
+// 抗时钟回拨的按槽位本周已领次数查询（1 号槽位另有 claimed_this_week 单独计数,取两者较大）。
 inline uint32_t EffectiveSlotClaimed(const RewardedAdLedger &ledger, uint32_t slotId, uint64_t currentWeekStartMs)
 {
-	if (currentWeekStartMs > ledger.day_starts_at_ms())
+	if (currentWeekStartMs > ledger.week_starts_at_ms())
 	{
 		return 0u;
 	}
@@ -190,32 +165,32 @@ inline uint32_t EffectiveSlotClaimed(const RewardedAdLedger &ledger, uint32_t sl
 	{
 		count = it->second;
 	}
-	if (slotId == 1u && ledger.claimed_today() > count)
+	if (slotId == 1u && ledger.claimed_this_week() > count)
 	{
-		count = ledger.claimed_today();
+		count = ledger.claimed_this_week();
 	}
 	return count;
 }
 
 // 推进周账本(仅前进不清倒退)。
-inline void AdvanceDayIfNeeded(RewardedAdLedger &ledger, uint64_t currentDayStartMs)
+inline void AdvanceWeekIfNeeded(RewardedAdLedger &ledger, uint64_t currentWeekStartMs)
 {
-	if (currentDayStartMs > ledger.day_starts_at_ms())
+	if (currentWeekStartMs > ledger.week_starts_at_ms())
 	{
-		ledger.set_day_starts_at_ms(currentDayStartMs);
-		ledger.set_claimed_today(0u);
+		ledger.set_week_starts_at_ms(currentWeekStartMs);
+		ledger.set_claimed_this_week(0u);
 		ledger.clear_slot_claimed_this_week();
 	}
 }
 
 inline void IncrementSlotClaimed(RewardedAdLedger &ledger, uint32_t slotId)
 {
-	const uint32_t prev = EffectiveSlotClaimed(ledger, slotId, ledger.day_starts_at_ms());
+	const uint32_t prev = EffectiveSlotClaimed(ledger, slotId, ledger.week_starts_at_ms());
 	const uint32_t next = prev < std::numeric_limits<uint32_t>::max() ? (prev + 1u) : prev;
 	(*ledger.mutable_slot_claimed_this_week())[slotId] = next;
 	if (slotId == 1u)
 	{
-		ledger.set_claimed_today(next);
+		ledger.set_claimed_this_week(next);
 	}
 }
 

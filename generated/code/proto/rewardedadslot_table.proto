@@ -12,7 +12,7 @@ message RewardedAdSlotTable {
 	uint32 id = 1;
 	uint32 enabled = 2;
 	uint32 min_level = 3;
-	uint32 daily_limit = 4;
+	uint32 weekly_limit = 4;
 	uint32 cooldown_sec = 5;
 	uint32 min_watch_sec = 6;
 	uint32 session_ttl_sec = 7;

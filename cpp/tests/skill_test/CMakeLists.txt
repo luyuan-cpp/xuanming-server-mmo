@@ -51,6 +51,7 @@ include_directories(
     ../../libs/engine/core/
     ../../libs/engine/infra/
     ../../libs/engine/modules/
+    ../../libs/services/player/
     ../../libs/services/scene/
     ./
     /usr/local/include
@@ -60,6 +61,7 @@ set(SOURCE_FILES
     pet_entries_test.cpp
     skill_test.cpp
     player_skill_book_test.cpp
+    ../../nodes/scene/handler/rpc/player/player_skill_handler.cpp
 )
 
 find_package(absl CONFIG REQUIRED)

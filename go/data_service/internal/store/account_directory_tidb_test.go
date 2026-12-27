@@ -114,6 +114,7 @@ func accountDirectoryTiDBWithWriter(t *testing.T) (*AccountDirectoryStore, *sql.
 	initialStorageForTest.Store(directory, storageID)
 	// 只隔离目录一侧的契约:参与者一律通过。要别的结论的用例用 fencesOf 改。
 	directory.ConfigureFenceCoordinator(&fakeFences{outcome: rolefence.PrepareClean})
+	directory.ConfigureRemovedRoleProjections(noProjections{})
 	t.Cleanup(func() {
 		initialStorageForTest.Delete(directory)
 		require.NoError(t, directory.Close())
@@ -178,7 +179,7 @@ func TestTiDBAccountDirectoryCapReplayRepairAndRemoval(t *testing.T) {
 	require.NoError(t, err)
 	owned, err = s.Lookup(ctx, id)
 	require.NoError(t, err)
-	require.Equal(t, unknown, owned.Role.ProtoReflect().GetUnknown())
+	require.Equal(t, unknown, []byte(owned.Role.ProtoReflect().GetUnknown()))
 	require.EqualValues(t, 3, owned.Role.ClassId)
 	_, err = s.Repair(ctx, "Account", &base.AccountSimplePlayer{ZoneId: 1, PlayerId: id, ClassId: 4}, 1)
 	require.ErrorIs(t, err, accountdirectory.ErrConflict)

@@ -4,6 +4,7 @@
 
 #include <algorithm>
 #include <cstdint>
+#include <functional>
 #include <map>
 #include <memory>
 #include <utility>
@@ -1541,7 +1542,7 @@ TEST_F(SeasonBattleTest, PetPvpValuePctScalesPetCastInPvpOnly) {
     EXPECT_EQ(pvePetHeal(300), pveUnchanged);
 }
 
-TEST_F(SeasonBattleTest, WuxingTowerFloorScalingSigilsAndSettlementEcho) {
+TEST_F(SeasonBattleTest, WuxingRealmNodeScalingOpeningShieldAndSettlementEcho) {
     auto mem = std::make_shared<MemoryBattleDataProvider>();
     SetupBossTrialData(*mem, 101, turnbattle::kBossTrialKindBreakRejuv, /*difficulty=*/1, /*roundLimit=*/15, 2000, 1000);
     auto req = MakeBossTrialRequest(6001, 101, 1, 200);
@@ -1550,23 +1551,26 @@ TEST_F(SeasonBattleTest, WuxingTowerFloorScalingSigilsAndSettlementEcho) {
     auto* tc = p->mutable_tower_context();
     tc->set_week_key(202648);
     tc->set_run_id(7);
-    tc->set_floor(5); // 5 层怪物气血 127%（85 + 4*8 + 10），攻击 111%
-    tc->set_leyline_element(TOURNAMENT_LEYLINE_EARTH); // 土厚灵脉 +8% 护盾
-    tc->add_active_sigil_ids(101); // 金·破锋 +8% 伤
-    tc->add_active_sigil_ids(501); // 土·厚土 +12% 护盾（叠加土灵脉 8% = 20% → 4000）
-    tc->add_active_sigil_ids(502); // 土·镇岳 12% 反伤
+    tc->set_floor(5);
+    tc->set_realm_version(turnbattle::wuxing::kRealmV2Version);
+    tc->set_node_kind(turnbattle::wuxing::kRealmNodeElite);
+    tc->set_leyline_element(TOURNAMENT_LEYLINE_EARTH);
+    for (const uint32_t boonId : {turnbattle::wuxing::kBoonEarthDoubleReflect, turnbattle::wuxing::kBoonEarthClutchShield,
+                                  turnbattle::wuxing::kBoonEarthShieldStrike}) {
+        tc->add_active_sigil_ids(boonId);
+    }
 
     TurnBattleEngine engine(mem);
     ASSERT_TRUE(engine.Initialize(req));
-    // 玩家开局护盾 = 20000 * (8% + 12%) = 4000
-    EXPECT_EQ(engine.TournamentEarthShieldOf(30001), 4000u);
+    // 开局护盾 = 20000 * (土厚灵脉 8% + 643 坤元借力 18% + 三土共鸣 10%)
+    EXPECT_EQ(engine.TournamentEarthShieldOf(30001), 7200u);
     const auto state = engine.BuildStateSnapshot();
     ASSERT_TRUE(state.has_tower_context());
     EXPECT_EQ(state.tower_context().floor(), 5u);
-    // 怪物血量已按第 5 层 127% 缩放（首领 2000 -> 2540）
+    // 第 5 关精英的怪物气血 138%（82 + 4*10 + 16）：首领 2000 -> 2760
     for (const auto& a : state.actors()) {
         if (a.is_boss()) {
-            EXPECT_EQ(a.max_health(), 2540u);
+            EXPECT_EQ(a.max_health(), 2760u);
         }
     }
     // 自动战斗快速打穿验证结算回传
@@ -1816,6 +1820,8 @@ TEST_F(SeasonBattleTest, BossTrialWeeklyAffixRotationIsolationAndInvalidOverride
     reqTower.set_created_at_ms(reqAuto.created_at_ms());
     reqTower.mutable_players(0)->mutable_tower_context()->set_floor(1);
     reqTower.mutable_players(0)->mutable_tower_context()->set_run_id(77);
+    reqTower.mutable_players(0)->mutable_tower_context()->set_realm_version(turnbattle::wuxing::kRealmV2Version);
+    reqTower.mutable_players(0)->mutable_tower_context()->set_node_kind(turnbattle::wuxing::kRealmNodeNormal);
     TurnBattleEngine engTower(mem);
     ASSERT_TRUE(engTower.Initialize(reqTower));
     EXPECT_EQ(engTower.BossWeeklyAffixId(), turnbattle::bossaffix::kAffixNone);
@@ -2798,8 +2804,8 @@ BuffTable& AddLastingEffectSkill(MemoryBattleDataProvider& data, uint32_t skillI
     return buff;
 }
 
-// 五行幻境 V2 单人局,只带 boonId 一枚奇策(0 = 不带)。
-CreateBattleRequest MakeRealmRequest(uint32_t boonId, const std::vector<uint32_t>& skillIds) {
+// 五行幻境 V2 单人局:第 5 关精英,主角先手。
+CreateBattleRequest MakeRealmRequest(const std::vector<uint32_t>& boonIds, const std::vector<uint32_t>& skillIds) {
     auto req = MakeBossTrialRequest(6811, 101, /*playerCount=*/1, /*playerSpeed=*/2000);
     LearnSkills(*req.mutable_players(0), skillIds);
     auto* tower = req.mutable_players(0)->mutable_tower_context();
@@ -2808,8 +2814,13 @@ CreateBattleRequest MakeRealmRequest(uint32_t boonId, const std::vector<uint32_t
     tower->set_floor(5);
     tower->set_realm_version(turnbattle::wuxing::kRealmV2Version);
     tower->set_node_kind(turnbattle::wuxing::kRealmNodeElite);
-    if (boonId != 0u) tower->add_active_sigil_ids(boonId);
+    for (const uint32_t boonId : boonIds) tower->add_active_sigil_ids(boonId);
     return req;
+}
+
+// 只带 boonId 一枚奇策(0 = 不带)。
+CreateBattleRequest MakeRealmRequest(uint32_t boonId, const std::vector<uint32_t>& skillIds) {
+    return MakeRealmRequest(boonId == 0u ? std::vector<uint32_t>{} : std::vector<uint32_t>{boonId}, skillIds);
 }
 
 uint64_t BossActorOf(const BattleStateS2C& state) {
@@ -2853,16 +2864,21 @@ uint64_t GuardActorOf(const BattleStateS2C& state) {
     return 0;
 }
 
-// 主角打到 targetId 身上、但不属于任何技能的伤害。主角整局不普攻时,这些就是奇策派生的真伤。
-std::vector<uint64_t> HeroProcDamageOn(const TurnResultS2C& turn, uint64_t targetId) {
+// sourceId 打到 targetId 身上、但不属于任何技能的伤害。
+std::vector<uint64_t> ProcDamage(const TurnResultS2C& turn, uint64_t sourceId, uint64_t targetId) {
     std::vector<uint64_t> values;
     for (const auto& ev : turn.events()) {
-        if (ev.event_type() == BATTLE_EVENT_DAMAGE && ev.source_id() == kTrialHero && ev.target_id() == targetId &&
+        if (ev.event_type() == BATTLE_EVENT_DAMAGE && ev.source_id() == sourceId && ev.target_id() == targetId &&
             ev.skill_table_id() == 0u) {
             values.push_back(ev.value());
         }
     }
     return values;
+}
+
+// 主角整局不普攻时,这些就是奇策派生的真伤。
+std::vector<uint64_t> HeroProcDamageOn(const TurnResultS2C& turn, uint64_t targetId) {
+    return ProcDamage(turn, kTrialHero, targetId);
 }
 
 // 旧式单体物理技(battle_model = 0),基础伤害 500;classId 非 0 时是职业技能。
@@ -3197,7 +3213,7 @@ TEST_F(SeasonBattleTest, EscalationBoostsPlainStrikes) {
     }
 }
 
-// 641 镇岳倍反:装备反震率弹回去的那一下也翻倍,不只是符印自带的反震。
+// 641 镇岳倍反:装备反震率弹回去的那一下也翻倍,不只是它自带的反震。
 TEST_F(SeasonBattleTest, RealmBoonDoubleReflectCoversEquipmentReflect) {
     const auto mem = MakePlainRealmData();
     for (const uint32_t boonId : {0u, turnbattle::wuxing::kBoonEarthDoubleReflect}) {
@@ -3465,6 +3481,296 @@ TEST_F(SeasonBattleTest, RealmBoonClutchShieldTriggersOnAnyHealthLoss) {
     EXPECT_GT(engine.TournamentEarthShieldOf(kTrialHero), 0u);
 }
 
+// 场景进程与战斗进程不是同一版时宁可不开战:规则版本、轮次、关数、节点类型、奇策编号,任何一样对不上都拒绝建房。
+TEST_F(SeasonBattleTest, RealmContextFromAnotherRuleVersionIsRejected) {
+    const auto mem = MakePlainRealmData();
+    const auto accepted = [&](const std::function<void(WuxingTowerBattleContext&)>& change) {
+        auto req = MakeRealmRequest(turnbattle::wuxing::kBoonFireShieldBlast, {});
+        change(*req.mutable_players(0)->mutable_tower_context());
+        return TurnBattleEngine(mem).Initialize(req);
+    };
+    EXPECT_TRUE(accepted([](auto&) {}));
+    for (const uint32_t version : {0u, 1u, turnbattle::wuxing::kRealmV2Version + 1u}) {
+        EXPECT_FALSE(accepted([version](auto& tower) { tower.set_realm_version(version); })) << "version " << version;
+    }
+    EXPECT_FALSE(accepted([](auto& tower) { tower.set_run_id(0); }));
+    EXPECT_FALSE(accepted([](auto& tower) { tower.set_floor(turnbattle::wuxing::kRealmV2MaxNodes + 1u); }));
+    for (const uint32_t nodeKind : {turnbattle::wuxing::kRealmNodeNeedBranch, turnbattle::wuxing::kRealmNodeEvent,
+                                    turnbattle::wuxing::kRealmNodeRest, 9u}) {
+        EXPECT_FALSE(accepted([nodeKind](auto& tower) { tower.set_node_kind(nodeKind); })) << "node kind " << nodeKind;
+    }
+    for (const uint32_t boonId : {0u, 101u, 503u, 604u}) {  // 101、503 是删掉的旧版符印
+        EXPECT_FALSE(accepted([boonId](auto& tower) { tower.add_active_sigil_ids(boonId); })) << "boon " << boonId;
+    }
+}
+
+// 3 火共鸣:每次直伤溅 15% 给另一个敌人;633 回合末给气血最高的敌人叠灼伤,611 把每一跳的一半带给其余敌人。派生伤害不再派生。
+TEST_F(SeasonBattleTest, RealmFireResonanceSplashesAndRoundEndBurnSpreads) {
+    constexpr uint32_t kDamage = 8961;
+    auto mem = std::make_shared<MemoryBattleDataProvider>();
+    // 首领比护卫厚得多,灼伤一直落在首领身上;4% 最大气血还没到封顶。
+    SetupBossTrialData(*mem, 101, turnbattle::kBossTrialKindNone, /*difficulty=*/0, /*roundLimit=*/12, 10000, 5000);
+    AddPlainDamageSkill(*mem, kDamage, 0);
+    mem->SetSkillDamage(kDamage, 100);
+    TurnBattleEngine engine(mem);
+    ASSERT_TRUE(engine.Initialize(MakeRealmRequest(
+        std::vector<uint32_t>{turnbattle::wuxing::kBoonFireShieldBlast, turnbattle::wuxing::kBoonFireLowHpFury,
+                              turnbattle::wuxing::kBoonFireRoundEndBurn, turnbattle::wuxing::kBoonWoodDotSpread},
+        {kDamage})));
+    const auto initial = engine.BuildStateSnapshot();
+    const uint64_t bossId = BossActorOf(initial);
+    const uint64_t guardId = GuardActorOf(initial);
+    for (uint64_t stacks = 1; stacks <= 2; ++stacks) {
+        SCOPED_TRACE(stacks);
+        engine.SubmitAction(kTrialHero, Command(BATTLE_ACTION_SKILL, bossId, kDamage));
+        const auto turn = engine.ResolveCurrentRound();
+        const uint64_t burn = 13800u * 4u * stacks / 100u;  // 第 5 关精英气血 138%
+        ASSERT_LT(burn, turnbattle::wuxing::kBoonRoundEndBurnCap);
+        EXPECT_EQ(HeroProcDamageOn(turn, bossId), std::vector<uint64_t>{burn});
+        EXPECT_EQ(HeroProcDamageOn(turn, guardId),
+                  (std::vector<uint64_t>{SkillDamageOn(turn, bossId, kDamage) * 15u / 100u, burn / 2u}));
+    }
+}
+
+// 3 木共鸣:每回合初回 6% 最大气血,敌方身上的持续伤害多跳半次(不再蔓延);回合末那一跳照样由 611 蔓延。
+TEST_F(SeasonBattleTest, RealmWoodResonanceHealsAndTicksHalfAtRoundStart) {
+    constexpr uint32_t kVenom = 8959;
+    const auto mem = MakePlainRealmData();
+    // 不标中毒:敌方中毒要掷命中,这里要它必中。
+    auto& venom = AddLastingEffectSkill(*mem, kVenom, BattleEffectOp::PeriodicDamage, /*targetTeam=*/1);
+    venom.set_flat_value(1000.0);
+    venom.set_tick_count(3);
+    std::vector<uint64_t> heroHealth;
+    for (const bool resonance : {false, true}) {
+        SCOPED_TRACE(resonance);
+        auto req = MakeRealmRequest(resonance ? std::vector<uint32_t>{turnbattle::wuxing::kBoonWoodDotSpread,
+                                                                      turnbattle::wuxing::kBoonWoodHealEmpower,
+                                                                      turnbattle::wuxing::kBoonWoodPetFollowUp}
+                                              : std::vector<uint32_t>{},
+                                    {kVenom});
+        req.mutable_players(0)->mutable_base_attributes()->set_health(10000);
+        TurnBattleEngine engine(mem);
+        ASSERT_TRUE(engine.Initialize(req));
+        const auto initial = engine.BuildStateSnapshot();
+        const uint64_t bossId = BossActorOf(initial);
+        engine.SubmitAction(kTrialHero, Command(BATTLE_ACTION_SKILL, bossId, kVenom));
+        const auto first = engine.ResolveCurrentRound();
+        heroHealth.push_back(ActorOf(first.state(), kTrialHero).attributes().health());
+        EXPECT_TRUE(HeroProcDamageOn(first, bossId).empty());
+
+        engine.SubmitAction(kTrialHero, Command(BATTLE_ACTION_DEFEND));
+        const auto second = engine.ResolveCurrentRound();
+        const uint64_t tick = SkillDamageOn(second, bossId, kVenom);
+        ASSERT_GT(tick, 0u);
+        EXPECT_EQ(HeroProcDamageOn(second, bossId), resonance ? std::vector<uint64_t>{500u} : std::vector<uint64_t>{});
+        EXPECT_EQ(HeroProcDamageOn(second, GuardActorOf(initial)),
+                  resonance ? std::vector<uint64_t>{tick / 2u} : std::vector<uint64_t>{});
+        // 回合初的伤害不属于任何一次出手:编号为 0。带着上一回合最后一组的编号,客户端会把它并进上一回合那次出手里播。
+        for (const auto& ev : second.events()) {
+            if (ev.event_type() != BATTLE_EVENT_DAMAGE) continue;
+            EXPECT_EQ(ev.group_id() == 0u, resonance);
+            break;
+        }
+    }
+    EXPECT_EQ(heroHealth[1], heroHealth[0] + 1200u);
+}
+
+// 3 金共鸣:打到斩杀线(首领 12%、其余 20%)以下直接斩杀,线上不斩。
+TEST_F(SeasonBattleTest, RealmMetalResonanceExecutesBelowThreshold) {
+    constexpr uint32_t kDamage = 8961;
+    const auto mem = MakePlainRealmData();
+    AddPlainDamageSkill(*mem, kDamage, 0);
+    const std::vector<uint32_t> metal = {turnbattle::wuxing::kBoonMetalBreakRefund, turnbattle::wuxing::kBoonMetalCritSplash,
+                                         turnbattle::wuxing::kBoonMetalFirstPierce};
+    struct Case {
+        bool boss;
+        uint64_t healthPctOfHit;  // 最大气血是一击的百分之几
+        bool executed;
+    };
+    for (const Case& test : {Case{true, 110, true}, Case{true, 118, false}, Case{false, 120, true}, Case{false, 140, false}}) {
+        SCOPED_TRACE(::testing::Message() << "boss=" << test.boss << " health=" << test.healthPctOfHit << "% of one hit");
+        const auto targetOf = [&test](const BattleStateS2C& state) {
+            return test.boss ? BossActorOf(state) : GuardActorOf(state);
+        };
+        const auto strike = [&] {
+            TurnBattleEngine engine(mem);
+            EXPECT_TRUE(engine.Initialize(MakeRealmRequest(metal, {kDamage})));
+            engine.SubmitAction(kTrialHero, Command(BATTLE_ACTION_SKILL, targetOf(engine.BuildStateSnapshot()), kDamage));
+            return engine.ResolveCurrentRound();
+        };
+        auto& monster = mem->AddMonster(test.boss ? 101 : 102);
+        monster.set_health(500000);
+        const auto probe = strike();
+        const uint64_t hit = SkillDamageOn(probe, targetOf(probe.state()), kDamage);
+        ASSERT_GT(hit, 1000u);
+
+        monster.set_health(hit * test.healthPctOfHit / 138u);  // 第 5 关精英气血 138%
+        const auto turn = strike();
+        const auto& target = ActorOf(turn.state(), targetOf(turn.state()));
+        EXPECT_EQ(HeroProcDamageOn(turn, target.actor_id()),
+                  test.executed ? std::vector<uint64_t>{target.max_health() - hit} : std::vector<uint64_t>{});
+        EXPECT_EQ(target.is_dead(), test.executed);
+        monster.set_health(500000);
+    }
+}
+
+// 603 裂甲先手:每回合只有第一下多 35%。602 绝锋连斩:单体暴击溅 40% 给另一个敌人,群攻暴击不溅。
+TEST_F(SeasonBattleTest, RealmBoonFirstPierceOncePerRoundAndCritSplash) {
+    constexpr uint32_t kDamage = 8961;
+    const auto mem = MakePlainRealmData();
+    AddPlainDamageSkill(*mem, kDamage, 0);
+    const auto comboAttack = [&](uint32_t boonId) {
+        auto req = MakeRealmRequest(boonId, {});
+        req.mutable_players(0)->mutable_combat()->set_combo_rate(100);
+        TurnBattleEngine engine(mem);
+        EXPECT_TRUE(engine.Initialize(req));
+        const uint64_t bossId = BossActorOf(engine.BuildStateSnapshot());
+        std::vector<uint64_t> hits;
+        for (int round = 0; round < 2; ++round) {
+            engine.SubmitAction(kTrialHero, Command(BATTLE_ACTION_ATTACK, bossId));
+            const auto damage = HeroProcDamageOn(engine.ResolveCurrentRound(), bossId);
+            hits.insert(hits.end(), damage.begin(), damage.end());
+        }
+        return hits;
+    };
+    const auto plain = comboAttack(0);
+    const auto pierced = comboAttack(turnbattle::wuxing::kBoonMetalFirstPierce);
+    ASSERT_EQ(plain.size(), pierced.size());
+    ASSERT_GE(plain.size(), 4u);
+    const size_t hitsPerRound = plain.size() / 2;
+    for (size_t i = 0; i < plain.size(); ++i) {
+        SCOPED_TRACE(i);
+        // 两边各自向上取整,放宽两点。
+        EXPECT_NEAR(static_cast<double>(pierced[i]), static_cast<double>(plain[i]) * (i % hitsPerRound == 0 ? 1.35 : 1.0), 2.0);
+    }
+
+    for (const uint32_t maxTargets : {1u, 2u}) {
+        SCOPED_TRACE(maxTargets);
+        mem->AddSkill(kDamage).set_max_targets(maxTargets);
+        auto req = MakeRealmRequest(turnbattle::wuxing::kBoonMetalCritSplash, {kDamage});
+        req.mutable_players(0)->mutable_combat()->set_physical_crit_rate(100);
+        TurnBattleEngine engine(mem);
+        ASSERT_TRUE(engine.Initialize(req));
+        const uint64_t bossId = BossActorOf(engine.BuildStateSnapshot());
+        engine.SubmitAction(kTrialHero, Command(BATTLE_ACTION_SKILL, bossId, kDamage));
+        const auto turn = engine.ResolveCurrentRound();
+        const uint64_t hit = SkillDamageOn(turn, bossId, kDamage);
+        ASSERT_GT(hit, 0u);
+        EXPECT_EQ(HeroProcDamageOn(turn, GuardActorOf(turn.state())),
+                  maxTargets == 1u ? std::vector<uint64_t>{hit * 40u / 100u} : std::vector<uint64_t>{});
+    }
+}
+
+// 632 孤注焚天:气血低于六成才起效,按已损比例加伤(见底 +35%)加暴击(见底 +20%)。
+TEST_F(SeasonBattleTest, RealmBoonLowHpFuryScalesWithLostHealth) {
+    constexpr uint32_t kDamage = 8961;
+    const auto mem = MakePlainRealmData();
+    AddPlainDamageSkill(*mem, kDamage, 0);
+    const auto strike = [&](uint32_t boonId, uint64_t health, uint64_t critRate, uint64_t seed) {
+        auto req = MakeRealmRequest(boonId, {kDamage});
+        req.set_seed(seed);
+        req.mutable_players(0)->mutable_base_attributes()->set_health(health);
+        req.mutable_players(0)->mutable_combat()->set_physical_crit_rate(critRate);
+        TurnBattleEngine engine(mem);
+        EXPECT_TRUE(engine.Initialize(req));
+        const uint64_t bossId = BossActorOf(engine.BuildStateSnapshot());
+        engine.SubmitAction(kTrialHero, Command(BATTLE_ACTION_SKILL, bossId, kDamage));
+        return SkillDamageOn(engine.ResolveCurrentRound(), bossId, kDamage);
+    };
+    constexpr uint32_t kBoon = turnbattle::wuxing::kBoonFireLowHpFury;
+    // 暴击率拉满,只剩加伤这一个变量。
+    struct Case {
+        uint64_t health;
+        double bonus;
+    };
+    for (const Case& test : {Case{12000, 1.0}, Case{6000, 1.17}, Case{1, 1.35}}) {
+        SCOPED_TRACE(test.health);
+        const uint64_t plain = strike(0, test.health, 100, 1);
+        ASSERT_GT(plain, 0u);
+        EXPECT_NEAR(DamageRatio(strike(kBoon, test.health, 100, 1), plain), test.bonus, 0.01);
+    }
+    // 自己没有暴击率:没有奇策永远不暴击,见底时有奇策就会暴击。
+    const uint64_t normal = strike(0, 1, 0, 1);
+    bool sawCritical = false;
+    for (uint64_t seed = 1; seed <= 60; ++seed) {
+        EXPECT_EQ(strike(0, 1, 0, seed), normal) << "seed " << seed;
+        sawCritical = sawCritical || DamageRatio(strike(kBoon, 1, 0, seed), normal) > 2.0;
+    }
+    EXPECT_TRUE(sawCritical);
+}
+
+// 613 灵宠协战:主角单体出手后灵宠免费追一刀(七成威力),一回合只追一次;群攻不追。
+TEST_F(SeasonBattleTest, RealmBoonPetFollowUpStrikesOncePerRound) {
+    constexpr uint32_t kVolley = 8961;
+    const auto mem = MakePlainRealmData();
+    AddPlainDamageSkill(*mem, kVolley, 0);
+    mem->AddSkill(kVolley).set_max_targets(2);
+    for (const bool singleTarget : {true, false}) {
+        SCOPED_TRACE(singleTarget);
+        auto req = MakeRealmRequest(turnbattle::wuxing::kBoonWoodPetFollowUp, {kVolley});
+        auto& hero = *req.mutable_players(0);
+        hero.mutable_combat()->set_combo_rate(100);  // 连击必出:同一回合主角打中不止一下
+        AddTestPet(hero, 77105, 100);
+        hero.mutable_pets(0)->set_physical_attack(1000);
+        TurnBattleEngine engine(mem);
+        ASSERT_TRUE(engine.Initialize(req));
+        const auto initial = engine.BuildStateSnapshot();
+        const uint64_t bossId = BossActorOf(initial);
+        const uint64_t petId = PetActorOf(initial, kTrialHero);
+        engine.SubmitActorAction(kTrialHero, petId, Command(BATTLE_ACTION_DEFEND));
+        engine.SubmitAction(kTrialHero, Strike(bossId, singleTarget ? 0u : kVolley));
+        const auto turn = engine.ResolveCurrentRound();
+        if (singleTarget) {
+            EXPECT_GT(HeroProcDamageOn(turn, bossId).size(), 1u);
+        } else {
+            EXPECT_GT(SkillDamageOn(turn, bossId, kVolley), 0u);
+        }
+        EXPECT_EQ(ProcDamage(turn, petId, bossId), singleTarget ? std::vector<uint64_t>{700u} : std::vector<uint64_t>{});
+    }
+}
+
+// 3 土共鸣:开局护盾 18% + 10%,护盾接住的伤害也按 641 的双倍反震弹回去;被弹的一方破甲,下一回合多吃 15%。
+TEST_F(SeasonBattleTest, RealmEarthResonanceReflectsShieldedDamageAndBreaksArmor) {
+    constexpr uint32_t kDamage = 8961;
+    const auto mem = MakePlainRealmData();
+    AddPlainDamageSkill(*mem, kDamage, 0);
+    TurnBattleEngine engine(mem);
+    ASSERT_TRUE(engine.Initialize(MakeRealmRequest(
+        std::vector<uint32_t>{turnbattle::wuxing::kBoonEarthDoubleReflect, turnbattle::wuxing::kBoonEarthClutchShield,
+                              turnbattle::wuxing::kBoonEarthShieldStrike},
+        {})));
+    EXPECT_EQ(engine.TournamentEarthShieldOf(kTrialHero), 5600u);
+    engine.SubmitAction(kTrialHero, Command(BATTLE_ACTION_DEFEND));
+    const auto turn = engine.ResolveCurrentRound();
+    std::vector<BattleEventItem> damage;
+    for (const auto& ev : turn.events()) {
+        if (ev.event_type() == BATTLE_EVENT_DAMAGE) damage.push_back(ev);
+    }
+    ASSERT_GE(damage.size(), 2u);
+    const auto& taken = damage[0];
+    const auto& reflected = damage[1];
+    EXPECT_EQ(taken.target_id(), kTrialHero);
+    EXPECT_EQ(taken.value(), 0u);
+    ASSERT_GT(taken.absorbed(), 8u);
+    EXPECT_EQ(reflected.source_id(), kTrialHero);
+    EXPECT_EQ(reflected.target_id(), taken.source_id());
+    EXPECT_EQ(reflected.hit_kind(), BATTLE_HIT_REFLECT);
+    EXPECT_EQ(reflected.value(), taken.absorbed() * 12u / 100u * 2u);
+
+    const auto strikeAfterBeingHit = [&](uint32_t boonId) {
+        TurnBattleEngine duel(mem);
+        EXPECT_TRUE(duel.Initialize(MakeRealmRequest(boonId, {kDamage})));
+        const uint64_t bossId = BossActorOf(duel.BuildStateSnapshot());
+        duel.SubmitAction(kTrialHero, Command(BATTLE_ACTION_DEFEND));
+        duel.ResolveCurrentRound();
+        duel.SubmitAction(kTrialHero, Command(BATTLE_ACTION_SKILL, bossId, kDamage));
+        return SkillDamageOn(duel.ResolveCurrentRound(), bossId, kDamage);
+    };
+    const uint64_t plain = strikeAfterBeingHit(0);
+    ASSERT_GT(plain, 0u);
+    EXPECT_NEAR(DamageRatio(strikeAfterBeingHit(turnbattle::wuxing::kBoonEarthDoubleReflect), plain), 1.15, 0.01);
+}
+
 // ---- 怪物按入场等级缩放(balance-round3-rules-20261221.md 第 7 项、第四轮接入营救与野外):Monster 表数值是 15 级普通档基准 ----
 
 namespace {
@@ -3566,4 +3872,133 @@ TEST_F(SeasonBattleTest, OrdinaryDungeonScalesMonstersByEntryLevelOnlyWhenItOpts
     const auto fixedDungeon = SpawnTrialMonsters(2, turnbattle::kBossTrialKindNone, 0, 0, 60);
     EXPECT_EQ(fixedDungeon.guardHp, 3000u);
     EXPECT_EQ(fixedDungeon.guardStrength, 120u);
+}
+
+TEST_F(SeasonBattleTest, WuxingAffinityDualCycleTenStancesAndSwitchedEarthPetSynergy) {
+    namespace wuxing = turnbattle::wuxing;
+    auto& magicStrike = AddModernSkill(15980, 0, combatdamage::kMagicDamage, 400.0);
+    magicStrike.set_attack_multiplier(1.0);
+    auto& physStrike = AddModernSkill(15981, 0, combatdamage::kPhysicalDamage, 400.0);
+    physStrike.set_attack_multiplier(1.0);
+
+    auto measureSkillDamage = [&](uint32_t skillId, uint32_t elemA, uint32_t stanceA,
+                                  uint32_t elemB, uint32_t stanceB, uint64_t enemyStartHp = 10000) -> uint64_t {
+        CreateBattleRequest req = request;
+        auto& hero = *req.mutable_players(0);
+        auto& enemy = *req.mutable_players(1);
+        hero.set_wuxing_element(elemA);
+        hero.set_yinyang_stance(stanceA);
+        hero.add_skill_table_ids(skillId);
+        (*hero.mutable_skill_ranks())[skillId] = 1u;
+        enemy.set_wuxing_element(elemB);
+        enemy.set_yinyang_stance(stanceB);
+        enemy.set_max_health(10000);
+        enemy.mutable_base_attributes()->set_health(enemyStartHp);
+        TurnBattleEngine eng(data);
+        EXPECT_TRUE(eng.Initialize(req));
+        const uint64_t hpBefore = ActorOf(eng.BuildStateSnapshot(), kEnemy).attributes().health();
+        eng.SubmitAction(kHero, Command(BATTLE_ACTION_SKILL, kEnemy, skillId));
+        eng.SubmitAction(kEnemy, Command(BATTLE_ACTION_DEFEND));
+        const auto res = eng.ResolveCurrentRound();
+        for (const auto& ev : res.events()) {
+            if (ev.event_type() == BATTLE_EVENT_DAMAGE && ev.source_id() == kHero && ev.target_id() == kEnemy) {
+                return ev.value();
+            }
+        }
+        return hpBefore - ActorOf(eng.BuildStateSnapshot(), kEnemy).attributes().health();
+    };
+
+    // 1. 生克双环 + 法术/物理/半血减伤姿态
+    const uint64_t baseMagic = measureSkillDamage(15980, 0, 0, 0, 0);
+    const uint64_t yangMetalVsWood = measureSkillDamage(15980, wuxing::kElementMetal, wuxing::kStanceYang,
+                                                        wuxing::kElementWood, wuxing::kStanceYang); // +3% 法伤 +5% 克木 = +8%
+    const uint64_t yinFireVsEarth = measureSkillDamage(15980, wuxing::kElementFire, wuxing::kStanceYin,
+                                                       wuxing::kElementEarth, wuxing::kStanceYang); // 火生土泄劲 -3%
+    const uint64_t vsYinMetal = measureSkillDamage(15980, wuxing::kElementWater, wuxing::kStanceYin,
+                                                   wuxing::kElementMetal, wuxing::kStanceYin); // 阴金受法伤 -3%
+    const uint64_t vsLowHpYinFire = measureSkillDamage(15980, wuxing::kElementWater, wuxing::kStanceYin,
+                                                       wuxing::kElementFire, wuxing::kStanceYin, 4000); // 水克火+5%, 但阴火半血下 -5%
+    const uint64_t vsFullHpYinFire = measureSkillDamage(15980, wuxing::kElementWater, wuxing::kStanceYin,
+                                                        wuxing::kElementFire, wuxing::kStanceYin, 10000);
+    EXPECT_GT(yangMetalVsWood, baseMagic);
+    EXPECT_LT(yinFireVsEarth, baseMagic);
+    EXPECT_LT(vsYinMetal, baseMagic);
+    EXPECT_LT(vsLowHpYinFire, vsFullHpYinFire);
+
+    const uint64_t basePhys = measureSkillDamage(15981, 0, 0, 0, 0);
+    const uint64_t yangEarthPhys = measureSkillDamage(15981, wuxing::kElementEarth, wuxing::kStanceYang,
+                                                      wuxing::kElementMetal, wuxing::kStanceYang); // 阳土 +3% 物伤 +4% 无视防御(土生金泄劲-3%抵消后仍吃破甲或对木+8%)
+    const uint64_t yangEarthVsWater = measureSkillDamage(15981, wuxing::kElementEarth, wuxing::kStanceYang,
+                                                         wuxing::kElementWater, wuxing::kStanceYang); // 土克水+5% +3%物伤 +4%穿透
+    EXPECT_GT(yangEarthVsWater, basePhys);
+    (void)yangEarthPhys;
+
+    // 2. 阴木(+4% 战斗气血上限)、阴土(开局 4% 护盾)与阳金(+12% 首段主目标破盾) + 阴金(回合初 +2% 回蓝)
+    {
+        CreateBattleRequest req = request;
+        auto& hero = *req.mutable_players(0);
+        auto& enemy = *req.mutable_players(1);
+        hero.set_wuxing_element(wuxing::kElementMetal);
+        hero.set_yinyang_stance(wuxing::kStanceYang);
+        hero.add_skill_table_ids(15980);
+        (*hero.mutable_skill_ranks())[15980] = 1u;
+        enemy.set_wuxing_element(wuxing::kElementWood);
+        enemy.set_yinyang_stance(wuxing::kStanceYin);
+        TurnBattleEngine eng(data);
+        ASSERT_TRUE(eng.Initialize(req));
+        EXPECT_EQ(ActorOf(eng.BuildStateSnapshot(), kEnemy).max_health(), 10400u);
+    }
+    {
+        CreateBattleRequest req = request;
+        auto& hero = *req.mutable_players(0);
+        auto& enemy = *req.mutable_players(1);
+        hero.set_wuxing_element(wuxing::kElementMetal);
+        hero.set_yinyang_stance(wuxing::kStanceYin);
+        hero.mutable_base_attributes()->set_mana(5000);
+        enemy.set_wuxing_element(wuxing::kElementEarth);
+        enemy.set_yinyang_stance(wuxing::kStanceYin);
+        TurnBattleEngine eng(data);
+        ASSERT_TRUE(eng.Initialize(req));
+        EXPECT_EQ(eng.TournamentEarthShieldOf(kEnemy), 400ULL); // 10000 * 4%
+        eng.SubmitAction(kHero, Command(BATTLE_ACTION_DEFEND));
+        eng.SubmitAction(kEnemy, Command(BATTLE_ACTION_DEFEND));
+        eng.ResolveCurrentRound();
+        EXPECT_EQ(ActorOf(eng.BuildStateSnapshot(), kHero).attributes().mana(), 5200u); // +2% 回蓝 = +200
+    }
+
+    // 3. 阳火人物速度 +1%(灵宠不加速) + 切换本命五行为 5=土 后与金系灵宠(pet_table_id=1 -> 金)在第 3 回合触发土生金人宠相生合击
+    {
+        CreateBattleRequest req = request;
+        auto& hero = *req.mutable_players(0);
+        hero.set_class_id(2); // 玄霄原本默认金，切到 5=土 后才能与金系灵宠(1=金)相生（金与金原本不相生！）
+        hero.set_wuxing_element(wuxing::kElementEarth);
+        hero.set_yinyang_stance(wuxing::kStanceYang);
+        auto* pet = hero.add_pets();
+        pet->set_pet_id(501);
+        pet->set_owner_player_id(kHero);
+        pet->set_pet_table_id(1); // ElementOfPet(1) == kElementMetal(1), 土(5)生金(1)
+        pet->set_level(30);
+        pet->set_max_health(5000);
+        pet->set_max_mana(2000);
+        pet->mutable_base_attributes()->set_health(5000);
+        pet->mutable_base_attributes()->set_mana(2000);
+        pet->mutable_base_attributes()->set_speed(220);
+        pet->set_physical_attack(400);
+        pet->set_defense(80);
+
+        TurnBattleEngine eng(data);
+        ASSERT_TRUE(eng.Initialize(req));
+        bool sawSynergyRound3 = false;
+        for (int r = 1; r <= 3; ++r) {
+            eng.SubmitAction(kHero, Command(BATTLE_ACTION_DEFEND));
+            eng.SubmitAction(kEnemy, Command(BATTLE_ACTION_DEFEND));
+            const auto res = eng.ResolveCurrentRound();
+            if (r < 3) {
+                EXPECT_FALSE(res.state().wuxing_synergy_active_this_round());
+            } else {
+                sawSynergyRound3 = res.state().wuxing_synergy_active_this_round();
+            }
+        }
+        EXPECT_TRUE(sawSynergyRound3) << "玄霄切换本命五行为土后，应与金系灵宠在第 3 回合激活土生金人宠合击";
+    }
 }

@@ -1,0 +1,32 @@
+syntax = "proto3";
+
+// WorldTideRule 表的权威 schema。源表 data/WorldTideRule.xlsx。
+//
+// 本文件不参与 protoc 编译,也不进任何语言的构建;导表器直接文本解析它。
+// 字段号只增不改、删字段用 reserved(data/AGENTS.md)。
+//
+// 灵潮时间表的单行全局规则(固定 id = 1;玩法见 docs/planning/world-map-play-v2.md §2.4)。
+// 各服务端按墙钟各自推算当前是哪张图的灵潮,所以时间表只许有这一份:
+//   - go/scene_manager:世界地图总览里的灵潮与今日旺地、神秘商人的落点倾向;
+//   - C++ scene:灵潮副本能不能进。
+// 缺行、没填地图或间隔为 0 = 没有灵潮,代码里不另写默认值(docs/design/hardcoded-config-to-tables.md)。
+
+package mmorpg.cfgtable.v1;
+
+import "cfg_options.proto";
+
+message WorldTideRuleTable {
+  option (cfg_sheet)       = "WorldTideRule";
+  option (cfg_source_file) = "WorldTideRule.xlsx";
+  option (cfg_primary_key) = "id";
+  option (cfg_hot_reload)  = true;
+
+  // 规则行 id(固定 1)
+  uint32 id = 1;
+  // 轮转的野外地图,按填写顺序一轮换一张(FK -> BaseScene.id);今日旺地也从这里面轮。灵潮副本(Dungeon 210..219)的 scene_id 必须在这里面
+  repeated uint32 scene_ids = 2 [(cfg_slots) = 6, (cfg_fk) = "BaseScene"];
+  // 两轮的间隔秒(60..86400);开始时刻对齐到它的整数倍,3600 = 每个整点
+  uint32 interval_seconds = 3;
+  // 每轮持续秒(30..interval_seconds);等于间隔 = 一直有灵潮、只换地图
+  uint32 duration_seconds = 4;
+}

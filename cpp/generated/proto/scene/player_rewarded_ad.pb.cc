@@ -85,14 +85,14 @@ constexpr RewardedAdSlotView::ParseTableT_ RewardedAdSlotView::InternalGenerateP
       {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(RewardedAdSlotView, _impl_.min_level_), 2>(),
        {24, 2, 0,
         PROTOBUF_FIELD_OFFSET(RewardedAdSlotView, _impl_.min_level_)}},
-      // uint32 daily_limit = 4;
-      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(RewardedAdSlotView, _impl_.daily_limit_), 3>(),
+      // uint32 weekly_limit = 4;
+      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(RewardedAdSlotView, _impl_.weekly_limit_), 3>(),
        {32, 3, 0,
-        PROTOBUF_FIELD_OFFSET(RewardedAdSlotView, _impl_.daily_limit_)}},
-      // uint32 claimed_today = 5;
-      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(RewardedAdSlotView, _impl_.claimed_today_), 5>(),
+        PROTOBUF_FIELD_OFFSET(RewardedAdSlotView, _impl_.weekly_limit_)}},
+      // uint32 claimed_this_week = 5;
+      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(RewardedAdSlotView, _impl_.claimed_this_week_), 5>(),
        {40, 5, 0,
-        PROTOBUF_FIELD_OFFSET(RewardedAdSlotView, _impl_.claimed_today_)}},
+        PROTOBUF_FIELD_OFFSET(RewardedAdSlotView, _impl_.claimed_this_week_)}},
       // uint64 next_reset_ms = 6;
       {::_pbi::TcParser::SingularVarintNoZag1<::uint64_t, offsetof(RewardedAdSlotView, _impl_.next_reset_ms_), 4>(),
        {48, 4, 0,
@@ -127,10 +127,10 @@ constexpr RewardedAdSlotView::ParseTableT_ RewardedAdSlotView::InternalGenerateP
       {PROTOBUF_FIELD_OFFSET(RewardedAdSlotView, _impl_.enabled_), _Internal::kHasBitsOffset + 1, 0, (0 | ::_fl::kFcOptional | ::_fl::kBool)},
       // uint32 min_level = 3;
       {PROTOBUF_FIELD_OFFSET(RewardedAdSlotView, _impl_.min_level_), _Internal::kHasBitsOffset + 2, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
-      // uint32 daily_limit = 4;
-      {PROTOBUF_FIELD_OFFSET(RewardedAdSlotView, _impl_.daily_limit_), _Internal::kHasBitsOffset + 3, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
-      // uint32 claimed_today = 5;
-      {PROTOBUF_FIELD_OFFSET(RewardedAdSlotView, _impl_.claimed_today_), _Internal::kHasBitsOffset + 5, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
+      // uint32 weekly_limit = 4;
+      {PROTOBUF_FIELD_OFFSET(RewardedAdSlotView, _impl_.weekly_limit_), _Internal::kHasBitsOffset + 3, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
+      // uint32 claimed_this_week = 5;
+      {PROTOBUF_FIELD_OFFSET(RewardedAdSlotView, _impl_.claimed_this_week_), _Internal::kHasBitsOffset + 5, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
       // uint64 next_reset_ms = 6;
       {PROTOBUF_FIELD_OFFSET(RewardedAdSlotView, _impl_.next_reset_ms_), _Internal::kHasBitsOffset + 4, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt64)},
       // uint64 cooldown_until_ms = 7;
@@ -156,9 +156,9 @@ inline constexpr RewardedAdSlotView::Impl_::Impl_(
         slot_id_{0u},
         enabled_{false},
         min_level_{0u},
-        daily_limit_{0u},
+        weekly_limit_{0u},
         next_reset_ms_{::uint64_t{0u}},
-        claimed_today_{0u},
+        claimed_this_week_{0u},
         currency_type_{0u},
         cooldown_until_ms_{::uint64_t{0u}},
         reward_amount_{::uint64_t{0u}},
@@ -1313,8 +1313,8 @@ const ::uint32_t
         PROTOBUF_FIELD_OFFSET(::RewardedAdSlotView, _impl_.slot_id_),
         PROTOBUF_FIELD_OFFSET(::RewardedAdSlotView, _impl_.enabled_),
         PROTOBUF_FIELD_OFFSET(::RewardedAdSlotView, _impl_.min_level_),
-        PROTOBUF_FIELD_OFFSET(::RewardedAdSlotView, _impl_.daily_limit_),
-        PROTOBUF_FIELD_OFFSET(::RewardedAdSlotView, _impl_.claimed_today_),
+        PROTOBUF_FIELD_OFFSET(::RewardedAdSlotView, _impl_.weekly_limit_),
+        PROTOBUF_FIELD_OFFSET(::RewardedAdSlotView, _impl_.claimed_this_week_),
         PROTOBUF_FIELD_OFFSET(::RewardedAdSlotView, _impl_.next_reset_ms_),
         PROTOBUF_FIELD_OFFSET(::RewardedAdSlotView, _impl_.cooldown_until_ms_),
         PROTOBUF_FIELD_OFFSET(::RewardedAdSlotView, _impl_.currency_type_),
@@ -1426,47 +1426,47 @@ const char descriptor_table_protodef_proto_2fscene_2fplayer_5frewarded_5fad_2epr
     protodesc_cold) = {
     "\n$proto/scene/player_rewarded_ad.proto\032\033"
     "proto/db/proto_option.proto\032\033proto/commo"
-    "n/base/tip.proto\"\352\001\n\022RewardedAdSlotView\022"
+    "n/base/tip.proto\"\357\001\n\022RewardedAdSlotView\022"
     "\017\n\007slot_id\030\001 \001(\r\022\017\n\007enabled\030\002 \001(\010\022\021\n\tmin"
-    "_level\030\003 \001(\r\022\023\n\013daily_limit\030\004 \001(\r\022\025\n\rcla"
-    "imed_today\030\005 \001(\r\022\025\n\rnext_reset_ms\030\006 \001(\004\022"
-    "\031\n\021cooldown_until_ms\030\007 \001(\004\022\025\n\rcurrency_t"
-    "ype\030\010 \001(\r\022\025\n\rreward_amount\030\t \001(\004\022\023\n\013rewa"
-    "rd_kind\030\n \001(\r\"3\n\030GetRewardedAdInfoReques"
-    "t\022\027\n\017client_platform\030\001 \001(\r\"\260\001\n\031GetReward"
-    "edAdInfoResponse\022&\n\rerror_message\030\001 \001(\0132"
-    "\017.TipInfoMessage\022\026\n\016server_time_ms\030\002 \001(\004"
-    "\022\031\n\021bind_gold_balance\030\003 \001(\004\022\024\n\014gold_bala"
-    "nce\030\004 \001(\004\022\"\n\005slots\030\005 \003(\0132\023.RewardedAdSlo"
-    "tView\"I\n\035BeginRewardedAdSessionRequest\022\017"
-    "\n\007slot_id\030\001 \001(\r\022\027\n\017client_platform\030\002 \001(\r"
-    "\"v\n\036BeginRewardedAdSessionResponse\022&\n\rer"
-    "ror_message\030\001 \001(\0132\017.TipInfoMessage\022\025\n\rad"
-    "_session_id\030\002 \001(\004\022\025\n\rexpires_at_ms\030\003 \001(\004"
-    "\"\242\001\n\026ClaimRewardedAdRequest\022\031\n\021client_re"
-    "quest_id\030\001 \001(\004\022\017\n\007slot_id\030\002 \001(\r\022\025\n\rad_se"
-    "ssion_id\030\003 \001(\004\022\021\n\tssv_proof\030\004 \001(\t\022\030\n\020tar"
-    "get_param_u32\030\005 \001(\r\022\030\n\020target_param_str\030"
-    "\006 \001(\t\"\205\002\n\027ClaimRewardedAdResponse\022&\n\rerr"
-    "or_message\030\001 \001(\0132\017.TipInfoMessage\022\025\n\rcur"
-    "rency_type\030\002 \001(\r\022\025\n\rreward_amount\030\003 \001(\004\022"
-    "\030\n\020currency_balance\030\004 \001(\004\022\024\n\014gold_balanc"
-    "e\030\005 \001(\004\022!\n\004slot\030\006 \001(\0132\023.RewardedAdSlotVi"
-    "ew\022\020\n\010replayed\030\007 \001(\010\022\023\n\013reward_kind\030\010 \001("
-    "\r\022\032\n\022rerolled_sigil_ids\030\t \003(\r*\312\001\n\020AdClie"
-    "ntPlatform\022\"\n\036AD_CLIENT_PLATFORM_UNSPECI"
-    "FIED\020\000\022&\n\"AD_CLIENT_PLATFORM_WECHAT_MINI"
-    "GAME\020\001\022&\n\"AD_CLIENT_PLATFORM_DOUYIN_MINI"
-    "GAME\020\002\022\036\n\032AD_CLIENT_PLATFORM_IOS_APP\020\003\022\""
-    "\n\036AD_CLIENT_PLATFORM_ANDROID_APP\020\0042\226\002\n\033S"
-    "ceneRewardedAdClientPlayer\022J\n\021GetRewarde"
-    "dAdInfo\022\031.GetRewardedAdInfoRequest\032\032.Get"
-    "RewardedAdInfoResponse\022Y\n\026BeginRewardedA"
-    "dSession\022\036.BeginRewardedAdSessionRequest"
-    "\032\037.BeginRewardedAdSessionResponse\022D\n\017Cla"
-    "imRewardedAd\022\027.ClaimRewardedAdRequest\032\030."
-    "ClaimRewardedAdResponse\032\n\200\250\303\001\001\210\250\303\001\001B\016Z\005s"
-    "cene\200\001\001\230\324a\003b\006proto3"
+    "_level\030\003 \001(\r\022\024\n\014weekly_limit\030\004 \001(\r\022\031\n\021cl"
+    "aimed_this_week\030\005 \001(\r\022\025\n\rnext_reset_ms\030\006"
+    " \001(\004\022\031\n\021cooldown_until_ms\030\007 \001(\004\022\025\n\rcurre"
+    "ncy_type\030\010 \001(\r\022\025\n\rreward_amount\030\t \001(\004\022\023\n"
+    "\013reward_kind\030\n \001(\r\"3\n\030GetRewardedAdInfoR"
+    "equest\022\027\n\017client_platform\030\001 \001(\r\"\260\001\n\031GetR"
+    "ewardedAdInfoResponse\022&\n\rerror_message\030\001"
+    " \001(\0132\017.TipInfoMessage\022\026\n\016server_time_ms\030"
+    "\002 \001(\004\022\031\n\021bind_gold_balance\030\003 \001(\004\022\024\n\014gold"
+    "_balance\030\004 \001(\004\022\"\n\005slots\030\005 \003(\0132\023.Rewarded"
+    "AdSlotView\"I\n\035BeginRewardedAdSessionRequ"
+    "est\022\017\n\007slot_id\030\001 \001(\r\022\027\n\017client_platform\030"
+    "\002 \001(\r\"v\n\036BeginRewardedAdSessionResponse\022"
+    "&\n\rerror_message\030\001 \001(\0132\017.TipInfoMessage\022"
+    "\025\n\rad_session_id\030\002 \001(\004\022\025\n\rexpires_at_ms\030"
+    "\003 \001(\004\"\242\001\n\026ClaimRewardedAdRequest\022\031\n\021clie"
+    "nt_request_id\030\001 \001(\004\022\017\n\007slot_id\030\002 \001(\r\022\025\n\r"
+    "ad_session_id\030\003 \001(\004\022\021\n\tssv_proof\030\004 \001(\t\022\030"
+    "\n\020target_param_u32\030\005 \001(\r\022\030\n\020target_param"
+    "_str\030\006 \001(\t\"\205\002\n\027ClaimRewardedAdResponse\022&"
+    "\n\rerror_message\030\001 \001(\0132\017.TipInfoMessage\022\025"
+    "\n\rcurrency_type\030\002 \001(\r\022\025\n\rreward_amount\030\003"
+    " \001(\004\022\030\n\020currency_balance\030\004 \001(\004\022\024\n\014gold_b"
+    "alance\030\005 \001(\004\022!\n\004slot\030\006 \001(\0132\023.RewardedAdS"
+    "lotView\022\020\n\010replayed\030\007 \001(\010\022\023\n\013reward_kind"
+    "\030\010 \001(\r\022\032\n\022rerolled_sigil_ids\030\t \003(\r*\312\001\n\020A"
+    "dClientPlatform\022\"\n\036AD_CLIENT_PLATFORM_UN"
+    "SPECIFIED\020\000\022&\n\"AD_CLIENT_PLATFORM_WECHAT"
+    "_MINIGAME\020\001\022&\n\"AD_CLIENT_PLATFORM_DOUYIN"
+    "_MINIGAME\020\002\022\036\n\032AD_CLIENT_PLATFORM_IOS_AP"
+    "P\020\003\022\"\n\036AD_CLIENT_PLATFORM_ANDROID_APP\020\0042"
+    "\226\002\n\033SceneRewardedAdClientPlayer\022J\n\021GetRe"
+    "wardedAdInfo\022\031.GetRewardedAdInfoRequest\032"
+    "\032.GetRewardedAdInfoResponse\022Y\n\026BeginRewa"
+    "rdedAdSession\022\036.BeginRewardedAdSessionRe"
+    "quest\032\037.BeginRewardedAdSessionResponse\022D"
+    "\n\017ClaimRewardedAd\022\027.ClaimRewardedAdReque"
+    "st\032\030.ClaimRewardedAdResponse\032\n\200\250\303\001\001\210\250\303\001\001"
+    "B\016Z\005scene\200\001\001\230\324a\003b\006proto3"
 };
 static const ::_pbi::DescriptorTable* PROTOBUF_NONNULL const
     descriptor_table_proto_2fscene_2fplayer_5frewarded_5fad_2eproto_deps[2] = {
@@ -1477,7 +1477,7 @@ static ::absl::once_flag descriptor_table_proto_2fscene_2fplayer_5frewarded_5fad
 PROTOBUF_CONSTINIT const ::_pbi::DescriptorTable descriptor_table_proto_2fscene_2fplayer_5frewarded_5fad_2eproto = {
     false,
     false,
-    1699,
+    1704,
     descriptor_table_protodef_proto_2fscene_2fplayer_5frewarded_5fad_2eproto,
     "proto/scene/player_rewarded_ad.proto",
     &descriptor_table_proto_2fscene_2fplayer_5frewarded_5fad_2eproto_once,
@@ -1641,21 +1641,21 @@ PROTOBUF_NOINLINE void RewardedAdSlotView::Clear() {
     }
   }
 
-  // uint32 daily_limit = 4;
+  // uint32 weekly_limit = 4;
   if (CheckHasBit(cached_has_bits, 0x00000008U)) {
-    if (this_._internal_daily_limit() != 0) {
+    if (this_._internal_weekly_limit() != 0) {
       target = stream->EnsureSpace(target);
       target = ::_pbi::WireFormatLite::WriteUInt32ToArray(
-          4, this_._internal_daily_limit(), target);
+          4, this_._internal_weekly_limit(), target);
     }
   }
 
-  // uint32 claimed_today = 5;
+  // uint32 claimed_this_week = 5;
   if (CheckHasBit(cached_has_bits, 0x00000020U)) {
-    if (this_._internal_claimed_today() != 0) {
+    if (this_._internal_claimed_this_week() != 0) {
       target = stream->EnsureSpace(target);
       target = ::_pbi::WireFormatLite::WriteUInt32ToArray(
-          5, this_._internal_claimed_today(), target);
+          5, this_._internal_claimed_this_week(), target);
     }
   }
 
@@ -1750,11 +1750,11 @@ PROTOBUF_NOINLINE void RewardedAdSlotView::Clear() {
             this_._internal_min_level());
       }
     }
-    // uint32 daily_limit = 4;
+    // uint32 weekly_limit = 4;
     if (CheckHasBit(cached_has_bits, 0x00000008U)) {
-      if (this_._internal_daily_limit() != 0) {
+      if (this_._internal_weekly_limit() != 0) {
         total_size += ::_pbi::WireFormatLite::UInt32SizePlusOne(
-            this_._internal_daily_limit());
+            this_._internal_weekly_limit());
       }
     }
     // uint64 next_reset_ms = 6;
@@ -1764,11 +1764,11 @@ PROTOBUF_NOINLINE void RewardedAdSlotView::Clear() {
             this_._internal_next_reset_ms());
       }
     }
-    // uint32 claimed_today = 5;
+    // uint32 claimed_this_week = 5;
     if (CheckHasBit(cached_has_bits, 0x00000020U)) {
-      if (this_._internal_claimed_today() != 0) {
+      if (this_._internal_claimed_this_week() != 0) {
         total_size += ::_pbi::WireFormatLite::UInt32SizePlusOne(
-            this_._internal_claimed_today());
+            this_._internal_claimed_this_week());
       }
     }
     // uint32 currency_type = 8;
@@ -1836,8 +1836,8 @@ void RewardedAdSlotView::MergeImpl(::google::protobuf::MessageLite& to_msg,
       }
     }
     if (CheckHasBit(cached_has_bits, 0x00000008U)) {
-      if (from._internal_daily_limit() != 0) {
-        _this->_impl_.daily_limit_ = from._impl_.daily_limit_;
+      if (from._internal_weekly_limit() != 0) {
+        _this->_impl_.weekly_limit_ = from._impl_.weekly_limit_;
       }
     }
     if (CheckHasBit(cached_has_bits, 0x00000010U)) {
@@ -1846,8 +1846,8 @@ void RewardedAdSlotView::MergeImpl(::google::protobuf::MessageLite& to_msg,
       }
     }
     if (CheckHasBit(cached_has_bits, 0x00000020U)) {
-      if (from._internal_claimed_today() != 0) {
-        _this->_impl_.claimed_today_ = from._impl_.claimed_today_;
+      if (from._internal_claimed_this_week() != 0) {
+        _this->_impl_.claimed_this_week_ = from._impl_.claimed_this_week_;
       }
     }
     if (CheckHasBit(cached_has_bits, 0x00000040U)) {

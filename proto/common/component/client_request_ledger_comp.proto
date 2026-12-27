@@ -117,8 +117,8 @@ message BattleEconomyLedger {
 // 激励视频广告周账本与短效挂起会话（docs/design/rewarded-ad-system.md + anti-chore-remediation-v1.md）：
 // 与 CurrencyComp 同在 WALLET 存盘组原子提交，抗 30 秒全屏视频暂停心跳引发的断线重连丢会话。
 message RewardedAdLedger {
-  uint64 day_starts_at_ms = 1;         // 当前配额周期起点（UTC+8 周一 05:00，抗时钟回拨；沿用旧字段名保线兼容）
-  uint32 claimed_today = 2;            // 当前周期内已成功领取次数（周池上限 14）
+  uint64 week_starts_at_ms = 1;        // 当前配额周期起点（UTC+8 周一 05:00，抗时钟回拨）
+  uint32 claimed_this_week = 2;        // 1 号槽位本周已成功领取次数（周池上限 14）
   uint64 last_claim_at_ms = 3;         // 最近一次成功领取时间（UTC 毫秒）
   uint64 total_claimed_lifetime = 4;   // 终身累计成功次数（仅监控统计）
   uint64 active_session_id = 5;        // 当前待核销的短效会话号（0 = 无）

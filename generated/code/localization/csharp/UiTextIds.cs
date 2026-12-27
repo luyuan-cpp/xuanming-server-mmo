@@ -6260,13 +6260,13 @@ namespace MmorpgClient.Localization
         /// <summary>帮会争锋</summary>
         public const uint GAME_GUILD_0261 = 301466u;
 
-        /// <summary>普通追杀令（5,000 银两 · 10%税）</summary>
+        /// <summary>普通追杀令（{0} 银两 · {1}%税）</summary>
         public const uint GAME_GUILD_0262 = 301467u;
 
-        /// <summary>重金追杀令（15,000 银两 · 10%税）</summary>
+        /// <summary>重金追杀令（{0} 银两 · {1}%税）</summary>
         public const uint GAME_GUILD_0263 = 301468u;
 
-        /// <summary>帮会公费追杀令（2,000 帮会资金）</summary>
+        /// <summary>帮会公费追杀令（{0} 帮会资金）</summary>
         public const uint GAME_GUILD_0264 = 301469u;
 
         /// <summary>追杀令</summary>
@@ -9410,6 +9410,180 @@ namespace MmorpgClient.Localization
         /// <summary>蓄息拉扯流</summary>
         public const uint GAME_SEASON_0139 = 302390u;
 
+        /// <summary>本命五行与阴阳攻守拨片（生克双环 × 10 态）</summary>
+        public const uint GAME_WUXING_AFFINITY_SECTION_TITLE = 304111u;
+
+        /// <summary>外圈相克直伤 +5%，内圈被攻方所生泄劲减伤 -3%，出战灵宠相生每 3 回合合击 +10%；阴阳拨片战外永久 0 银两免费秒切</summary>
+        public const uint GAME_WUXING_AFFINITY_SECTION_SUBTITLE = 304112u;
+
+        /// <summary>阳势</summary>
+        public const uint GAME_WUXING_STANCE_YANG_SHORT = 304113u;
+
+        /// <summary>阴势</summary>
+        public const uint GAME_WUXING_STANCE_YIN_SHORT = 304114u;
+
+        /// <summary>阳势 · 攻破招</summary>
+        public const uint GAME_WUXING_STANCE_YANG_LABEL = 304115u;
+
+        /// <summary>阴势 · 守化劲</summary>
+        public const uint GAME_WUXING_STANCE_YIN_LABEL = 304116u;
+
+        /// <summary>阳金 · 破障</summary>
+        public const uint GAME_WUXING_STANCE_METAL_YANG_NAME = 304117u;
+
+        /// <summary>阴金 · 敛锋</summary>
+        public const uint GAME_WUXING_STANCE_METAL_YIN_NAME = 304118u;
+
+        /// <summary>阳木 · 蔓生</summary>
+        public const uint GAME_WUXING_STANCE_WOOD_YANG_NAME = 304119u;
+
+        /// <summary>阴木 · 盘根</summary>
+        public const uint GAME_WUXING_STANCE_WOOD_YIN_NAME = 304120u;
+
+        /// <summary>阳水 · 寒潮</summary>
+        public const uint GAME_WUXING_STANCE_WATER_YANG_NAME = 304121u;
+
+        /// <summary>阴水 · 澄心</summary>
+        public const uint GAME_WUXING_STANCE_WATER_YIN_NAME = 304122u;
+
+        /// <summary>阳火 · 燎原</summary>
+        public const uint GAME_WUXING_STANCE_FIRE_YANG_NAME = 304123u;
+
+        /// <summary>阴火 · 余烬</summary>
+        public const uint GAME_WUXING_STANCE_FIRE_YIN_NAME = 304124u;
+
+        /// <summary>阳土 · 裂岳</summary>
+        public const uint GAME_WUXING_STANCE_EARTH_YANG_NAME = 304125u;
+
+        /// <summary>阴土 · 镇岳</summary>
+        public const uint GAME_WUXING_STANCE_EARTH_YIN_NAME = 304126u;
+
+        /// <summary>法术直伤 +3%；首段主目标破盾伤害额外 +12%</summary>
+        public const uint GAME_WUXING_STANCE_METAL_YANG_DESC = 304127u;
+
+        /// <summary>法术直伤 +1.5%；每回合初回复 2% 最大法力，受法术直伤 -3%</summary>
+        public const uint GAME_WUXING_STANCE_METAL_YIN_DESC = 304128u;
+
+        /// <summary>治疗与护盾效果 +4%；造成的持续伤害（中毒/灼伤）+6%</summary>
+        public const uint GAME_WUXING_STANCE_WOOD_YANG_DESC = 304129u;
+
+        /// <summary>战斗最大气血 +4%；自身受到的治疗与护盾效果 +4%</summary>
+        public const uint GAME_WUXING_STANCE_WOOD_YIN_DESC = 304130u;
+
+        /// <summary>行动控制命中率 +3%；对受控目标直伤 +5%</summary>
+        public const uint GAME_WUXING_STANCE_WATER_YANG_DESC = 304131u;
+
+        /// <summary>防御 +4%；控制抗性 +5%</summary>
+        public const uint GAME_WUXING_STANCE_WATER_YIN_DESC = 304132u;
+
+        /// <summary>仅人物速度 +1%（灵宠不加速）；前 3 回合直伤 +4%</summary>
+        public const uint GAME_WUXING_STANCE_FIRE_YANG_DESC = 304133u;
+
+        /// <summary>暴击率 +3%；自身气血低于 50% 时受直伤 -5%</summary>
+        public const uint GAME_WUXING_STANCE_FIRE_YIN_DESC = 304134u;
+
+        /// <summary>物理直伤 +3%；物理直击无视目标 4% 护甲与防御</summary>
+        public const uint GAME_WUXING_STANCE_EARTH_YANG_DESC = 304135u;
+
+        /// <summary>开局获得 4% 最大气血护盾；反震伤害比例 +8%</summary>
+        public const uint GAME_WUXING_STANCE_EARTH_YIN_DESC = 304136u;
+
+        /// <summary>克【{0}】（直伤 +5%） · 泄【{1}】（受其直伤 -3%） · 与【{2}/{3}】灵宠相生合击（+10%）</summary>
+        public const uint GAME_WUXING_CYCLE_SUMMARY_FMT = 304137u;
+
+        /// <summary>{0} 级以下新手期：全五行 0 银两免费体验与切换</summary>
+        public const uint GAME_WUXING_UNLOCK_FREE_NEWBIE_FMT = 304138u;
+
+        /// <summary>{0}（{1} 银两参悟）</summary>
+        public const uint GAME_WUXING_UNLOCK_COST_BTN_FMT = 304139u;
+
+        /// <summary>{0}（已参悟·免费）</summary>
+        public const uint GAME_WUXING_SWITCH_FREE_BTN_FMT = 304140u;
+
+        /// <summary>★ {0}（当前本命）</summary>
+        public const uint GAME_WUXING_ACTIVE_BTN_FMT = 304141u;
+
+        /// <summary>已参悟并切换至【{0}】（消耗 {1} 银两，已永久解锁，可绑入 7 套流派方案 0 银两秒切）</summary>
+        public const uint GAME_WUXING_TOAST_UNLOCKED_FMT = 304142u;
+
+        /// <summary>已免费切换本命五行阴阳至【{0}】</summary>
+        public const uint GAME_WUXING_TOAST_SWITCHED_FMT = 304143u;
+
+        /// <summary>本命：{0}</summary>
+        public const uint GAME_WUXING_QUICKBAR_PREFIX_FMT = 304144u;
+
+        /// <summary>联动五行：{0}</summary>
+        public const uint GAME_WUXING_LOADOUT_LINK_FMT = 304145u;
+
+        /// <summary>本命五行 · 阴阳阵盘</summary>
+        public const uint GAME_WUXING_PANEL_MAIN_TITLE = 304167u;
+
+        /// <summary>银两 {0:N0}（优先扣绑银）</summary>
+        public const uint GAME_WUXING_RES_SILVER_FMT = 304168u;
+
+        /// <summary>银两 同步中（优先扣绑银）</summary>
+        public const uint GAME_WUXING_RES_SILVER_PENDING = 304169u;
+
+        /// <summary>已参悟五行 {0} / 5</summary>
+        public const uint GAME_WUXING_RES_UNLOCKED_FMT = 304170u;
+
+        /// <summary>战外切态：0 银两免费秒切</summary>
+        public const uint GAME_WUXING_RES_FREE_SWITCH = 304171u;
+
+        /// <summary>随 7 套流派自动联动</summary>
+        public const uint GAME_WUXING_RES_LOADOUT_SYNC = 304172u;
+
+        /// <summary>本命五行参悟盘 · 阴阳攻守拨片</summary>
+        public const uint GAME_WUXING_LEFT_CARD_TITLE = 304173u;
+
+        /// <summary>{0}级前免费试切 · 参悟后永久0消耗</summary>
+        public const uint GAME_WUXING_LEFT_CARD_RULE_FMT = 304174u;
+
+        /// <summary>五行八卦阵盘 · 全员免费</summary>
+        public const uint GAME_WUXING_RIGHT_CARD_TITLE = 304175u;
+
+        /// <summary>当前本命</summary>
+        public const uint GAME_WUXING_BADGE_CURRENT = 304176u;
+
+        /// <summary>已参悟 · 免费</summary>
+        public const uint GAME_WUXING_PILL_UNLOCKED_FREE = 304177u;
+
+        /// <summary>{0} 银两参悟</summary>
+        public const uint GAME_WUXING_PILL_UNLOCK_COST_FMT = 304178u;
+
+        /// <summary>当前激活</summary>
+        public const uint GAME_WUXING_DIAL_PILL_ACTIVE = 304179u;
+
+        /// <summary>0 银两秒切</summary>
+        public const uint GAME_WUXING_DIAL_PILL_FREE = 304180u;
+
+        /// <summary>当前十态：【{0}】 {1}</summary>
+        public const uint GAME_WUXING_STANCE_ACTIVE_LINE_FMT = 304181u;
+
+        /// <summary>{0}预览：【{1}】 {2}</summary>
+        public const uint GAME_WUXING_STANCE_PREVIEW_LINE_FMT = 304182u;
+
+        /// <summary>相克：对【{0}】直伤 +5%</summary>
+        public const uint GAME_WUXING_CHIP_COUNTER_FMT = 304183u;
+
+        /// <summary>相泄：受【{0}】直伤 -3%</summary>
+        public const uint GAME_WUXING_CHIP_DRAIN_FMT = 304184u;
+
+        /// <summary>人宠相生：携【{0}/{1}】宠每3回合合击+10%</summary>
+        public const uint GAME_WUXING_CHIP_PET_SYNERGY_FMT = 304185u;
+
+        /// <summary>当前绑定：{0} · 已同步【{1} + {2}】</summary>
+        public const uint GAME_WUXING_FOOTER_BOUND_FMT = 304186u;
+
+        /// <summary>保存至当前流派</summary>
+        public const uint GAME_WUXING_BTN_SAVE_LOADOUT = 304187u;
+
+        /// <summary>战前快捷切态</summary>
+        public const uint GAME_WUXING_BTN_QUICK_SWITCH = 304188u;
+
+        /// <summary>已将【{0} + {1}】同步保存至当前流派方案</summary>
+        public const uint GAME_WUXING_TOAST_SAVED_LOADOUT_FMT = 304189u;
+
 
         // ── Game_Skills ──
 
@@ -10394,7 +10568,7 @@ namespace MmorpgClient.Localization
         /// <summary>该商品已达限购上限。</summary>
         public const uint GAME_SPIRITSHOP_0019 = 302715u;
 
-        /// <summary>该类提速包已达终身限购总额。</summary>
+        /// <summary>首套终身共享限额剩余不足，买不了这一份。</summary>
         public const uint GAME_SPIRITSHOP_0020 = 302716u;
 
         /// <summary>该限时商品活动已结束，请刷新货架。</summary>
@@ -13275,6 +13449,72 @@ namespace MmorpgClient.Localization
         public const uint GAME_SHARE_REPORT_EXPIRED = 304110u;
 
 
+        // ── Game_Onboarding ──
+
+        /// <summary>新手指引</summary>
+        public const uint GAME_ONBOARD_TAG = 304146u;
+
+        /// <summary>新手指引 (1/4)：灵宠【绛铃】已随行出战，前往【首领试炼】初试身手</summary>
+        public const uint GAME_ONBOARD_STEP1_TRIAL = 304147u;
+
+        /// <summary>前往试炼</summary>
+        public const uint GAME_ONBOARD_BTN_GO_TRIAL = 304148u;
+
+        /// <summary>新手指引 (2/4)：每回合人宠各出 1 招，请先为【角色】选择攻击或法术</summary>
+        public const uint GAME_ONBOARD_STEP2_CHAR_CMD = 304149u;
+
+        /// <summary>新手指引 (2/4)：轮到【灵宠】出手！任选攻击/障碍/辅助 1 招即可开战</summary>
+        public const uint GAME_ONBOARD_STEP2_PET_CMD = 304150u;
+
+        /// <summary>新手指引 (3/4)：首领本轮蓄力重击！点下方【一键化劲防御】减伤并震出破绽</summary>
+        public const uint GAME_ONBOARD_STEP3_QUICK_PARRY = 304151u;
+
+        /// <summary>知道了</summary>
+        public const uint GAME_ONBOARD_BTN_GOT_IT = 304152u;
+
+        /// <summary>新手指引 (4/4)：首战告捷！【初试身手】已达成，可先领取路牌奖励</summary>
+        public const uint GAME_ONBOARD_STEP4_CLAIM_MISSION = 304153u;
+
+        /// <summary>领任务奖</summary>
+        public const uint GAME_ONBOARD_BTN_CLAIM_MISSION = 304154u;
+
+        /// <summary>新手指引 (4/4)：现有 {0} 份待自选额度，领取【打造材料】可铸造首把武器</summary>
+        public const uint GAME_ONBOARD_STEP4_CLAIM_MAT_FMT = 304155u;
+
+        /// <summary>去领材料</summary>
+        public const uint GAME_ONBOARD_BTN_CLAIM_MAT = 304156u;
+
+        /// <summary>新手指引 (4/4)：已有打造材料 {0}/{1}，再胜 1 场首领试炼即可造出首把武器</summary>
+        public const uint GAME_ONBOARD_STEP4_NEED_MORE_FMT = 304157u;
+
+        /// <summary>继续试炼</summary>
+        public const uint GAME_ONBOARD_BTN_NEXT_TRIAL = 304158u;
+
+        /// <summary>新手指引 (4/4)：打造材料已备齐！前往打造第一把 1 级基础武器</summary>
+        public const uint GAME_ONBOARD_STEP4_CRAFT_WEAPON = 304159u;
+
+        /// <summary>去造武器</summary>
+        public const uint GAME_ONBOARD_BTN_CRAFT_WEAPON = 304160u;
+
+        /// <summary>新手指引 (4/4)：【{0}】已铸成！点击立即穿戴上身</summary>
+        public const uint GAME_ONBOARD_STEP4_EQUIP_WEAPON_FMT = 304161u;
+
+        /// <summary>立即穿戴</summary>
+        public const uint GAME_ONBOARD_BTN_EQUIP_NOW = 304162u;
+
+        /// <summary>新手指引完成！已穿戴首件装备，后续可按任务路牌自由探索四阵与三境</summary>
+        public const uint GAME_ONBOARD_GRADUATED_TOAST = 304163u;
+
+        /// <summary>全选打造材料</summary>
+        public const uint GAME_ONBOARD_BTN_FILL_ALL_CRAFT = 304164u;
+
+        /// <summary>前往</summary>
+        public const uint GAME_ONBOARD_BTN_ROADSIGN_GO = 304165u;
+
+        /// <summary>新手首战推荐 · 单人即开</summary>
+        public const uint GAME_ONBOARD_PREP_RECOMMEND_TAG = 304166u;
+
+
         // ── Ui_Attribute ──
 
         /// <summary>待分配</summary>
@@ -13699,6 +13939,9 @@ namespace MmorpgClient.Localization
 
         /// <summary>查看来源</summary>
         public const uint UI_ATTRIBUTE_0141 = 400141u;
+
+        /// <summary>方案改名</summary>
+        public const uint UI_ATTRIBUTE_0142 = 405501u;
 
 
         // ── Ui_BattleScripts ──
@@ -15479,6 +15722,12 @@ namespace MmorpgClient.Localization
         /// <summary>调和阴阳之灵丹，临阵服之兼补气血与法力。</summary>
         public const uint UI_BATTLE_0575 = 405497u;
 
+        /// <summary>回合结束</summary>
+        public const uint UI_BATTLE_0576 = 405498u;
+
+        /// <summary>系统选技能</summary>
+        public const uint UI_BATTLE_0577 = 405499u;
+
 
         // ── Ui_CoreLoop ──
 
@@ -15683,7 +15932,7 @@ namespace MmorpgClient.Localization
         /// <summary>省心便利</summary>
         public const uint UI_CORELOOP_0067 = 400682u;
 
-        /// <summary>离线托管便利与装备/战法/加点 7 套三合一共享流派席位（2 套永久免费 + 85 级赠 1 套 + 轻享卡 +2 套 + 60 真实灵石单套永久买断，永不过期、零战力加成）。</summary>
+        /// <summary>离线托管便利与装备/战法/加点 7 套三合一共享流派席位（2 套永久免费 + 85 级赠 1 套 + 轻享卡 +2 套 + 真实灵石单套永久买断，永不过期、零战力加成）。</summary>
         public const uint UI_CORELOOP_0068 = 400683u;
 
         /// <summary>材料市集</summary>
@@ -19640,7 +19889,7 @@ namespace MmorpgClient.Localization
         /// <summary>切仓库</summary>
         public const uint UI_GAMEPLAY_0976 = 401985u;
 
-        /// <summary>扩容+20格 (60灵石)</summary>
+        /// <summary>扩容+{0}格 ({1}灵石)</summary>
         public const uint UI_GAMEPLAY_0977 = 401986u;
 
         /// <summary>已穿戴 </summary>
@@ -20504,6 +20753,9 @@ namespace MmorpgClient.Localization
         /// <summary>西</summary>
         public const uint UI_GAMEPLAY_1259 = 405460u;
 
+        /// <summary>绑定装备 B · 原胚即为绑定仅自用，不可解封恢复可交易</summary>
+        public const uint UI_GAMEPLAY_1260 = 405502u;
+
 
         // ── Ui_Guild ──
 
@@ -21047,7 +21299,7 @@ namespace MmorpgClient.Localization
         /// <summary>发布江湖追杀令 · </summary>
         public const uint UI_GUILD_0180 = 402294u;
 
-        /// <summary>仅开放三档固定悬赏（银两单收 10% 销毁税，同目标同时限 1 单，24 小时过期退本金不退税，目标连反杀 2 人撕单没收 50%）。</summary>
+        /// <summary>仅开放三档固定悬赏（银两单收 {0}% 销毁税，同目标同时限 1 单，{1} 小时过期退本金不退税，目标连反杀 {2} 人撕单没收 50%）。</summary>
         public const uint UI_GUILD_0181 = 402295u;
 
         /// <summary>公开范围：全区江湖榜（已勾选）</summary>
@@ -21784,6 +22036,9 @@ namespace MmorpgClient.Localization
 
         /// <summary>帮众</summary>
         public const uint UI_GUILD_0426 = 402540u;
+
+        /// <summary>本周帮战银两已超出每周额度，本局少得 {0} 银两</summary>
+        public const uint UI_GUILD_0427 = 405500u;
 
 
         // ── Ui_Jianghu ──
@@ -23750,7 +24005,7 @@ namespace MmorpgClient.Localization
         /// <summary>关 闭</summary>
         public const uint UI_PET_0196 = 403271u;
 
-        /// <summary>未解锁槽位（永久扩容 60 真实灵石，零战力）</summary>
+        /// <summary>未解锁槽位（可用真实灵石永久扩容，零战力）</summary>
         public const uint UI_PET_0197 = 403272u;
 
         /// <summary>已编入 {0} 只灵宠（首发 #{1}）</summary>
@@ -23777,7 +24032,7 @@ namespace MmorpgClient.Localization
         /// <summary>该编队尚未保存灵宠。</summary>
         public const uint UI_PET_0205 = 403280u;
 
-        /// <summary>永久解锁 (60灵石)</summary>
+        /// <summary>永久解锁 ({0}灵石)</summary>
         public const uint UI_PET_0206 = 403281u;
 
         /// <summary>幻 化</summary>
@@ -26039,7 +26294,7 @@ namespace MmorpgClient.Localization
         /// <summary>方案{0}当前未解锁：已存装备/战法/加点配置均永久保留（只读预览），达85级免费+1套、续租或开轻享卡即恢复，也可复制到已解锁方案。</summary>
         public const uint UI_SKILLS_0267 = 403957u;
 
-        /// <summary>方案{0}未解锁（装备+战法+加点三合一共享）：达 85 级满级自动永久免费 +1 套（共 3 套），也可开轻享卡 +2 套或点右侧「管理槽位」永久买断（60 真实灵石/套永久拥有，永不过期）。</summary>
+        /// <summary>方案{0}未解锁（装备+战法+加点三合一共享）：达 85 级满级自动永久免费 +1 套（共 3 套），也可开轻享卡 +2 套或点右侧「管理槽位」用真实灵石永久买断（永久拥有，永不过期）。</summary>
         public const uint UI_SKILLS_0268 = 403958u;
 
         /// <summary>已开{0}/{1} · {2}</summary>

@@ -83,7 +83,7 @@ type PendingFacts struct {
 //  4. online_retry —— 其余:RETRY(含传输失败)、scene 回的 NOT_HERE、未落盘的 APPLIED / REJECTED、
 //     还没投过的新行。
 //
-// 纯函数。guild 与 trade 的 Store 都调它,口径只此一处;不要在 SQL 里另写一份 CASE。
+// 纯函数。guild、trade、mail 的 Store 都调它,口径只此一处;不要在 SQL 里另写一份 CASE。
 func ClassifyPending(f PendingFacts, abandonBeforeMs uint64) PendingClass {
 	switch {
 	case f.Attempts > 0 && f.LastOutcome == assetpb.AssetOpOutcome_ASSET_OP_OUTCOME_UNKNOWN:

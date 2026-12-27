@@ -164,6 +164,8 @@
 | **精彩战报 & 配装收藏位** | 现有 12 条免费（`PlayerSeasonComp.saved_builds`） | 每次 +12 条，最多扩至 48 条，**60 灵石/次**；同时支持收藏夹锁定战报录像 `ref_count` 永久置顶不随 30 天淘汰 | 复用 `PlayerSeasonComp` 与 `match_battle_report.ref_count`（与残局坊标准解同源，删角 `RoleFencePurge` 同步释放引用） |
 | **帮会徽记 / 旗帜定制外观** | 现有默认免费帮徽 | 帮主自愿以个人真实灵石买断（**180–300 灵石/款**，解锁后归该帮会永久使用，0 属性，绝不扣帮会资金、绝不催帮众捐钱） | `go/guild` 帮会表追加 `emblem_skin_id` + `unlocked_emblem_bits`；扣费走 `ASSET_OP_STREAM_GUILD_DEBIT`（个人真实灵石），零新增微服务 |
 
+> 2026-12-25 起，上表的单价和仓库每次加几格都在配置表里调：前三项在 `UtilityExpandRule`，帮徽在 `GuildEmblem`。各项的上限仍在代码里。原来价格在服务端和客户端各写死一份，来由见 [hardcoded-config-to-tables.md](../design/hardcoded-config-to-tables.md)。
+
 #### B3-2. 《率土》式横向新主题技能卷宗（第 8 卷常规 + 第 9 卷稀世）
 - 严格遵循 [equipment-quality-and-skill-crafting-v1.md §2.2](equipment-quality-and-skill-crafting-v1.md) 四条保值铁律：
   - **绝不稀释老卷宗 `1..7`**，新开 `scroll_id = 8`《五行合纵卷》（10 项横向协作/反制常规战法，0 纯倍率上位替代）与 `scroll_id = 9`《合纵绝学卷》（1 项稀世绝学，占比 `1 / 11 = 9.1% <= 10%`）；

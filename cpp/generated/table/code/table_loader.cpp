@@ -48,6 +48,7 @@
 #include "globalvariable_table.h"
 #include "guildactivity_table.h"
 #include "guilddonate_table.h"
+#include "guildemblem_table.h"
 #include "guildlevel_table.h"
 #include "guildrule_table.h"
 #include "guildshop_table.h"
@@ -91,7 +92,9 @@
 #include "trialjournalentry_table.h"
 #include "trialjournalmilestone_table.h"
 #include "trialjournalseal_table.h"
+#include "utilityexpandrule_table.h"
 #include "world_table.h"
+#include "worldtiderule_table.h"
 #include "zonegroup_table.h"
 
 
@@ -106,9 +109,9 @@ LoadSuccessCallback loadSuccessCallback;
 
 namespace {
 
-constexpr std::size_t kTableCount = 84;
+constexpr std::size_t kTableCount = 87;
 
-constexpr std::array<std::string_view, 84> kTableNames = {
+constexpr std::array<std::string_view, 87> kTableNames = {
     "ActivitySchedule",
     "ActivityVitalityReward",
     "ActivityVitalityRule",
@@ -148,6 +151,7 @@ constexpr std::array<std::string_view, 84> kTableNames = {
     "GlobalVariable",
     "GuildActivity",
     "GuildDonate",
+    "GuildEmblem",
     "GuildLevel",
     "GuildRule",
     "GuildShop",
@@ -191,12 +195,14 @@ constexpr std::array<std::string_view, 84> kTableNames = {
     "TrialJournalEntry",
     "TrialJournalMilestone",
     "TrialJournalSeal",
+    "UtilityExpandRule",
     "World",
+    "WorldTideRule",
     "ZoneGroup",
 };
 
 
-constexpr std::array<std::string_view, 33> kHotReloadableTables = {
+constexpr std::array<std::string_view, 36> kHotReloadableTables = {
     "ActivitySchedule",
     "ActivityVitalityReward",
     "ActivityVitalityRule",
@@ -208,6 +214,7 @@ constexpr std::array<std::string_view, 33> kHotReloadableTables = {
     "FestivalBeastActivity",
     "FestivalBeastTier",
     "GuildDonate",
+    "GuildEmblem",
     "GuildShop",
     "GuildWarMilestone",
     "GuildWarRule",
@@ -230,6 +237,8 @@ constexpr std::array<std::string_view, 33> kHotReloadableTables = {
     "TrialJournalEntry",
     "TrialJournalMilestone",
     "TrialJournalSeal",
+    "UtilityExpandRule",
+    "WorldTideRule",
 };
 
 
@@ -318,6 +327,8 @@ std::shared_ptr<TableSet> CaptureManagersAsTableSet(const TableBundleIdentity& i
 
     set->guildDonateTable = GuildDonateTableManager::Instance().CurrentSnapshot();
 
+    set->guildEmblemTable = GuildEmblemTableManager::Instance().CurrentSnapshot();
+
     set->guildLevelTable = GuildLevelTableManager::Instance().CurrentSnapshot();
 
     set->guildRuleTable = GuildRuleTableManager::Instance().CurrentSnapshot();
@@ -404,7 +415,11 @@ std::shared_ptr<TableSet> CaptureManagersAsTableSet(const TableBundleIdentity& i
 
     set->trialJournalSealTable = TrialJournalSealTableManager::Instance().CurrentSnapshot();
 
+    set->utilityExpandRuleTable = UtilityExpandRuleTableManager::Instance().CurrentSnapshot();
+
     set->worldTable = WorldTableManager::Instance().CurrentSnapshot();
+
+    set->worldTideRuleTable = WorldTideRuleTableManager::Instance().CurrentSnapshot();
 
     set->zoneGroupTable = ZoneGroupTableManager::Instance().CurrentSnapshot();
 
@@ -490,6 +505,8 @@ void InstallTableSetIntoManagers(const TableSet& set) {
     GuildActivityTableManager::Instance().InstallSnapshot(set.guildActivityTable);
 
     GuildDonateTableManager::Instance().InstallSnapshot(set.guildDonateTable);
+
+    GuildEmblemTableManager::Instance().InstallSnapshot(set.guildEmblemTable);
 
     GuildLevelTableManager::Instance().InstallSnapshot(set.guildLevelTable);
 
@@ -577,7 +594,11 @@ void InstallTableSetIntoManagers(const TableSet& set) {
 
     TrialJournalSealTableManager::Instance().InstallSnapshot(set.trialJournalSealTable);
 
+    UtilityExpandRuleTableManager::Instance().InstallSnapshot(set.utilityExpandRuleTable);
+
     WorldTableManager::Instance().InstallSnapshot(set.worldTable);
+
+    WorldTideRuleTableManager::Instance().InstallSnapshot(set.worldTideRuleTable);
 
     ZoneGroupTableManager::Instance().InstallSnapshot(set.zoneGroupTable);
 
@@ -625,51 +646,54 @@ void LoadTableAt(std::size_t index) {
     case 36: GlobalVariableTableManager::Instance().Load(); break;
     case 37: GuildActivityTableManager::Instance().Load(); break;
     case 38: GuildDonateTableManager::Instance().Load(); break;
-    case 39: GuildLevelTableManager::Instance().Load(); break;
-    case 40: GuildRuleTableManager::Instance().Load(); break;
-    case 41: GuildShopTableManager::Instance().Load(); break;
-    case 42: GuildWarMilestoneTableManager::Instance().Load(); break;
-    case 43: GuildWarRuleTableManager::Instance().Load(); break;
-    case 44: ItemTableManager::Instance().Load(); break;
-    case 45: JianghuRuleTableManager::Instance().Load(); break;
-    case 46: MessageLimiterTableManager::Instance().Load(); break;
-    case 47: MirrorTableManager::Instance().Load(); break;
-    case 48: MissionTableManager::Instance().Load(); break;
-    case 49: MonsterTableManager::Instance().Load(); break;
-    case 50: MysteryMerchantGoodsTableManager::Instance().Load(); break;
-    case 51: MysteryMerchantRuleTableManager::Instance().Load(); break;
-    case 52: MysteryMerchantSpotTableManager::Instance().Load(); break;
-    case 53: PetTableManager::Instance().Load(); break;
-    case 54: PetCosmeticTableManager::Instance().Load(); break;
-    case 55: PetEntryTableManager::Instance().Load(); break;
-    case 56: PetRuleTableManager::Instance().Load(); break;
-    case 57: PetTierTableManager::Instance().Load(); break;
-    case 58: PlayModeTableManager::Instance().Load(); break;
-    case 59: PlayerLevelExpTableManager::Instance().Load(); break;
-    case 60: RankedPresetTableManager::Instance().Load(); break;
-    case 61: RankedRuleTableManager::Instance().Load(); break;
-    case 62: RewardTableManager::Instance().Load(); break;
-    case 63: RewardedAdSlotTableManager::Instance().Load(); break;
-    case 64: RoleNameRuleTableManager::Instance().Load(); break;
-    case 65: SeasonRuleTableManager::Instance().Load(); break;
-    case 66: SeasonSealTableManager::Instance().Load(); break;
-    case 67: SkillTableManager::Instance().Load(); break;
-    case 68: SkillPermissionTableManager::Instance().Load(); break;
-    case 69: SkillScrollCraftTableManager::Instance().Load(); break;
-    case 70: SkillVfxCosmeticTableManager::Instance().Load(); break;
-    case 71: SpiritShopGoodsTableManager::Instance().Load(); break;
-    case 72: SpiritShopLimitGroupTableManager::Instance().Load(); break;
-    case 73: TestTableManager::Instance().Load(); break;
-    case 74: TestMultiKeyTableManager::Instance().Load(); break;
-    case 75: TournamentRewardTableManager::Instance().Load(); break;
-    case 76: TournamentRuleTableManager::Instance().Load(); break;
-    case 77: TravelPassSeasonTableManager::Instance().Load(); break;
-    case 78: TravelPassTierTableManager::Instance().Load(); break;
-    case 79: TrialJournalEntryTableManager::Instance().Load(); break;
-    case 80: TrialJournalMilestoneTableManager::Instance().Load(); break;
-    case 81: TrialJournalSealTableManager::Instance().Load(); break;
-    case 82: WorldTableManager::Instance().Load(); break;
-    case 83: ZoneGroupTableManager::Instance().Load(); break;
+    case 39: GuildEmblemTableManager::Instance().Load(); break;
+    case 40: GuildLevelTableManager::Instance().Load(); break;
+    case 41: GuildRuleTableManager::Instance().Load(); break;
+    case 42: GuildShopTableManager::Instance().Load(); break;
+    case 43: GuildWarMilestoneTableManager::Instance().Load(); break;
+    case 44: GuildWarRuleTableManager::Instance().Load(); break;
+    case 45: ItemTableManager::Instance().Load(); break;
+    case 46: JianghuRuleTableManager::Instance().Load(); break;
+    case 47: MessageLimiterTableManager::Instance().Load(); break;
+    case 48: MirrorTableManager::Instance().Load(); break;
+    case 49: MissionTableManager::Instance().Load(); break;
+    case 50: MonsterTableManager::Instance().Load(); break;
+    case 51: MysteryMerchantGoodsTableManager::Instance().Load(); break;
+    case 52: MysteryMerchantRuleTableManager::Instance().Load(); break;
+    case 53: MysteryMerchantSpotTableManager::Instance().Load(); break;
+    case 54: PetTableManager::Instance().Load(); break;
+    case 55: PetCosmeticTableManager::Instance().Load(); break;
+    case 56: PetEntryTableManager::Instance().Load(); break;
+    case 57: PetRuleTableManager::Instance().Load(); break;
+    case 58: PetTierTableManager::Instance().Load(); break;
+    case 59: PlayModeTableManager::Instance().Load(); break;
+    case 60: PlayerLevelExpTableManager::Instance().Load(); break;
+    case 61: RankedPresetTableManager::Instance().Load(); break;
+    case 62: RankedRuleTableManager::Instance().Load(); break;
+    case 63: RewardTableManager::Instance().Load(); break;
+    case 64: RewardedAdSlotTableManager::Instance().Load(); break;
+    case 65: RoleNameRuleTableManager::Instance().Load(); break;
+    case 66: SeasonRuleTableManager::Instance().Load(); break;
+    case 67: SeasonSealTableManager::Instance().Load(); break;
+    case 68: SkillTableManager::Instance().Load(); break;
+    case 69: SkillPermissionTableManager::Instance().Load(); break;
+    case 70: SkillScrollCraftTableManager::Instance().Load(); break;
+    case 71: SkillVfxCosmeticTableManager::Instance().Load(); break;
+    case 72: SpiritShopGoodsTableManager::Instance().Load(); break;
+    case 73: SpiritShopLimitGroupTableManager::Instance().Load(); break;
+    case 74: TestTableManager::Instance().Load(); break;
+    case 75: TestMultiKeyTableManager::Instance().Load(); break;
+    case 76: TournamentRewardTableManager::Instance().Load(); break;
+    case 77: TournamentRuleTableManager::Instance().Load(); break;
+    case 78: TravelPassSeasonTableManager::Instance().Load(); break;
+    case 79: TravelPassTierTableManager::Instance().Load(); break;
+    case 80: TrialJournalEntryTableManager::Instance().Load(); break;
+    case 81: TrialJournalMilestoneTableManager::Instance().Load(); break;
+    case 82: TrialJournalSealTableManager::Instance().Load(); break;
+    case 83: UtilityExpandRuleTableManager::Instance().Load(); break;
+    case 84: WorldTableManager::Instance().Load(); break;
+    case 85: WorldTideRuleTableManager::Instance().Load(); break;
+    case 86: ZoneGroupTableManager::Instance().Load(); break;
     }
 }
 
@@ -842,138 +866,147 @@ bool LoadTableIntoSetAt(const std::size_t index,
         return GuildDonateTableManager::ParseSnapshotFromDir(
             configDir, useBinary, target.guildDonateTable, err);
     case 39:
+        return GuildEmblemTableManager::ParseSnapshotFromDir(
+            configDir, useBinary, target.guildEmblemTable, err);
+    case 40:
         return GuildLevelTableManager::ParseSnapshotFromDir(
             configDir, useBinary, target.guildLevelTable, err);
-    case 40:
+    case 41:
         return GuildRuleTableManager::ParseSnapshotFromDir(
             configDir, useBinary, target.guildRuleTable, err);
-    case 41:
+    case 42:
         return GuildShopTableManager::ParseSnapshotFromDir(
             configDir, useBinary, target.guildShopTable, err);
-    case 42:
+    case 43:
         return GuildWarMilestoneTableManager::ParseSnapshotFromDir(
             configDir, useBinary, target.guildWarMilestoneTable, err);
-    case 43:
+    case 44:
         return GuildWarRuleTableManager::ParseSnapshotFromDir(
             configDir, useBinary, target.guildWarRuleTable, err);
-    case 44:
+    case 45:
         return ItemTableManager::ParseSnapshotFromDir(
             configDir, useBinary, target.itemTable, err);
-    case 45:
+    case 46:
         return JianghuRuleTableManager::ParseSnapshotFromDir(
             configDir, useBinary, target.jianghuRuleTable, err);
-    case 46:
+    case 47:
         return MessageLimiterTableManager::ParseSnapshotFromDir(
             configDir, useBinary, target.messageLimiterTable, err);
-    case 47:
+    case 48:
         return MirrorTableManager::ParseSnapshotFromDir(
             configDir, useBinary, target.mirrorTable, err);
-    case 48:
+    case 49:
         return MissionTableManager::ParseSnapshotFromDir(
             configDir, useBinary, target.missionTable, err);
-    case 49:
+    case 50:
         return MonsterTableManager::ParseSnapshotFromDir(
             configDir, useBinary, target.monsterTable, err);
-    case 50:
+    case 51:
         return MysteryMerchantGoodsTableManager::ParseSnapshotFromDir(
             configDir, useBinary, target.mysteryMerchantGoodsTable, err);
-    case 51:
+    case 52:
         return MysteryMerchantRuleTableManager::ParseSnapshotFromDir(
             configDir, useBinary, target.mysteryMerchantRuleTable, err);
-    case 52:
+    case 53:
         return MysteryMerchantSpotTableManager::ParseSnapshotFromDir(
             configDir, useBinary, target.mysteryMerchantSpotTable, err);
-    case 53:
+    case 54:
         return PetTableManager::ParseSnapshotFromDir(
             configDir, useBinary, target.petTable, err);
-    case 54:
+    case 55:
         return PetCosmeticTableManager::ParseSnapshotFromDir(
             configDir, useBinary, target.petCosmeticTable, err);
-    case 55:
+    case 56:
         return PetEntryTableManager::ParseSnapshotFromDir(
             configDir, useBinary, target.petEntryTable, err);
-    case 56:
+    case 57:
         return PetRuleTableManager::ParseSnapshotFromDir(
             configDir, useBinary, target.petRuleTable, err);
-    case 57:
+    case 58:
         return PetTierTableManager::ParseSnapshotFromDir(
             configDir, useBinary, target.petTierTable, err);
-    case 58:
+    case 59:
         return PlayModeTableManager::ParseSnapshotFromDir(
             configDir, useBinary, target.playModeTable, err);
-    case 59:
+    case 60:
         return PlayerLevelExpTableManager::ParseSnapshotFromDir(
             configDir, useBinary, target.playerLevelExpTable, err);
-    case 60:
+    case 61:
         return RankedPresetTableManager::ParseSnapshotFromDir(
             configDir, useBinary, target.rankedPresetTable, err);
-    case 61:
+    case 62:
         return RankedRuleTableManager::ParseSnapshotFromDir(
             configDir, useBinary, target.rankedRuleTable, err);
-    case 62:
+    case 63:
         return RewardTableManager::ParseSnapshotFromDir(
             configDir, useBinary, target.rewardTable, err);
-    case 63:
+    case 64:
         return RewardedAdSlotTableManager::ParseSnapshotFromDir(
             configDir, useBinary, target.rewardedAdSlotTable, err);
-    case 64:
+    case 65:
         return RoleNameRuleTableManager::ParseSnapshotFromDir(
             configDir, useBinary, target.roleNameRuleTable, err);
-    case 65:
+    case 66:
         return SeasonRuleTableManager::ParseSnapshotFromDir(
             configDir, useBinary, target.seasonRuleTable, err);
-    case 66:
+    case 67:
         return SeasonSealTableManager::ParseSnapshotFromDir(
             configDir, useBinary, target.seasonSealTable, err);
-    case 67:
+    case 68:
         return SkillTableManager::ParseSnapshotFromDir(
             configDir, useBinary, target.skillTable, err);
-    case 68:
+    case 69:
         return SkillPermissionTableManager::ParseSnapshotFromDir(
             configDir, useBinary, target.skillPermissionTable, err);
-    case 69:
+    case 70:
         return SkillScrollCraftTableManager::ParseSnapshotFromDir(
             configDir, useBinary, target.skillScrollCraftTable, err);
-    case 70:
+    case 71:
         return SkillVfxCosmeticTableManager::ParseSnapshotFromDir(
             configDir, useBinary, target.skillVfxCosmeticTable, err);
-    case 71:
+    case 72:
         return SpiritShopGoodsTableManager::ParseSnapshotFromDir(
             configDir, useBinary, target.spiritShopGoodsTable, err);
-    case 72:
+    case 73:
         return SpiritShopLimitGroupTableManager::ParseSnapshotFromDir(
             configDir, useBinary, target.spiritShopLimitGroupTable, err);
-    case 73:
+    case 74:
         return TestTableManager::ParseSnapshotFromDir(
             configDir, useBinary, target.testTable, err);
-    case 74:
+    case 75:
         return TestMultiKeyTableManager::ParseSnapshotFromDir(
             configDir, useBinary, target.testMultiKeyTable, err);
-    case 75:
+    case 76:
         return TournamentRewardTableManager::ParseSnapshotFromDir(
             configDir, useBinary, target.tournamentRewardTable, err);
-    case 76:
+    case 77:
         return TournamentRuleTableManager::ParseSnapshotFromDir(
             configDir, useBinary, target.tournamentRuleTable, err);
-    case 77:
+    case 78:
         return TravelPassSeasonTableManager::ParseSnapshotFromDir(
             configDir, useBinary, target.travelPassSeasonTable, err);
-    case 78:
+    case 79:
         return TravelPassTierTableManager::ParseSnapshotFromDir(
             configDir, useBinary, target.travelPassTierTable, err);
-    case 79:
+    case 80:
         return TrialJournalEntryTableManager::ParseSnapshotFromDir(
             configDir, useBinary, target.trialJournalEntryTable, err);
-    case 80:
+    case 81:
         return TrialJournalMilestoneTableManager::ParseSnapshotFromDir(
             configDir, useBinary, target.trialJournalMilestoneTable, err);
-    case 81:
+    case 82:
         return TrialJournalSealTableManager::ParseSnapshotFromDir(
             configDir, useBinary, target.trialJournalSealTable, err);
-    case 82:
+    case 83:
+        return UtilityExpandRuleTableManager::ParseSnapshotFromDir(
+            configDir, useBinary, target.utilityExpandRuleTable, err);
+    case 84:
         return WorldTableManager::ParseSnapshotFromDir(
             configDir, useBinary, target.worldTable, err);
-    case 83:
+    case 85:
+        return WorldTideRuleTableManager::ParseSnapshotFromDir(
+            configDir, useBinary, target.worldTideRuleTable, err);
+    case 86:
         return ZoneGroupTableManager::ParseSnapshotFromDir(
             configDir, useBinary, target.zoneGroupTable, err);
     default:
@@ -1100,6 +1133,8 @@ void InvokeTablesLoadSuccess() {
 
     GuildDonateTableManager::Instance().LoadSuccess();
 
+    GuildEmblemTableManager::Instance().LoadSuccess();
+
     GuildLevelTableManager::Instance().LoadSuccess();
 
     GuildRuleTableManager::Instance().LoadSuccess();
@@ -1186,7 +1221,11 @@ void InvokeTablesLoadSuccess() {
 
     TrialJournalSealTableManager::Instance().LoadSuccess();
 
+    UtilityExpandRuleTableManager::Instance().LoadSuccess();
+
     WorldTableManager::Instance().LoadSuccess();
+
+    WorldTideRuleTableManager::Instance().LoadSuccess();
 
     ZoneGroupTableManager::Instance().LoadSuccess();
 
@@ -1276,6 +1315,8 @@ void LoadTables() {
 
     GuildDonateTableManager::Instance().Load();
 
+    GuildEmblemTableManager::Instance().Load();
+
     GuildLevelTableManager::Instance().Load();
 
     GuildRuleTableManager::Instance().Load();
@@ -1362,7 +1403,11 @@ void LoadTables() {
 
     TrialJournalSealTableManager::Instance().Load();
 
+    UtilityExpandRuleTableManager::Instance().Load();
+
     WorldTableManager::Instance().Load();
+
+    WorldTideRuleTableManager::Instance().Load();
 
     ZoneGroupTableManager::Instance().Load();
 

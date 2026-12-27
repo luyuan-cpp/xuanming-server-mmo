@@ -105,6 +105,22 @@ extern const ::google::protobuf::internal::ClassDataFull ChooseWuxingRealmBranch
 #else
 extern const ChooseWuxingRealmBranchResponseGlobalsTypeInternal ChooseWuxingRealmBranchResponse_globals_;
 #endif  // PROTOBUF_MESSAGE_GLOBALS
+class ConfigureWuxingAffinityRequest;
+struct ConfigureWuxingAffinityRequestGlobalsTypeInternal;
+#ifndef PROTOBUF_MESSAGE_GLOBALS
+extern ConfigureWuxingAffinityRequestGlobalsTypeInternal ConfigureWuxingAffinityRequest_globals_;
+extern const ::google::protobuf::internal::ClassDataFull ConfigureWuxingAffinityRequest_class_data_;
+#else
+extern const ConfigureWuxingAffinityRequestGlobalsTypeInternal ConfigureWuxingAffinityRequest_globals_;
+#endif  // PROTOBUF_MESSAGE_GLOBALS
+class ConfigureWuxingAffinityResponse;
+struct ConfigureWuxingAffinityResponseGlobalsTypeInternal;
+#ifndef PROTOBUF_MESSAGE_GLOBALS
+extern ConfigureWuxingAffinityResponseGlobalsTypeInternal ConfigureWuxingAffinityResponse_globals_;
+extern const ::google::protobuf::internal::ClassDataFull ConfigureWuxingAffinityResponse_class_data_;
+#else
+extern const ConfigureWuxingAffinityResponseGlobalsTypeInternal ConfigureWuxingAffinityResponse_globals_;
+#endif  // PROTOBUF_MESSAGE_GLOBALS
 class DeleteBattleBuildBookmarkRequest;
 struct DeleteBattleBuildBookmarkRequestGlobalsTypeInternal;
 #ifndef PROTOBUF_MESSAGE_GLOBALS
@@ -2495,6 +2511,8 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED SavedBattleBuildBookmarkView final 
     kActivePetTableIdFieldNumber = 9,
     kSavedAtMsFieldNumber = 13,
     kPinReplayFieldNumber = 14,
+    kWuxingElementFieldNumber = 15,
+    kYinyangStanceFieldNumber = 16,
   };
   // repeated uint32 skill_table_ids = 11;
   [[nodiscard]] int skill_table_ids_size()
@@ -2671,12 +2689,32 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED SavedBattleBuildBookmarkView final 
   void _internal_set_pin_replay(bool value);
 
   public:
+  // uint32 wuxing_element = 15;
+  void clear_wuxing_element() ;
+  [[nodiscard]] ::uint32_t wuxing_element() const;
+  void set_wuxing_element(::uint32_t value);
+
+  private:
+  ::uint32_t _internal_wuxing_element() const;
+  void _internal_set_wuxing_element(::uint32_t value);
+
+  public:
+  // uint32 yinyang_stance = 16;
+  void clear_yinyang_stance() ;
+  [[nodiscard]] ::uint32_t yinyang_stance() const;
+  void set_yinyang_stance(::uint32_t value);
+
+  private:
+  ::uint32_t _internal_yinyang_stance() const;
+  void _internal_set_yinyang_stance(::uint32_t value);
+
+  public:
   // @@protoc_insertion_point(class_scope:SavedBattleBuildBookmarkView)
  private:
   class _Internal;
   using ParseTableT_ =
-      ::google::protobuf::internal::TcParseTable<4, 14,
-                          0, 83,
+      ::google::protobuf::internal::TcParseTable<4, 16,
+                          0, 91,
                           2>;
   static constexpr ParseTableT_ InternalGenerateParseTable_(
       const ::google::protobuf::internal::ClassData* PROTOBUF_NONNULL class_data);
@@ -2720,6 +2758,8 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED SavedBattleBuildBookmarkView final 
     ::uint32_t active_pet_table_id_;
     ::uint64_t saved_at_ms_;
     bool pin_replay_;
+    ::uint32_t wuxing_element_;
+    ::uint32_t yinyang_stance_;
     PROTOBUF_TSAN_DECLARE_MEMBER
   };
   union { Impl_ _impl_; };
@@ -4281,6 +4321,219 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED DeleteBattleBuildBookmarkRequest fi
 };
 // -------------------------------------------------------------------
 
+class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED ConfigureWuxingAffinityRequest final : public ::google::protobuf::Message
+/* @@protoc_insertion_point(class_definition:ConfigureWuxingAffinityRequest) */ {
+ public:
+  inline ConfigureWuxingAffinityRequest() : ConfigureWuxingAffinityRequest(nullptr) {}
+  ~ConfigureWuxingAffinityRequest() PROTOBUF_FINAL;
+
+#if defined(PROTOBUF_CUSTOM_VTABLE)
+  void operator delete(ConfigureWuxingAffinityRequest* PROTOBUF_NONNULL msg, ::std::destroying_delete_t) {
+    SharedDtor(*msg);
+    ::google::protobuf::internal::SizedDelete(msg, sizeof(ConfigureWuxingAffinityRequest));
+  }
+#endif
+
+  template <typename = void>
+  explicit constexpr ConfigureWuxingAffinityRequest(::google::protobuf::internal::ConstantInitialized,
+                           const ::google::protobuf::internal::ClassData* PROTOBUF_NONNULL
+                               class_data);
+
+  inline ConfigureWuxingAffinityRequest(const ConfigureWuxingAffinityRequest& from) : ConfigureWuxingAffinityRequest(nullptr, from) {}
+  inline ConfigureWuxingAffinityRequest(ConfigureWuxingAffinityRequest&& from) noexcept : ConfigureWuxingAffinityRequest(nullptr, ::std::move(from)) {}
+  inline ConfigureWuxingAffinityRequest& operator=(const ConfigureWuxingAffinityRequest& from) {
+    CopyFrom(from);
+    return *this;
+  }
+  inline ConfigureWuxingAffinityRequest& operator=(ConfigureWuxingAffinityRequest&& from) noexcept {
+    if (this == &from) return *this;
+    if (::google::protobuf::internal::CanMoveWithInternalSwap(GetArena(), from.GetArena())) {
+      InternalSwap(&from);
+    } else {
+      CopyFrom(from);
+    }
+    return *this;
+  }
+
+  [[nodiscard]] inline const ::google::protobuf::UnknownFieldSet& unknown_fields() const
+      ABSL_ATTRIBUTE_LIFETIME_BOUND {
+    return _internal_metadata_.unknown_fields<::google::protobuf::UnknownFieldSet>(::google::protobuf::UnknownFieldSet::default_instance);
+  }
+  [[nodiscard]] inline ::google::protobuf::UnknownFieldSet* PROTOBUF_NONNULL
+  mutable_unknown_fields() ABSL_ATTRIBUTE_LIFETIME_BOUND {
+    return _internal_metadata_.mutable_unknown_fields<::google::protobuf::UnknownFieldSet>();
+  }
+
+  [[nodiscard]] static const ::google::protobuf::Descriptor* PROTOBUF_NONNULL descriptor() {
+    return GetDescriptor();
+  }
+  [[nodiscard]] static const ::google::protobuf::Descriptor* PROTOBUF_NONNULL
+  GetDescriptor() {
+    return default_instance().GetMetadata().descriptor;
+  }
+  [[nodiscard]] static const ::google::protobuf::Reflection* PROTOBUF_NONNULL GetReflection() {
+    return default_instance().GetMetadata().reflection;
+  }
+  [[nodiscard]] static const ConfigureWuxingAffinityRequest& default_instance() {
+    return *::google::protobuf::internal::MessageGlobalsBase::ToDefaultInstance<ConfigureWuxingAffinityRequest>(&ConfigureWuxingAffinityRequest_globals_);
+  }
+  static constexpr int kIndexInFileMessages = 36;
+  friend void swap(ConfigureWuxingAffinityRequest& a, ConfigureWuxingAffinityRequest& b) { a.Swap(&b); }
+  inline void Swap(ConfigureWuxingAffinityRequest* PROTOBUF_NONNULL other) {
+    if (other == this) return;
+    if (::google::protobuf::internal::CanUseInternalSwap(GetArena(), other->GetArena())) {
+      InternalSwap(other);
+    } else {
+      ::google::protobuf::internal::GenericSwap(this, other);
+    }
+  }
+  void UnsafeArenaSwap(ConfigureWuxingAffinityRequest* PROTOBUF_NONNULL other) {
+    if (other == this) return;
+    ABSL_DCHECK(GetArena() == other->GetArena());
+    InternalSwap(other);
+  }
+
+  // implements Message ----------------------------------------------
+
+  [[nodiscard]] ConfigureWuxingAffinityRequest* PROTOBUF_NONNULL
+  New(::google::protobuf::Arena* PROTOBUF_NULLABLE arena = nullptr) const {
+    return ::google::protobuf::Message::DefaultConstruct<ConfigureWuxingAffinityRequest>(arena);
+  }
+  using ::google::protobuf::Message::CopyFrom;
+  void CopyFrom(const ConfigureWuxingAffinityRequest& from);
+  using ::google::protobuf::Message::MergeFrom;
+  void MergeFrom(const ConfigureWuxingAffinityRequest& from) { ConfigureWuxingAffinityRequest::MergeImpl(*this, from); }
+
+  private:
+  static void MergeImpl(::google::protobuf::MessageLite& to_msg,
+                        const ::google::protobuf::MessageLite& from_msg);
+
+  public:
+  [[nodiscard]] bool IsInitialized() const {
+    return true;
+  }
+  ABSL_ATTRIBUTE_REINITIALIZES void Clear() PROTOBUF_FINAL;
+  #if defined(PROTOBUF_CUSTOM_VTABLE)
+  private:
+  [[nodiscard]] static ::size_t ByteSizeLong(const ::google::protobuf::MessageLite& msg);
+  [[nodiscard]] static ::uint8_t* PROTOBUF_NONNULL _InternalSerialize(
+      const ::google::protobuf::MessageLite& msg, ::uint8_t* PROTOBUF_NONNULL target,
+      ::google::protobuf::io::EpsCopyOutputStream* PROTOBUF_NONNULL stream);
+
+  public:
+  [[nodiscard]] ::size_t ByteSizeLong() const { return ByteSizeLong(*this); }
+  [[nodiscard]] ::uint8_t* PROTOBUF_NONNULL _InternalSerialize(
+      ::uint8_t* PROTOBUF_NONNULL target,
+      ::google::protobuf::io::EpsCopyOutputStream* PROTOBUF_NONNULL stream) const {
+    return _InternalSerialize(*this, target, stream);
+  }
+  #else   // PROTOBUF_CUSTOM_VTABLE
+  [[nodiscard]] ::size_t ByteSizeLong() const final;
+  [[nodiscard]] ::uint8_t* PROTOBUF_NONNULL _InternalSerialize(
+      ::uint8_t* PROTOBUF_NONNULL target,
+      ::google::protobuf::io::EpsCopyOutputStream* PROTOBUF_NONNULL stream) const final;
+  #endif  // PROTOBUF_CUSTOM_VTABLE
+  [[nodiscard]] int GetCachedSize() const {
+    return _impl_._cached_size_.Get();
+  }
+
+  private:
+  void SharedCtor(::google::protobuf::Arena* PROTOBUF_NULLABLE arena);
+  static void SharedDtor(MessageLite& self);
+  void InternalSwap(ConfigureWuxingAffinityRequest* PROTOBUF_NONNULL other);
+ private:
+  template <typename T>
+  friend ::absl::string_view(::google::protobuf::internal::GetAnyMessageName)();
+  static ::absl::string_view FullMessageName() { return "ConfigureWuxingAffinityRequest"; }
+
+  explicit ConfigureWuxingAffinityRequest(::google::protobuf::Arena* PROTOBUF_NULLABLE arena);
+  ConfigureWuxingAffinityRequest(::google::protobuf::Arena* PROTOBUF_NULLABLE arena, const ConfigureWuxingAffinityRequest& from);
+  ConfigureWuxingAffinityRequest(
+      ::google::protobuf::Arena* PROTOBUF_NULLABLE arena, ConfigureWuxingAffinityRequest&& from) noexcept
+      : ConfigureWuxingAffinityRequest(arena) {
+    *this = ::std::move(from);
+  }
+  const ::google::protobuf::internal::ClassData* PROTOBUF_NONNULL GetClassData() const PROTOBUF_FINAL;
+  static void* PROTOBUF_NONNULL PlacementNew_(
+      const void* PROTOBUF_NONNULL, void* PROTOBUF_NONNULL mem,
+      ::google::protobuf::Arena* PROTOBUF_NULLABLE arena);
+  static constexpr auto InternalNewImpl_();
+
+ public:
+  static constexpr auto InternalGenerateClassData_(
+      const MessageLite& prototype,
+      const ::google::protobuf::internal::TcParseTableBase* PROTOBUF_NULLABLE tc_table = nullptr);
+
+  [[nodiscard]] ::google::protobuf::Metadata GetMetadata() const;
+  // nested types ----------------------------------------------------
+
+  // accessors -------------------------------------------------------
+  enum : int {
+    kWuxingElementFieldNumber = 1,
+    kYinyangStanceFieldNumber = 2,
+  };
+  // uint32 wuxing_element = 1;
+  void clear_wuxing_element() ;
+  [[nodiscard]] ::uint32_t wuxing_element() const;
+  void set_wuxing_element(::uint32_t value);
+
+  private:
+  ::uint32_t _internal_wuxing_element() const;
+  void _internal_set_wuxing_element(::uint32_t value);
+
+  public:
+  // uint32 yinyang_stance = 2;
+  void clear_yinyang_stance() ;
+  [[nodiscard]] ::uint32_t yinyang_stance() const;
+  void set_yinyang_stance(::uint32_t value);
+
+  private:
+  ::uint32_t _internal_yinyang_stance() const;
+  void _internal_set_yinyang_stance(::uint32_t value);
+
+  public:
+  // @@protoc_insertion_point(class_scope:ConfigureWuxingAffinityRequest)
+ private:
+  class _Internal;
+  using ParseTableT_ =
+      ::google::protobuf::internal::TcParseTable<1, 2,
+                          0, 0,
+                          2>;
+  static constexpr ParseTableT_ InternalGenerateParseTable_(
+      const ::google::protobuf::internal::ClassData* PROTOBUF_NONNULL class_data);
+  friend class ::google::protobuf::internal::TcParser;
+  #ifndef PROTOBUF_MESSAGE_GLOBALS
+  static const ParseTableT_ _table_;
+  #endif
+
+  friend class ::google::protobuf::MessageLite;
+  friend class ::google::protobuf::Arena;
+  friend ::google::protobuf::internal::PrivateAccess;
+  template <typename T>
+  friend class ::google::protobuf::Arena::InternalHelper;
+  using InternalArenaConstructable_ = void;
+  using DestructorSkippable_ = void;
+  struct Impl_ {
+    inline explicit constexpr Impl_(::google::protobuf::internal::InternalVisibility visibility,
+                                    ::google::protobuf::internal::ConstantInitialized) noexcept;
+    inline explicit Impl_(
+        ::google::protobuf::internal::InternalVisibility visibility,
+        ::google::protobuf::Arena* PROTOBUF_NULLABLE arena);
+    inline explicit Impl_(
+        ::google::protobuf::internal::InternalVisibility visibility,
+        ::google::protobuf::Arena* PROTOBUF_NULLABLE arena, const Impl_& from,
+        const ConfigureWuxingAffinityRequest& from_msg);
+    ::google::protobuf::internal::HasBits<1> _has_bits_;
+    ::google::protobuf::internal::CachedSize _cached_size_;
+    ::uint32_t wuxing_element_;
+    ::uint32_t yinyang_stance_;
+    PROTOBUF_TSAN_DECLARE_MEMBER
+  };
+  union { Impl_ _impl_; };
+  friend struct ::TableStruct_proto_2fscene_2fplayer_5fseason_2eproto;
+};
+// -------------------------------------------------------------------
+
 class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED ChooseWuxingRealmBranchRequest final : public ::google::protobuf::Message
 /* @@protoc_insertion_point(class_definition:ChooseWuxingRealmBranchRequest) */ {
  public:
@@ -5725,6 +5978,12 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED SeasonStateSnapshot final : public 
     kSavedBuildCapacityFieldNumber = 40,
     kNextSavedBuildExpandPriceDiamondFieldNumber = 42,
     kMaxSavedBuildCapacityFieldNumber = 41,
+    kWuxingElementFieldNumber = 43,
+    kYinyangStanceFieldNumber = 44,
+    kUnlockedWuxingMaskFieldNumber = 45,
+    kWuxingUnlockCostGoldFieldNumber = 46,
+    kGoldWithBindBalanceFieldNumber = 48,
+    kWuxingFreeBelowLevelFieldNumber = 47,
   };
   // repeated .SeasonSealOption seals = 29;
   [[nodiscard]] int seals_size()
@@ -6186,11 +6445,71 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED SeasonStateSnapshot final : public 
   void _internal_set_max_saved_build_capacity(::uint32_t value);
 
   public:
+  // uint32 wuxing_element = 43;
+  void clear_wuxing_element() ;
+  [[nodiscard]] ::uint32_t wuxing_element() const;
+  void set_wuxing_element(::uint32_t value);
+
+  private:
+  ::uint32_t _internal_wuxing_element() const;
+  void _internal_set_wuxing_element(::uint32_t value);
+
+  public:
+  // uint32 yinyang_stance = 44;
+  void clear_yinyang_stance() ;
+  [[nodiscard]] ::uint32_t yinyang_stance() const;
+  void set_yinyang_stance(::uint32_t value);
+
+  private:
+  ::uint32_t _internal_yinyang_stance() const;
+  void _internal_set_yinyang_stance(::uint32_t value);
+
+  public:
+  // uint32 unlocked_wuxing_mask = 45;
+  void clear_unlocked_wuxing_mask() ;
+  [[nodiscard]] ::uint32_t unlocked_wuxing_mask() const;
+  void set_unlocked_wuxing_mask(::uint32_t value);
+
+  private:
+  ::uint32_t _internal_unlocked_wuxing_mask() const;
+  void _internal_set_unlocked_wuxing_mask(::uint32_t value);
+
+  public:
+  // uint64 wuxing_unlock_cost_gold = 46;
+  void clear_wuxing_unlock_cost_gold() ;
+  [[nodiscard]] ::uint64_t wuxing_unlock_cost_gold() const;
+  void set_wuxing_unlock_cost_gold(::uint64_t value);
+
+  private:
+  ::uint64_t _internal_wuxing_unlock_cost_gold() const;
+  void _internal_set_wuxing_unlock_cost_gold(::uint64_t value);
+
+  public:
+  // uint64 gold_with_bind_balance = 48;
+  void clear_gold_with_bind_balance() ;
+  [[nodiscard]] ::uint64_t gold_with_bind_balance() const;
+  void set_gold_with_bind_balance(::uint64_t value);
+
+  private:
+  ::uint64_t _internal_gold_with_bind_balance() const;
+  void _internal_set_gold_with_bind_balance(::uint64_t value);
+
+  public:
+  // uint32 wuxing_free_below_level = 47;
+  void clear_wuxing_free_below_level() ;
+  [[nodiscard]] ::uint32_t wuxing_free_below_level() const;
+  void set_wuxing_free_below_level(::uint32_t value);
+
+  private:
+  ::uint32_t _internal_wuxing_free_below_level() const;
+  void _internal_set_wuxing_free_below_level(::uint32_t value);
+
+  public:
   // @@protoc_insertion_point(class_scope:SeasonStateSnapshot)
  private:
   class _Internal;
   using ParseTableT_ =
-      ::google::protobuf::internal::TcParseTable<5, 40,
+      ::google::protobuf::internal::TcParseTable<5, 46,
                           5, 111,
                           7>;
   static constexpr ParseTableT_ InternalGenerateParseTable_(
@@ -6259,6 +6578,12 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED SeasonStateSnapshot final : public 
     ::uint32_t saved_build_capacity_;
     ::uint64_t next_saved_build_expand_price_diamond_;
     ::uint32_t max_saved_build_capacity_;
+    ::uint32_t wuxing_element_;
+    ::uint32_t yinyang_stance_;
+    ::uint32_t unlocked_wuxing_mask_;
+    ::uint64_t wuxing_unlock_cost_gold_;
+    ::uint64_t gold_with_bind_balance_;
+    ::uint32_t wuxing_free_below_level_;
     PROTOBUF_TSAN_DECLARE_MEMBER
   };
   union { Impl_ _impl_; };
@@ -9060,6 +9385,279 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED EquipSeasonSealResponse final : pub
 };
 // -------------------------------------------------------------------
 
+class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED ConfigureWuxingAffinityResponse final : public ::google::protobuf::Message
+/* @@protoc_insertion_point(class_definition:ConfigureWuxingAffinityResponse) */ {
+ public:
+  inline ConfigureWuxingAffinityResponse() : ConfigureWuxingAffinityResponse(nullptr) {}
+  ~ConfigureWuxingAffinityResponse() PROTOBUF_FINAL;
+
+#if defined(PROTOBUF_CUSTOM_VTABLE)
+  void operator delete(ConfigureWuxingAffinityResponse* PROTOBUF_NONNULL msg, ::std::destroying_delete_t) {
+    SharedDtor(*msg);
+    ::google::protobuf::internal::SizedDelete(msg, sizeof(ConfigureWuxingAffinityResponse));
+  }
+#endif
+
+  template <typename = void>
+  explicit constexpr ConfigureWuxingAffinityResponse(::google::protobuf::internal::ConstantInitialized,
+                           const ::google::protobuf::internal::ClassData* PROTOBUF_NONNULL
+                               class_data);
+
+  inline ConfigureWuxingAffinityResponse(const ConfigureWuxingAffinityResponse& from) : ConfigureWuxingAffinityResponse(nullptr, from) {}
+  inline ConfigureWuxingAffinityResponse(ConfigureWuxingAffinityResponse&& from) noexcept : ConfigureWuxingAffinityResponse(nullptr, ::std::move(from)) {}
+  inline ConfigureWuxingAffinityResponse& operator=(const ConfigureWuxingAffinityResponse& from) {
+    CopyFrom(from);
+    return *this;
+  }
+  inline ConfigureWuxingAffinityResponse& operator=(ConfigureWuxingAffinityResponse&& from) noexcept {
+    if (this == &from) return *this;
+    if (::google::protobuf::internal::CanMoveWithInternalSwap(GetArena(), from.GetArena())) {
+      InternalSwap(&from);
+    } else {
+      CopyFrom(from);
+    }
+    return *this;
+  }
+
+  [[nodiscard]] inline const ::google::protobuf::UnknownFieldSet& unknown_fields() const
+      ABSL_ATTRIBUTE_LIFETIME_BOUND {
+    return _internal_metadata_.unknown_fields<::google::protobuf::UnknownFieldSet>(::google::protobuf::UnknownFieldSet::default_instance);
+  }
+  [[nodiscard]] inline ::google::protobuf::UnknownFieldSet* PROTOBUF_NONNULL
+  mutable_unknown_fields() ABSL_ATTRIBUTE_LIFETIME_BOUND {
+    return _internal_metadata_.mutable_unknown_fields<::google::protobuf::UnknownFieldSet>();
+  }
+
+  [[nodiscard]] static const ::google::protobuf::Descriptor* PROTOBUF_NONNULL descriptor() {
+    return GetDescriptor();
+  }
+  [[nodiscard]] static const ::google::protobuf::Descriptor* PROTOBUF_NONNULL
+  GetDescriptor() {
+    return default_instance().GetMetadata().descriptor;
+  }
+  [[nodiscard]] static const ::google::protobuf::Reflection* PROTOBUF_NONNULL GetReflection() {
+    return default_instance().GetMetadata().reflection;
+  }
+  [[nodiscard]] static const ConfigureWuxingAffinityResponse& default_instance() {
+    return *::google::protobuf::internal::MessageGlobalsBase::ToDefaultInstance<ConfigureWuxingAffinityResponse>(&ConfigureWuxingAffinityResponse_globals_);
+  }
+  static constexpr int kIndexInFileMessages = 37;
+  friend void swap(ConfigureWuxingAffinityResponse& a, ConfigureWuxingAffinityResponse& b) { a.Swap(&b); }
+  inline void Swap(ConfigureWuxingAffinityResponse* PROTOBUF_NONNULL other) {
+    if (other == this) return;
+    if (::google::protobuf::internal::CanUseInternalSwap(GetArena(), other->GetArena())) {
+      InternalSwap(other);
+    } else {
+      ::google::protobuf::internal::GenericSwap(this, other);
+    }
+  }
+  void UnsafeArenaSwap(ConfigureWuxingAffinityResponse* PROTOBUF_NONNULL other) {
+    if (other == this) return;
+    ABSL_DCHECK(GetArena() == other->GetArena());
+    InternalSwap(other);
+  }
+
+  // implements Message ----------------------------------------------
+
+  [[nodiscard]] ConfigureWuxingAffinityResponse* PROTOBUF_NONNULL
+  New(::google::protobuf::Arena* PROTOBUF_NULLABLE arena = nullptr) const {
+    return ::google::protobuf::Message::DefaultConstruct<ConfigureWuxingAffinityResponse>(arena);
+  }
+  using ::google::protobuf::Message::CopyFrom;
+  void CopyFrom(const ConfigureWuxingAffinityResponse& from);
+  using ::google::protobuf::Message::MergeFrom;
+  void MergeFrom(const ConfigureWuxingAffinityResponse& from) { ConfigureWuxingAffinityResponse::MergeImpl(*this, from); }
+
+  private:
+  static void MergeImpl(::google::protobuf::MessageLite& to_msg,
+                        const ::google::protobuf::MessageLite& from_msg);
+
+  public:
+  [[nodiscard]] bool IsInitialized() const {
+    return true;
+  }
+  ABSL_ATTRIBUTE_REINITIALIZES void Clear() PROTOBUF_FINAL;
+  #if defined(PROTOBUF_CUSTOM_VTABLE)
+  private:
+  [[nodiscard]] static ::size_t ByteSizeLong(const ::google::protobuf::MessageLite& msg);
+  [[nodiscard]] static ::uint8_t* PROTOBUF_NONNULL _InternalSerialize(
+      const ::google::protobuf::MessageLite& msg, ::uint8_t* PROTOBUF_NONNULL target,
+      ::google::protobuf::io::EpsCopyOutputStream* PROTOBUF_NONNULL stream);
+
+  public:
+  [[nodiscard]] ::size_t ByteSizeLong() const { return ByteSizeLong(*this); }
+  [[nodiscard]] ::uint8_t* PROTOBUF_NONNULL _InternalSerialize(
+      ::uint8_t* PROTOBUF_NONNULL target,
+      ::google::protobuf::io::EpsCopyOutputStream* PROTOBUF_NONNULL stream) const {
+    return _InternalSerialize(*this, target, stream);
+  }
+  #else   // PROTOBUF_CUSTOM_VTABLE
+  [[nodiscard]] ::size_t ByteSizeLong() const final;
+  [[nodiscard]] ::uint8_t* PROTOBUF_NONNULL _InternalSerialize(
+      ::uint8_t* PROTOBUF_NONNULL target,
+      ::google::protobuf::io::EpsCopyOutputStream* PROTOBUF_NONNULL stream) const final;
+  #endif  // PROTOBUF_CUSTOM_VTABLE
+  [[nodiscard]] int GetCachedSize() const {
+    return _impl_._cached_size_.Get();
+  }
+
+  private:
+  void SharedCtor(::google::protobuf::Arena* PROTOBUF_NULLABLE arena);
+  static void SharedDtor(MessageLite& self);
+  void InternalSwap(ConfigureWuxingAffinityResponse* PROTOBUF_NONNULL other);
+ private:
+  template <typename T>
+  friend ::absl::string_view(::google::protobuf::internal::GetAnyMessageName)();
+  static ::absl::string_view FullMessageName() { return "ConfigureWuxingAffinityResponse"; }
+
+  explicit ConfigureWuxingAffinityResponse(::google::protobuf::Arena* PROTOBUF_NULLABLE arena);
+  ConfigureWuxingAffinityResponse(::google::protobuf::Arena* PROTOBUF_NULLABLE arena, const ConfigureWuxingAffinityResponse& from);
+  ConfigureWuxingAffinityResponse(
+      ::google::protobuf::Arena* PROTOBUF_NULLABLE arena, ConfigureWuxingAffinityResponse&& from) noexcept
+      : ConfigureWuxingAffinityResponse(arena) {
+    *this = ::std::move(from);
+  }
+  const ::google::protobuf::internal::ClassData* PROTOBUF_NONNULL GetClassData() const PROTOBUF_FINAL;
+  static void* PROTOBUF_NONNULL PlacementNew_(
+      const void* PROTOBUF_NONNULL, void* PROTOBUF_NONNULL mem,
+      ::google::protobuf::Arena* PROTOBUF_NULLABLE arena);
+  static constexpr auto InternalNewImpl_();
+
+ public:
+  static constexpr auto InternalGenerateClassData_(
+      const MessageLite& prototype,
+      const ::google::protobuf::internal::TcParseTableBase* PROTOBUF_NULLABLE tc_table = nullptr);
+
+  [[nodiscard]] ::google::protobuf::Metadata GetMetadata() const;
+  // nested types ----------------------------------------------------
+
+  // accessors -------------------------------------------------------
+  enum : int {
+    kErrorMessageFieldNumber = 1,
+    kStateFieldNumber = 6,
+    kWuxingElementFieldNumber = 2,
+    kYinyangStanceFieldNumber = 3,
+    kGoldSpentFieldNumber = 5,
+    kUnlockedWuxingMaskFieldNumber = 4,
+  };
+  // .TipInfoMessage error_message = 1;
+  [[nodiscard]] bool has_error_message()
+      const;
+  void clear_error_message() ;
+  [[nodiscard]] const ::TipInfoMessage& error_message() const;
+  [[nodiscard]] ::TipInfoMessage* PROTOBUF_NULLABLE release_error_message();
+  ::TipInfoMessage* PROTOBUF_NONNULL mutable_error_message();
+  void set_allocated_error_message(::TipInfoMessage* PROTOBUF_NULLABLE value);
+  void unsafe_arena_set_allocated_error_message(::TipInfoMessage* PROTOBUF_NULLABLE value);
+  ::TipInfoMessage* PROTOBUF_NULLABLE unsafe_arena_release_error_message();
+
+  private:
+  const ::TipInfoMessage& _internal_error_message() const;
+  ::TipInfoMessage* PROTOBUF_NONNULL _internal_mutable_error_message();
+
+  public:
+  // .SeasonStateSnapshot state = 6;
+  [[nodiscard]] bool has_state()
+      const;
+  void clear_state() ;
+  [[nodiscard]] const ::SeasonStateSnapshot& state() const;
+  [[nodiscard]] ::SeasonStateSnapshot* PROTOBUF_NULLABLE release_state();
+  ::SeasonStateSnapshot* PROTOBUF_NONNULL mutable_state();
+  void set_allocated_state(::SeasonStateSnapshot* PROTOBUF_NULLABLE value);
+  void unsafe_arena_set_allocated_state(::SeasonStateSnapshot* PROTOBUF_NULLABLE value);
+  ::SeasonStateSnapshot* PROTOBUF_NULLABLE unsafe_arena_release_state();
+
+  private:
+  const ::SeasonStateSnapshot& _internal_state() const;
+  ::SeasonStateSnapshot* PROTOBUF_NONNULL _internal_mutable_state();
+
+  public:
+  // uint32 wuxing_element = 2;
+  void clear_wuxing_element() ;
+  [[nodiscard]] ::uint32_t wuxing_element() const;
+  void set_wuxing_element(::uint32_t value);
+
+  private:
+  ::uint32_t _internal_wuxing_element() const;
+  void _internal_set_wuxing_element(::uint32_t value);
+
+  public:
+  // uint32 yinyang_stance = 3;
+  void clear_yinyang_stance() ;
+  [[nodiscard]] ::uint32_t yinyang_stance() const;
+  void set_yinyang_stance(::uint32_t value);
+
+  private:
+  ::uint32_t _internal_yinyang_stance() const;
+  void _internal_set_yinyang_stance(::uint32_t value);
+
+  public:
+  // uint64 gold_spent = 5;
+  void clear_gold_spent() ;
+  [[nodiscard]] ::uint64_t gold_spent() const;
+  void set_gold_spent(::uint64_t value);
+
+  private:
+  ::uint64_t _internal_gold_spent() const;
+  void _internal_set_gold_spent(::uint64_t value);
+
+  public:
+  // uint32 unlocked_wuxing_mask = 4;
+  void clear_unlocked_wuxing_mask() ;
+  [[nodiscard]] ::uint32_t unlocked_wuxing_mask() const;
+  void set_unlocked_wuxing_mask(::uint32_t value);
+
+  private:
+  ::uint32_t _internal_unlocked_wuxing_mask() const;
+  void _internal_set_unlocked_wuxing_mask(::uint32_t value);
+
+  public:
+  // @@protoc_insertion_point(class_scope:ConfigureWuxingAffinityResponse)
+ private:
+  class _Internal;
+  using ParseTableT_ =
+      ::google::protobuf::internal::TcParseTable<3, 6,
+                          2, 0,
+                          2>;
+  static constexpr ParseTableT_ InternalGenerateParseTable_(
+      const ::google::protobuf::internal::ClassData* PROTOBUF_NONNULL class_data);
+  friend class ::google::protobuf::internal::TcParser;
+  #ifndef PROTOBUF_MESSAGE_GLOBALS
+  static const ParseTableT_ _table_;
+  #endif
+
+  friend class ::google::protobuf::MessageLite;
+  friend class ::google::protobuf::Arena;
+  friend ::google::protobuf::internal::PrivateAccess;
+  template <typename T>
+  friend class ::google::protobuf::Arena::InternalHelper;
+  using InternalArenaConstructable_ = void;
+  using DestructorSkippable_ = void;
+  struct Impl_ {
+    inline explicit constexpr Impl_(::google::protobuf::internal::InternalVisibility visibility,
+                                    ::google::protobuf::internal::ConstantInitialized) noexcept;
+    inline explicit Impl_(
+        ::google::protobuf::internal::InternalVisibility visibility,
+        ::google::protobuf::Arena* PROTOBUF_NULLABLE arena);
+    inline explicit Impl_(
+        ::google::protobuf::internal::InternalVisibility visibility,
+        ::google::protobuf::Arena* PROTOBUF_NULLABLE arena, const Impl_& from,
+        const ConfigureWuxingAffinityResponse& from_msg);
+    ::google::protobuf::internal::HasBits<1> _has_bits_;
+    ::google::protobuf::internal::CachedSize _cached_size_;
+    ::TipInfoMessage* PROTOBUF_NULLABLE error_message_;
+    ::SeasonStateSnapshot* PROTOBUF_NULLABLE state_;
+    ::uint32_t wuxing_element_;
+    ::uint32_t yinyang_stance_;
+    ::uint64_t gold_spent_;
+    ::uint32_t unlocked_wuxing_mask_;
+    PROTOBUF_TSAN_DECLARE_MEMBER
+  };
+  union { Impl_ _impl_; };
+  friend struct ::TableStruct_proto_2fscene_2fplayer_5fseason_2eproto;
+};
+// -------------------------------------------------------------------
+
 class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED ChooseWuxingRealmBranchResponse final : public ::google::protobuf::Message
 /* @@protoc_insertion_point(class_definition:ChooseWuxingRealmBranchResponse) */ {
  public:
@@ -9845,6 +10443,10 @@ class SceneSeasonClientPlayer : public ::google::protobuf::Service {
                         const ::ExpandSavedBuildSlotsRequest* PROTOBUF_NONNULL request,
                         ::ExpandSavedBuildSlotsResponse* PROTOBUF_NONNULL response,
                         ::google::protobuf::Closure* PROTOBUF_NULLABLE done);
+  virtual void ConfigureWuxingAffinity(::google::protobuf::RpcController* PROTOBUF_NULLABLE controller,
+                        const ::ConfigureWuxingAffinityRequest* PROTOBUF_NONNULL request,
+                        ::ConfigureWuxingAffinityResponse* PROTOBUF_NONNULL response,
+                        ::google::protobuf::Closure* PROTOBUF_NULLABLE done);
 
   // implements Service ----------------------------------------------
   const ::google::protobuf::ServiceDescriptor* PROTOBUF_NONNULL GetDescriptor() override;
@@ -9932,6 +10534,10 @@ class SceneSeasonClientPlayer_Stub final : public SceneSeasonClientPlayer {
   void ExpandSavedBuildSlots(::google::protobuf::RpcController* PROTOBUF_NULLABLE controller,
                         const ::ExpandSavedBuildSlotsRequest* PROTOBUF_NONNULL request,
                         ::ExpandSavedBuildSlotsResponse* PROTOBUF_NONNULL response,
+                        ::google::protobuf::Closure* PROTOBUF_NULLABLE done) override;
+  void ConfigureWuxingAffinity(::google::protobuf::RpcController* PROTOBUF_NULLABLE controller,
+                        const ::ConfigureWuxingAffinityRequest* PROTOBUF_NONNULL request,
+                        ::ConfigureWuxingAffinityResponse* PROTOBUF_NONNULL response,
                         ::google::protobuf::Closure* PROTOBUF_NULLABLE done) override;
 
  private:
@@ -12242,6 +12848,150 @@ inline void SeasonStateSnapshot::_internal_set_next_saved_build_expand_price_dia
   _impl_.next_saved_build_expand_price_diamond_ = value;
 }
 
+// uint32 wuxing_element = 43;
+inline void SeasonStateSnapshot::clear_wuxing_element() {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.wuxing_element_ = 0u;
+  ClearHasBit(_impl_._has_bits_[1], 0x00000100U);
+}
+inline ::uint32_t SeasonStateSnapshot::wuxing_element() const {
+  // @@protoc_insertion_point(field_get:SeasonStateSnapshot.wuxing_element)
+  return _internal_wuxing_element();
+}
+inline void SeasonStateSnapshot::set_wuxing_element(::uint32_t value) {
+  _internal_set_wuxing_element(value);
+  SetHasBit(_impl_._has_bits_[1], 0x00000100U);
+  // @@protoc_insertion_point(field_set:SeasonStateSnapshot.wuxing_element)
+}
+inline ::uint32_t SeasonStateSnapshot::_internal_wuxing_element() const {
+  ::google::protobuf::internal::TSanRead(&_impl_);
+  return _impl_.wuxing_element_;
+}
+inline void SeasonStateSnapshot::_internal_set_wuxing_element(::uint32_t value) {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.wuxing_element_ = value;
+}
+
+// uint32 yinyang_stance = 44;
+inline void SeasonStateSnapshot::clear_yinyang_stance() {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.yinyang_stance_ = 0u;
+  ClearHasBit(_impl_._has_bits_[1], 0x00000200U);
+}
+inline ::uint32_t SeasonStateSnapshot::yinyang_stance() const {
+  // @@protoc_insertion_point(field_get:SeasonStateSnapshot.yinyang_stance)
+  return _internal_yinyang_stance();
+}
+inline void SeasonStateSnapshot::set_yinyang_stance(::uint32_t value) {
+  _internal_set_yinyang_stance(value);
+  SetHasBit(_impl_._has_bits_[1], 0x00000200U);
+  // @@protoc_insertion_point(field_set:SeasonStateSnapshot.yinyang_stance)
+}
+inline ::uint32_t SeasonStateSnapshot::_internal_yinyang_stance() const {
+  ::google::protobuf::internal::TSanRead(&_impl_);
+  return _impl_.yinyang_stance_;
+}
+inline void SeasonStateSnapshot::_internal_set_yinyang_stance(::uint32_t value) {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.yinyang_stance_ = value;
+}
+
+// uint32 unlocked_wuxing_mask = 45;
+inline void SeasonStateSnapshot::clear_unlocked_wuxing_mask() {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.unlocked_wuxing_mask_ = 0u;
+  ClearHasBit(_impl_._has_bits_[1], 0x00000400U);
+}
+inline ::uint32_t SeasonStateSnapshot::unlocked_wuxing_mask() const {
+  // @@protoc_insertion_point(field_get:SeasonStateSnapshot.unlocked_wuxing_mask)
+  return _internal_unlocked_wuxing_mask();
+}
+inline void SeasonStateSnapshot::set_unlocked_wuxing_mask(::uint32_t value) {
+  _internal_set_unlocked_wuxing_mask(value);
+  SetHasBit(_impl_._has_bits_[1], 0x00000400U);
+  // @@protoc_insertion_point(field_set:SeasonStateSnapshot.unlocked_wuxing_mask)
+}
+inline ::uint32_t SeasonStateSnapshot::_internal_unlocked_wuxing_mask() const {
+  ::google::protobuf::internal::TSanRead(&_impl_);
+  return _impl_.unlocked_wuxing_mask_;
+}
+inline void SeasonStateSnapshot::_internal_set_unlocked_wuxing_mask(::uint32_t value) {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.unlocked_wuxing_mask_ = value;
+}
+
+// uint64 wuxing_unlock_cost_gold = 46;
+inline void SeasonStateSnapshot::clear_wuxing_unlock_cost_gold() {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.wuxing_unlock_cost_gold_ = ::uint64_t{0u};
+  ClearHasBit(_impl_._has_bits_[1], 0x00000800U);
+}
+inline ::uint64_t SeasonStateSnapshot::wuxing_unlock_cost_gold() const {
+  // @@protoc_insertion_point(field_get:SeasonStateSnapshot.wuxing_unlock_cost_gold)
+  return _internal_wuxing_unlock_cost_gold();
+}
+inline void SeasonStateSnapshot::set_wuxing_unlock_cost_gold(::uint64_t value) {
+  _internal_set_wuxing_unlock_cost_gold(value);
+  SetHasBit(_impl_._has_bits_[1], 0x00000800U);
+  // @@protoc_insertion_point(field_set:SeasonStateSnapshot.wuxing_unlock_cost_gold)
+}
+inline ::uint64_t SeasonStateSnapshot::_internal_wuxing_unlock_cost_gold() const {
+  ::google::protobuf::internal::TSanRead(&_impl_);
+  return _impl_.wuxing_unlock_cost_gold_;
+}
+inline void SeasonStateSnapshot::_internal_set_wuxing_unlock_cost_gold(::uint64_t value) {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.wuxing_unlock_cost_gold_ = value;
+}
+
+// uint32 wuxing_free_below_level = 47;
+inline void SeasonStateSnapshot::clear_wuxing_free_below_level() {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.wuxing_free_below_level_ = 0u;
+  ClearHasBit(_impl_._has_bits_[1], 0x00002000U);
+}
+inline ::uint32_t SeasonStateSnapshot::wuxing_free_below_level() const {
+  // @@protoc_insertion_point(field_get:SeasonStateSnapshot.wuxing_free_below_level)
+  return _internal_wuxing_free_below_level();
+}
+inline void SeasonStateSnapshot::set_wuxing_free_below_level(::uint32_t value) {
+  _internal_set_wuxing_free_below_level(value);
+  SetHasBit(_impl_._has_bits_[1], 0x00002000U);
+  // @@protoc_insertion_point(field_set:SeasonStateSnapshot.wuxing_free_below_level)
+}
+inline ::uint32_t SeasonStateSnapshot::_internal_wuxing_free_below_level() const {
+  ::google::protobuf::internal::TSanRead(&_impl_);
+  return _impl_.wuxing_free_below_level_;
+}
+inline void SeasonStateSnapshot::_internal_set_wuxing_free_below_level(::uint32_t value) {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.wuxing_free_below_level_ = value;
+}
+
+// uint64 gold_with_bind_balance = 48;
+inline void SeasonStateSnapshot::clear_gold_with_bind_balance() {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.gold_with_bind_balance_ = ::uint64_t{0u};
+  ClearHasBit(_impl_._has_bits_[1], 0x00001000U);
+}
+inline ::uint64_t SeasonStateSnapshot::gold_with_bind_balance() const {
+  // @@protoc_insertion_point(field_get:SeasonStateSnapshot.gold_with_bind_balance)
+  return _internal_gold_with_bind_balance();
+}
+inline void SeasonStateSnapshot::set_gold_with_bind_balance(::uint64_t value) {
+  _internal_set_gold_with_bind_balance(value);
+  SetHasBit(_impl_._has_bits_[1], 0x00001000U);
+  // @@protoc_insertion_point(field_set:SeasonStateSnapshot.gold_with_bind_balance)
+}
+inline ::uint64_t SeasonStateSnapshot::_internal_gold_with_bind_balance() const {
+  ::google::protobuf::internal::TSanRead(&_impl_);
+  return _impl_.gold_with_bind_balance_;
+}
+inline void SeasonStateSnapshot::_internal_set_gold_with_bind_balance(::uint64_t value) {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.gold_with_bind_balance_ = value;
+}
+
 // -------------------------------------------------------------------
 
 // SavedBattleBuildBookmarkView
@@ -12754,6 +13504,54 @@ inline bool SavedBattleBuildBookmarkView::_internal_pin_replay() const {
 inline void SavedBattleBuildBookmarkView::_internal_set_pin_replay(bool value) {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.pin_replay_ = value;
+}
+
+// uint32 wuxing_element = 15;
+inline void SavedBattleBuildBookmarkView::clear_wuxing_element() {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.wuxing_element_ = 0u;
+  ClearHasBit(_impl_._has_bits_[0], 0x00004000U);
+}
+inline ::uint32_t SavedBattleBuildBookmarkView::wuxing_element() const {
+  // @@protoc_insertion_point(field_get:SavedBattleBuildBookmarkView.wuxing_element)
+  return _internal_wuxing_element();
+}
+inline void SavedBattleBuildBookmarkView::set_wuxing_element(::uint32_t value) {
+  _internal_set_wuxing_element(value);
+  SetHasBit(_impl_._has_bits_[0], 0x00004000U);
+  // @@protoc_insertion_point(field_set:SavedBattleBuildBookmarkView.wuxing_element)
+}
+inline ::uint32_t SavedBattleBuildBookmarkView::_internal_wuxing_element() const {
+  ::google::protobuf::internal::TSanRead(&_impl_);
+  return _impl_.wuxing_element_;
+}
+inline void SavedBattleBuildBookmarkView::_internal_set_wuxing_element(::uint32_t value) {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.wuxing_element_ = value;
+}
+
+// uint32 yinyang_stance = 16;
+inline void SavedBattleBuildBookmarkView::clear_yinyang_stance() {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.yinyang_stance_ = 0u;
+  ClearHasBit(_impl_._has_bits_[0], 0x00008000U);
+}
+inline ::uint32_t SavedBattleBuildBookmarkView::yinyang_stance() const {
+  // @@protoc_insertion_point(field_get:SavedBattleBuildBookmarkView.yinyang_stance)
+  return _internal_yinyang_stance();
+}
+inline void SavedBattleBuildBookmarkView::set_yinyang_stance(::uint32_t value) {
+  _internal_set_yinyang_stance(value);
+  SetHasBit(_impl_._has_bits_[0], 0x00008000U);
+  // @@protoc_insertion_point(field_set:SavedBattleBuildBookmarkView.yinyang_stance)
+}
+inline ::uint32_t SavedBattleBuildBookmarkView::_internal_yinyang_stance() const {
+  ::google::protobuf::internal::TSanRead(&_impl_);
+  return _impl_.yinyang_stance_;
+}
+inline void SavedBattleBuildBookmarkView::_internal_set_yinyang_stance(::uint32_t value) {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.yinyang_stance_ = value;
 }
 
 // -------------------------------------------------------------------
@@ -17617,6 +18415,349 @@ inline void ExpandSavedBuildSlotsResponse::set_allocated_state(::SeasonStateSnap
 
   _impl_.state_ = reinterpret_cast<::SeasonStateSnapshot*>(value);
   // @@protoc_insertion_point(field_set_allocated:ExpandSavedBuildSlotsResponse.state)
+}
+
+// -------------------------------------------------------------------
+
+// ConfigureWuxingAffinityRequest
+
+// uint32 wuxing_element = 1;
+inline void ConfigureWuxingAffinityRequest::clear_wuxing_element() {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.wuxing_element_ = 0u;
+  ClearHasBit(_impl_._has_bits_[0], 0x00000001U);
+}
+inline ::uint32_t ConfigureWuxingAffinityRequest::wuxing_element() const {
+  // @@protoc_insertion_point(field_get:ConfigureWuxingAffinityRequest.wuxing_element)
+  return _internal_wuxing_element();
+}
+inline void ConfigureWuxingAffinityRequest::set_wuxing_element(::uint32_t value) {
+  _internal_set_wuxing_element(value);
+  SetHasBit(_impl_._has_bits_[0], 0x00000001U);
+  // @@protoc_insertion_point(field_set:ConfigureWuxingAffinityRequest.wuxing_element)
+}
+inline ::uint32_t ConfigureWuxingAffinityRequest::_internal_wuxing_element() const {
+  ::google::protobuf::internal::TSanRead(&_impl_);
+  return _impl_.wuxing_element_;
+}
+inline void ConfigureWuxingAffinityRequest::_internal_set_wuxing_element(::uint32_t value) {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.wuxing_element_ = value;
+}
+
+// uint32 yinyang_stance = 2;
+inline void ConfigureWuxingAffinityRequest::clear_yinyang_stance() {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.yinyang_stance_ = 0u;
+  ClearHasBit(_impl_._has_bits_[0], 0x00000002U);
+}
+inline ::uint32_t ConfigureWuxingAffinityRequest::yinyang_stance() const {
+  // @@protoc_insertion_point(field_get:ConfigureWuxingAffinityRequest.yinyang_stance)
+  return _internal_yinyang_stance();
+}
+inline void ConfigureWuxingAffinityRequest::set_yinyang_stance(::uint32_t value) {
+  _internal_set_yinyang_stance(value);
+  SetHasBit(_impl_._has_bits_[0], 0x00000002U);
+  // @@protoc_insertion_point(field_set:ConfigureWuxingAffinityRequest.yinyang_stance)
+}
+inline ::uint32_t ConfigureWuxingAffinityRequest::_internal_yinyang_stance() const {
+  ::google::protobuf::internal::TSanRead(&_impl_);
+  return _impl_.yinyang_stance_;
+}
+inline void ConfigureWuxingAffinityRequest::_internal_set_yinyang_stance(::uint32_t value) {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.yinyang_stance_ = value;
+}
+
+// -------------------------------------------------------------------
+
+// ConfigureWuxingAffinityResponse
+
+// .TipInfoMessage error_message = 1;
+inline bool ConfigureWuxingAffinityResponse::has_error_message() const {
+  bool value = CheckHasBit(_impl_._has_bits_[0], 0x00000001U);
+  PROTOBUF_ASSUME(!value || _impl_.error_message_ != nullptr);
+  return value;
+}
+inline const ::TipInfoMessage& ConfigureWuxingAffinityResponse::_internal_error_message() const {
+  ::google::protobuf::internal::TSanRead(&_impl_);
+  const ::TipInfoMessage* p = _impl_.error_message_;
+  return p != nullptr ? *p : *::google::protobuf::internal::MessageGlobalsBase::ToDefaultInstance<::TipInfoMessage>(&::TipInfoMessage_globals_);
+}
+inline const ::TipInfoMessage& ConfigureWuxingAffinityResponse::error_message() const ABSL_ATTRIBUTE_LIFETIME_BOUND {
+  // @@protoc_insertion_point(field_get:ConfigureWuxingAffinityResponse.error_message)
+  return _internal_error_message();
+}
+inline void ConfigureWuxingAffinityResponse::unsafe_arena_set_allocated_error_message(
+    ::TipInfoMessage* PROTOBUF_NULLABLE value) {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  if (GetArena() == nullptr) {
+    delete reinterpret_cast<::google::protobuf::MessageLite*>(_impl_.error_message_);
+  }
+  _impl_.error_message_ = reinterpret_cast<::TipInfoMessage*>(value);
+  if (value != nullptr) {
+    SetHasBit(_impl_._has_bits_[0], 0x00000001U);
+  } else {
+    ClearHasBit(_impl_._has_bits_[0], 0x00000001U);
+  }
+  // @@protoc_insertion_point(field_unsafe_arena_set_allocated:ConfigureWuxingAffinityResponse.error_message)
+}
+inline ::TipInfoMessage* PROTOBUF_NULLABLE ConfigureWuxingAffinityResponse::release_error_message() {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+
+  ClearHasBit(_impl_._has_bits_[0], 0x00000001U);
+  ::TipInfoMessage* released = _impl_.error_message_;
+  _impl_.error_message_ = nullptr;
+  if (::google::protobuf::internal::DebugHardenForceCopyInRelease()) {
+    auto* old = reinterpret_cast<::google::protobuf::MessageLite*>(released);
+    released = ::google::protobuf::internal::DuplicateIfNonNull(released);
+    if (GetArena() == nullptr) {
+      delete old;
+    }
+  } else {
+    if (GetArena() != nullptr) {
+      released = ::google::protobuf::internal::DuplicateIfNonNull(released);
+    }
+  }
+  return released;
+}
+inline ::TipInfoMessage* PROTOBUF_NULLABLE ConfigureWuxingAffinityResponse::unsafe_arena_release_error_message() {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  // @@protoc_insertion_point(field_release:ConfigureWuxingAffinityResponse.error_message)
+
+  ClearHasBit(_impl_._has_bits_[0], 0x00000001U);
+  ::TipInfoMessage* temp = _impl_.error_message_;
+  _impl_.error_message_ = nullptr;
+  return temp;
+}
+inline ::TipInfoMessage* PROTOBUF_NONNULL ConfigureWuxingAffinityResponse::_internal_mutable_error_message() {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  if (_impl_.error_message_ == nullptr) {
+    auto* p = ::google::protobuf::Message::DefaultConstruct<::TipInfoMessage>(GetArena());
+    _impl_.error_message_ = reinterpret_cast<::TipInfoMessage*>(p);
+  }
+  return _impl_.error_message_;
+}
+inline ::TipInfoMessage* PROTOBUF_NONNULL ConfigureWuxingAffinityResponse::mutable_error_message()
+    ABSL_ATTRIBUTE_LIFETIME_BOUND {
+  SetHasBit(_impl_._has_bits_[0], 0x00000001U);
+  ::TipInfoMessage* _msg = _internal_mutable_error_message();
+  // @@protoc_insertion_point(field_mutable:ConfigureWuxingAffinityResponse.error_message)
+  return _msg;
+}
+inline void ConfigureWuxingAffinityResponse::set_allocated_error_message(::TipInfoMessage* PROTOBUF_NULLABLE value) {
+  ::google::protobuf::Arena* message_arena = GetArena();
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  if (message_arena == nullptr) {
+    delete reinterpret_cast<::google::protobuf::MessageLite*>(_impl_.error_message_);
+  }
+
+  if (value != nullptr) {
+    ::google::protobuf::Arena* submessage_arena = reinterpret_cast<::google::protobuf::Message*>(value)->GetArena();
+    if (message_arena != submessage_arena) {
+      value = ::google::protobuf::internal::GetOwnedMessage(message_arena, value, submessage_arena);
+    }
+    SetHasBit(_impl_._has_bits_[0], 0x00000001U);
+  } else {
+    ClearHasBit(_impl_._has_bits_[0], 0x00000001U);
+  }
+
+  _impl_.error_message_ = reinterpret_cast<::TipInfoMessage*>(value);
+  // @@protoc_insertion_point(field_set_allocated:ConfigureWuxingAffinityResponse.error_message)
+}
+
+// uint32 wuxing_element = 2;
+inline void ConfigureWuxingAffinityResponse::clear_wuxing_element() {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.wuxing_element_ = 0u;
+  ClearHasBit(_impl_._has_bits_[0], 0x00000004U);
+}
+inline ::uint32_t ConfigureWuxingAffinityResponse::wuxing_element() const {
+  // @@protoc_insertion_point(field_get:ConfigureWuxingAffinityResponse.wuxing_element)
+  return _internal_wuxing_element();
+}
+inline void ConfigureWuxingAffinityResponse::set_wuxing_element(::uint32_t value) {
+  _internal_set_wuxing_element(value);
+  SetHasBit(_impl_._has_bits_[0], 0x00000004U);
+  // @@protoc_insertion_point(field_set:ConfigureWuxingAffinityResponse.wuxing_element)
+}
+inline ::uint32_t ConfigureWuxingAffinityResponse::_internal_wuxing_element() const {
+  ::google::protobuf::internal::TSanRead(&_impl_);
+  return _impl_.wuxing_element_;
+}
+inline void ConfigureWuxingAffinityResponse::_internal_set_wuxing_element(::uint32_t value) {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.wuxing_element_ = value;
+}
+
+// uint32 yinyang_stance = 3;
+inline void ConfigureWuxingAffinityResponse::clear_yinyang_stance() {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.yinyang_stance_ = 0u;
+  ClearHasBit(_impl_._has_bits_[0], 0x00000008U);
+}
+inline ::uint32_t ConfigureWuxingAffinityResponse::yinyang_stance() const {
+  // @@protoc_insertion_point(field_get:ConfigureWuxingAffinityResponse.yinyang_stance)
+  return _internal_yinyang_stance();
+}
+inline void ConfigureWuxingAffinityResponse::set_yinyang_stance(::uint32_t value) {
+  _internal_set_yinyang_stance(value);
+  SetHasBit(_impl_._has_bits_[0], 0x00000008U);
+  // @@protoc_insertion_point(field_set:ConfigureWuxingAffinityResponse.yinyang_stance)
+}
+inline ::uint32_t ConfigureWuxingAffinityResponse::_internal_yinyang_stance() const {
+  ::google::protobuf::internal::TSanRead(&_impl_);
+  return _impl_.yinyang_stance_;
+}
+inline void ConfigureWuxingAffinityResponse::_internal_set_yinyang_stance(::uint32_t value) {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.yinyang_stance_ = value;
+}
+
+// uint32 unlocked_wuxing_mask = 4;
+inline void ConfigureWuxingAffinityResponse::clear_unlocked_wuxing_mask() {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.unlocked_wuxing_mask_ = 0u;
+  ClearHasBit(_impl_._has_bits_[0], 0x00000020U);
+}
+inline ::uint32_t ConfigureWuxingAffinityResponse::unlocked_wuxing_mask() const {
+  // @@protoc_insertion_point(field_get:ConfigureWuxingAffinityResponse.unlocked_wuxing_mask)
+  return _internal_unlocked_wuxing_mask();
+}
+inline void ConfigureWuxingAffinityResponse::set_unlocked_wuxing_mask(::uint32_t value) {
+  _internal_set_unlocked_wuxing_mask(value);
+  SetHasBit(_impl_._has_bits_[0], 0x00000020U);
+  // @@protoc_insertion_point(field_set:ConfigureWuxingAffinityResponse.unlocked_wuxing_mask)
+}
+inline ::uint32_t ConfigureWuxingAffinityResponse::_internal_unlocked_wuxing_mask() const {
+  ::google::protobuf::internal::TSanRead(&_impl_);
+  return _impl_.unlocked_wuxing_mask_;
+}
+inline void ConfigureWuxingAffinityResponse::_internal_set_unlocked_wuxing_mask(::uint32_t value) {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.unlocked_wuxing_mask_ = value;
+}
+
+// uint64 gold_spent = 5;
+inline void ConfigureWuxingAffinityResponse::clear_gold_spent() {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.gold_spent_ = ::uint64_t{0u};
+  ClearHasBit(_impl_._has_bits_[0], 0x00000010U);
+}
+inline ::uint64_t ConfigureWuxingAffinityResponse::gold_spent() const {
+  // @@protoc_insertion_point(field_get:ConfigureWuxingAffinityResponse.gold_spent)
+  return _internal_gold_spent();
+}
+inline void ConfigureWuxingAffinityResponse::set_gold_spent(::uint64_t value) {
+  _internal_set_gold_spent(value);
+  SetHasBit(_impl_._has_bits_[0], 0x00000010U);
+  // @@protoc_insertion_point(field_set:ConfigureWuxingAffinityResponse.gold_spent)
+}
+inline ::uint64_t ConfigureWuxingAffinityResponse::_internal_gold_spent() const {
+  ::google::protobuf::internal::TSanRead(&_impl_);
+  return _impl_.gold_spent_;
+}
+inline void ConfigureWuxingAffinityResponse::_internal_set_gold_spent(::uint64_t value) {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.gold_spent_ = value;
+}
+
+// .SeasonStateSnapshot state = 6;
+inline bool ConfigureWuxingAffinityResponse::has_state() const {
+  bool value = CheckHasBit(_impl_._has_bits_[0], 0x00000002U);
+  PROTOBUF_ASSUME(!value || _impl_.state_ != nullptr);
+  return value;
+}
+inline void ConfigureWuxingAffinityResponse::clear_state() {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  if (_impl_.state_ != nullptr) _impl_.state_->Clear();
+  ClearHasBit(_impl_._has_bits_[0], 0x00000002U);
+}
+inline const ::SeasonStateSnapshot& ConfigureWuxingAffinityResponse::_internal_state() const {
+  ::google::protobuf::internal::TSanRead(&_impl_);
+  const ::SeasonStateSnapshot* p = _impl_.state_;
+  return p != nullptr ? *p : *::google::protobuf::internal::MessageGlobalsBase::ToDefaultInstance<::SeasonStateSnapshot>(&::SeasonStateSnapshot_globals_);
+}
+inline const ::SeasonStateSnapshot& ConfigureWuxingAffinityResponse::state() const ABSL_ATTRIBUTE_LIFETIME_BOUND {
+  // @@protoc_insertion_point(field_get:ConfigureWuxingAffinityResponse.state)
+  return _internal_state();
+}
+inline void ConfigureWuxingAffinityResponse::unsafe_arena_set_allocated_state(
+    ::SeasonStateSnapshot* PROTOBUF_NULLABLE value) {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  if (GetArena() == nullptr) {
+    delete reinterpret_cast<::google::protobuf::MessageLite*>(_impl_.state_);
+  }
+  _impl_.state_ = reinterpret_cast<::SeasonStateSnapshot*>(value);
+  if (value != nullptr) {
+    SetHasBit(_impl_._has_bits_[0], 0x00000002U);
+  } else {
+    ClearHasBit(_impl_._has_bits_[0], 0x00000002U);
+  }
+  // @@protoc_insertion_point(field_unsafe_arena_set_allocated:ConfigureWuxingAffinityResponse.state)
+}
+inline ::SeasonStateSnapshot* PROTOBUF_NULLABLE ConfigureWuxingAffinityResponse::release_state() {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+
+  ClearHasBit(_impl_._has_bits_[0], 0x00000002U);
+  ::SeasonStateSnapshot* released = _impl_.state_;
+  _impl_.state_ = nullptr;
+  if (::google::protobuf::internal::DebugHardenForceCopyInRelease()) {
+    auto* old = reinterpret_cast<::google::protobuf::MessageLite*>(released);
+    released = ::google::protobuf::internal::DuplicateIfNonNull(released);
+    if (GetArena() == nullptr) {
+      delete old;
+    }
+  } else {
+    if (GetArena() != nullptr) {
+      released = ::google::protobuf::internal::DuplicateIfNonNull(released);
+    }
+  }
+  return released;
+}
+inline ::SeasonStateSnapshot* PROTOBUF_NULLABLE ConfigureWuxingAffinityResponse::unsafe_arena_release_state() {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  // @@protoc_insertion_point(field_release:ConfigureWuxingAffinityResponse.state)
+
+  ClearHasBit(_impl_._has_bits_[0], 0x00000002U);
+  ::SeasonStateSnapshot* temp = _impl_.state_;
+  _impl_.state_ = nullptr;
+  return temp;
+}
+inline ::SeasonStateSnapshot* PROTOBUF_NONNULL ConfigureWuxingAffinityResponse::_internal_mutable_state() {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  if (_impl_.state_ == nullptr) {
+    auto* p = ::google::protobuf::Message::DefaultConstruct<::SeasonStateSnapshot>(GetArena());
+    _impl_.state_ = reinterpret_cast<::SeasonStateSnapshot*>(p);
+  }
+  return _impl_.state_;
+}
+inline ::SeasonStateSnapshot* PROTOBUF_NONNULL ConfigureWuxingAffinityResponse::mutable_state()
+    ABSL_ATTRIBUTE_LIFETIME_BOUND {
+  SetHasBit(_impl_._has_bits_[0], 0x00000002U);
+  ::SeasonStateSnapshot* _msg = _internal_mutable_state();
+  // @@protoc_insertion_point(field_mutable:ConfigureWuxingAffinityResponse.state)
+  return _msg;
+}
+inline void ConfigureWuxingAffinityResponse::set_allocated_state(::SeasonStateSnapshot* PROTOBUF_NULLABLE value) {
+  ::google::protobuf::Arena* message_arena = GetArena();
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  if (message_arena == nullptr) {
+    delete reinterpret_cast<::google::protobuf::MessageLite*>(_impl_.state_);
+  }
+
+  if (value != nullptr) {
+    ::google::protobuf::Arena* submessage_arena = value->GetArena();
+    if (message_arena != submessage_arena) {
+      value = ::google::protobuf::internal::GetOwnedMessage(message_arena, value, submessage_arena);
+    }
+    SetHasBit(_impl_._has_bits_[0], 0x00000002U);
+  } else {
+    ClearHasBit(_impl_._has_bits_[0], 0x00000002U);
+  }
+
+  _impl_.state_ = reinterpret_cast<::SeasonStateSnapshot*>(value);
+  // @@protoc_insertion_point(field_set_allocated:ConfigureWuxingAffinityResponse.state)
 }
 
 #ifdef __GNUC__

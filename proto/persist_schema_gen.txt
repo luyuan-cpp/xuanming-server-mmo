@@ -776,6 +776,15 @@ state=bootstrap
 1=WuxingTowerWeeklyBest#3 optional uint64 achieved_ms
 1=WuxingTowerWeeklyBest#4 optional uint32 formation_id
 1=WuxingTowerWeeklyBest#5 repeated uint32 sigil_ids
+1=EquipLoadoutScheme#9 optional uint32 linked_wuxing_element
+1=EquipLoadoutScheme#10 optional uint32 linked_yinyang_stance
+1=PlayerSeasonComp#9 optional uint32 wuxing_element
+1=PlayerSeasonComp#10 optional uint32 yinyang_stance
+1=PlayerSeasonComp#11 optional uint32 unlocked_wuxing_mask
+1=SavedBattleBuildBookmark#15 optional uint32 wuxing_element
+1=SavedBattleBuildBookmark#16 optional uint32 yinyang_stance
+1=SkillLoadoutScheme#7 optional uint32 wuxing_element
+1=SkillLoadoutScheme#8 optional uint32 yinyang_stance
 
 retired=player_database#10
 retired=player_database#17
@@ -816,3 +825,5 @@ retired=WuxingTowerCompState#9
 retired=WuxingTowerCompState#10
 retired=WuxingTowerCompState#22
 retired=WuxingTowerCompState#23
+
+sealed=1:776:b585e0c1cf930129db82e8d937a96b2c459bbf57b192f649186572eae9a5c971

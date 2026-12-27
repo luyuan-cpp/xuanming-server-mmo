@@ -173,14 +173,16 @@ func TestEntryTiDBOwnTeamExceptionRequiresActorUUIDAndWholeOriginalRoster(t *tes
 	require.ErrorIs(t, probe(group, otherActor), ErrMatchEntryOccupied)
 }
 
-func TestEntryTiDBNullRoleOrParentNeverDisappearsThroughSQLThreeValuedLogic(t *testing.T) {
-	for _, domain := range []string{"team-role", "team-parent", "occupancy"} {
+// 状态列是 NULL 也要挡住:NULL 参与比较得 NULL,漏写 IS NULL 的条件会把这一行当成没有。
+// 整队行的状态不在这里:护栏只看成员行自己的状态(openTeamLaunchRoleSQL)。
+func TestEntryTiDBNullRoleOrOccupancyNeverDisappearsThroughSQLThreeValuedLogic(t *testing.T) {
+	for _, domain := range []string{"team-role", "occupancy"} {
 		t.Run(domain, func(t *testing.T) {
 			s := nativeEntryStore(t)
 			actor, first, _ := nativeEntryActor(t, s, 11)
 			_, second, _ := nativeEntryActor(t, s, 22)
 			group := []*pb.MatchAuthorityTicketRecord{first, second}
-			if strings.HasPrefix(domain, "team-") {
+			if domain == "team-role" {
 				launch := nativeEntryTeam(t, group)
 				launch.State = 5
 				tx, err := s.DB.BeginTx(actor, nil)
@@ -188,13 +190,9 @@ func TestEntryTiDBNullRoleOrParentNeverDisappearsThroughSQLThreeValuedLogic(t *t
 				require.NoError(t, s.lockOriginalPlayers(actor, tx, group))
 				require.NoError(t, insertNativeEntryTeam(actor, tx, launch, group))
 				require.NoError(t, tx.Commit())
-				table := "team_launch_role"
-				if domain == "team-parent" {
-					table = "team_launch"
-				}
-				_, err = testInstall(t, s).Exec("ALTER TABLE " + table + " MODIFY COLUMN state INT UNSIGNED NULL")
+				_, err = testInstall(t, s).Exec("ALTER TABLE team_launch_role MODIFY COLUMN state INT UNSIGNED NULL")
 				require.NoError(t, err)
-				_, err = s.DB.Exec("UPDATE " + table + " SET state=NULL")
+				_, err = s.DB.Exec("UPDATE team_launch_role SET state=NULL")
 				require.NoError(t, err)
 			} else {
 				_, err := testInstall(t, s).Exec("ALTER TABLE match_role_occupancy MODIFY COLUMN expires_ms BIGINT UNSIGNED NULL")

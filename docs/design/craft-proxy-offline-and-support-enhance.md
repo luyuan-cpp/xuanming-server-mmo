@@ -35,6 +35,7 @@
   - `SetProxyStall(open=true)`：宗师存档写完后同步更新本地目录缓存，并向控制集群发 `HSET`（二进制 `%b`）。
   - `SetProxyStall(open=false)`：宗师存档写完后同步从本地目录缓存移除，并向控制集群发 `HDEL`。
   - *（2026-12-19 修订）* 上面两条的 `HSET` / `HDEL` 原先是发了就不管，丢一次没人补。现在每次发布都要等 Redis 确认，没确认的每个刷新周期重发；每次定时刷新读回整表时，本节点在线的宗师还要按实体对一次账。见第 7 节。
+  - *（2026-12-25 修订）* 键里的 `<zone_id>` 是宗师的归属区（合过服的取最终区），不是节点所在的区；角色加载时也改成进了场景才发布。见第 9 节。
   - 角色加载（`PlayerDatabaseMessageFieldsUnmarshal` / Java 登录加载 / Python 进场）：若 `proxy_stall_open=true` 且具备至少一项宗师资格且手续费合法，自动补写目录；否则不写入。
   - 定时刷新：C++ `CraftProxyStallDirectory::Start(loop)` 每 5 秒在 scene EventLoop 执行一次 `HGETALL`（无新线程、回调零捕获），失败保留旧缓存；单测无 Redis 时本地共享目录缓存照常跨实体/离线工作。
   - 合法性过滤：`ResolveStall(masterId, needForge, needScroll)` 校验 `masterId != buyerId`、对应宗师档位 `>= kMasteryMaster`、对应手续费 `ValidProxyFee(50..100)`；若宗师恰巧在线于本节点，额外复核本节点实体的 `IsPlayerMutable` 与实时 `proxy_stall_open`/费用，避免同节点刚关摊的毫秒级陈旧缓存。
@@ -55,6 +56,7 @@
 3. **落盘围栏后的幂等投递与 `asset_op` 入账**：
    - 买家存档快照确认提交（`IsSnapshotCommitted`）后，`PlayerMailOutboxSystem::Tick()` 重建确定性 `mailpb::SendMailRequest`（`sender_kind = 5 ("battle")`，`recipient_player_id = entry.recipient_player_id != 0 ? entry.recipient_player_id : ownerPlayerId`，`attachments.currencies` 携带 `{GOLD, netGold}`），经 `MailAdmin.SendPersonalMail` 幂等发信。
    - `go/mail` / `game-mail` / Python `mail` 将个人邮件落库；宗师上线后领取邮件附件，邮件服务写入 `mail_asset_op`（`ASSET_OP_STREAM_SYSTEM_CREDIT`），由投递工作器签名调用 `SceneNodeGrpc.AssetCredit`（`asset_op`）原子入账流通银两。
+   - **买家离场**（2026-12-25）：退出存盘提交之后、实体销毁之前，还欠宗师的当场各寄一次，条目照样留在存档里。原来只在买家在线时寄，他找人代打之后马上下线、再也不上线，宗师就永远收不到这一笔。规则与边界见 [battle-overflow-mail.md](battle-overflow-mail.md) §5 末条。
    - **已删角终止处理**：若收件宗师在挂单后已删角，邮件服务返回 `kMailRecipientDeleted`；`ClassifySend` 识别为不可重试终态 `kTerminalDrop`，打印带 `player_id / recipient_player_id / request_id / amount` 的 WARN 审计日志并摘除该条目，防止阻塞买家出箱。
 4. **Java / Python 一致实现**：
    - Java：在 `PlayerState`（`game-player-store`）新增 `PlayerMailOutboxState mail_outbox`（与钱包/背包同事务存盘），新增轻量 `CraftProxyStallDirectory` 与 `CraftProxyPayoutOutbox`（对接 `MailAdminService.sendPersonalMail`，默认可注入桩供单测验证完整异步发信与重试/删除）。
@@ -238,7 +240,7 @@ Redis 客户端明确不替业务重发结果未知的命令（`redis_cluster_cl
 
 ### 7.7 Java / Python 版
 
-都没做，记为 TODO。Java 版 `CraftProxyStallDirectory.syncPlayer` 的 `putAsync` / `removeAsync` 失败后不重发，`applyRemoteSnapshot` 也不按在线宗师对账（2026-12-19 读代码核实）。已登记 Java 仓 `PARITY.md`。Python 版同样待做。
+Java 版已做（2026-12-23，未编译），见 Java 仓 `docs/design/craft-proxy-orders.md`。Python 版待做。
 
 ## 8. 下单现读目录（2026-12-21；未编译、未测试）
 
@@ -380,4 +382,100 @@ Redis 客户端明确不替业务重发结果未知的命令（`redis_cluster_cl
 
 ### 8.7 Java / Python 版
 
-都没做，记为 TODO。Java 版下单同样取的是本地缓存的目录快照，需要补「下单前对点名的宗师现读一次目录」。已登记 Java 仓 `PARITY.md`。Python 版同样待做。
+Java 版已做（2026-12-23，未编译），见 Java 仓 `docs/design/craft-proxy-orders.md`。Python 版待做。
+
+## 9. 摊位、口碑与热榜挂在宗师的归属区（2026-12-25；未编译、未测试）
+
+### 9.1 按归属区挂
+
+**需求分析。** 摊位目录、待回账口碑、热榜都是每区一套键。原先写哪个区看的是「宗师所在的节点属于哪个区」，于是有三种错：
+
+| 情形 | 后果 |
+|---|---|
+| 1 区的宗师开着摊去 2 区做客 | 2 区的目录登记了一条。他回去之后改价、收摊写的都是 1 区，2 区那一条再没有节点对账：2 区的买家一直按做客那时的条款找他代工，收了摊也照样接单 |
+| 他做客时有人找他代工，而他那一刻不可写 | 口碑记进 2 区的台账，要等他下次再去 2 区才入账 |
+| 5 区合进 7 区 | 5 区的离线宗师在 7 区的西市里看不到，要等他下次登录才出现；他没入账的口碑留在 5 区的台账里，再没有节点去取 |
+
+要达到的结果：一名宗师任何时候只在一个区的目录里有条目，改价、收摊之后没有哪个区还留着旧的；合服之后他的摊位和口碑自己到新区，不用等他上线。
+
+**设计分析。** 规则只有一条：**写哪个区、取哪个区的口碑，看宗师的归属区，不看他此刻站在哪个节点上；归属区和节点的区都先沿合服映射解析到最终区。**
+
+- 归属区两版都是现成的，协议不用改：C++ 是 `PlayerHomeZoneComp`（scene_manager 随路由下发，进场景时写进实体），Java 是存档列 `player.zone_id`。还不知道（0）时按本节点的区。
+- 本节点开的是哪个区的西市，也要解析：源区的节点合服之后还会跑一段时间，那段时间它的列表、下单现读、整表读都走最终区。
+- 宗师不在本节点：他的摊位是从本区目录读来的，口碑和热榜就记在本区。
+- 来做客的宗师不进本节点的目录缓存和热榜镜像。同一个节点上的买家照样看得到他、能找他下单（列表本来就把在场的实体合进来），别的节点看不到。
+- 做客期间不取他的待回账：镜像是本区台账的，他的在归属区，回家再取。
+- 从存档载入时，进了场景才发布（C++ `PlayerCraftSystem::OnPlayerLoaded`，Java 在 `SceneWorld` 进场规整之前先写归属区）。从库里装组件的那一刻归属区还没写进实体，那时发布就挂错区；原来 C++ 的发布正是在那里。
+
+### 9.2 来做客的宗师怎么对账
+
+整表读回来的是本区的目录，看不到他，第 7 节的对账对他不起作用。所以每一拍给每名做客的宗师单独读一次归属区目录里他那一条（`HGET`），和实体此刻的摊位对不上就照实体再发布一次：缺了补上，旧了改掉，收了摊还挂着就删掉。
+
+- 只读手艺够开摊的（至少一门到宗师档）。关着摊的也读，目录里可能还留着没删掉的旧条目。
+- 应答在途时他可能已经离开、回家或被冻结：应答回来重新找实体，归属区还是发出时那个、而且可写，才算数。
+- 没读到结论就什么都不动，下一拍再来。
+
+### 9.3 合服时把源区的目录搬过来
+
+合服只写一行「源区 → 目标区」的映射，不动业务数据（`docs/ops/merge-zone-runbook.md`）。这三张表是按区分开的键，所以要搬：
+
+| 表 | 怎么搬 |
+|---|---|
+| 摊位目录 | 最终区还没有他才写（`HSETNX`），Redis 确认写下之后再从源区删（`HDEL`） |
+| 待回账口碑 | 逐名宗师从源区原子取走（读出并删除的那段脚本），再加进最终区 |
+| 热榜小时桶 | 不搬，25 小时内自己过期。源区宗师的近 24 小时热度合服后从零累计 |
+
+谁搬、什么时候搬：最终区和源区的每个 scene 节点各自做，不分工。C++ 每 12 拍（一分钟）从 data_service 重读一次映射，读到就搬；Java 的映射由 `MergedZoneCache` 5 秒一读，合进本区的源区一变当场搬，之后每分钟再搬一次。要反复搬，是因为还没读到新映射的节点会接着往源区写一小会儿。
+
+- **为什么是「没有才写」**：宗师合服后已经登录过，最终区里是他的新条款，搬来的旧条款不能盖掉它。本节点刚替他发布、还没确认的，这一轮也不搬他，否则搬家的会顶掉新条款的重发。
+- **为什么先写再删**：中途进程没了，源区那一条还在，下一轮从头再搬。
+- **为什么反复搬、几个节点同时搬都不出错**：搬过的源区是空表；`HSETNX` 第二次不生效；口碑的取走只有一个节点拿得到值，别的拿到的是 0。
+- **为什么不在读的时候把几个源区并起来**：那样每次出列表、每次下单都要多读几张表，源区的键也永远留着。搬完一次，读路径还是一张表。
+
+### 9.4 思想分析
+
+- **数据跟着主人走，不跟着他站的地方走。** 目录是宗师存档的投影，存档归哪个区，投影就归哪个区。按节点的区写，等于让「他最近去过哪」决定数据落在哪，去过几个区就留下几份没人管的副本。
+- **能重做的搬家不需要协调者。** 写法选「没有才写、确认后才删」「取走即删除」，每一步重做都不改变结果，于是所有节点可以同时动手，不用选主、不用锁，也没有「搬到一半」的状态要记。
+- **退信就是现成的存在性证明。** 场景节点不知道谁注销了，也不值得为此每单多查一次角色是否还在。但代工费是一封邮件，寄给已注销的角色会被退回，这本身就说明他不在了，顺手把他的摊位摘掉（9.5 第 7 条）。
+- **合服工具照旧只写映射。** 需要搬的缓存由读它的服务自己搬，和帮会榜旧键的折叠同一个做法，手册不多一步人工操作。
+
+### 9.5 漏洞分析
+
+1. **做客的宗师，别的节点的买家看不到他。** 有意的取舍：列在做客区就又多出一条要人清理的副本。他在归属区的摊位照常接单，做客时站在他身边的买家也照常找得到他。
+2. **合服后马上收摊又下线。** 映射已经提交、源区还没搬的这一小段（C++ 最长约一分钟，Java 约 5 秒），宗师登录到最终区、收了摊、随即离开：最终区里本来就没有他，源区的旧条目随后被搬过来，他的摊位又挂了出去，直到他下次上线。没有人受损，理由同第 8 节「仍会按旧条款成交的情形」：代工不消耗宗师的东西，买家付的不超过自己同意的上限，宗师收到自己不久前标的价。他还在线的话，5 秒内的对账会删掉它。
+3. **口碑搬到一半进程没了。** 从源区取走、还没加进最终区时进程退出，这一名宗师这一份口碑就丢了。两张表在不同的槽，没有办法一步搬完；口碑只用来展示，宁可少记不能重复记。钱不受影响，走邮件。
+4. **撤销合服不会拆回来。** 源区宗师的条目留在目标区。他们下次登录会在源区重新登记，但目标区那一份没人删。撤销之后要按手册 §6 清一次。
+5. **关区时不要删这两个键。** 摊位目录会由在线宗师重新登记，待回账口碑只此一份。
+6. **注销。** 摊位条目带着角色名，没有有效期，注销时必须有人摘。由 data_service 的删角收尾摘（`go/data_service/internal/routing/removed_role_projections.go`，[account-deletion.md](account-deletion.md)）：条目和待回账口碑一起，归属区原值与合服后的最终区两处都摘；Redis 不通或读不到合服映射就算没做完，下一轮整个重来。近 24 小时热榜的桶里只有玩家号，25 小时内自己过期，不用摘。
+7. **摘完之后，迟到的写入还能把条目带回来。** 有两种：合服搬家的节点在摘之前读到了他，摘完才写进最终区；他最后一次发布时那个节点连不上 Redis，恢复之后才重发。写的那一刻挡不住，场景节点不知道他注销了。所以由第一笔订单兜底：买家付的代工费寄给他，邮件服务回「收件人已删角」（17011），场景节点收到就把他的摊位再摘一次（`PlayerCraftSystem::RemoveDeletedMasterStall`）。买家这一单照常成交，那笔费用没有收件人，随条目作废，和「下单之后宗师才注销」是同一个结局。
+8. **登记表里没有 `HDEL`、`HINCRBY`（顺手查出来的旧问题，已修）。** 控制集群的 Redis 客户端只放行登记过的命令（`redis_command_route.cpp` 的 `kCommandKeySpecs`），没登记的在本地就被拒，根本发不出去。摊位目录从写下那天起，收摊的 `HDEL` 和离线口碑的 `HINCRBY` 一直是这样：单测的内存替身绕过了路由层，看不出来；线上只表现为一行 WARN。后果是收了的摊位一直挂着，离线宗师的口碑从来没有记上。现在两条都登记了，并加了一条守卫：`tools/scripts/tests/test_cpp_redis_command_registered.py` 扫 `cpp/libs`、`cpp/nodes` 里经集群客户端发出的每一条命令，没登记就红。它由 C++ 的 CI 自动跑（`cpp-build-ci.yml` 收 `test_cpp*`），红了就去登记表补上那个动词。
+
+### 9.6 水平扩展
+
+每个 scene 节点各做各的，没有协调者。新增的 Redis 读：每名做客的宗师每 5 秒一次 `HGET`；每个合进来的源区，每个节点每分钟两次 `HGETALL`，搬完之后读的是空表。加节点、加区都不需要改配置。
+
+### 9.7 步骤分析与执行步骤
+
+| 步骤 | 文件 |
+|---|---|
+| 合服映射的解析（最多 16 跳，成环、0 区整份不用） | `cpp/libs/services/scene/player/system/merged_zones.h`（新），`scene.vcxproj`、`scene.vcxproj.filters` |
+| 写归属区、做客对账、搬源区、每分钟重读映射 | `cpp/libs/services/scene/player/system/player_craft.h`、`player_craft.cpp` |
+| 进了场景才发布 | `player_lifecycle.cpp`（`EnterScene` 之后调 `PlayerCraftSystem::OnPlayerLoaded`）、`player_database_loader.cpp`（去掉过早的那次） |
+| 登记 `HSETNX`、`HDEL`、`HINCRBY` | `cpp/libs/engine/infra/storage/redis_cluster/redis_command_route.cpp` |
+| 注销后又被带回来的条目，由退信摘掉 | `player_mail_outbox.cpp`（`OnSendDone` 的终态放弃分支）、`player_craft.{h,cpp}`（`RemoveDeletedMasterStall`）；单测 `cpp/tests/bag_test/mail_outbox_test.cpp` 的 `MailOutboxPlayerTest.RecipientDeletedDropsProxyFeeEntryCleanly` |
+| 单测 | `cpp/tests/bag_test/player_craft_quality_test.cpp` 的 `PlayerCraftHomeZoneTest`（8 条）、`MergedZonesTest`；`player_feature_persistence_test.cpp` 的 `LoadedProxyStallIsPublishedOnceToTheHomeZoneOfTheRoute`（走真实载入链）；`cpp/tests/rpc_controller_test/redis_cluster_logic_test.cpp` 的命令名单 |
+| 守卫 | `tools/scripts/tests/test_cpp_redis_command_registered.py`（新） |
+
+协议、提示码、配置表、客户端都没有改动。
+
+验证（交给 Gemini，都还没做）：
+
+1. 编译 scene、`bag_test`、`rpc_controller_test`，跑上面的用例。
+2. 联机，两个区：1 区的宗师开摊后去 2 区，`HEXISTS craft_proxy_stall:{ctl:2} <宗师号>` 应为 0、`{ctl:1}` 应为 1；他在 2 区改价，1 区的买家立刻预览就是新价；他收摊，`{ctl:1}` 里也没有了。
+3. 合服场景（手册 §11 的「正常在线合服」里加一步）：合服前源区一名宗师开摊后下线；合服后约 2 分钟，目标区的摊位列表里有他，`HLEN craft_proxy_stall:{ctl:<源>}` 为 0。
+
+红了怎么办：第 1 步带上首个编译错误或失败的断言。第 2、3 步带上 scene 日志里 `[CraftProxyDir]` 开头的行：`craft_proxy_merged_zones_unread` = 读不到 data_service 的映射，先查 data_service；`Reading a merged zone was not sent` = 控制集群 Redis 没连上。
+
+### 9.8 Java / Python 版
+
+Java 版已做，规则相同（2026-12-25，未编译），见 Java 仓 `docs/design/craft-proxy-orders.md`。Python 版待做。

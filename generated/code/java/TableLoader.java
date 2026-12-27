@@ -10,7 +10,7 @@ import java.util.concurrent.CountDownLatch;
  */
 public class TableLoader {
 
-    public static final String SCHEMA_DIGEST = "6a578cdcd421283b";
+    public static final String SCHEMA_DIGEST = "344cc88378969426";
 
     private static final Set<String> HOT_RELOADABLE_TABLES = Set.of(
             "ActivitySchedule",
@@ -24,6 +24,7 @@ public class TableLoader {
             "FestivalBeastActivity",
             "FestivalBeastTier",
             "GuildDonate",
+            "GuildEmblem",
             "GuildShop",
             "GuildWarMilestone",
             "GuildWarRule",
@@ -45,7 +46,9 @@ public class TableLoader {
             "TravelPassTier",
             "TrialJournalEntry",
             "TrialJournalMilestone",
-            "TrialJournalSeal"
+            "TrialJournalSeal",
+            "UtilityExpandRule",
+            "WorldTideRule"
     );
 
     public static boolean isHotReloadable(String tableName) {
@@ -138,6 +141,8 @@ public class TableLoader {
 
         GuildDonateTableManager.getInstance().load(configDir, useBinary);
 
+        GuildEmblemTableManager.getInstance().load(configDir, useBinary);
+
         GuildLevelTableManager.getInstance().load(configDir, useBinary);
 
         GuildRuleTableManager.getInstance().load(configDir, useBinary);
@@ -224,7 +229,11 @@ public class TableLoader {
 
         TrialJournalSealTableManager.getInstance().load(configDir, useBinary);
 
+        UtilityExpandRuleTableManager.getInstance().load(configDir, useBinary);
+
         WorldTableManager.getInstance().load(configDir, useBinary);
+
+        WorldTideRuleTableManager.getInstance().load(configDir, useBinary);
 
         ZoneGroupTableManager.getInstance().load(configDir, useBinary);
 
@@ -243,7 +252,7 @@ public class TableLoader {
      * @param useBinary true to load .pb (proto binary), false to load .json.
      */
     public static void loadTablesAsync(String configDir, boolean useBinary) throws Exception {
-        CountDownLatch latch = new CountDownLatch(84);
+        CountDownLatch latch = new CountDownLatch(87);
 
         new Thread(() -> {
             try {
@@ -630,6 +639,16 @@ public class TableLoader {
                 GuildDonateTableManager.getInstance().load(configDir, useBinary);
             } catch (Exception e) {
                 throw new RuntimeException("Failed to load GuildDonate table", e);
+            } finally {
+                latch.countDown();
+            }
+        }).start();
+
+        new Thread(() -> {
+            try {
+                GuildEmblemTableManager.getInstance().load(configDir, useBinary);
+            } catch (Exception e) {
+                throw new RuntimeException("Failed to load GuildEmblem table", e);
             } finally {
                 latch.countDown();
             }
@@ -1067,9 +1086,29 @@ public class TableLoader {
 
         new Thread(() -> {
             try {
+                UtilityExpandRuleTableManager.getInstance().load(configDir, useBinary);
+            } catch (Exception e) {
+                throw new RuntimeException("Failed to load UtilityExpandRule table", e);
+            } finally {
+                latch.countDown();
+            }
+        }).start();
+
+        new Thread(() -> {
+            try {
                 WorldTableManager.getInstance().load(configDir, useBinary);
             } catch (Exception e) {
                 throw new RuntimeException("Failed to load World table", e);
+            } finally {
+                latch.countDown();
+            }
+        }).start();
+
+        new Thread(() -> {
+            try {
+                WorldTideRuleTableManager.getInstance().load(configDir, useBinary);
+            } catch (Exception e) {
+                throw new RuntimeException("Failed to load WorldTideRule table", e);
             } finally {
                 latch.countDown();
             }
@@ -1183,6 +1222,8 @@ public class TableLoader {
 
         GuildDonateTableManager.getInstance().load(configDir, useBinary);
 
+        GuildEmblemTableManager.getInstance().load(configDir, useBinary);
+
         GuildLevelTableManager.getInstance().load(configDir, useBinary);
 
         GuildRuleTableManager.getInstance().load(configDir, useBinary);
@@ -1269,7 +1310,11 @@ public class TableLoader {
 
         TrialJournalSealTableManager.getInstance().load(configDir, useBinary);
 
+        UtilityExpandRuleTableManager.getInstance().load(configDir, useBinary);
+
         WorldTableManager.getInstance().load(configDir, useBinary);
+
+        WorldTideRuleTableManager.getInstance().load(configDir, useBinary);
 
         ZoneGroupTableManager.getInstance().load(configDir, useBinary);
 

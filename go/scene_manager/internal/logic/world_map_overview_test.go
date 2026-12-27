@@ -2,12 +2,16 @@ package logic
 
 import (
 	"context"
+	"os"
+	"path/filepath"
 	"strconv"
 	"testing"
 	"time"
 
 	scenepb "proto/scene"
 	"scene_manager/internal/config"
+	tablepb "shared/generated/pb/table"
+	"shared/generated/table"
 
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
@@ -112,24 +116,70 @@ func TestSelectOrRecoverWorldChannel_FillFirst(t *testing.T) {
 	assert.Equal(t, sorted[1], best)
 }
 
+// loadWorldTideRule 换上从 dir 读出的灵潮时间表,用例结束换回原实例(本包用例都不调 t.Parallel)。
+func loadWorldTideRule(t *testing.T, dir string) *tablepb.WorldTideRuleTable {
+	t.Helper()
+	orig := table.WorldTideRuleTableManagerInstance
+	t.Cleanup(func() { table.WorldTideRuleTableManagerInstance = orig })
+	table.WorldTideRuleTableManagerInstance = table.NewWorldTideRuleTableManager()
+	require.NoError(t, table.WorldTideRuleTableManagerInstance.Load(dir, false))
+	return worldTideRule()
+}
+
+// TestWorldTideRule_ExportedRowIsUsable 核对真实导表产物:服务端各处都不再兜底默认值,这一行填坏了灵潮就整个没了。
+func TestWorldTideRule_ExportedRowIsUsable(t *testing.T) {
+	const tablesDir = "../../../../generated/tables"
+	rule := loadWorldTideRule(t, tablesDir)
+	require.NotNil(t, rule, "WorldTideRule has no row id=1")
+	assert.GreaterOrEqual(t, rule.GetIntervalSeconds(), uint32(60))
+	assert.LessOrEqual(t, rule.GetIntervalSeconds(), uint32(86400))
+	assert.GreaterOrEqual(t, rule.GetDurationSeconds(), uint32(30))
+	assert.LessOrEqual(t, rule.GetDurationSeconds(), rule.GetIntervalSeconds())
+	require.NotEmpty(t, rule.GetSceneIds())
+	// 灵潮图必须在总览里,否则玩家看不到入口。
+	assert.Subset(t, config.WorldMapPlayConfig{}.EffectiveOpenWorldMapIds(), rule.GetSceneIds())
+
+	// 灵潮副本(210..219,C++ PrepareBattle 按此号段查时间表)所在的图必须轮得到,否则永远进不去。
+	dungeons := table.NewDungeonTableManager()
+	require.NoError(t, dungeons.Load(tablesDir, false))
+	for _, row := range dungeons.FindAll() {
+		if row.GetId() >= 210 && row.GetId() <= 219 {
+			assert.Contains(t, rule.GetSceneIds(), row.GetSceneId(), "tide dungeon %d", row.GetId())
+		}
+	}
+}
+
 func TestWorldTideAndDailyHotspot_Deterministic(t *testing.T) {
 	candidates := []uint32{2, 5}
+	rule := &tablepb.WorldTideRuleTable{SceneIds: candidates, IntervalSeconds: 3600, DurationSeconds: 2400}
 	// 第 0 小时内：第 0 秒激活，第 2399 秒激活，第 2400 秒休潮，第 3600 秒切到下一张图。
-	t0 := worldTideAt(0, candidates, 3600, 2400)
+	t0 := worldTideAt(0, rule)
 	assert.True(t, t0.GetActive())
 	assert.Equal(t, uint32(2), t0.GetSceneConfigId())
 	assert.Equal(t, uint64(0), t0.GetStartsAtMs())
 	assert.Equal(t, uint64(2400_000), t0.GetEndsAtMs())
 	assert.Equal(t, uint64(3600_000), t0.GetNextStartsAtMs())
 
-	tRest := worldTideAt(2400, candidates, 3600, 2400)
+	assert.True(t, worldTideAt(2399, rule).GetActive())
+
+	tRest := worldTideAt(2400, rule)
 	assert.False(t, tRest.GetActive())
 	assert.Equal(t, uint32(2), tRest.GetSceneConfigId())
 
-	tNext := worldTideAt(3600, candidates, 3600, 2400)
+	tNext := worldTideAt(3600, rule)
 	assert.True(t, tNext.GetActive())
 	assert.Equal(t, uint32(5), tNext.GetSceneConfigId())
 	assert.Equal(t, uint64(3600), tNext.GetRoundId())
+
+	// 缺行(nil)与没填地图 / 间隔为 0:没有灵潮,也没有今日旺地。
+	for _, empty := range []*tablepb.WorldTideRuleTable{
+		nil,
+		{IntervalSeconds: 3600, DurationSeconds: 2400},
+		{SceneIds: candidates, DurationSeconds: 2400},
+	} {
+		assert.True(t, proto.Equal(&scenepb.WorldTideSnapshot{}, worldTideAt(100, empty)))
+	}
+	assert.Zero(t, dailyHotspotAt(100, nil))
 
 	// 东八区 05:00 跨日（UTC 21:00）验证：2026-11-22 20:59:59 UTC 与 21:00:00 UTC 必须换图。
 	beforeReset := time.Date(2026, 11, 22, 20, 59, 59, 0, time.UTC).Unix()
@@ -139,6 +189,11 @@ func TestWorldTideAndDailyHotspot_Deterministic(t *testing.T) {
 
 func TestPublishWorldChannelDirectoriesForZone_PublishesWorldMapOverview(t *testing.T) {
 	sc, mr := newTestSvcCtxWithWorldScenes(t)
+	// 固定一份时间表,不读真表:策划调灵潮不该弄红这条用例。
+	dir := t.TempDir()
+	require.NoError(t, os.WriteFile(filepath.Join(dir, "worldtiderule.json"),
+		[]byte(`{"data":[{"id":1,"scene_ids":[9000,30,34],"interval_seconds":3600,"duration_seconds":2400}]}`), 0o600))
+	loadWorldTideRule(t, dir)
 	// 准备 World 表：1(主城)、9000(观海长堤)、30(古庙庭院)、34(瀑布镇)、15(云隐仙府，不在默认开放总览)。
 	t.Cleanup(SetWorldConfIdsForTest([]uint64{1, 9000, 30, 34, 15}))
 	mr.ZAdd(nodeLoadKey(testZoneId), 0, "10")

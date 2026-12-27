@@ -250,6 +250,22 @@ namespace MmorpgClient.Localization
             }
 
             {
+                var rows = ConditionTableManager.Instance.FindAll();
+                for (int i = 0; i < rows.Count; i++)
+                {
+                    var row = rows[i];
+                    if (row == null) continue;
+
+                    if (UiText.TryGetTableText("Condition", row.Id, "description", out string v_description))
+                    {
+                        row.Description = v_description;
+                        updated++;
+                    }
+
+                }
+            }
+
+            {
                 var rows = CosmeticShowcaseTableManager.Instance.FindAll();
                 for (int i = 0; i < rows.Count; i++)
                 {
@@ -485,6 +501,28 @@ namespace MmorpgClient.Localization
                     }
 
                     if (UiText.TryGetTableText("Item", row.Id, "name", out string v_name))
+                    {
+                        row.Name = v_name;
+                        updated++;
+                    }
+
+                }
+            }
+
+            {
+                var rows = MissionTableManager.Instance.FindAll();
+                for (int i = 0; i < rows.Count; i++)
+                {
+                    var row = rows[i];
+                    if (row == null) continue;
+
+                    if (UiText.TryGetTableText("Mission", row.Id, "description", out string v_description))
+                    {
+                        row.Description = v_description;
+                        updated++;
+                    }
+
+                    if (UiText.TryGetTableText("Mission", row.Id, "name", out string v_name))
                     {
                         row.Name = v_name;
                         updated++;

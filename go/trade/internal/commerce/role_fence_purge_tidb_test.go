@@ -2,7 +2,6 @@ package commerce
 
 import (
 	"context"
-	"fmt"
 	"testing"
 	"time"
 
@@ -40,8 +39,8 @@ func TestTiDBRolePurgeDeletesFavoritesAndKeepsTradeRecords(t *testing.T) {
 	insertFenceFixture(t, install, "trade_asset_op", &tradepb.TradeAssetOpRecord{OpId: 51, PlayerId: 11, Seq: 1, Status: tradepb.TradeAssetOpStatus(2)})
 	insertFenceFixture(t, install, "trade_seller_credit", &tradepb.TradeSellerCreditRecord{SellerPlayerId: 11, OwnerRevision: 1, OwnerAccount: "account-11", LastIp: "192.0.2.11", KnownDevicesJson: `["dev-11"]`, KnownNetworksJson: `["192.0.2.0/24"]`})
 	insertFenceFixture(t, install, "trade_seller_credit", &tradepb.TradeSellerCreditRecord{SellerPlayerId: 12, OwnerRevision: 1, OwnerAccount: "account-12"})
-	insertFenceFixture(t, install, "trade_seller_review", &tradepb.TradeSellerReviewRecord{OrderId: "commerce:1", SellerPlayerId: 12, SellerOwnerRevision: 1, BuyerPlayerId: 11, BuyerAccount: "account-11", BuyerIp: "192.0.2.11", BuyerDeviceId: "dev-11", Rating: 1, Comment: "good"})
-	insertFenceFixture(t, install, "trade_seller_review", &tradepb.TradeSellerReviewRecord{OrderId: "commerce:2", SellerPlayerId: 11, SellerOwnerRevision: 1, BuyerPlayerId: 12, BuyerAccount: "account-12", Rating: 1})
+	insertFenceFixture(t, install, "trade_seller_review", &tradepb.TradeSellerReviewRecord{CommerceId: 1, SellerPlayerId: 12, SellerOwnerRevision: 1, BuyerPlayerId: 11, BuyerAccount: "account-11", BuyerIp: "192.0.2.11", BuyerDeviceId: "dev-11", Rating: 1, Comment: "good"})
+	insertFenceFixture(t, install, "trade_seller_review", &tradepb.TradeSellerReviewRecord{CommerceId: 2, SellerPlayerId: 11, SellerOwnerRevision: 1, BuyerPlayerId: 12, BuyerAccount: "account-12", Rating: 1})
 	insertFenceFixture(t, install, "trade_seller_violation", &tradepb.TradeSellerViolationRecord{CommerceId: 61, SellerPlayerId: 11, SellerOwnerRevision: 1, SellerAccount: "account-11"})
 	db := e.Repo.DB
 	server, err := rolefence.NewParticipantServer(db, RolePending, RolePurge, fenceCoordinatorSecret)
@@ -60,8 +59,8 @@ func TestTiDBRolePurgeDeletesFavoritesAndKeepsTradeRecords(t *testing.T) {
 		require.Equal(t, 1, count("SELECT COUNT(*) FROM trade_asset_op WHERE player_id=11"), "资产指令是对账记录,保留")
 		require.Zero(t, count("SELECT COUNT(*) FROM trade_seller_credit WHERE seller_player_id=11"), "档案里有账号、IP、设备,整行删")
 		require.Equal(t, 1, count("SELECT COUNT(*) FROM trade_seller_credit WHERE seller_player_id=12"), "别人的档案不动")
-		require.Equal(t, 1, count("SELECT COUNT(*) FROM trade_seller_review WHERE order_id='commerce:1' AND rating=1 AND buyer_account='' AND buyer_ip='' AND buyer_device_id='' AND comment=''"), "他写的评价只留评分与订单号")
-		require.Equal(t, 1, count("SELECT COUNT(*) FROM trade_seller_review WHERE order_id='commerce:2' AND buyer_account='account-12'"), "别人写给他的评价不动")
+		require.Equal(t, 1, count("SELECT COUNT(*) FROM trade_seller_review WHERE commerce_id=1 AND rating=1 AND buyer_account='' AND buyer_ip='' AND buyer_device_id='' AND comment=''"), "他写的评价只留评分与合同号")
+		require.Equal(t, 1, count("SELECT COUNT(*) FROM trade_seller_review WHERE commerce_id=2 AND buyer_account='account-12'"), "别人写给他的评价不动")
 		require.Equal(t, 1, count("SELECT COUNT(*) FROM trade_seller_violation WHERE commerce_id=61"), "违约凭证是纠纷证据,保留")
 		fence, err := rolefence.Read(context.Background(), db, 11)
 		require.NoError(t, err)
@@ -76,12 +75,12 @@ func TestTiDBRolePurgeDeletesFavoritesAndKeepsTradeRecords(t *testing.T) {
 	require.NoError(t, favorites.InsertFavorite(context.Background(), &tradepb.TradeFavoriteRecord{PlayerId: 12, ListingId: 503, CreatedMs: 2}))
 }
 
-// 评价一单一条、越积越多:超过一批时分几批抹(只挑还没抹过的),一次调用抹完;评分与订单号都留着。
+// 评价一单一条、越积越多:超过一批时分几批抹(只挑还没抹过的),一次调用抹完;评分与合同号都留着。
 func TestTiDBRolePurgeClearsReviewsInBatches(t *testing.T) {
 	e, install := tiDBEngineWithInstall(t)
 	const reviews = rolefence.PurgeBatchRows + 1
-	fencetest.InsertRows(t, context.Background(), install, "trade_seller_review", "order_id,seller_player_id,seller_owner_revision,buyer_player_id,buyer_account,buyer_ip,buyer_device_id,rating,comment", reviews, func(i uint64) []any {
-		return []any{fmt.Sprintf("commerce:%d", 100+i), 12, 1, 11, "account-11", "192.0.2.11", "dev-11", 1, "good"}
+	fencetest.InsertRows(t, context.Background(), install, "trade_seller_review", "commerce_id,seller_player_id,seller_owner_revision,buyer_player_id,buyer_account,buyer_ip,buyer_device_id,rating,comment", reviews, func(i uint64) []any {
+		return []any{100 + i, 12, 1, 11, "account-11", "192.0.2.11", "dev-11", 1, "good"}
 	})
 	server, err := rolefence.NewParticipantServer(e.Repo.DB, RolePending, RolePurge, fenceCoordinatorSecret)
 	require.NoError(t, err)

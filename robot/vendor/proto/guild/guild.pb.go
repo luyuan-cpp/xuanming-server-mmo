@@ -849,10 +849,12 @@ type GuildInfo struct {
 	// 对普通成员与外人一律回 0,不把帮会内部状态泄给任意查询者。
 	PendingApplicationCount uint32 `protobuf:"varint,15,opt,name=pending_application_count,json=pendingApplicationCount,proto3" json:"pending_application_count,omitempty"`
 	RenamedMs               uint64 `protobuf:"varint,16,opt,name=renamed_ms,json=renamedMs,proto3" json:"renamed_ms,omitempty"`                              // 上一次帮会改名时刻 Unix 毫秒;0 = 未改过名
-	EmblemSkinId            uint32 `protobuf:"varint,17,opt,name=emblem_skin_id,json=emblemSkinId,proto3" json:"emblem_skin_id,omitempty"`                   // 当前佩戴定制帮徽 ID（0 = 默认免费，1..6 = 定制款，零数值）
+	EmblemSkinId            uint32 `protobuf:"varint,17,opt,name=emblem_skin_id,json=emblemSkinId,proto3" json:"emblem_skin_id,omitempty"`                   // 当前佩戴定制帮徽 ID（0 = 默认免费，其余 = GuildEmblem 表的 id，零数值）
 	UnlockedEmblemBits      uint64 `protobuf:"varint,18,opt,name=unlocked_emblem_bits,json=unlockedEmblemBits,proto3" json:"unlocked_emblem_bits,omitempty"` // 本帮永久已解锁定制帮徽位图（bit (emblem_id - 1)）
-	unknownFields           protoimpl.UnknownFields
-	sizeCache               protoimpl.SizeCache
+	// 各枚定制帮徽的买断价(帮主个人真实灵石),下标 = emblem_id - 1,来自 GuildEmblem 表。客户端原样显示,买的时候原样回传。
+	EmblemPriceDiamond []uint64 `protobuf:"varint,19,rep,packed,name=emblem_price_diamond,json=emblemPriceDiamond,proto3" json:"emblem_price_diamond,omitempty"`
+	unknownFields      protoimpl.UnknownFields
+	sizeCache          protoimpl.SizeCache
 }
 
 func (x *GuildInfo) Reset() {
@@ -1009,6 +1011,13 @@ func (x *GuildInfo) GetUnlockedEmblemBits() uint64 {
 		return x.UnlockedEmblemBits
 	}
 	return 0
+}
+
+func (x *GuildInfo) GetEmblemPriceDiamond() []uint64 {
+	if x != nil {
+		return x.EmblemPriceDiamond
+	}
+	return nil
 }
 
 // 建帮者与所在区一律取会话与服务端归属,请求体不带身份(docs/design/gate-online-identity.md §9.6)。
@@ -2834,7 +2843,7 @@ func (x *GuildDonationView) GetCreatedMs() uint64 {
 	return 0
 }
 
-// 捐献页的一个选项(配表行 + 本人今日用量)。选项清单与用量由服务端下发;名字由客户端按 donate_id 查本地化后的 GuildDonate 表。
+// 捐献页的一个选项(配表行 + 本人本周用量)。选项清单与用量由服务端下发;名字由客户端按 donate_id 查本地化后的 GuildDonate 表。
 type GuildDonateOptionView struct {
 	state            protoimpl.MessageState `protogen:"open.v1"`
 	DonateId         uint32                 `protobuf:"varint,1,opt,name=donate_id,json=donateId,proto3" json:"donate_id,omitempty"`
@@ -2842,8 +2851,8 @@ type GuildDonateOptionView struct {
 	CostAmount       uint64                 `protobuf:"varint,4,opt,name=cost_amount,json=costAmount,proto3" json:"cost_amount,omitempty"`
 	ContributionGain uint64                 `protobuf:"varint,5,opt,name=contribution_gain,json=contributionGain,proto3" json:"contribution_gain,omitempty"`
 	FundsGain        uint64                 `protobuf:"varint,6,opt,name=funds_gain,json=fundsGain,proto3" json:"funds_gain,omitempty"`
-	DailyLimit       uint32                 `protobuf:"varint,7,opt,name=daily_limit,json=dailyLimit,proto3" json:"daily_limit,omitempty"`
-	UsedToday        uint32                 `protobuf:"varint,8,opt,name=used_today,json=usedToday,proto3" json:"used_today,omitempty"` // 含结算中的占用
+	WeeklyLimit      uint32                 `protobuf:"varint,7,opt,name=weekly_limit,json=weeklyLimit,proto3" json:"weekly_limit,omitempty"`      // 每周次数上限
+	UsedThisWeek     uint32                 `protobuf:"varint,8,opt,name=used_this_week,json=usedThisWeek,proto3" json:"used_this_week,omitempty"` // 含结算中的占用
 	MinGuildLevel    uint32                 `protobuf:"varint,9,opt,name=min_guild_level,json=minGuildLevel,proto3" json:"min_guild_level,omitempty"`
 	Unlocked         bool                   `protobuf:"varint,10,opt,name=unlocked,proto3" json:"unlocked,omitempty"` // 帮会等级 >= min_guild_level
 	unknownFields    protoimpl.UnknownFields
@@ -2915,16 +2924,16 @@ func (x *GuildDonateOptionView) GetFundsGain() uint64 {
 	return 0
 }
 
-func (x *GuildDonateOptionView) GetDailyLimit() uint32 {
+func (x *GuildDonateOptionView) GetWeeklyLimit() uint32 {
 	if x != nil {
-		return x.DailyLimit
+		return x.WeeklyLimit
 	}
 	return 0
 }
 
-func (x *GuildDonateOptionView) GetUsedToday() uint32 {
+func (x *GuildDonateOptionView) GetUsedThisWeek() uint32 {
 	if x != nil {
-		return x.UsedToday
+		return x.UsedThisWeek
 	}
 	return 0
 }
@@ -3202,8 +3211,8 @@ type GetGuildDonateOptionsResponse struct {
 	PendingDonations    []*GuildDonationView     `protobuf:"bytes,3,rep,name=pending_donations,json=pendingDonations,proto3" json:"pending_donations,omitempty"` // 本人本帮 PENDING,按 (stream_epoch, seq) 升序,<=16
 	ContributionTotal   uint64                   `protobuf:"varint,4,opt,name=contribution_total,json=contributionTotal,proto3" json:"contribution_total,omitempty"`
 	ContributionBalance uint64                   `protobuf:"varint,5,opt,name=contribution_balance,json=contributionBalance,proto3" json:"contribution_balance,omitempty"`
-	NextDailyResetMs    uint64                   `protobuf:"varint,6,opt,name=next_daily_reset_ms,json=nextDailyResetMs,proto3" json:"next_daily_reset_ms,omitempty"` // 下一个游戏日切点(UTC+8 05:00),Unix 毫秒
-	RecentResults       []*GuildDonationView     `protobuf:"bytes,7,rep,name=recent_results,json=recentResults,proto3" json:"recent_results,omitempty"`               // 本人 10 分钟内进入终态的捐献,<=5,新的在前
+	NextWeeklyResetMs   uint64                   `protobuf:"varint,6,opt,name=next_weekly_reset_ms,json=nextWeeklyResetMs,proto3" json:"next_weekly_reset_ms,omitempty"` // 下一个周切点(UTC+8 周一 05:00),Unix 毫秒
+	RecentResults       []*GuildDonationView     `protobuf:"bytes,7,rep,name=recent_results,json=recentResults,proto3" json:"recent_results,omitempty"`                  // 本人 10 分钟内进入终态的捐献,<=5,新的在前
 	unknownFields       protoimpl.UnknownFields
 	sizeCache           protoimpl.SizeCache
 }
@@ -3273,9 +3282,9 @@ func (x *GetGuildDonateOptionsResponse) GetContributionBalance() uint64 {
 	return 0
 }
 
-func (x *GetGuildDonateOptionsResponse) GetNextDailyResetMs() uint64 {
+func (x *GetGuildDonateOptionsResponse) GetNextWeeklyResetMs() uint64 {
 	if x != nil {
-		return x.NextDailyResetMs
+		return x.NextWeeklyResetMs
 	}
 	return 0
 }
@@ -3546,8 +3555,8 @@ type GetGuildShopResponse struct {
 	ErrorMessage        *base.TipInfoMessage   `protobuf:"bytes,1,opt,name=error_message,json=errorMessage,proto3" json:"error_message,omitempty"`
 	Goods               []*GuildShopGoodsView  `protobuf:"bytes,2,rep,name=goods,proto3" json:"goods,omitempty"` // 按 category、goods_id 升序
 	ContributionBalance uint64                 `protobuf:"varint,3,opt,name=contribution_balance,json=contributionBalance,proto3" json:"contribution_balance,omitempty"`
-	PendingOrders       []*GuildShopOrderView  `protobuf:"bytes,4,rep,name=pending_orders,json=pendingOrders,proto3" json:"pending_orders,omitempty"` // 本人 SHOP 类 PENDING,<=16
-	NextDailyResetMs    uint64                 `protobuf:"varint,5,opt,name=next_daily_reset_ms,json=nextDailyResetMs,proto3" json:"next_daily_reset_ms,omitempty"`
+	PendingOrders       []*GuildShopOrderView  `protobuf:"bytes,4,rep,name=pending_orders,json=pendingOrders,proto3" json:"pending_orders,omitempty"`                  // 本人 SHOP 类 PENDING,<=16
+	NextDailyResetMs    uint64                 `protobuf:"varint,5,opt,name=next_daily_reset_ms,json=nextDailyResetMs,proto3" json:"next_daily_reset_ms,omitempty"`    // 下一个游戏日切点(UTC+8 05:00),Unix 毫秒
 	NextWeeklyResetMs   uint64                 `protobuf:"varint,6,opt,name=next_weekly_reset_ms,json=nextWeeklyResetMs,proto3" json:"next_weekly_reset_ms,omitempty"` // 下一个周切点(UTC+8 周一 05:00),Unix 毫秒
 	RecentOrders        []*GuildShopOrderView  `protobuf:"bytes,7,rep,name=recent_orders,json=recentOrders,proto3" json:"recent_orders,omitempty"`                     // 本人 10 分钟内进入终态的兑换,<=5,新的在前
 	unknownFields       protoimpl.UnknownFields
@@ -7814,7 +7823,8 @@ type GetGuildWarBattleResultResponse struct {
 	BountyCandidateName       string `protobuf:"bytes,25,opt,name=bounty_candidate_name,json=bountyCandidateName,proto3" json:"bounty_candidate_name,omitempty"`
 	GoldLeylineBonus          bool   `protobuf:"varint,26,opt,name=gold_leyline_bonus,json=goldLeylineBonus,proto3" json:"gold_leyline_bonus,omitempty"`
 	RivalryBonus              bool   `protobuf:"varint,27,opt,name=rivalry_bonus,json=rivalryBonus,proto3" json:"rivalry_bonus,omitempty"`
-	FeudBonus                 bool   `protobuf:"varint,28,opt,name=feud_bonus,json=feudBonus,proto3" json:"feud_bonus,omitempty"` // 2 小时宿敌约战期间享 +25% 收益与前 3 场免递减
+	FeudBonus                 bool   `protobuf:"varint,28,opt,name=feud_bonus,json=feudBonus,proto3" json:"feud_bonus,omitempty"`                                   // 2 小时宿敌约战期间享 +25% 收益与前 3 场免递减
+	SilverOverWeeklyCap       uint64 `protobuf:"varint,29,opt,name=silver_over_weekly_cap,json=silverOverWeeklyCap,proto3" json:"silver_over_weekly_cap,omitempty"` // 本人这一局因超出帮战银两周额度而少拿的银两,silver_gain 已是扣完之后的数;0 = 没被扣
 	unknownFields             protoimpl.UnknownFields
 	sizeCache                 protoimpl.SizeCache
 }
@@ -8022,6 +8032,13 @@ func (x *GetGuildWarBattleResultResponse) GetFeudBonus() bool {
 		return x.FeudBonus
 	}
 	return false
+}
+
+func (x *GetGuildWarBattleResultResponse) GetSilverOverWeeklyCap() uint64 {
+	if x != nil {
+		return x.SilverOverWeeklyCap
+	}
+	return 0
 }
 
 type GuildWarAlertS2C struct {
@@ -8795,7 +8812,7 @@ type GuildJianghuGrudgeRecordView struct {
 	WritTier         uint32                 `protobuf:"varint,5,opt,name=writ_tier,json=writTier,proto3" json:"writ_tier,omitempty"`                        // 1=普通战书, 2=金帖生死状
 	TeamSize         uint32                 `protobuf:"varint,6,opt,name=team_size,json=teamSize,proto3" json:"team_size,omitempty"`
 	TotalRounds      uint32                 `protobuf:"varint,7,opt,name=total_rounds,json=totalRounds,proto3" json:"total_rounds,omitempty"`
-	OurCaptainName   string                 `protobuf:"bytes,8,opt,name=our_captain_name,json=ourCaptainName,proto3" json:"our_captain_name,omitempty"`       // 空串 = 昵称未知(本记录没有队长 ID),客户端显示本地化占位「无名道友」
+	OurCaptainName   string                 `protobuf:"bytes,8,opt,name=our_captain_name,json=ourCaptainName,proto3" json:"our_captain_name,omitempty"`       // 库里只存队长编号,读墙时现查名字;空串 = 队长已注销或名字没查到,客户端显示本地化占位「无名道友」
 	RivalCaptainName string                 `protobuf:"bytes,9,opt,name=rival_captain_name,json=rivalCaptainName,proto3" json:"rival_captain_name,omitempty"` // 同上
 	FinishedMs       uint64                 `protobuf:"varint,10,opt,name=finished_ms,json=finishedMs,proto3" json:"finished_ms,omitempty"`
 	unknownFields    protoimpl.UnknownFields
@@ -9010,8 +9027,8 @@ func (x *GetGuildJianghuGrudgeWallResponse) GetRecentRecords() []*GuildJianghuGr
 type UnlockGuildEmblemRequest struct {
 	state                protoimpl.MessageState `protogen:"open.v1"`
 	ClientRequestId      uint64                 `protobuf:"varint,1,opt,name=client_request_id,json=clientRequestId,proto3" json:"client_request_id,omitempty"`                // 持久化幂等键（必须非 0）
-	EmblemId             uint32                 `protobuf:"varint,2,opt,name=emblem_id,json=emblemId,proto3" json:"emblem_id,omitempty"`                                       // 1..6（1..3=180 真实灵石，4..6=300 真实灵石）
-	ExpectedPriceDiamond uint64                 `protobuf:"varint,3,opt,name=expected_price_diamond,json=expectedPriceDiamond,proto3" json:"expected_price_diamond,omitempty"` // 客户端报价防呆
+	EmblemId             uint32                 `protobuf:"varint,2,opt,name=emblem_id,json=emblemId,proto3" json:"emblem_id,omitempty"`                                       // GuildEmblem 表的 id
+	ExpectedPriceDiamond uint64                 `protobuf:"varint,3,opt,name=expected_price_diamond,json=expectedPriceDiamond,proto3" json:"expected_price_diamond,omitempty"` // 客户端报价防呆：GuildInfo.emblem_price_diamond 里这一枚的价，原样回传
 	unknownFields        protoimpl.UnknownFields
 	sizeCache            protoimpl.SizeCache
 }
@@ -9171,7 +9188,7 @@ func (x *UnlockGuildEmblemResponse) GetGuild() *GuildInfo {
 
 type EquipGuildEmblemRequest struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
-	EmblemId      uint32                 `protobuf:"varint,1,opt,name=emblem_id,json=emblemId,proto3" json:"emblem_id,omitempty"` // 0=默认免费帮徽；1..6=须已在本帮 unlocked_emblem_bits 中解锁
+	EmblemId      uint32                 `protobuf:"varint,1,opt,name=emblem_id,json=emblemId,proto3" json:"emblem_id,omitempty"` // 0=默认免费帮徽；其余须已在本帮 unlocked_emblem_bits 中解锁
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -9279,7 +9296,7 @@ const file_proto_guild_guild_proto_rawDesc = "" +
 	"\x06online\x18\x06 \x01(\bR\x06online\x12\x12\n" +
 	"\x04name\x18\a \x01(\tR\x04name\x12-\n" +
 	"\x12contribution_total\x18\b \x01(\x04R\x11contributionTotal\x121\n" +
-	"\x14contribution_balance\x18\t \x01(\x04R\x13contributionBalanceJ\x04\b\x05\x10\x06\"\x81\x05\n" +
+	"\x14contribution_balance\x18\t \x01(\x04R\x13contributionBalanceJ\x04\b\x05\x10\x06\"\xb3\x05\n" +
 	"\tGuildInfo\x12\x19\n" +
 	"\bguild_id\x18\x01 \x01(\x04R\aguildId\x12\x12\n" +
 	"\x04name\x18\x02 \x01(\tR\x04name\x12\x1b\n" +
@@ -9302,7 +9319,8 @@ const file_proto_guild_guild_proto_rawDesc = "" +
 	"\n" +
 	"renamed_ms\x18\x10 \x01(\x04R\trenamedMs\x12$\n" +
 	"\x0eemblem_skin_id\x18\x11 \x01(\rR\femblemSkinId\x120\n" +
-	"\x14unlocked_emblem_bits\x18\x12 \x01(\x04R\x12unlockedEmblemBits\"4\n" +
+	"\x14unlocked_emblem_bits\x18\x12 \x01(\x04R\x12unlockedEmblemBits\x120\n" +
+	"\x14emblem_price_diamond\x18\x13 \x03(\x04R\x12emblemPriceDiamond\"4\n" +
 	"\x12CreateGuildRequest\x12\x12\n" +
 	"\x04name\x18\x02 \x01(\tR\x04nameJ\x04\b\x01\x10\x02J\x04\b\x03\x10\x04\"u\n" +
 	"\x13CreateGuildResponse\x124\n" +
@@ -9418,7 +9436,7 @@ const file_proto_guild_guild_proto_rawDesc = "" +
 	"funds_gain\x18\a \x01(\x04R\tfundsGain\x12\"\n" +
 	"\rreason_tip_id\x18\b \x01(\rR\vreasonTipId\x12\x1d\n" +
 	"\n" +
-	"created_ms\x18\t \x01(\x04R\tcreatedMs\"\xd6\x02\n" +
+	"created_ms\x18\t \x01(\x04R\tcreatedMs\"\xdf\x02\n" +
 	"\x15GuildDonateOptionView\x12\x1b\n" +
 	"\tdonate_id\x18\x01 \x01(\rR\bdonateId\x12#\n" +
 	"\rcurrency_type\x18\x03 \x01(\rR\fcurrencyType\x12\x1f\n" +
@@ -9426,11 +9444,9 @@ const file_proto_guild_guild_proto_rawDesc = "" +
 	"costAmount\x12+\n" +
 	"\x11contribution_gain\x18\x05 \x01(\x04R\x10contributionGain\x12\x1d\n" +
 	"\n" +
-	"funds_gain\x18\x06 \x01(\x04R\tfundsGain\x12\x1f\n" +
-	"\vdaily_limit\x18\a \x01(\rR\n" +
-	"dailyLimit\x12\x1d\n" +
-	"\n" +
-	"used_today\x18\b \x01(\rR\tusedToday\x12&\n" +
+	"funds_gain\x18\x06 \x01(\x04R\tfundsGain\x12!\n" +
+	"\fweekly_limit\x18\a \x01(\rR\vweeklyLimit\x12$\n" +
+	"\x0eused_this_week\x18\b \x01(\rR\fusedThisWeek\x12&\n" +
 	"\x0fmin_guild_level\x18\t \x01(\rR\rminGuildLevel\x12\x1a\n" +
 	"\bunlocked\x18\n" +
 	" \x01(\bR\bunlockedJ\x04\b\x02\x10\x03R\x04name\"\x91\x03\n" +
@@ -9459,14 +9475,14 @@ const file_proto_guild_guild_proto_rawDesc = "" +
 	"\rreason_tip_id\x18\x06 \x01(\rR\vreasonTipId\x12\x1d\n" +
 	"\n" +
 	"created_ms\x18\a \x01(\x04R\tcreatedMs\"\x1e\n" +
-	"\x1cGetGuildDonateOptionsRequest\"\xac\x03\n" +
+	"\x1cGetGuildDonateOptionsRequest\"\xae\x03\n" +
 	"\x1dGetGuildDonateOptionsResponse\x124\n" +
 	"\rerror_message\x18\x01 \x01(\v2\x0f.TipInfoMessageR\ferrorMessage\x128\n" +
 	"\aoptions\x18\x02 \x03(\v2\x1e.guildpb.GuildDonateOptionViewR\aoptions\x12G\n" +
 	"\x11pending_donations\x18\x03 \x03(\v2\x1a.guildpb.GuildDonationViewR\x10pendingDonations\x12-\n" +
 	"\x12contribution_total\x18\x04 \x01(\x04R\x11contributionTotal\x121\n" +
-	"\x14contribution_balance\x18\x05 \x01(\x04R\x13contributionBalance\x12-\n" +
-	"\x13next_daily_reset_ms\x18\x06 \x01(\x04R\x10nextDailyResetMs\x12A\n" +
+	"\x14contribution_balance\x18\x05 \x01(\x04R\x13contributionBalance\x12/\n" +
+	"\x14next_weekly_reset_ms\x18\x06 \x01(\x04R\x11nextWeeklyResetMs\x12A\n" +
 	"\x0erecent_results\x18\a \x03(\v2\x1a.guildpb.GuildDonationViewR\rrecentResults\"\x8b\x01\n" +
 	"\x14DonateToGuildRequest\x12\x1b\n" +
 	"\tdonate_id\x18\x01 \x01(\rR\bdonateId\x12*\n" +
@@ -9886,7 +9902,7 @@ const file_proto_guild_guild_proto_rawDesc = "" +
 	"\x10next_track_at_ms\x18\x06 \x01(\x04R\rnextTrackAtMs\x12\x19\n" +
 	"\bscene_id\x18\a \x01(\x04R\asceneId\"=\n" +
 	"\x1eGetGuildWarBattleResultRequest\x12\x1b\n" +
-	"\tbattle_id\x18\x01 \x01(\x04R\bbattleId\"\x90\t\n" +
+	"\tbattle_id\x18\x01 \x01(\x04R\bbattleId\"\xc5\t\n" +
 	"\x1fGetGuildWarBattleResultResponse\x124\n" +
 	"\rerror_message\x18\x01 \x01(\v2\x0f.TipInfoMessageR\ferrorMessage\x12\x18\n" +
 	"\asettled\x18\x02 \x01(\bR\asettled\x12\x1b\n" +
@@ -9917,7 +9933,8 @@ const file_proto_guild_guild_proto_rawDesc = "" +
 	"\x12gold_leyline_bonus\x18\x1a \x01(\bR\x10goldLeylineBonus\x12#\n" +
 	"\rrivalry_bonus\x18\x1b \x01(\bR\frivalryBonus\x12\x1d\n" +
 	"\n" +
-	"feud_bonus\x18\x1c \x01(\bR\tfeudBonusJ\x04\b\a\x10\bJ\x04\b\b\x10\tJ\x04\b\t\x10\n" +
+	"feud_bonus\x18\x1c \x01(\bR\tfeudBonus\x123\n" +
+	"\x16silver_over_weekly_cap\x18\x1d \x01(\x04R\x13silverOverWeeklyCapJ\x04\b\a\x10\bJ\x04\b\b\x10\tJ\x04\b\t\x10\n" +
 	"R\x14material_units_addedR\x17material_tradable_addedR\x1cmaterial_pvp_loss_ineligible\"\x90\a\n" +
 	"\x10GuildWarAlertS2C\x12.\n" +
 	"\x04kind\x18\x01 \x01(\x0e2\x1a.guildpb.GuildWarAlertKindR\x04kind\x12\x1d\n" +

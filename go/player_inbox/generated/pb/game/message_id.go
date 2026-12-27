@@ -577,3 +577,4 @@ const MatchServiceCreateBattleShareCardMessageId = 612
 const MatchServiceGetBattleShareCardMessageId = 613
 const MatchServiceGetSharedBattleReplayMessageId = 614
 const MatchServiceGetOpenChallengeInviteMessageId = 615
+const SceneSeasonClientPlayerConfigureWuxingAffinityMessageId = 616

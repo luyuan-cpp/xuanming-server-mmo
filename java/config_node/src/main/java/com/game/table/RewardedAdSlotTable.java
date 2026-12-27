@@ -81,15 +81,15 @@ private static final long serialVersionUID = 0L;
     return minLevel_;
   }
 
-  public static final int DAILY_LIMIT_FIELD_NUMBER = 4;
-  private int dailyLimit_ = 0;
+  public static final int WEEKLY_LIMIT_FIELD_NUMBER = 4;
+  private int weeklyLimit_ = 0;
   /**
-   * <code>uint32 daily_limit = 4;</code>
-   * @return The dailyLimit.
+   * <code>uint32 weekly_limit = 4;</code>
+   * @return The weeklyLimit.
    */
   @java.lang.Override
-  public int getDailyLimit() {
-    return dailyLimit_;
+  public int getWeeklyLimit() {
+    return weeklyLimit_;
   }
 
   public static final int COOLDOWN_SEC_FIELD_NUMBER = 5;
@@ -203,8 +203,8 @@ private static final long serialVersionUID = 0L;
     if (minLevel_ != 0) {
       output.writeUInt32(3, minLevel_);
     }
-    if (dailyLimit_ != 0) {
-      output.writeUInt32(4, dailyLimit_);
+    if (weeklyLimit_ != 0) {
+      output.writeUInt32(4, weeklyLimit_);
     }
     if (cooldownSec_ != 0) {
       output.writeUInt32(5, cooldownSec_);
@@ -246,9 +246,9 @@ private static final long serialVersionUID = 0L;
       size += com.google.protobuf.CodedOutputStream
         .computeUInt32Size(3, minLevel_);
     }
-    if (dailyLimit_ != 0) {
+    if (weeklyLimit_ != 0) {
       size += com.google.protobuf.CodedOutputStream
-        .computeUInt32Size(4, dailyLimit_);
+        .computeUInt32Size(4, weeklyLimit_);
     }
     if (cooldownSec_ != 0) {
       size += com.google.protobuf.CodedOutputStream
@@ -312,8 +312,8 @@ private static final long serialVersionUID = 0L;
         != other.getEnabled()) return false;
     if (getMinLevel()
         != other.getMinLevel()) return false;
-    if (getDailyLimit()
-        != other.getDailyLimit()) return false;
+    if (getWeeklyLimit()
+        != other.getWeeklyLimit()) return false;
     if (getCooldownSec()
         != other.getCooldownSec()) return false;
     if (getMinWatchSec()
@@ -347,8 +347,8 @@ private static final long serialVersionUID = 0L;
     hash = (53 * hash) + getEnabled();
     hash = (37 * hash) + MIN_LEVEL_FIELD_NUMBER;
     hash = (53 * hash) + getMinLevel();
-    hash = (37 * hash) + DAILY_LIMIT_FIELD_NUMBER;
-    hash = (53 * hash) + getDailyLimit();
+    hash = (37 * hash) + WEEKLY_LIMIT_FIELD_NUMBER;
+    hash = (53 * hash) + getWeeklyLimit();
     hash = (37 * hash) + COOLDOWN_SEC_FIELD_NUMBER;
     hash = (53 * hash) + getCooldownSec();
     hash = (37 * hash) + MIN_WATCH_SEC_FIELD_NUMBER;
@@ -500,7 +500,7 @@ private static final long serialVersionUID = 0L;
       id_ = 0;
       enabled_ = 0;
       minLevel_ = 0;
-      dailyLimit_ = 0;
+      weeklyLimit_ = 0;
       cooldownSec_ = 0;
       minWatchSec_ = 0;
       sessionTtlSec_ = 0;
@@ -552,7 +552,7 @@ private static final long serialVersionUID = 0L;
         result.minLevel_ = minLevel_;
       }
       if (((from_bitField0_ & 0x00000008) != 0)) {
-        result.dailyLimit_ = dailyLimit_;
+        result.weeklyLimit_ = weeklyLimit_;
       }
       if (((from_bitField0_ & 0x00000010) != 0)) {
         result.cooldownSec_ = cooldownSec_;
@@ -601,8 +601,8 @@ private static final long serialVersionUID = 0L;
       if (other.getMinLevel() != 0) {
         setMinLevel(other.getMinLevel());
       }
-      if (other.getDailyLimit() != 0) {
-        setDailyLimit(other.getDailyLimit());
+      if (other.getWeeklyLimit() != 0) {
+        setWeeklyLimit(other.getWeeklyLimit());
       }
       if (other.getCooldownSec() != 0) {
         setCooldownSec(other.getCooldownSec());
@@ -670,7 +670,7 @@ private static final long serialVersionUID = 0L;
               break;
             } // case 24
             case 32: {
-              dailyLimit_ = input.readUInt32();
+              weeklyLimit_ = input.readUInt32();
               bitField0_ |= 0x00000008;
               break;
             } // case 32
@@ -827,34 +827,34 @@ private static final long serialVersionUID = 0L;
       return this;
     }
 
-    private int dailyLimit_ ;
+    private int weeklyLimit_ ;
     /**
-     * <code>uint32 daily_limit = 4;</code>
-     * @return The dailyLimit.
+     * <code>uint32 weekly_limit = 4;</code>
+     * @return The weeklyLimit.
      */
     @java.lang.Override
-    public int getDailyLimit() {
-      return dailyLimit_;
+    public int getWeeklyLimit() {
+      return weeklyLimit_;
     }
     /**
-     * <code>uint32 daily_limit = 4;</code>
-     * @param value The dailyLimit to set.
+     * <code>uint32 weekly_limit = 4;</code>
+     * @param value The weeklyLimit to set.
      * @return This builder for chaining.
      */
-    public Builder setDailyLimit(int value) {
+    public Builder setWeeklyLimit(int value) {
 
-      dailyLimit_ = value;
+      weeklyLimit_ = value;
       bitField0_ |= 0x00000008;
       onChanged();
       return this;
     }
     /**
-     * <code>uint32 daily_limit = 4;</code>
+     * <code>uint32 weekly_limit = 4;</code>
      * @return This builder for chaining.
      */
-    public Builder clearDailyLimit() {
+    public Builder clearWeeklyLimit() {
       bitField0_ = (bitField0_ & ~0x00000008);
-      dailyLimit_ = 0;
+      weeklyLimit_ = 0;
       onChanged();
       return this;
     }

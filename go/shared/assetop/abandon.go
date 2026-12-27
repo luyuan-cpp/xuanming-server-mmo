@@ -432,6 +432,7 @@ func (l *Loop) commitAbandon(ctx context.Context, ab Abandoner, op Op, nowMs uin
 				op.OpID, op.Stream, op.Seq, err)
 			return false
 		}
+		l.holdUnlessFrozen(err)
 		l.metrics.incStoreError("abandon")
 		l.metrics.incAbandonSkipped(abandonSkipStoreError)
 		logx.Errorf("[AssetOp] Failed to abandon pending row op_id=%d stream=%d seq=%d: %v", op.OpID, op.Stream, op.Seq, err)
@@ -457,17 +458,19 @@ func (l *Loop) finalizeSeen(ctx context.Context, ab Abandoner, op Op, seen Resul
 	logx.Infof("[AssetOp] Abandon check found persisted outcome; finalizing normally op_id=%d stream=%d seq=%d outcome=%s partial=%t",
 		op.OpID, op.Stream, op.Seq, outcomeLabel(seen.Outcome), seen.Partial)
 	if _, err := l.finalize(ctx, op, rpc, seen, nowMs); err != nil {
+		l.holdUnlessFrozen(err)
 		logx.Errorf("[AssetOp] Failed to finalize row seen in persisted ledger during abandon check op_id=%d: %v", op.OpID, err)
 		l.releaseAbandonLease(ctx, ab, op, nowMs)
 	}
 }
 
 // releaseAbandonLease 归还租约。落空(ErrLeaseLost)说明行已被接管或已终结,不是错误;
-// 其它失败只计数:租约会自然过期,代价是这一行晚一个安全间隔才能再判(见 Abandoner.ReleaseLease)。
+// 其它失败计数、打 HOLD(写了没有不知道):租约会自然过期,代价是这一行晚一个安全间隔才能再判(见 Abandoner.ReleaseLease)。
 func (l *Loop) releaseAbandonLease(ctx context.Context, ab Abandoner, op Op, nowMs uint64) {
 	settle, cancel := settleContext(ctx)
 	defer cancel()
 	if err := ab.ReleaseLease(settle, op, nowMs); err != nil && !errors.Is(err, ErrLeaseLost) {
+		l.holdUnlessFrozen(err)
 		l.metrics.incStoreError("abandon_release")
 		logx.Errorf("[AssetOp] Failed to release lease after abandon check; it will expire naturally op_id=%d: %v", op.OpID, err)
 	}

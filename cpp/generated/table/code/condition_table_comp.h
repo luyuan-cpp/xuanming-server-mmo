@@ -38,6 +38,10 @@ struct ConditionComparison_opComp {
     uint32_t value;
 };
 
+struct ConditionDescriptionComp {
+    std::string_view value;
+};
+
 struct ConditionCondition1Comp {
     std::span<const uint32_t> values;
 };
@@ -76,6 +80,9 @@ inline ConditionTarget_countComp MakeConditionTarget_countComp(const ConditionTa
 }
 inline ConditionComparison_opComp MakeConditionComparison_opComp(const ConditionTable& row) {
     return { row.comparison_op() };
+}
+inline ConditionDescriptionComp MakeConditionDescriptionComp(const ConditionTable& row) {
+    return { std::string_view(row.description()) };
 }
 inline ConditionCondition1Comp MakeConditionCondition1Comp(const ConditionTable& row) {
     const auto& rf = row.condition1();

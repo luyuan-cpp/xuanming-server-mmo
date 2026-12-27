@@ -68,7 +68,7 @@ func isBetterTrialUnderdog(newScore, newRounds uint32, newMs uint64, oldScore, o
 	return newMs < oldMs
 }
 
-// recordTrialUnderdogSolutionTx 在终局事务内维护《全服最低修为破关解法录》Top 5，并原子增减 match_battle_report.ref_count。
+// recordTrialUnderdogSolutionTx 在终局事务内维护《全服最低修为破关解法录》Top 5；录像引用数的增减记进 refs，由调用方在事务末尾一次改完。
 // 仅准入单人携宠/无宠 PVE 试炼志有效胜局（PVE_SOLO、未逃跑、journal_entry_id != 0、entry_power_score > 0 且本局已成功落盘战报正文）。
 func (s *Store) recordTrialUnderdogSolutionTx(
 	ctx context.Context,
@@ -76,6 +76,7 @@ func (s *Store) recordTrialUnderdogSolutionTx(
 	f *pb.MatchFormationRecord,
 	event *kafkapb.BattleResultEvent,
 	reportStored bool,
+	refs map[uint64]int64,
 	stamp uint64,
 ) error {
 	if f == nil || event == nil || !reportStored {
@@ -229,9 +230,9 @@ func (s *Store) recordTrialUnderdogSolutionTx(
 	}
 	sort.Slice(evicted, func(i, j int) bool { return evicted[i].PlayerId < evicted[j].PlayerId })
 
-	refDelta := map[uint64]int64{candidate.BattleId: 1}
-	if oldSamePlayer != nil && oldSamePlayer.BattleId != 0 && oldSamePlayer.BattleId != candidate.BattleId {
-		refDelta[oldSamePlayer.BattleId]--
+	refs[candidate.BattleId]++
+	if oldSamePlayer != nil {
+		refs[oldSamePlayer.BattleId]--
 	}
 	for _, victim := range evicted {
 		if victim.PlayerId == candidate.PlayerId {
@@ -244,12 +245,12 @@ func (s *Store) recordTrialUnderdogSolutionTx(
 		if delErr != nil {
 			return delErr
 		}
-		if n, _ := res.RowsAffected(); n == 1 && victim.BattleId != 0 {
-			refDelta[victim.BattleId]--
+		if n, _ := res.RowsAffected(); n == 1 {
+			refs[victim.BattleId]--
 		}
 	}
 
-	if _, err = tx.ExecContext(ctx,
+	_, err = tx.ExecContext(ctx,
 		"INSERT INTO match_trial_underdog_solution(journal_entry_id,player_id,player_name,battle_id,entry_power_score,restraint_tier,vow_mask,total_rounds,formation_id,core_skill_ids,artifact_effect_ids,season_seal_id,pet_table_id,achieved_ms) "+
 			"VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?) "+
 			"ON DUPLICATE KEY UPDATE player_name=VALUES(player_name),battle_id=VALUES(battle_id),entry_power_score=VALUES(entry_power_score),restraint_tier=VALUES(restraint_tier),vow_mask=VALUES(vow_mask),total_rounds=VALUES(total_rounds),formation_id=VALUES(formation_id),core_skill_ids=VALUES(core_skill_ids),artifact_effect_ids=VALUES(artifact_effect_ids),season_seal_id=VALUES(season_seal_id),pet_table_id=VALUES(pet_table_id),achieved_ms=VALUES(achieved_ms)",
@@ -257,11 +258,8 @@ func (s *Store) recordTrialUnderdogSolutionTx(
 		candidate.EntryPowerScore, candidate.RestraintTier, candidate.VowMask, candidate.TotalRounds,
 		candidate.FormationId, candidate.CoreSkillIds, candidate.ArtifactEffectIds,
 		candidate.SeasonSealId, candidate.PetTableId, candidate.AchievedMs,
-	); err != nil {
-		return err
-	}
-
-	return adjustBattleReportRefCountsTx(ctx, tx, refDelta)
+	)
+	return err
 }
 
 // ListTrialUnderdogSolutions 读取指定试炼志关卡的 Top 5《最低修为破关解法录》。
@@ -274,7 +272,7 @@ func (s *Store) ListTrialUnderdogSolutions(ctx context.Context, journalEntryID u
 	}
 	rows, err := s.DB.QueryContext(ctx,
 		"SELECT player_id,player_name,battle_id,entry_power_score,restraint_tier,vow_mask,total_rounds,formation_id,core_skill_ids,artifact_effect_ids,season_seal_id,pet_table_id,achieved_ms "+
-			"FROM match_trial_underdog_solution WHERE journal_entry_id=? AND player_id>0 ORDER BY entry_power_score ASC,total_rounds ASC,player_id ASC LIMIT ?",
+			"FROM match_trial_underdog_solution WHERE journal_entry_id=? AND player_id>0 ORDER BY entry_power_score ASC,total_rounds ASC,achieved_ms ASC,player_id ASC LIMIT ?", // 与挤出的次序相同
 		journalEntryID, MaxTrialUnderdogSolutionsPerEntry,
 	)
 	if err != nil {
@@ -317,35 +315,41 @@ func (s *Store) isTrialUnderdogReplayAllowed(ctx context.Context, battleID uint6
 	return err == nil, err
 }
 
-func clearTrialUnderdogPlayerNamesTx(ctx context.Context, tx *sql.Tx, player uint64) error {
-	if player == 0 {
-		return nil
-	}
-	rows, err := tx.QueryContext(ctx,
-		"SELECT journal_entry_id FROM match_trial_underdog_solution WHERE player_id=? ORDER BY journal_entry_id ASC LIMIT ?",
-		player, trialUnderdogReadBound,
-	)
+// purgeTrialUnderdogSolutionsTx 删角收尾:删掉他在《最低修为破关解法录》里的全部名次,录像引用并进 released 一起放。
+// 只清名字不够:这是单人局,行和录像都只属于他一个人,录像里也有他的名字,名次占着引用,别人就一直点得开。
+// 每关至多一行,行数由试炼志的关卡数定,一次删完;不设读取上限,上限会在加关之后悄悄漏掉后面的关。
+func purgeTrialUnderdogSolutionsTx(ctx context.Context, tx *sql.Tx, player uint64, released map[uint64]uint32) error {
+	rows, err := tx.QueryContext(ctx, "SELECT journal_entry_id,battle_id FROM match_trial_underdog_solution WHERE player_id=? ORDER BY journal_entry_id", player)
 	if err != nil {
 		return err
 	}
-	var entries []uint32
+	type solution struct {
+		entryID  uint32
+		battleID uint64
+	}
+	var his []solution
 	for rows.Next() {
-		var entryID uint32
-		if err = rows.Scan(&entryID); err != nil {
+		var one solution
+		if err = rows.Scan(&one.entryID, &one.battleID); err != nil {
 			rows.Close()
 			return err
 		}
-		entries = append(entries, entryID)
+		his = append(his, one)
 	}
 	if err = errors.Join(rows.Err(), rows.Close()); err != nil {
 		return err
 	}
-	for _, entryID := range entries {
-		if _, err = tx.ExecContext(ctx,
-			"UPDATE match_trial_underdog_solution SET player_name='' WHERE journal_entry_id=? AND player_id=?",
-			entryID, player,
-		); err != nil {
+	for _, one := range his {
+		result, err := tx.ExecContext(ctx, "DELETE FROM match_trial_underdog_solution WHERE journal_entry_id=? AND player_id=?", one.entryID, player)
+		if err != nil {
 			return err
+		}
+		n, err := result.RowsAffected()
+		if err != nil {
+			return err
+		}
+		if n == 1 { // 刚被别人挤下榜的,引用由挤他的那一局放
+			released[one.battleID]++
 		}
 	}
 	return nil

@@ -1030,6 +1030,7 @@ private:
         uint64_t capacity = 0;
     };
     std::map<uint64_t, EarthShieldPool> leylineEarthShieldByActor;
+    void GrantOpeningEarthShields();
     void AddEarthShield(uint64_t actorId, uint64_t amount);
     uint64_t AbsorbTournamentEarthShield(uint64_t actorId, uint64_t& remaining);
 
@@ -1111,6 +1112,22 @@ private:
                                          uint64_t shieldCapacity, uint64_t periodicDamage);
     bool wuxingSynergyActiveThisRound = false;
     std::set<uint64_t> wuxingSynergyActorIds;
+    bool hasWuxingAffinity = false;
+    wuxing::WuxingAffinityStanceDef ActorAffinityStance(const BattleActorState& actor) const {
+        return wuxing::AffinityStanceOf(actor.wuxing_element(), actor.yinyang_stance());
+    }
+    uint32_t ActorCombatWuxingElement(const BattleActorState& actor) const {
+        if (wuxing::IsValidWuxingElement(actor.wuxing_element())) {
+            return actor.wuxing_element();
+        }
+        if (hasWuxingAffinity && actor.actor_type() == BATTLE_ACTOR_TYPE_MONSTER) {
+            if (hasTowerContext && wuxing::IsValidWuxingElement(static_cast<uint32_t>(towerContext.leyline_element()))) {
+                return static_cast<uint32_t>(towerContext.leyline_element());
+            }
+            return wuxing::ElementOfMonster(actor.monster_table_id());
+        }
+        return wuxing::kElementNone;
+    }
     uint32_t activeSeasonWeeklyAffixId = 0; // 赛季全员对称周环境词缀（开局由全体快照一致冻结，0=无/禁用）
     struct SeasonSealRuntimeState {
         uint32_t guardResonanceReadyRound = 0;   // 开局减伤印触发后的下一回合号（触发设为 round+1，消费清 0）

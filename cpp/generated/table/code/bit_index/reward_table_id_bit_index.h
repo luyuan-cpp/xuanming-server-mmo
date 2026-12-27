@@ -11,6 +11,14 @@ const std::unordered_map<uint64_t, uint32_t> RewardBitMap{
     { 5, 4 },
     { 6, 5 },
     { 7, 6 },
+    { 8, 7 },
+    { 9, 8 },
+    { 10, 9 },
+    { 11, 10 },
+    { 12, 11 },
+    { 13, 12 },
+    { 14, 13 },
+    { 15, 14 },
 };
 
-constexpr uint32_t kRewardBitmapCapacity = 7;
+constexpr uint32_t kRewardBitmapCapacity = 15;

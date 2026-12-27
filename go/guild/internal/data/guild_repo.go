@@ -119,7 +119,7 @@ type GuildData struct {
 	Funds uint64 `json:"funds"`
 	// RenamedMs 是上一次帮会改名成功的 Unix 毫秒时刻(0 = 未改过名)。
 	RenamedMs uint64 `json:"renamed_ms"`
-	// EmblemSkinID 当前佩戴的定制帮徽 ID（0 = 默认免费，1..6 = 定制款，零数值）。
+	// EmblemSkinID 当前佩戴的定制帮徽 ID（0 = 默认免费，其余 = GuildEmblem 表的 id，零数值）。
 	EmblemSkinID uint32 `json:"emblem_skin_id"`
 	// UnlockedEmblemBits 本帮永久已解锁的定制帮徽位图（bit (id - 1)）。
 	UnlockedEmblemBits uint64       `json:"unlocked_emblem_bits"`

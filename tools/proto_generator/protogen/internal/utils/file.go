@@ -195,11 +195,8 @@ func CopyFS(fsys fs.FS, targetDir string) error {
 		}
 		targetPath := filepath.Join(targetDir, path)
 		if d.IsDir() {
-			info, err := d.Info()
-			if err != nil {
-				return err
-			}
-			return os.MkdirAll(targetPath, info.Mode()&0777)
+			// 不照搬源目录的权限:只读的源目录在 Linux 上会让后面的文件写不进来。
+			return os.MkdirAll(targetPath, 0755)
 		}
 		return copyFSFile(fsys, path, targetPath)
 	})

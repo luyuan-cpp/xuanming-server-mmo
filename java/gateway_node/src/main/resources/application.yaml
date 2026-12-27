@@ -58,11 +58,12 @@ spring:
   # (问 login 最坏 6 秒、查库最坏 10 秒、etcd 整段读最坏 5 秒),别的任务全被拖住。健康汇总的发布者每拍续一次 etcd 租约
   # (ZoneHealthPublisher,租约 15 秒),被拖过头记录就随租约消失,全部网关把这个区显示成「不知道」。
   # 取值 = 任务数,每个任务各有线程可用(同一个任务仍然一次只跑一个):LoginNodeDiscovery、ZoneHealthProbeService、
-  # ZoneHealthPublisher、ZonePolicyPublisher、RoleCapacityGuard。加定时任务时同步加大,ScheduledTaskThreadsTest 钉住「不少于任务数」。
+  # ZoneHealthPublisher、ZonePolicyPublisher、RoleCapacityGuard、LoginRpcClient(断线重连)。
+  # 加定时任务时同步加大,ScheduledTaskThreadsTest 钉住「不少于任务数」。
   task:
     scheduling:
       pool:
-        size: 5
+        size: 6
 
 # etcd
 etcd:

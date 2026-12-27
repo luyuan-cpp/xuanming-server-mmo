@@ -18,6 +18,8 @@ message MissionTable {
 	uint32 reward_id = 7;
 	repeated uint32 next_mission_id = 8;
 	repeated uint32 target_count = 9;
+	string name = 10;
+	string description = 11;
 }
 
 message MissionTableData {

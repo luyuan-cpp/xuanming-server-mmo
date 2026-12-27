@@ -409,6 +409,19 @@ try {
         $amuletItem = & $rowById @(& $rowsOf 'item') ([uint64]$amulet.item_id) 'econGoodsAmulet 发的物品'
         Assert-Equal ([uint64]1) ([uint64]$amuletItem.max_stack_size) 'econGoodsAmulet 发的物品堆叠上限是 1:冒烟断言它单次最多兑 1 份、一次兑 2 份被拒'
     }
+    Test-Case '帮会活动:guild_smoke.yaml 的两个开关和活动表的启用状态一致' {
+        # 三个帮会活动因反「上班」整改全部停用之后,冒烟的活动段还开着,必定红在 S1,2026-12-25 才发现(在那之前一直先红在经济段)。
+        # 反过来也要盯:活动重新启用了,冒烟的开关没打开,就没有人验它。
+        $smokeConfig = Get-Content -LiteralPath (Join-Path $robotEtcDir 'guild_smoke.yaml') -Raw
+        $activityRows = @((Get-Content -LiteralPath (Join-Path $repoRoot 'generated/tables/guildactivity.json') -Raw | ConvertFrom-Json).data)
+        Assert-True ($activityRows.Count -gt 0) '活动表读到了行'
+        foreach ($switch in @{ Key = 'activities'; Types = @(1, 2) }, @{ Key = 'trial'; Types = @(3) }) {
+            if ($smokeConfig -notmatch "(?m)^\s*$($switch.Key):\s*(true|false)\b") { throw "guild_smoke.yaml 里没有读到 $($switch.Key)(键改了名要同步改这条用例)" }
+            $switchOn = $Matches[1] -eq 'true'
+            $openTypes = @($activityRows | Where-Object { $_.enabled -and $_.type -in $switch.Types } | ForEach-Object { $_.type } | Sort-Object -Unique)
+            Assert-Equal ($openTypes.Count -eq $switch.Types.Count) $switchOn "guild_smoke.yaml 的 $($switch.Key) 要和 GuildActivity 里类型 $($switch.Types -join '、') 是否全部启用一致"
+        }
+    }
     Test-Case '场景超时:默认 600 秒,帮会冒烟 900 秒,锦标赛两个长场景 1200 秒,运行清单里每个场景都不小于 600 秒' {
         Assert-Equal 600 (Get-SmokeGateScenarioTimeoutSeconds -Config 'battle_smoke.yaml') '一般场景'
         Assert-Equal 1200 (Get-SmokeGateScenarioTimeoutSeconds -Config 'tournament_season_smoke.yaml') '整季冒烟:5 局战斗加 BO3 局间换阵'

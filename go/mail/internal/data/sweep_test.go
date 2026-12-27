@@ -7,12 +7,14 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"reflect"
 	"strings"
 	"testing"
 	"time"
 
 	assetpb "proto/common/asset"
 	mailpb "proto/mail"
+	"shared/assetop"
 	"shared/authoritysql"
 	"shared/workshard"
 )
@@ -194,6 +196,44 @@ func TestTiDBOldestPendingLooksOnlyAtThePendingRowsOfTheStream(t *testing.T) {
 		got, found, err := repo.OldestPendingCreatedMs(ctx, stream)
 		if err != nil || got != want || found != (want != 0) {
 			t.Fatalf("流 %d 最老的未决行应是 %d: got=%d found=%t err=%v", stream, want, got, found, err)
+		}
+	}
+}
+
+// 日对账按类计数:只数未决行,翻页不漏不重,分类用 assetop 的口径(投过且回 UNKNOWN 的归 alert,还没投过的不算)。
+func TestTiDBCountPendingByClassPagesThroughEveryPendingRow(t *testing.T) {
+	ctx, db, repo := mailFixture(t)
+	const now = uint64(10_000)
+	const unknown, retry, notHere = assetpb.AssetOpOutcome_ASSET_OP_OUTCOME_UNKNOWN, assetpb.AssetOpOutcome_ASSET_OP_OUTCOME_RETRY, assetpb.AssetOpOutcome_ASSET_OP_OUTCOME_NOT_HERE
+	for i, row := range []struct {
+		status, attempts uint32
+		outcome          assetpb.AssetOpOutcome
+		reason           uint32
+		createdMs        uint64
+	}{
+		{1, 0, unknown, 0, 9000},                           // 还没投过:在线重试
+		{1, 3, unknown, 0, 4000},                           // 投过、scene 答不上来:要人看
+		{1, 5, retry, 0, 7000},                             // 在线重试
+		{2, 1, unknown, 0, 1000},                           // 已终结,不数
+		{1, 9, notHere, 0, 6000},                           // 找不到人:离线
+		{1, 9, notHere, assetop.ReasonPlayerNotHere, 8000}, // scene 自己说人不在:在线重试
+	} {
+		opID := uint64(9300 + i)
+		insertMailAssetOp(t, ctx, db, opID, uint64(i+1), row.status)
+		if _, err := db.ExecContext(ctx, "UPDATE mail_asset_op SET stream=5,attempts=?,last_outcome=?,last_reason=?,created_ms=? WHERE op_id=?",
+			row.attempts, uint32(row.outcome), row.reason, row.createdMs, opID); err != nil {
+			t.Fatal(err)
+		}
+	}
+	want := []assetop.ClassCount{
+		{Stream: 5, Class: assetop.PendingOnlineRetry, Rows: 3, OldestAgeMs: 3000},
+		{Stream: 5, Class: assetop.PendingOffline, Rows: 1, OldestAgeMs: 4000},
+		{Stream: 5, Class: assetop.PendingAlert, Rows: 1, OldestAgeMs: 6000},
+	}
+	for _, pageRows := range []int{1, 2, 5, pendingAuditPageRows} { // 5 = 恰好读满一页,还要再读一页空的
+		got, err := repo.countPendingByClass(ctx, now, 0, pageRows)
+		if err != nil || !reflect.DeepEqual(got, want) {
+			t.Fatalf("每页 %d 行: got=%+v err=%v, want %+v", pageRows, got, err, want)
 		}
 	}
 }

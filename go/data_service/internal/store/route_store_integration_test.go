@@ -544,7 +544,10 @@ func TestRouteStore_MetaMissingAndNotWritableFailClosed(t *testing.T) {
 	require.ErrorIs(t, err, authoritysql.ErrWriterDenied)
 	assert.EqualValues(t, 0, db.Count(t, store.PlayerRouteTableName, ""), "meta 缺失 / 不可写时零写入")
 
+	// 写者池开池时就要在 route_meta 里核自己的写资格，这一行不在就连池都开不了，走不到路由表自己的核验。
 	_, err = store.NewRouteStore(db.Cfg, routeTestOpts())
+	require.Error(t, err, "写者池不许在缺 route_meta 的库上开起来")
+	_, err = openRouteBehaviorProbe(ctx, db)
 	require.ErrorIs(t, err, store.ErrRouteMetaMissing, "建 store 的探针同样拒绝")
 
 	// 故障注入恢复本用例保存的真实原身份；不能用新 generation 让旧 boot 复活。
@@ -798,6 +801,22 @@ func explainPlan(t *testing.T, db *storetest.DB, stmt string) map[string]string 
 	return plan
 }
 
+// analyzePlayerRoute 刷新 player_route 的统计信息,EXPLAIN 才按真实行数估算。Schema 池(db.Raw)只放行迁移用得到的
+// 语句,ANALYZE 不在其中,所以用同一账号另开一条普通连接。它回一个结果集(Table / Op / Msg_type / Msg_text),
+// 用 Query 读完再关,不用 Exec。
+func analyzePlayerRoute(t *testing.T, db *storetest.DB) {
+	t.Helper()
+	plain, err := sql.Open("mysql", fmt.Sprintf("%s:%s@tcp(%s)/%s", db.SchemaCfg.User, db.SchemaCfg.Password, db.SchemaCfg.Host, db.Name))
+	require.NoError(t, err)
+	defer plain.Close()
+	analyzed, err := plain.Query("ANALYZE TABLE player_route")
+	require.NoError(t, err)
+	defer analyzed.Close()
+	for analyzed.Next() {
+	}
+	require.NoError(t, analyzed.Err())
+}
+
 // inlineRouteArgs 把语句里的 ? 依次换成给定的数字(只用于 EXPLAIN:实参全是无符号整数,直接内联安全)。
 func inlineRouteArgs(t *testing.T, stmt string, args []uint64) string {
 	t.Helper()
@@ -861,13 +880,7 @@ func TestRouteStore_KeyedReadsUsePrimaryRange(t *testing.T) {
 	}
 	_, err := db.Raw.Exec("INSERT INTO player_route (route_shard, player_id, home_zone, rev, updated_by, created_at_ms, updated_at_ms) VALUES " + values.String())
 	require.NoError(t, err)
-	// ANALYZE 回一个结果集(Table / Op / Msg_type / Msg_text),用 Query 读完再关,不用 Exec。
-	analyzed, err := db.Raw.Query("ANALYZE TABLE player_route")
-	require.NoError(t, err)
-	for analyzed.Next() {
-	}
-	require.NoError(t, analyzed.Err())
-	require.NoError(t, analyzed.Close())
+	analyzePlayerRoute(t, db)
 
 	sortedIDs := func(n int) []uint64 {
 		ids := make([]uint64, n)
@@ -905,7 +918,7 @@ func TestRouteStore_KeyedReadsUsePrimaryRange(t *testing.T) {
 // MySQL 的 EXPLAIN 用例在 TiDB 上整体 Skip,这里是 TiDB 一侧唯一的取证。全表扫描的算子名凭记忆
 // 【未核实】,所以先用一条必然全表扫描的对照语句校准:对照里认不出它时用例报红,不让「不含」空过。
 //
-// 不能用 NewMigratedDB:全局库的整套迁移在 TiDB 上会因 player_snapshot 的可空唯一键失败,只建路由表。
+// 先建空库、看过引擎与开关再迁移(不直接用 NewMigratedDB):CHECK 开关必须在建表之前就开着。
 func TestRouteStore_TiDBClusteredShardsAndPresplit(t *testing.T) {
 	db := storetest.NewEmptyDB(t)
 	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Minute)
@@ -921,8 +934,7 @@ func TestRouteStore_TiDBClusteredShardsAndPresplit(t *testing.T) {
 		t.Skipf("TiDB %s 的 tidb_enable_check_constraint=%s:先 `SET GLOBAL tidb_enable_check_constraint=ON` 再跑(建表前就要开)", version, checkOn)
 	}
 
-	require.NoError(t, store.BootstrapRouteTablesOnlyForTest(ctx, db.Raw, db.Name))
-	require.NoError(t, db.Fixture().GrantTables(ctx, db.Name, "player_route", "zone_merged_into"))
+	require.NoError(t, db.Migrate(ctx, store.MigrateOptions{}))
 	pkTypes := map[string]string{}
 	rows, err := db.Raw.QueryContext(ctx, "SELECT TABLE_NAME, TIDB_PK_TYPE FROM information_schema.TABLES"+
 		" WHERE TABLE_SCHEMA = ? AND TABLE_NAME IN ('player_route')", db.Name)
@@ -936,8 +948,11 @@ func TestRouteStore_TiDBClusteredShardsAndPresplit(t *testing.T) {
 	rows.Close()
 	assert.Equal(t, map[string]string{"player_route": "CLUSTERED"}, pkTypes)
 
-	// P4 在 TiDB 上同样要拿到 3819 + chk_route_shard;P5 接着在同一个事务里插两行合法行 —— TiDB 在 P4 的语句失败
-	// 之后事务能否继续用【未核实】,这里就是取证:建池失败时原样回报报错文本。
+	// 常驻进程开池只做只读核验;P4 / P5 是写探针,由 Schema 身份跑。P4 在 TiDB 上同样要拿到 3819 + chk_route_shard;
+	// P5 接着在同一个事务里插两行合法行 —— TiDB 在 P4 的语句失败之后事务能否继续用【未核实】,这里就是取证。
+	probe, err := openRouteBehaviorProbe(ctx, db)
+	require.NoError(t, err, "TiDB 上 P4 / P5 没通过,原样回报报错文本")
+	require.NoError(t, probe.Close())
 	st := newRouteStore(t, db)
 
 	const zone uint32 = 7
@@ -949,23 +964,20 @@ func TestRouteStore_TiDBClusteredShardsAndPresplit(t *testing.T) {
 	assert.EqualValues(t, 40, db.Count(t, store.PlayerRouteTableName, "home_zone = ?", zone))
 
 	// 生产常态在 TiDB 上的取证:63 / 64 号已建角时 P5 的两行都撞 1062,按「已接受」在同一事务里继续 —— TiDB 上撞键之后
-	// 事务能否继续用【未核实】,这里再建一个 store 就是取证;失败时原样回报报错文本。
+	// 事务能否继续用【未核实】,这里再跑一遍探针就是取证;失败时原样回报报错文本。
 	probeN := uint64(placement.RouteRowShards)
 	for _, id := range []uint64{probeN, probeN - 1} {
 		res, err := st.RegisterHome(ctx, store.RouteRegisterRequest{PlayerID: id, HomeZone: zone})
 		require.NoError(t, err)
 		require.Equal(t, store.RouteRegisterInserted, res.Outcome)
 	}
-	second, err := store.NewRouteStore(db.Cfg, routeTestOpts())
-	require.NoErrorf(t, err, "TiDB 上 63 / 64 号已在库时建池失败(P5 撞键之后事务是否可用),原样回报报错文本")
-	require.NoError(t, second.Close())
+	schemaTool, err := openRouteBehaviorProbe(ctx, db)
+	require.NoError(t, err, "TiDB 上 63 / 64 号已在库时建池失败(P5 撞键之后事务是否可用),原样回报报错文本")
+	defer schemaTool.Close()
 	assert.EqualValues(t, 2, db.Count(t, store.PlayerRouteTableName, "player_id IN (?, ?) AND rev = 1", probeN, probeN-1),
 		"P5 撞键不许改这两行")
 
-	// DDL 预切由自有 Schema 池执行，正常业务仍使用受围栏保护的 NORMAL 池。
-	schemaTool, err := openRouteBehaviorProbe(ctx, db)
-	require.NoError(t, err)
-	defer schemaTool.Close()
+	// DDL 预切也由这个自有 Schema 池执行，正常业务仍使用受围栏保护的 NORMAL 池。
 	req := store.RouteTiDBPrepareRequest{Zones: []uint32{zone}, Storages: []uint32{1000000}}
 	rep, err := schemaTool.PrepareTiDB(ctx, req)
 	require.NoError(t, err)
@@ -1106,12 +1118,7 @@ func TestRouteStore_CountHomeZones(t *testing.T) {
 	if strings.Contains(strings.ToUpper(version), "TIDB") {
 		return
 	}
-	analyzed, err := db.Raw.Query("ANALYZE TABLE player_route")
-	require.NoError(t, err)
-	for analyzed.Next() {
-	}
-	require.NoError(t, analyzed.Err())
-	require.NoError(t, analyzed.Close())
+	analyzePlayerRoute(t, db)
 	plan, err := db.Raw.Query("EXPLAIN " + inlineRouteArgs(t, store.RouteCountHomeZonesSQLForTest(2), []uint64{3, 4}))
 	require.NoError(t, err)
 	defer plan.Close()

@@ -48,7 +48,7 @@ SLOT_ROWS = [
         id=1,
         enabled=0,           # 首审默认关闭(零拒审铁律)
         min_level=10,        # 对齐首日 10 级里程碑，过滤 1 级白号
-        daily_limit=2,       # 每日最多 2 次(600 绑定银两/天)
+        weekly_limit=14,     # 每周最多 14 次(4200 绑定银两/周)
         cooldown_sec=60,     # 两次成功领取至少间隔 60 秒
         min_watch_sec=15,    # 最短观看 15 秒
         session_ttl_sec=300, # 300 秒内允许断线重连补领
@@ -67,7 +67,7 @@ TIP_CODES: list[tuple[str, str, bool]] = [
     ("RewardedAdDisabled", "当前暂未开启观影小礼", False),
     ("RewardedAdPlatformUnsupported", "当前平台暂未开启观影小礼", False),
     ("RewardedAdLevelNotEnough", "角色等级不足，暂不可领取观影小礼", False),
-    ("RewardedAdDailyLimitReached", "今日观影小礼已领完，请明日再来", False),
+    ("RewardedAdDailyLimitReached", "本周观影小礼已领完，下周一 05:00 重置", False),
     ("RewardedAdCooldown", "领取过于频繁，请稍后再试", False),
     ("RewardedAdSessionInvalid", "观影凭证无效，请重新观看后再领奖", False),
     ("RewardedAdSessionExpired", "观影凭证已过期，请重新观看", False),
@@ -91,7 +91,7 @@ SLOT_COMMENTS = {
     "id": "广告位业务编号(首批固定 1 = 观影绑定银两小礼)",
     "enabled": "总开关:0=关闭(首审默认态),1=开启",
     "min_level": "解锁最低角色等级(默认10)",
-    "daily_limit": "每日最大领取次数(UTC+8 05:00切日,默认2)",
+    "weekly_limit": "每周最大领取次数(UTC+8 周一 05:00切周,默认14)",
     "cooldown_sec": "两次成功领取最短冷却秒数(默认60)",
     "min_watch_sec": "签发会话到领奖的最短观看秒数(默认15)",
     "session_ttl_sec": "会话有效TTL秒数(默认300,容忍断线重连)",

@@ -17,7 +17,8 @@
 #
 # 为什么「最老年龄」只看 online_retry 类:离线玩家的 PENDING 行会把不分类的
 # assetop_pending_oldest_age_seconds 永久推高(停放档 30 分钟一次、180 天后才放弃),
-# 按 04 §4.38 的原规则会常响。按类拆分的 gauge 由每日对账(Auditor,leader 副本)刷新。
+# 按 04 §4.38 的原规则会常响。按类拆分的 gauge 由每日对账(Auditor)刷新:guild / trade 在选出的 leader 副本上算,
+# mail 没有自动放弃、对账只读,stable 副本各算一份(下面都按 max 取,多几份不影响);data_service 的回收量小,不跑对账。
 #
 # scene / battle 等 C++ 节点有 Prometheus 出口(环境变量 MMORPG_METRICS_PORT,k8s_deploy.ps1 -CppMetricsPort 缺省 9400)。
 # 结算类信号原来只在结构化日志里(metric=...),这里写过十一条 LogQL 值班固定查询;Loki ruler 一直没接线(没挂规则目录、也没有

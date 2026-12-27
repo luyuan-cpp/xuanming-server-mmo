@@ -220,19 +220,9 @@ const (
 	ErrEmblemPriceChanged    = uint32(table.GuildError_kGuildEmblemPriceChanged)
 )
 
-const MaxGuildEmblemID uint32 = 6
-
-// GuildEmblemPriceDiamond 返回指定帮会徽记款式的个人真实灵石买断价（1..3=180，4..6=300；0=默认免费不可买）。
-func GuildEmblemPriceDiamond(emblemID uint32) (uint64, bool) {
-	switch emblemID {
-	case 1, 2, 3:
-		return 180, true
-	case 4, 5, 6:
-		return 300, true
-	default:
-		return 0, false
-	}
-}
+// MaxGuildEmblemID 是定制帮徽编号的上限:guild.unlocked_emblem_bits 只有 64 位,第 emblem_id - 1 位记这一枚。
+// 目前有哪几枚、各卖多少在 GuildEmblem 表。
+const MaxGuildEmblemID uint32 = 64
 
 // MaxShopBuyCount:帮会商店单次兑换的份数上限(05-economy.md §5.11.2)。
 //

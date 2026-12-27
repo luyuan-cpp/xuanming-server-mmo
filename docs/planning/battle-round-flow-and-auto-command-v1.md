@@ -56,12 +56,14 @@
 3. 开着自动，没有保存的指令：系统选技能（第二节第 3 条）。
 4. 没开自动，时间到了还没下：角色打普攻，宝宝由系统选技能。这条和现在一样。
 
+队伍选了[战斗剧本](../design/battle-script.md)的，第 3、4 条先按剧本出手，剧本没安排的再照上面来。保存的指令排在剧本前面。
+
 ### 3.3 点「自动」
 
 - 保存的是「当前指令」：这回合已经下了就存这回合的，还没下就存本场最近一次下的。
 - 点一次，角色和宝宝各存各的。
 - 这回合还没下指令的，立刻算下好了，不再等倒计时。
-- 三个阶段里随时能点。
+- 三个阶段里随时能点。角色倒下了、宝宝还在场，也能点。
 - 只保存**普攻、技能、防御**。道具、逃跑、捕捉、召回、唤宠不保存，否则每回合都会吃一瓶药或者逃一次。当前指令是这几种时，改存最近一次的普攻、技能或防御。
 
 ### 3.4 取消自动
@@ -141,7 +143,7 @@
 - 收集阶段开始 = 上一项 + 3 秒
 - 收集阶段截止 = 上一项 + 25 秒（首领试炼 18 秒）
 
-用一个「安排下次开打」的函数替换 `ArmRoundTimer`、`RearmCommandWindow`，以及交指令、开自动两处各写一遍的「齐了就立刻结算」。提前到的指令先收下，不报错，也不提前开打。
+三个时刻由 `BeginNextRound` 定，`ScheduleNextRound` 按它们安排下次开打，`FillRoundTimes` 把它们填进发给客户端的状态。原来的 `ArmRoundTimer`、`RearmCommandWindow`，以及交指令、开自动两处各写一遍的「齐了就立刻结算」都删了。提前到的指令先收下，不报错，也不提前开打。
 
 ### 7.2 出手次数（引擎 `ResolveCurrentRound`）
 
@@ -153,7 +155,7 @@
 ### 7.3 自动指令（引擎）
 
 - 每个能下指令的单位多存两样：本场最近一次手动下的普攻 / 技能 / 防御，以及自动指令。
-- 玩家点开自动时 `SaveAutoCommands` 保存，`SetActorAuto` 关闭时删除；`FillDefaultActions` 先看自动指令，再走现有的系统选技能。
+- 玩家点开自动时 `SaveAutoCommands` 保存，`SetActorAuto` 关闭时删除；`FillDefaultActions` 先看自动指令，再看战斗剧本，最后走现有的系统选技能。
 - 已经有自动指令的单位不覆盖，所以重连后客户端重发一次「开自动」不会把它换掉。
 - 掉线后系统替玩家开的托管不保存指令，沿用系统选技能。掉线前已经开了自动的，继续用原来保存的。
 
@@ -161,7 +163,7 @@
 
 | 消息 | 字段 | 用途 |
 |---|---|---|
-| `BattleAutoCommand`（新） | `pet_id`、`action` | 一条自动指令。`pet_id` 为 0 是角色本人，否则是宝宝的永久编号 |
+| `BattleAutoCommand`（新） | `actor_type`、`pet_id`、`action` | 一条自动指令。`actor_type` 分角色和宝宝；`pet_id` 是宝宝的永久编号，角色本人和免费预设的临时宝宝填 0 |
 | `BattleStateS2C` | `round_end_start_ms`（新，54） | 回合结束阶段开始的时刻 |
 | `BattleStateS2C` | `server_time_ms`（新，55） | 服务端发出时的时间，客户端照它倒数 |
 | `BattleStateS2C` | `self_auto_commands`（新，56） | 自己的自动指令。和 `self_items` 一样只给本人填，别人的包里没有 |
@@ -170,24 +172,25 @@
 | `SetAutoBattleRequest` | `carried_commands`（新，3） | 开局带上上一场的自动指令，服务端照常校验 |
 | `SetAutoBattleResponse` | `auto_commands`（新，4） | 保存后的自动指令，点完马上能显示在按钮上 |
 
-带到下一场时，宝宝按永久编号 `pet_id` 认，因为战斗里的单位号每场都会变；目标不带。
+带到下一场时，宝宝按永久编号 `pet_id` 认，因为战斗里的单位号每场都会变；目标不带。要扣自己气血的技能也不带：没了目标，又不能替玩家另挑。
 
 ### 7.5 客户端
 
-- 战斗阶段把总时间平均分给每次出手：动作播完有剩就等，超了就加速播这一格。加速可以用现成的 `PlaybackBudget`。
+- 战斗阶段把总时间平均分给每次出手（`PlaybackBudget.PaceSlot`）：动作播完有剩就等，超了就加速播这一格。
+- 播放和倒计时都照服务端的时间走（`BattleServerClock`），不看手机时钟。
 - 回合结束阶段播回合末跳字，显示 3、2、1。
 - 收集阶段开始才打开指令面板；自动按钮三个阶段都能点。
-- 开着自动时，「角色」「宠物」两个键上显示保存的指令，例如「自动：技能名」。
+- 开着自动时，「角色」「宠物」两个键的第二行小字写保存的指令；没有保存的写「系统选技能」。
 - 只加文字，不需要新美术。
 
 ### 7.6 各仓要改的地方
 
 | 仓库 | 改动 |
 |---|---|
-| `luyuan-cpp/xuanming-server-mmo`（本仓） | `proto/battle/`；`cpp/libs/services/battle/` 的常量和引擎；`cpp/nodes/battle/logic/battle_room_manager`；删掉 `EstimateTurnPlaybackMs` 和 `kAutoCommandWindowMs`；`go/match` 的默认战斗时长（180 → 1800 秒）；`data/Dungeon.xlsx` 第 5、110 号的时限（720 → 1200、960 秒）；`robot` 加一条自动指令冒烟 |
-| `luhailong-cpp/mmorpg-client` | `BattleClient`、`BattleScreen`、`BattleUiRoot`、`TurnPlan`，以及对应的 EditMode 测试 |
+| `luyuan-cpp/xuanming-server-mmo`（本仓） | `proto/battle/`；`cpp/libs/services/battle/` 的常量和引擎；`cpp/nodes/battle/logic/battle_room_manager`；删掉 `EstimateTurnPlaybackMs` 和 `kAutoCommandWindowMs`；`go/match` 的默认战斗时长（180 → 1800 秒）；`data/Dungeon.xlsx` 第 5、110 号的时限（720 → 1200、960 秒）；两条界面文字「回合结束」「系统选技能」（`tools/scripts/battle_round_flow_text_xlsx_patch.py`）；`robot` 加一条自动指令冒烟 |
+| `luhailong-cpp/mmorpg-client` | `BattleClient`、`BattleScreen`、`BattleUiRoot`、`TurnPlan`、`PlaybackBudget`、`BattleCommandRing`、`BattlePresenter`，以及对应的 EditMode 测试 |
 | `luyuan-java/xuanming-server-mmo` | `game-battle-engine`、`game-battle` 同步移植，登记 `PARITY.md` |
-| `luhailong-python/xuanming-server-mmo-python` | `src/xuanming/nodes/battle.py` 等同步移植 |
+| `luhailong-python/xuanming-server-mmo-python` | `src/xuanming/nodes/battle.py` 等同步移植；匹配服的整场时限改按副本表算（原来一律 15 分钟） |
 
 服务端没有新增跨进程的状态或线程，增减战斗节点不受影响。
 
@@ -204,6 +207,18 @@
 7. Gemini 编译、导表、跑四个仓的测试。
 8. 两台客户端照第九节实机走一遍。
 9. 更新本文开头列出的两份旧文档。
+
+**进度（2026-12-25）**：
+
+| 步骤 | 状态 |
+|---|---|
+| 1～5 | 代码写完，已在各仓 `main`：服务端 `9c01dc67d`，客户端 `20fbc46c6` |
+| 6 Java | 另一个窗口移植，已在 `main` |
+| 6 Python | 写完，在工作区，没提交。跑过一次全量，这批改动带出来的红已修 |
+| 7 编译和测试 | C++ 引擎用例和 `go/match` 有全绿记录（`docs/PROGRESS.md` 2026-12-25「以弱胜强」一条）；战斗节点在本机编过，没跑用例；客户端没有这批的结果 |
+| 7 导表 | 第 5、110 号的新时限和两条界面文字已导出，生成文件还没提交，所以客户端 `main` 现在编不过 |
+| 8 实机 | 没做 |
+| 9 旧文档 | 已改 |
 
 ## 九、怎么算做好
 
@@ -223,6 +238,7 @@
 | 用对手和观众的号看同一场 | 收到的数据里没有别人的自动指令 |
 | 论剑 5v5 每回合都拖满 25 秒 | 能打到第 20 回合，不会中途判平 |
 | 离线托管的玩家和机器人 | 和现在一样，由系统选技能 |
+| 角色倒下、宝宝还在场时点自动 | 宝宝照自动出手，也能再取消 |
 
 ## 十、这次不做
 

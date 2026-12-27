@@ -72,6 +72,7 @@ void UConfigSubsystem::Initialize(FSubsystemCollectionBase& Collection)
 	GlobalVariableTable = NewObject<UGlobalVariableTable>(this);
 	GuildActivityTable = NewObject<UGuildActivityTable>(this);
 	GuildDonateTable = NewObject<UGuildDonateTable>(this);
+	GuildEmblemTable = NewObject<UGuildEmblemTable>(this);
 	GuildLevelTable = NewObject<UGuildLevelTable>(this);
 	GuildRuleTable = NewObject<UGuildRuleTable>(this);
 	GuildShopTable = NewObject<UGuildShopTable>(this);
@@ -115,7 +116,9 @@ void UConfigSubsystem::Initialize(FSubsystemCollectionBase& Collection)
 	TrialJournalEntryTable = NewObject<UTrialJournalEntryTable>(this);
 	TrialJournalMilestoneTable = NewObject<UTrialJournalMilestoneTable>(this);
 	TrialJournalSealTable = NewObject<UTrialJournalSealTable>(this);
+	UtilityExpandRuleTable = NewObject<UUtilityExpandRuleTable>(this);
 	WorldTable = NewObject<UWorldTable>(this);
+	WorldTideRuleTable = NewObject<UWorldTideRuleTable>(this);
 	ZoneGroupTable = NewObject<UZoneGroupTable>(this);
 }
 
@@ -160,6 +163,7 @@ void UConfigSubsystem::Deinitialize()
 	GlobalVariableTable = nullptr;
 	GuildActivityTable = nullptr;
 	GuildDonateTable = nullptr;
+	GuildEmblemTable = nullptr;
 	GuildLevelTable = nullptr;
 	GuildRuleTable = nullptr;
 	GuildShopTable = nullptr;
@@ -203,7 +207,9 @@ void UConfigSubsystem::Deinitialize()
 	TrialJournalEntryTable = nullptr;
 	TrialJournalMilestoneTable = nullptr;
 	TrialJournalSealTable = nullptr;
+	UtilityExpandRuleTable = nullptr;
 	WorldTable = nullptr;
+	WorldTideRuleTable = nullptr;
 	ZoneGroupTable = nullptr;
 	ConfigDir.Reset();
 	LoadVersion = 0;
@@ -253,6 +259,7 @@ TArray<FString> UConfigSubsystem::TableFileNames()
 		UGlobalVariableTable::FileName(),
 		UGuildActivityTable::FileName(),
 		UGuildDonateTable::FileName(),
+		UGuildEmblemTable::FileName(),
 		UGuildLevelTable::FileName(),
 		UGuildRuleTable::FileName(),
 		UGuildShopTable::FileName(),
@@ -296,7 +303,9 @@ TArray<FString> UConfigSubsystem::TableFileNames()
 		UTrialJournalEntryTable::FileName(),
 		UTrialJournalMilestoneTable::FileName(),
 		UTrialJournalSealTable::FileName(),
+		UUtilityExpandRuleTable::FileName(),
 		UWorldTable::FileName(),
+		UWorldTideRuleTable::FileName(),
 		UZoneGroupTable::FileName()
 	};
 }
@@ -847,6 +856,20 @@ bool UConfigSubsystem::LoadAll(const FString& InConfigDir)
 		bAllOk = false;
 	}
 	else if (!GuildDonateTable->LoadFromDir(InConfigDir, Error))
+	{
+		UE_LOG(LogConfigTable, Error, TEXT("%s"), *Error);
+		bAllOk = false;
+	}
+	else
+	{
+		bAnySwapped = true;
+	}
+	if (GuildEmblemTable == nullptr)
+	{
+		UE_LOG(LogConfigTable, Error, TEXT("[GuildEmblem] table manager was not created"));
+		bAllOk = false;
+	}
+	else if (!GuildEmblemTable->LoadFromDir(InConfigDir, Error))
 	{
 		UE_LOG(LogConfigTable, Error, TEXT("%s"), *Error);
 		bAllOk = false;
@@ -1457,12 +1480,40 @@ bool UConfigSubsystem::LoadAll(const FString& InConfigDir)
 	{
 		bAnySwapped = true;
 	}
+	if (UtilityExpandRuleTable == nullptr)
+	{
+		UE_LOG(LogConfigTable, Error, TEXT("[UtilityExpandRule] table manager was not created"));
+		bAllOk = false;
+	}
+	else if (!UtilityExpandRuleTable->LoadFromDir(InConfigDir, Error))
+	{
+		UE_LOG(LogConfigTable, Error, TEXT("%s"), *Error);
+		bAllOk = false;
+	}
+	else
+	{
+		bAnySwapped = true;
+	}
 	if (WorldTable == nullptr)
 	{
 		UE_LOG(LogConfigTable, Error, TEXT("[World] table manager was not created"));
 		bAllOk = false;
 	}
 	else if (!WorldTable->LoadFromDir(InConfigDir, Error))
+	{
+		UE_LOG(LogConfigTable, Error, TEXT("%s"), *Error);
+		bAllOk = false;
+	}
+	else
+	{
+		bAnySwapped = true;
+	}
+	if (WorldTideRuleTable == nullptr)
+	{
+		UE_LOG(LogConfigTable, Error, TEXT("[WorldTideRule] table manager was not created"));
+		bAllOk = false;
+	}
+	else if (!WorldTideRuleTable->LoadFromDir(InConfigDir, Error))
 	{
 		UE_LOG(LogConfigTable, Error, TEXT("%s"), *Error);
 		bAllOk = false;
@@ -2290,6 +2341,26 @@ bool UConfigSubsystem::LoadAllWithProvider(TFunctionRef<bool(const TCHAR*, FStri
 		bAllOk = false;
 	}
 	else if (!GuildDonateTable->LoadFromJson(JsonText, Error))
+	{
+		UE_LOG(LogConfigTable, Error, TEXT("%s"), *Error);
+		bAllOk = false;
+	}
+	else
+	{
+		bAnySwapped = true;
+	}
+	JsonText.Reset();
+	if (GuildEmblemTable == nullptr)
+	{
+		UE_LOG(LogConfigTable, Error, TEXT("[GuildEmblem] table manager was not created"));
+		bAllOk = false;
+	}
+	else if (!TextProvider(UGuildEmblemTable::FileName(), JsonText))
+	{
+		UE_LOG(LogConfigTable, Error, TEXT("[GuildEmblem] the text provider did not return %s"), UGuildEmblemTable::FileName());
+		bAllOk = false;
+	}
+	else if (!GuildEmblemTable->LoadFromJson(JsonText, Error))
 	{
 		UE_LOG(LogConfigTable, Error, TEXT("%s"), *Error);
 		bAllOk = false;
@@ -3159,6 +3230,26 @@ bool UConfigSubsystem::LoadAllWithProvider(TFunctionRef<bool(const TCHAR*, FStri
 		bAnySwapped = true;
 	}
 	JsonText.Reset();
+	if (UtilityExpandRuleTable == nullptr)
+	{
+		UE_LOG(LogConfigTable, Error, TEXT("[UtilityExpandRule] table manager was not created"));
+		bAllOk = false;
+	}
+	else if (!TextProvider(UUtilityExpandRuleTable::FileName(), JsonText))
+	{
+		UE_LOG(LogConfigTable, Error, TEXT("[UtilityExpandRule] the text provider did not return %s"), UUtilityExpandRuleTable::FileName());
+		bAllOk = false;
+	}
+	else if (!UtilityExpandRuleTable->LoadFromJson(JsonText, Error))
+	{
+		UE_LOG(LogConfigTable, Error, TEXT("%s"), *Error);
+		bAllOk = false;
+	}
+	else
+	{
+		bAnySwapped = true;
+	}
+	JsonText.Reset();
 	if (WorldTable == nullptr)
 	{
 		UE_LOG(LogConfigTable, Error, TEXT("[World] table manager was not created"));
@@ -3170,6 +3261,26 @@ bool UConfigSubsystem::LoadAllWithProvider(TFunctionRef<bool(const TCHAR*, FStri
 		bAllOk = false;
 	}
 	else if (!WorldTable->LoadFromJson(JsonText, Error))
+	{
+		UE_LOG(LogConfigTable, Error, TEXT("%s"), *Error);
+		bAllOk = false;
+	}
+	else
+	{
+		bAnySwapped = true;
+	}
+	JsonText.Reset();
+	if (WorldTideRuleTable == nullptr)
+	{
+		UE_LOG(LogConfigTable, Error, TEXT("[WorldTideRule] table manager was not created"));
+		bAllOk = false;
+	}
+	else if (!TextProvider(UWorldTideRuleTable::FileName(), JsonText))
+	{
+		UE_LOG(LogConfigTable, Error, TEXT("[WorldTideRule] the text provider did not return %s"), UWorldTideRuleTable::FileName());
+		bAllOk = false;
+	}
+	else if (!WorldTideRuleTable->LoadFromJson(JsonText, Error))
 	{
 		UE_LOG(LogConfigTable, Error, TEXT("%s"), *Error);
 		bAllOk = false;

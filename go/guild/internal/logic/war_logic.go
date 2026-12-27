@@ -161,6 +161,12 @@ func (l *GuildLogic) warRule() *tablepb.GuildWarRuleTable {
 	return r
 }
 
+// warWeeklySilverRule 是帮战银两的每人周额度,每局现读(配表可热更)。
+func (l *GuildLogic) warWeeklySilverRule() war.WeeklySilverRule {
+	row, _ := table.BattleProgressionRuleTableManagerInstance.FindById(war.WeeklySilverRuleRowID)
+	return war.WeeklySilverRuleOf(row)
+}
+
 func (l *GuildLogic) warWeekKey(now time.Time) uint32 {
 	return gameday.WeekKey(now)
 }
@@ -181,6 +187,8 @@ type warBattleSummary struct {
 	FeudBonus         bool     `json:"fb,omitempty"`
 	// NoBaseReward:这一局没拿基础奖励的参战者(逃跑,或负 / 平没过防挂机门槛),结算页给他本人显示 0。
 	NoBaseReward []uint64 `json:"nr,omitempty"`
+	// SilverOverCap:这一局因超出帮战银两周额度而少拿的银两(玩家号 → 少拿多少),没被扣的人不在里面。对局行上的银两各列是扣之前的数。
+	SilverOverCap map[uint64]uint64 `json:"so,omitempty"`
 }
 
 func buildSilverItemBundle(silver uint64, items ...*assetpb.ItemGrant) ([]byte, error) {
@@ -2010,15 +2018,18 @@ func (l *GuildLogic) GetGuildWarBattleResult(ctx context.Context, req *pb.GetGui
 		GoldLeylineBonus:          sum.GoldLeyline,
 		RivalryBonus:              sum.RivalryBonus,
 		FeudBonus:                 sum.FeudBonus,
+		SilverOverWeeklyCap:       view.SilverOverCap,
 	}, nil
 }
 
 // warResultView 是一名查看者眼中的一局帮战:他算哪一方、这一局他本人拿到什么。
 type warResultView struct {
 	OnAttackerSide, OnDefenderSide bool
-	// 本人实得合计:基础奖励 + 额外奖励。帮会资金是他那一方的帮这一局入账的合计(基础份、胜方首人的额外奖励、追杀令奖励)。
+	// 本人实得合计:基础奖励 + 额外奖励,银两已减去 SilverOverCap(超出周额度而少拿的数)。
+	// 帮会资金是他那一方的帮这一局入账的合计(基础份、胜方首人的额外奖励、追杀令奖励)。
 	Contribution, Silver, GuildFunds, Merit uint64
-	// 额外奖励横幅:只给胜方首人(连胜终结、破旗首功与追杀令的领赏人都是他),数额是他这一局全部额外奖励的合计。
+	SilverOverCap                           uint64
+	// 额外奖励横幅:只给胜方首人(连胜终结、破旗首功与追杀令的领赏人都是他),数额是他这一局全部额外奖励的合计;银两不超过实得合计。
 	JackpotContribution, JackpotSilver uint64
 	OutcomeTag                         uint32
 }
@@ -2059,6 +2070,9 @@ func viewWarBattleResult(rec *pb.GuildWarBattleRecord, sum *warBattleSummary, vi
 		v.Silver += rec.GetJackpotSilver()
 		v.Merit += rec.GetJackpotMerit()
 	}
+	v.SilverOverCap = sum.SilverOverCap[viewerID]
+	v.Silver -= v.SilverOverCap
+	v.JackpotSilver = min(v.JackpotSilver, v.Silver)
 	return v
 }
 
@@ -2466,7 +2480,7 @@ func (l *GuildLogic) settleGuildWarResultOnce(ctx context.Context, ev *kafkapb.B
 	}
 	stateBases := make([]data.PlayerStateBasis, len(fighters))
 	for i, pid := range fighters {
-		stateBases[i] = data.PlayerStateBasisOf(pid, states[pid])
+		stateBases[i] = data.PlayerStateBasisOf(pid, states[pid], weekKey)
 	}
 
 	// 30 分钟内的收益递减:真人局按交手最多的那一对对手的场数(两帮之间两个方向的对局都看),守旗阵按来得最多的那名攻方的场数。
@@ -2596,6 +2610,7 @@ func (l *GuildLogic) settleGuildWarResultOnce(ctx context.Context, ev *kafkapb.B
 
 	// 构造参战人员入账列表:基础奖励每人按 war.EarnsBaseReward 判(逃跑的不拿,负 / 平要过防挂机门槛),胜方首人另加 winnerBonus。
 	// 帮会周战功 = 这一方每人实得战功之和;帮会资金的基础份是一方一份,这一方有人拿到基础奖励才入账。
+	// 银两是过周额度之前的数,实发多少由结算事务定(data.SettleWarBattle 第 3 步)。
 	credits := make([]data.PlayerSettlementCredit, 0, len(attackerIDs)+len(defenderIDs))
 	var noBaseReward []uint64
 	appendSide := func(ids []uint64, gid uint64, teamIdx uint32, won bool, r war.SideReward, bonus war.BonusReward, oppID uint64) (sideMerit uint64, sideEarned bool, err error) {
@@ -2614,13 +2629,8 @@ func (l *GuildLogic) settleGuildWarResultOnce(ctx context.Context, ev *kafkapb.B
 			}
 			sideMerit += merit
 			var opID uint64
-			var bundleBytes []byte
 			if silver > 0 && l.war.OpIDs != nil {
 				opID, err = l.war.OpIDs.Mint(ctx)
-				if err != nil {
-					return 0, false, err
-				}
-				bundleBytes, err = buildSilverItemBundle(silver)
 				if err != nil {
 					return 0, false, err
 				}
@@ -2635,7 +2645,6 @@ func (l *GuildLogic) settleGuildWarResultOnce(ctx context.Context, ev *kafkapb.B
 				SilverGain:         silver,
 				MeritGain:          merit,
 				OpID:               opID,
-				CreditBundle:       bundleBytes,
 				TxType:             rollbackpb.TransactionType_TX_GUILD_WAR_REWARD,
 				OpKind:             pb.GuildAssetOpKind_GUILD_ASSET_OP_KIND_WAR_REWARD,
 				OpponentID:         oppID,
@@ -2769,10 +2778,17 @@ func (l *GuildLogic) settleGuildWarResultOnce(ctx context.Context, ev *kafkapb.B
 		DefenderMeritAdd:   defMerit,
 		BannerDelta:        bannerDelta,
 		StateBases:         stateBases,
-		FeudID:             activeFeud.GetFeudId(),
-		PlayerCredits:      credits,
-		LeaseUntilMs:       nowMs + uint64(l.war.Lease.Milliseconds()),
-		LeaseToken:         battleID,
+		WeeklySilver:       l.warWeeklySilverRule(),
+		SummaryWithSilverOverCap: func(silverOverCap map[uint64]uint64) ([]byte, error) {
+			capped := sum
+			capped.SilverOverCap = silverOverCap
+			return json.Marshal(capped)
+		},
+		FeudID:            activeFeud.GetFeudId(),
+		PlayerCredits:     credits,
+		BuildSilverBundle: func(silver uint64) ([]byte, error) { return buildSilverItemBundle(silver) },
+		LeaseUntilMs:      nowMs + uint64(l.war.Lease.Milliseconds()),
+		LeaseToken:        battleID,
 	}
 	// 追杀令(r2-gw#1 / #2):只有开战时服务端挂钩的追杀局才交给第 7 步;去向在事务里按锁内的行判定,赏金与退款指令同事务插入。
 	// 指令号事务前预发两枚(领赏 / 撕单退发布者),用不上的丢弃;发号失败整笔返回错误交给重投,不能先结单后补发。
@@ -2804,7 +2820,6 @@ func (l *GuildLogic) settleGuildWarResultOnce(ctx context.Context, ev *kafkapb.B
 			}
 			settleIn.BountyRewardOpID = rewardOpID
 			settleIn.BountyRefundOpID = refundOpID
-			settleIn.BuildSilverBundle = func(silver uint64) ([]byte, error) { return buildSilverItemBundle(silver) }
 		}
 	}
 	// 这一局要让灵脉换主人(或打回无主):先把原主人已经守满的几份分红结给他,主人一改就再也算不到他头上。单独一笔事务,

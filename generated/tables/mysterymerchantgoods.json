@@ -97,7 +97,7 @@
    "item_id": 1102,
    "limit_count": 1,
    "price": 5000,
-   "weight": 40
+   "weight": 0
   },
   {
    "currency_type": 0,
@@ -106,7 +106,7 @@
    "item_id": 1302,
    "limit_count": 1,
    "price": 4000,
-   "weight": 40
+   "weight": 0
   },
   {
    "currency_type": 0,
@@ -115,7 +115,7 @@
    "item_id": 1103,
    "limit_count": 1,
    "price": 20000,
-   "weight": 15
+   "weight": 0
   }
  ]
 }

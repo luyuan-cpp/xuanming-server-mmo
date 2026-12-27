@@ -1,0 +1,35 @@
+syntax = "proto3";
+
+// UtilityExpandRule 表的权威 schema。源表 data/UtilityExpandRule.xlsx。
+//
+// 本文件不参与 protoc 编译,也不进任何语言的构建;导表器直接文本解析它。
+// 字段号只增不改、删字段用 reserved(data/AGENTS.md)。
+//
+// 便利扩容价目的单行全局规则(固定 id = 1;玩法见 docs/planning/fair-monetization-expansion-v2.md §2.3)。
+// 价格都是真实灵石。只有 C++ scene 读它:报价随各自的状态下发,客户端原样显示、原样回传,不自己写数。
+// 缺行或价格填 0 = 当前不卖(报价发 0,客户端不显示入口,购买一律拒绝),绝不是免费。
+// 各项的上限(仓库 300 格、编队 5 套、收藏 48 条、流派席位 5 套)管的是存档里的数,仍在代码里,不在本表。
+
+package mmorpg.cfgtable.v1;
+
+import "cfg_options.proto";
+
+message UtilityExpandRuleTable {
+  option (cfg_sheet)       = "UtilityExpandRule";
+  option (cfg_source_file) = "UtilityExpandRule.xlsx";
+  option (cfg_primary_key) = "id";
+  option (cfg_hot_reload)  = true;
+
+  // 规则行 id(固定 1)
+  uint32 id = 1;
+  // 仓库每次扩容加几格(0 = 不卖)
+  uint32 warehouse_expand_slots = 2;
+  // 仓库每次扩容的灵石
+  uint64 warehouse_expand_price_diamond = 3;
+  // 灵宠编队第 3 套起,永久解锁一套的灵石
+  uint64 pet_squad_slot_price_diamond = 4;
+  // 战报与配装收藏夹每次扩容的灵石
+  uint64 saved_build_expand_price_diamond = 5;
+  // 流派席位(装备 + 战法 + 加点共用)永久买断一套的灵石
+  uint64 loadout_slot_price_diamond = 6;
+}

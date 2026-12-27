@@ -803,6 +803,7 @@ func (l *GuildLogic) toProtoGuild(ctx context.Context, g *data.GuildData) *pb.Gu
 		RenamedMs:          g.RenamedMs,
 		EmblemSkinId:       g.EmblemSkinID,
 		UnlockedEmblemBits: g.UnlockedEmblemBits,
+		EmblemPriceDiamond: guildEmblemPrices(),
 	}
 	officerCount := uint32(0)
 	for _, m := range g.Members {

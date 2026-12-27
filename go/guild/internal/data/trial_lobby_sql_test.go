@@ -582,13 +582,15 @@ func TestTiDBEndedTrialIsPurgedAsAWholeAfterRetention(t *testing.T) {
 	require.NoError(t, e)
 	roster, e := store.LoadConsents(ctx, lb)
 	require.NoError(t, e)
-	battle := actTrialKey(actTrialRow(), 900, 44, 11, testNowMs)
+	// 保留期从结束那一刻起算,清理按库时钟判:结束时刻要用此刻,固定的 testNowMs 在库时钟看来早就满了。
+	finishedMs := uint64(time.Now().UnixMilli())
+	battle := actTrialKey(actTrialRow(), 900, 44, 11, finishedMs)
 	battle.LaunchRequestID = 391
-	prepared, e := activities.PrepareTrialLaunch(actor, 391, battle, 1, roster, testNowMs)
+	prepared, e := activities.PrepareTrialLaunch(actor, 391, battle, 1, roster, finishedMs)
 	require.NoError(t, e)
-	require.NoError(t, activities.RegisterTrialBattle(ctx, battle, testNowMs))
+	require.NoError(t, activities.RegisterTrialBattle(ctx, battle, finishedMs))
 	abort := &matchpb.CancelActivityBattleResponse{BattleId: 900, FormationState: 5, RequestDigest: "fixture-verifier-covered-separately"}
-	require.NoError(t, activities.FinishCancelledTrialLaunch(ctx, prepared, abort, testNowMs+1))
+	require.NoError(t, activities.FinishCancelledTrialLaunch(ctx, prepared, abort, finishedMs))
 
 	rows := func() map[string]int {
 		t.Helper()

@@ -261,7 +261,7 @@ func (s *Store) createJianghuDuelInviteOnce(
 	}
 
 	// 顺手删他自己的旧行:过期满保留期的战书,和早就过了的同目标冷却(每约过一个人留一行)。
-	if err = trimExpiredInvitesTx(ctx, tx, deleteSentDuelInvitesSQL, rec.ChallengerCaptainId, nowMs); err != nil {
+	if err = trimExpiredInvitesTx(ctx, tx, trimSentDuelInvitesSQL, rec.ChallengerCaptainId, nowMs); err != nil {
 		return nil, err
 	}
 	if _, err = tx.ExecContext(ctx,

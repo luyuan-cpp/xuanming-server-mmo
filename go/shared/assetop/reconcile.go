@@ -38,6 +38,8 @@ const (
 	auditRetryInterval = 10 * time.Minute
 	// auditMaxOverdue:过了该对账的时刻,再补做这么久(约六次)还没做成,就算读不到。
 	auditMaxOverdue = time.Hour
+	// maintenanceRoundTimeout 是一轮日对账或一轮自动放弃的总上限。
+	maintenanceRoundTimeout = time.Minute
 	// leaseHeadroom 是租约相对单行预算必须留出的余量:领到行之后才开始计时,
 	// 处理最多花 OpBudget,再加上这点余量才不会出现「还在处理、租约已过期被别人抢走」。
 	leaseHeadroom = 2 * time.Second
@@ -641,9 +643,9 @@ func (l *Loop) Run(ctx context.Context) {
 // RunMaintenance 按 AuditInterval 跑日对账(AuditOnce)、按 AbandonInterval 跑自动放弃(AbandonOnce),
 // 直到 ctx 结束。调用方用 safego.Go 启动它。
 //
-// **只该在一个副本上跑**:装配方用 go/shared/leader 选主,当选时用领导权的 ctx 启动、卸任时取消
+// **开了自动放弃的只该在一个副本上跑**:装配方用 go/shared/leader 选主,当选时用领导权的 ctx 启动、卸任时取消
 // (设计 §6.2)。多个副本同时跑不会出错 —— 对账只读,放弃靠 Claim CAS 与令牌互斥 —— 但按类 gauge
-// 会有多份、候选扫描会重复。
+// 会有多份、候选扫描会重复。只对账、不放弃的(mail)不选主,stable 副本各跑一份:告警按 max 取,多几份读数不影响。
 //
 // 启动后先跑一轮对账:按类 gauge 不该在每次部署或换主之后空着 24 小时;没做成的一轮过 auditRetryInterval 再试,不等到明天。
 // 放弃不立刻跑,等满一个间隔,免得领导权来回抖动时每次当选都扫一遍。退出时清空按类 gauge(理由见 Metrics.resetPendingClass)。
@@ -671,22 +673,24 @@ func (l *Loop) RunMaintenance(ctx context.Context) {
 		case <-auditC:
 			auditTimer.Reset(l.auditRound(ctx))
 		case <-abandonC:
-			safego.Run("assetop.abandon", func() {
-				l.maintenanceRound(ctx, func(call context.Context) error { _, err := l.AbandonOnce(call, l.nowMs()); return err })
-			})
+			safego.Run("assetop.abandon", func() { l.abandonRound(ctx) })
 		}
 	}
 }
 
-// auditRound 跑一轮日对账,返回隔多久跑下一轮:做成了等满 AuditInterval;没做成(查库失败、panic、停服排空中不再准入)先等 auditRetryInterval。
+// auditRound 跑一轮日对账,返回隔多久跑下一轮:做成了等满 AuditInterval;没做成(查库失败、panic)先等 auditRetryInterval。
+//
+// 只读,和 refreshPendingAge 一样不走排空准入:读失败没有「结局不明的写」,不打 HOLD(打了就要重启进程才清得掉);
+// 卸任或停服时随 ctx 立即中断,不让排空等它翻完整张表。
 func (l *Loop) auditRound(ctx context.Context) time.Duration {
 	done := false
 	safego.Run("assetop.audit", func() {
-		l.maintenanceRound(ctx, func(call context.Context) error {
-			err := l.AuditOnce(call, l.nowMs())
-			done = err == nil
-			return err
-		})
+		if ctx.Err() != nil {
+			return
+		}
+		call, cancel := context.WithTimeout(ctx, maintenanceRoundTimeout)
+		defer cancel()
+		done = l.AuditOnce(call, l.nowMs()) == nil
 	})
 	if done {
 		return l.cfg.AuditInterval
@@ -1480,8 +1484,9 @@ func newLeaseToken() (uint64, error) {
 	return binary.LittleEndian.Uint64(buf[:]) | 1, nil
 }
 
-// maintenanceRound 与重投共用同一角色；清理/放弃的提交失败也不能伪装成已结算。
-func (l *Loop) maintenanceRound(ctx context.Context, round func(context.Context) error) {
+// abandonRound 跑一轮自动放弃。它要写库,所以与重投共用同一道排空准入,已开始的一轮不随卸任中断。
+// 写失败由各写点自己打 HOLD(claim、commitAbandon、finalizeSeen、releaseAbandonLease);panic 时不知道写到哪一步,也打。
+func (l *Loop) abandonRound(ctx context.Context) {
 	if ctx.Err() != nil {
 		return
 	}
@@ -1498,9 +1503,8 @@ func (l *Loop) maintenanceRound(ctx context.Context, round func(context.Context)
 			}
 		}()
 	}
-	work, cancel := context.WithTimeout(context.WithoutCancel(ctx), time.Minute)
+	work, cancel := context.WithTimeout(context.WithoutCancel(ctx), maintenanceRoundTimeout)
 	defer cancel()
-	if err := round(work); err != nil && l.Relay != nil {
-		l.Relay.Hold()
-	}
+	// 只有列候选失败才回错误:那是只读,AbandonOnce 已计数并记日志,等下一轮。
+	_, _ = l.AbandonOnce(work, l.nowMs())
 }

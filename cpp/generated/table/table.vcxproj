@@ -762,4 +762,23 @@
     <ClCompile Include="proto\jianghurule_table.pb.cc" />
     <ClInclude Include="proto\jianghurule_table.pb.h" />
   </ItemGroup>
+  <ItemGroup>
+    <ClCompile Include="code\worldtiderule_table.cpp" />
+    <ClCompile Include="code\worldtiderule_table_fk.cpp" />
+    <ClCompile Include="proto\worldtiderule_table.pb.cc" />
+    <ClCompile Include="code\utilityexpandrule_table.cpp" />
+    <ClCompile Include="proto\utilityexpandrule_table.pb.cc" />
+    <ClCompile Include="code\guildemblem_table.cpp" />
+    <ClCompile Include="proto\guildemblem_table.pb.cc" />
+    <ClInclude Include="code\worldtiderule_table.h" />
+    <ClInclude Include="code\worldtiderule_table_comp.h" />
+    <ClInclude Include="code\worldtiderule_table_fk.h" />
+    <ClInclude Include="proto\worldtiderule_table.pb.h" />
+    <ClInclude Include="code\utilityexpandrule_table.h" />
+    <ClInclude Include="code\utilityexpandrule_table_comp.h" />
+    <ClInclude Include="proto\utilityexpandrule_table.pb.h" />
+    <ClInclude Include="code\guildemblem_table.h" />
+    <ClInclude Include="code\guildemblem_table_comp.h" />
+    <ClInclude Include="proto\guildemblem_table.pb.h" />
+  </ItemGroup>
 </Project>

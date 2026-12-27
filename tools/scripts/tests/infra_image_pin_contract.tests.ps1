@@ -113,4 +113,13 @@ foreach ($group in $script:PinGroups) {
     }
 }
 
+# 上面只逐字比对有 K8s 清单可跟的三组。没有清单可跟的服务只有本机 compose 用(nacos 原来一直挂着 latest),这里按「每一个镜像」查。
+Test-Case '本机 compose 的每个镜像都钉到版本与摘要,没有 latest 这类会被重推的标签' {
+    $images = @([regex]::Matches((Read-RepoText $script:ComposePath), '(?m)^\s*image:\s*([^\s#]+)') | ForEach-Object { $_.Groups[1].Value } | Sort-Object -Unique)
+    Assert-True ($images.Count -ge 4) "至少应读到 kafka、redis、mysql、etcd 四个镜像,实际 $($images.Count) 个:读法和文件写法对不上"
+    foreach ($image in $images) {
+        Assert-Match -Text $image -Pattern ':v?\d+\.\d+\.\d+@sha256:[0-9a-f]{64}$' -Because "'$image' 要写成「补丁版本@sha256:摘要」"
+    }
+}
+
 exit (Complete-TestRun -SuiteName 'infra_image_pin_contract')

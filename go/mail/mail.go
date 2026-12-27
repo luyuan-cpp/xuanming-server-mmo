@@ -385,11 +385,11 @@ func run(c config, migrate bool) (runErr error) {
 	locator := &scenenode.Locator{Reader: scenenode.GoRedisReader{Client: playerRedis}, Watcher: watcher, Conns: conns}
 	loopConfig := assetop.DefaultLoopConfig()
 	loopConfig.Streams = []assetpb.AssetOpStream{assetpb.AssetOpStream_ASSET_OP_STREAM_SYSTEM_CREDIT}
+	// 附件不自动放弃:东西是玩家的,晚到也要到。不设离线停放档:玩家在线时自己点的领取,投递时人多半还在。
 	loopConfig.AbandonAfter = 0
-	loopConfig.AuditInterval = 0
 	loopConfig.OfflineAfterAttempts = 0
-	// assetop_* 指标(service="mail"):有了它才有 assetop_owned_shards 与 assetop_pending_oldest_age_seconds 的序列,
-	// asset-channel-alerts.yaml 的分片缺口告警才看得见 mail。run 每个进程只调一次,promauto 不会重复注册。
+	// assetop_* 指标(service="mail"):有了它才有 assetop_owned_shards、assetop_pending_oldest_age_seconds 与日对账按类读数的序列,
+	// asset-channel-alerts.yaml 才看得见 mail。run 每个进程只调一次,promauto 不会重复注册。
 	assetMetrics := assetop.NewMetrics(prometheus.DefaultRegisterer, assetOpCaller)
 	loop, err := assetop.NewLoop(loopConfig, data.StoreAdapter{Repo: repo}, &assetop.Caller{Resolver: locator, Signer: signer, Metrics: assetMetrics}, assetMetrics, nil)
 	if err != nil {
@@ -415,12 +415,15 @@ func run(c config, migrate bool) (runErr error) {
 	watchDone := make(chan struct{})
 	membersDone := make(chan struct{})
 	loopDone := make(chan struct{})
+	auditDone := make(chan struct{})
 	sweepDone := make(chan struct{})
 	go func() { defer close(watchDone); watcher.Run(workerCtx, etcd) }()
 	if releaseTrack.RunsGlobalBackgroundWork() {
 		// 成员表先于重投循环起:第一拍读到之前成员表为空,本副本做全部片(保活优先)。
 		go func() { defer close(membersDone); members.Run(workerCtx, etcd) }()
 		go func() { defer close(loopDone); loop.Run(workerCtx) }()
+		// 维护循环在这里只有只读的日对账(附件不自动放弃),所以不选主:stable 副本各数一遍,告警按 max 取。
+		go func() { defer close(auditDone); loop.RunMaintenance(workerCtx) }()
 		// 过期清理复用同一份成员表,按 mail_id 分片、另一个类别键(缺口清单第 25 条第四批,设计 §14.2):
 		// 系统 / 帮会 / 活动邮件的 owner_player_id 都是 0,按收件人分会全挤进一片。正确性仍靠每封点锁后按原条件复核再删。
 		go func() { defer close(sweepDone); maintenance.Run(sweepCtx, repo, c.Sweep, members.Owns, root) }()
@@ -431,6 +434,7 @@ func run(c config, migrate bool) (runErr error) {
 		// closeSource / closeRelay 等它们时立即返回,否则停机要等满超时再 HOLD。
 		close(membersDone)
 		close(loopDone)
+		close(auditDone)
 		close(sweepDone)
 		logx.Infof("[mail] release_track=%s: redelivery loop and sweep disabled (canary serves client RPCs only)", releaseTrack)
 	}
@@ -472,7 +476,7 @@ func run(c config, migrate bool) (runErr error) {
 			return err
 		}
 		cancelWorkers()
-		for _, done := range []<-chan struct{}{watchDone, membersDone, loopDone} {
+		for _, done := range []<-chan struct{}{watchDone, membersDone, loopDone, auditDone} {
 			select {
 			case <-done:
 			case <-closeCtx.Done():

@@ -95,6 +95,8 @@ type SkillLoadoutScheme struct {
 	PursuitSkillIds []uint32               `protobuf:"varint,4,rep,packed,name=pursuit_skill_ids,json=pursuitSkillIds,proto3" json:"pursuit_skill_ids,omitempty"` // 最多 1 个追击战法
 	OpeningSkillIds []uint32               `protobuf:"varint,5,rep,packed,name=opening_skill_ids,json=openingSkillIds,proto3" json:"opening_skill_ids,omitempty"` // 最多 1 个开场战法
 	Name            string                 `protobuf:"bytes,6,opt,name=name,proto3" json:"name,omitempty"`                                                        // 自定义方案名（UTF-8 1..12 字符；空则回退「方案一..七」）
+	WuxingElement   uint32                 `protobuf:"varint,7,opt,name=wuxing_element,json=wuxingElement,proto3" json:"wuxing_element,omitempty"`                // 0 = 不联动；1..5 = 联动已参悟本命五行（战外 0 银两秒切）
+	YinyangStance   uint32                 `protobuf:"varint,8,opt,name=yinyang_stance,json=yinyangStance,proto3" json:"yinyang_stance,omitempty"`                // 0 = 不联动；1..2 = 联动阴阳攻守拨片
 	unknownFields   protoimpl.UnknownFields
 	sizeCache       protoimpl.SizeCache
 }
@@ -169,6 +171,20 @@ func (x *SkillLoadoutScheme) GetName() string {
 		return x.Name
 	}
 	return ""
+}
+
+func (x *SkillLoadoutScheme) GetWuxingElement() uint32 {
+	if x != nil {
+		return x.WuxingElement
+	}
+	return 0
+}
+
+func (x *SkillLoadoutScheme) GetYinyangStance() uint32 {
+	if x != nil {
+		return x.YinyangStance
+	}
+	return 0
 }
 
 type PlayerSkillListComp struct {
@@ -287,14 +303,16 @@ const file_proto_common_component_player_skill_comp_proto_rawDesc = "" +
 	"\x0fPlayerSkillComp\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\x04R\x02id\x12$\n" +
 	"\x0eskill_table_id\x18\x02 \x01(\rR\fskillTableId\x12\x12\n" +
-	"\x04rank\x18\x03 \x01(\rR\x04rank\"\xe4\x01\n" +
+	"\x04rank\x18\x03 \x01(\rR\x04rank\"\xb2\x02\n" +
 	"\x12SkillLoadoutScheme\x12\x1b\n" +
 	"\tscheme_id\x18\x01 \x01(\rR\bschemeId\x12\x19\n" +
 	"\brole_tag\x18\x02 \x01(\rR\aroleTag\x12*\n" +
 	"\x11passive_skill_ids\x18\x03 \x03(\rR\x0fpassiveSkillIds\x12*\n" +
 	"\x11pursuit_skill_ids\x18\x04 \x03(\rR\x0fpursuitSkillIds\x12*\n" +
 	"\x11opening_skill_ids\x18\x05 \x03(\rR\x0fopeningSkillIds\x12\x12\n" +
-	"\x04name\x18\x06 \x01(\tR\x04name\"\xf5\x03\n" +
+	"\x04name\x18\x06 \x01(\tR\x04name\x12%\n" +
+	"\x0ewuxing_element\x18\a \x01(\rR\rwuxingElement\x12%\n" +
+	"\x0eyinyang_stance\x18\b \x01(\rR\ryinyangStance\"\xf5\x03\n" +
 	"\x13PlayerSkillListComp\x12/\n" +
 	"\n" +
 	"skill_list\x18\x01 \x03(\v2\x10.PlayerSkillCompR\tskillList\x127\n" +

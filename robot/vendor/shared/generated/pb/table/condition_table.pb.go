@@ -33,6 +33,7 @@ type ConditionTable struct {
 	QuantityType      uint32                 `protobuf:"varint,8,opt,name=quantity_type,json=quantityType,proto3" json:"quantity_type,omitempty"`
 	TargetCount       uint32                 `protobuf:"varint,9,opt,name=target_count,json=targetCount,proto3" json:"target_count,omitempty"`
 	ComparisonOp      uint32                 `protobuf:"varint,10,opt,name=comparison_op,json=comparisonOp,proto3" json:"comparison_op,omitempty"`
+	Description       string                 `protobuf:"bytes,11,opt,name=description,proto3" json:"description,omitempty"`
 	unknownFields     protoimpl.UnknownFields
 	sizeCache         protoimpl.SizeCache
 }
@@ -137,6 +138,13 @@ func (x *ConditionTable) GetComparisonOp() uint32 {
 	return 0
 }
 
+func (x *ConditionTable) GetDescription() string {
+	if x != nil {
+		return x.Description
+	}
+	return ""
+}
+
 type ConditionTableData struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	Data          []*ConditionTable      `protobuf:"bytes,1,rep,name=data,proto3" json:"data,omitempty"`
@@ -185,7 +193,7 @@ var File_condition_table_proto protoreflect.FileDescriptor
 
 const file_condition_table_proto_rawDesc = "" +
 	"\n" +
-	"\x15condition_table.proto\"\xe3\x02\n" +
+	"\x15condition_table.proto\"\x85\x03\n" +
 	"\x0eConditionTable\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\rR\x02id\x12-\n" +
 	"\x12condition_category\x18\x02 \x01(\rR\x11conditionCategory\x12\x1e\n" +
@@ -205,7 +213,8 @@ const file_condition_table_proto_rawDesc = "" +
 	"\rquantity_type\x18\b \x01(\rR\fquantityType\x12!\n" +
 	"\ftarget_count\x18\t \x01(\rR\vtargetCount\x12#\n" +
 	"\rcomparison_op\x18\n" +
-	" \x01(\rR\fcomparisonOp\"9\n" +
+	" \x01(\rR\fcomparisonOp\x12 \n" +
+	"\vdescription\x18\v \x01(\tR\vdescription\"9\n" +
 	"\x12ConditionTableData\x12#\n" +
 	"\x04data\x18\x01 \x03(\v2\x0f.ConditionTableR\x04dataB@\n" +
 	"\x0ecom.game.tableB\x18ConditionTableOuterClassP\x01Z\x12generated/pb/tableb\x06proto3"

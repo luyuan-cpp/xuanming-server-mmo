@@ -43,8 +43,10 @@ message GuildInfo {
   // 对普通成员与外人一律回 0,不把帮会内部状态泄给任意查询者。
   uint32 pending_application_count  = 15;
   uint64 renamed_ms                 = 16;  // 上一次帮会改名时刻 Unix 毫秒;0 = 未改过名
-  uint32 emblem_skin_id             = 17;  // 当前佩戴定制帮徽 ID（0 = 默认免费，1..6 = 定制款，零数值）
+  uint32 emblem_skin_id             = 17;  // 当前佩戴定制帮徽 ID（0 = 默认免费，其余 = GuildEmblem 表的 id，零数值）
   uint64 unlocked_emblem_bits       = 18;  // 本帮永久已解锁定制帮徽位图（bit (emblem_id - 1)）
+  // 各枚定制帮徽的买断价(帮主个人真实灵石),下标 = emblem_id - 1,来自 GuildEmblem 表。客户端原样显示,买的时候原样回传。
+  repeated uint64 emblem_price_diamond = 19;
 }
 
 // ── Request/Response ────────────────────────────────────────────────
@@ -296,7 +298,7 @@ message GuildDonationView {
   uint64 created_ms            = 9;
 }
 
-// 捐献页的一个选项(配表行 + 本人今日用量)。选项清单与用量由服务端下发;名字由客户端按 donate_id 查本地化后的 GuildDonate 表。
+// 捐献页的一个选项(配表行 + 本人本周用量)。选项清单与用量由服务端下发;名字由客户端按 donate_id 查本地化后的 GuildDonate 表。
 message GuildDonateOptionView {
   uint32 donate_id         = 1;
   // 2 原为 name(GuildDonate.name 原样转发):展示文字不随协议下发,客户端按 donate_id 查表(localization-ui-text-system.md §8)。
@@ -306,8 +308,8 @@ message GuildDonateOptionView {
   uint64 cost_amount       = 4;
   uint64 contribution_gain = 5;
   uint64 funds_gain        = 6;
-  uint32 daily_limit       = 7;
-  uint32 used_today        = 8;   // 含结算中的占用
+  uint32 weekly_limit      = 7;   // 每周次数上限
+  uint32 used_this_week    = 8;   // 含结算中的占用
   uint32 min_guild_level   = 9;
   bool   unlocked          = 10;  // 帮会等级 >= min_guild_level
 }
@@ -346,7 +348,7 @@ message GetGuildDonateOptionsResponse {
   repeated GuildDonationView pending_donations = 3;  // 本人本帮 PENDING,按 (stream_epoch, seq) 升序,<=16
   uint64 contribution_total                    = 4;
   uint64 contribution_balance                  = 5;
-  uint64 next_daily_reset_ms                   = 6;  // 下一个游戏日切点(UTC+8 05:00),Unix 毫秒
+  uint64 next_weekly_reset_ms                  = 6;  // 下一个周切点(UTC+8 周一 05:00),Unix 毫秒
   repeated GuildDonationView recent_results    = 7;  // 本人 10 分钟内进入终态的捐献,<=5,新的在前
 }
 
@@ -387,7 +389,7 @@ message GetGuildShopResponse {
   repeated GuildShopGoodsView goods          = 2;  // 按 category、goods_id 升序
   uint64 contribution_balance                = 3;
   repeated GuildShopOrderView pending_orders = 4;  // 本人 SHOP 类 PENDING,<=16
-  uint64 next_daily_reset_ms                 = 5;
+  uint64 next_daily_reset_ms                 = 5;  // 下一个游戏日切点(UTC+8 05:00),Unix 毫秒
   uint64 next_weekly_reset_ms                = 6;  // 下一个周切点(UTC+8 周一 05:00),Unix 毫秒
   repeated GuildShopOrderView recent_orders  = 7;  // 本人 10 分钟内进入终态的兑换,<=5,新的在前
 }
@@ -1079,6 +1081,7 @@ message GetGuildWarBattleResultResponse {
   bool   gold_leyline_bonus = 26;
   bool   rivalry_bonus = 27;
   bool   feud_bonus = 28;          // 2 小时宿敌约战期间享 +25% 收益与前 3 场免递减
+  uint64 silver_over_weekly_cap = 29; // 本人这一局因超出帮战银两周额度而少拿的银两,silver_gain 已是扣完之后的数;0 = 没被扣
 }
 
 message GuildWarAlertS2C {
@@ -1178,7 +1181,7 @@ message GuildJianghuGrudgeRecordView {
   uint32 writ_tier = 5;         // 1=普通战书, 2=金帖生死状
   uint32 team_size = 6;
   uint32 total_rounds = 7;
-  string our_captain_name = 8;    // 空串 = 昵称未知(本记录没有队长 ID),客户端显示本地化占位「无名道友」
+  string our_captain_name = 8;    // 库里只存队长编号,读墙时现查名字;空串 = 队长已注销或名字没查到,客户端显示本地化占位「无名道友」
   string rival_captain_name = 9;  // 同上
   uint64 finished_ms = 10;
 }
@@ -1195,8 +1198,8 @@ message GetGuildJianghuGrudgeWallResponse {
 // ── 帮会徽记 / 旗帜定制外观（仅帮主个人真实灵石自愿买断，0 数值加成）──
 message UnlockGuildEmblemRequest {
   uint64 client_request_id = 1;      // 持久化幂等键（必须非 0）
-  uint32 emblem_id = 2;              // 1..6（1..3=180 真实灵石，4..6=300 真实灵石）
-  uint64 expected_price_diamond = 3; // 客户端报价防呆
+  uint32 emblem_id = 2;              // GuildEmblem 表的 id
+  uint64 expected_price_diamond = 3; // 客户端报价防呆：GuildInfo.emblem_price_diamond 里这一枚的价，原样回传
 }
 
 message UnlockGuildEmblemResponse {
@@ -1213,7 +1216,7 @@ message UnlockGuildEmblemResponse {
 }
 
 message EquipGuildEmblemRequest {
-  uint32 emblem_id = 1; // 0=默认免费帮徽；1..6=须已在本帮 unlocked_emblem_bits 中解锁
+  uint32 emblem_id = 1; // 0=默认免费帮徽；其余须已在本帮 unlocked_emblem_bits 中解锁
 }
 
 message EquipGuildEmblemResponse {

@@ -110,7 +110,7 @@ func (e *noWriteError) Error() string { return e.cause.Error() }
 func (e *noWriteError) Unwrap() error { return e.cause }
 
 // noWrite 只在能证明确定没写的地方调:只读的步骤、事务外的校验、商城的只读拉取。
-// 这里不看 ErrOutcomeUnknown:连接层不分读写,只读语句传输失败或者被取消也报结局未知,但这条语句本来没写,没有结局可未知。
+// 这里不看 ErrOutcomeUnknown:这些步骤本来没写,没有结局可未知。连接层 2026-12-25 起也不再把事务外的纯读报成结局未知。
 func noWrite(err error) error {
 	if err == nil {
 		return nil

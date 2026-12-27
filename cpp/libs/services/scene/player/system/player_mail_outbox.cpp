@@ -22,6 +22,7 @@
 #include "network/node_utils.h"
 #include "node/system/grpc_call_deadline.h"
 #include "player/comp/last_persisted_snapshot_comp.h"
+#include "player/system/player_craft.h"
 #include "player/system/player_lifecycle.h"
 #include "player/system/player_mutability.h"
 #include "player/system/role_admission_system.h"
@@ -625,6 +626,35 @@ void PlayerMailOutboxSystem::TickAt(const uint64_t nowMs)
 	}
 }
 
+void PlayerMailOutboxSystem::OnPlayerLeaving(const entt::entity player)
+{
+	if (!tlsEcs.actorRegistry.valid(player))
+	{
+		return;
+	}
+	const uint64_t playerId = tlsEcs.GetPlayerId(player);
+	const auto* outbox = tlsEcs.actorRegistry.try_get<PlayerMailOutboxComp>(player);
+	if (playerId == 0 || outbox == nullptr || outbox->entries_size() == 0)
+	{
+		return;
+	}
+	const auto* state = tlsEcs.actorRegistry.try_get<MailOutboxSendStateComp>(player);
+	const uint64_t inFlightRequestId = state != nullptr ? state->inFlightRequestId : 0;
+	const uint64_t nowMs = Deps().nowMs();
+	std::size_t attempted = 0;
+	for (const auto& entry : outbox->entries())
+	{
+		if (entry.request_id() == inFlightRequestId || !Deps().isDurable(player, entry.request_id()))
+		{
+			continue;
+		}
+		SendOne(player, playerId, entry.request_id(), nowMs);
+		++attempted;
+	}
+	LOG_INFO << "[MailOutbox] metric=mail_outbox_leave_send player_id=" << playerId << " queued=" << outbox->entries_size()
+			 << " attempted=" << attempted << ",the entries stay in the save and are sent again on the next login";
+}
+
 void PlayerMailOutboxSystem::OnSendDone(const uint64_t playerId, const uint64_t requestId, const uint64_t attempt,
 										const SendOutcome outcome, const uint64_t nowMs)
 {
@@ -694,6 +724,10 @@ void PlayerMailOutboxSystem::OnSendDone(const uint64_t playerId, const uint64_t 
 					 << " source=" << mail_outbox_rules::MailOutboxSourceName(source) << " source_id=" << sourceId
 					 << ",recipient role is deleted; entry dropped so sender outbox is not permanently blocked";
 			Deps().requestSave(player, "mail_outbox_recipient_deleted");
+			if (source == static_cast<uint32_t>(MailOutboxSource::kCraftProxyFee))
+			{
+				PlayerCraftSystem::RemoveDeletedMasterStall(recipientId);
+			}
 		}
 		else
 		{

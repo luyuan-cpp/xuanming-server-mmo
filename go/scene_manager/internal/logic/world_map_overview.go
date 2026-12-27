@@ -9,6 +9,8 @@ import (
 
 	"scene_manager/internal/config"
 	"scene_manager/internal/svc"
+	tablepb "shared/generated/pb/table"
+	"shared/generated/table"
 
 	"github.com/zeromicro/go-zero/core/logx"
 	"google.golang.org/protobuf/proto"
@@ -31,22 +33,31 @@ const (
 	// 东八区 05:00 跨日边界 = UTC 21:00，对应 +3h 偏移再按 86400s 取整。
 	dailyHotspotOffsetSeconds int64 = 3 * 3600
 	secondsPerDay             int64 = 86400
+
+	// worldTideRuleRowID 是 WorldTideRule 表唯一一行的 id。
+	worldTideRuleRowID uint32 = 1
 )
 
 func worldMapOverviewKey(zoneID uint32) string {
 	return fmt.Sprintf(WorldMapOverviewKeyFmt, sceneControlTag(zoneID))
 }
 
-// worldTideAt 按墙钟确定性计算当前所属灵潮轮次。纯函数。
-func worldTideAt(nowUnix int64, candidates []uint32, intervalSeconds, durationSeconds int64) *scenepb.WorldTideSnapshot {
-	if len(candidates) == 0 || intervalSeconds <= 0 {
+// worldTideRule 现查灵潮时间表。缺行返回 nil,各字段读出来都是 0,即没有灵潮、也没有今日旺地。
+func worldTideRule() *tablepb.WorldTideRuleTable {
+	rule, _ := table.WorldTideRuleTableManagerInstance.FindById(worldTideRuleRowID)
+	return rule
+}
+
+// worldTideAt 按时间表与墙钟确定性计算当前所属灵潮轮次。纯函数。
+// 与 C++ PlayerBattleSystem::IsWorldTideActiveOnScene 必须同一算法:这里告诉玩家「在潮」,那边就得放行灵潮副本。
+func worldTideAt(nowUnix int64, rule *tablepb.WorldTideRuleTable) *scenepb.WorldTideSnapshot {
+	candidates := rule.GetSceneIds()
+	intervalSeconds, durationSeconds := int64(rule.GetIntervalSeconds()), int64(rule.GetDurationSeconds())
+	if len(candidates) == 0 || intervalSeconds == 0 {
 		return &scenepb.WorldTideSnapshot{}
 	}
 	if nowUnix < 0 {
 		nowUnix = 0
-	}
-	if durationSeconds < 0 {
-		durationSeconds = 0
 	}
 	if durationSeconds > intervalSeconds {
 		durationSeconds = intervalSeconds
@@ -124,15 +135,14 @@ func isMerchantActiveOnMap(merchant *scenepb.MysteryMerchantState, confID uint32
 	return nowMs >= merchant.GetAppearAtMs() && nowMs < merchant.GetExpireAtMs()
 }
 
-// buildWorldMapOverview 由本拍各图分线目录、神秘商人快照与墙钟拼出全服总览。纯函数。
-func buildWorldMapOverview(zoneID uint32, cfg config.WorldMapPlayConfig,
+// buildWorldMapOverview 由本拍各图分线目录、灵潮时间表、神秘商人快照与墙钟拼出全服总览。纯函数。
+func buildWorldMapOverview(zoneID uint32, cfg config.WorldMapPlayConfig, tideRule *tablepb.WorldTideRuleTable,
 	dirsByConf map[uint32]*scenepb.SceneChannelDirectory, merchant *scenepb.MysteryMerchantState,
 	now time.Time) *scenepb.WorldMapOverview {
 	nowUnix := now.Unix()
 	nowMs := uint64(now.UnixMilli())
-	tideCandidates := cfg.EffectiveTideCandidateMapIds()
-	tide := worldTideAt(nowUnix, tideCandidates, cfg.EffectiveTideIntervalSeconds(), cfg.EffectiveTideDurationSeconds())
-	dailyHotspot := dailyHotspotAt(nowUnix, tideCandidates)
+	tide := worldTideAt(nowUnix, tideRule)
+	dailyHotspot := dailyHotspotAt(nowUnix, tideRule.GetSceneIds())
 	crowdedThreshold := cfg.EffectiveCrowdedPlayerThreshold()
 
 	openMaps := cfg.EffectiveOpenWorldMapIds()
@@ -188,7 +198,7 @@ func publishWorldMapOverview(svcCtx *svc.ServiceContext, zoneID uint32,
 		logx.Errorf("[WorldMapOverview] zone=%d: failed to read mystery merchant state, continuing without badge: %v", zoneID, err)
 		merchant = nil
 	}
-	overview := buildWorldMapOverview(zoneID, svcCtx.Config.WorldMapPlay, dirsByConf, merchant, now)
+	overview := buildWorldMapOverview(zoneID, svcCtx.Config.WorldMapPlay, worldTideRule(), dirsByConf, merchant, now)
 	if len(overview.GetMaps()) == 0 {
 		return nil
 	}

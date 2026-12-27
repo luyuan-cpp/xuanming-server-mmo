@@ -35,6 +35,14 @@ type MissionReward_idComp struct {
 	Value uint32
 }
 
+type MissionNameComp struct {
+	Value string
+}
+
+type MissionDescriptionComp struct {
+	Value string
+}
+
 type MissionCondition_idComp struct {
 	Values []uint32
 }
@@ -73,6 +81,14 @@ func MakeMissionAuto_rewardComp(row *pb.MissionTable) MissionAuto_rewardComp {
 
 func MakeMissionReward_idComp(row *pb.MissionTable) MissionReward_idComp {
 	return MissionReward_idComp{Value: row.RewardId}
+}
+
+func MakeMissionNameComp(row *pb.MissionTable) MissionNameComp {
+	return MissionNameComp{Value: row.Name}
+}
+
+func MakeMissionDescriptionComp(row *pb.MissionTable) MissionDescriptionComp {
+	return MissionDescriptionComp{Value: row.Description}
 }
 
 func MakeMissionCondition_idComp(row *pb.MissionTable) MissionCondition_idComp {

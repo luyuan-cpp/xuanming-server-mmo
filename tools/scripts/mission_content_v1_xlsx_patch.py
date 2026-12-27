@@ -61,10 +61,10 @@ REWARDS: dict[int, list[int]] = {
 # 条件：id -> (类别, condition1, 目标数, 目标文字, 英文)。等级目标写在目标数里，进度显示的就是当前等级。
 CONDITIONS: dict[int, tuple[int, list[int], int, str, str]] = {
     30: (KILL, [], 1, "打赢首领试炼、野外首领或灵宠战斗，任选一场", "Win a Boss Trial, wild boss or Pet battle"),
-    31: (KILL, [102], 1, "战胜重甲首领 · 回春阵", "Defeat Armored Boss · Rejuvenation Array"),
-    32: (KILL, [103], 1, "战胜重甲首领 · 护势阵", "Defeat Armored Boss · Ward Array"),
-    33: (KILL, [104, 105], 1, "战胜玄盾首领", "Defeat the Mystic Shield Boss"),
-    34: (KILL, [106, 107], 1, "战胜幽毒首领", "Defeat the Dark Venom Boss"),
+    31: (KILL, [102], 1, "战胜破阵首领 · 回春阵", "Defeat Arraybreaker Boss · Rejuvenation Array"),
+    32: (KILL, [103], 1, "战胜破阵首领 · 护势阵", "Defeat Arraybreaker Boss · Ward Array"),
+    33: (KILL, [104, 105], 1, "战胜灵障首领", "Defeat the Spirit Barrier Boss"),
+    34: (KILL, [106, 107], 1, "战胜玄毒首领", "Defeat the Dark Venom Boss"),
     35: (KILL, [111, 112], 1, "在观海长堤战胜风眼妖尊", "Defeat the Wind-Eye Demon Lord at Seaview Causeway"),
     36: (KILL, [113, 114], 1, "在瀑布镇战胜水镜妖尊", "Defeat the Water-Mirror Demon Lord at Waterfall Town"),
     37: (KILL, [115, 116], 1, "在古庙庭院战胜潮汐妖尊", "Defeat the Tidal Demon Lord at Ancient Temple Courtyard"),

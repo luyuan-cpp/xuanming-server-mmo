@@ -45,16 +45,17 @@ public final class ConditionTableOuterClass extends com.google.protobuf.Generate
       descriptor;
   static {
     java.lang.String[] descriptorData = {
-      "\n\025condition_table.proto\"\344\001\n\016ConditionTab" +
+      "\n\025condition_table.proto\"\371\001\n\016ConditionTab" +
       "le\022\n\n\002id\030\001 \001(\r\022\032\n\022condition_category\030\002 \001" +
       "(\r\022\022\n\ncondition1\030\003 \003(\r\022\022\n\ncondition2\030\004 \003" +
       "(\r\022\022\n\ncondition3\030\005 \003(\r\022\022\n\ncondition4\030\006 \003" +
       "(\r\022\026\n\016valid_duration\030\007 \001(\004\022\025\n\rquantity_t" +
       "ype\030\010 \001(\r\022\024\n\014target_count\030\t \001(\r\022\025\n\rcompa" +
-      "rison_op\030\n \001(\r\"3\n\022ConditionTableData\022\035\n\004" +
-      "data\030\001 \003(\0132\017.ConditionTableB@\n\016com.game." +
-      "tableB\030ConditionTableOuterClassP\001Z\022gener" +
-      "ated/pb/tableb\006proto3"
+      "rison_op\030\n \001(\r\022\023\n\013description\030\013 \001(\t\"3\n\022C" +
+      "onditionTableData\022\035\n\004data\030\001 \003(\0132\017.Condit" +
+      "ionTableB@\n\016com.game.tableB\030ConditionTab" +
+      "leOuterClassP\001Z\022generated/pb/tableb\006prot" +
+      "o3"
     };
     descriptor = com.google.protobuf.Descriptors.FileDescriptor
       .internalBuildGeneratedFileFrom(descriptorData,
@@ -65,7 +66,7 @@ public final class ConditionTableOuterClass extends com.google.protobuf.Generate
     internal_static_ConditionTable_fieldAccessorTable = new
       com.google.protobuf.GeneratedMessage.FieldAccessorTable(
         internal_static_ConditionTable_descriptor,
-        new java.lang.String[] { "Id", "ConditionCategory", "Condition1", "Condition2", "Condition3", "Condition4", "ValidDuration", "QuantityType", "TargetCount", "ComparisonOp", });
+        new java.lang.String[] { "Id", "ConditionCategory", "Condition1", "Condition2", "Condition3", "Condition4", "ValidDuration", "QuantityType", "TargetCount", "ComparisonOp", "Description", });
     internal_static_ConditionTableData_descriptor =
       getDescriptor().getMessageType(1);
     internal_static_ConditionTableData_fieldAccessorTable = new

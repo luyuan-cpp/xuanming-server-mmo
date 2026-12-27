@@ -385,7 +385,8 @@ type Config struct {
 	// 设计文档:docs/design/world-map-play-v2.md §2.2。
 	WorldChannelRouting WorldChannelRoutingConfig `json:",optional"`
 
-	// WorldMapPlay: 世界地图总览读模型与双层潮汐(开服控图 / 灵潮轮转 / 今日旺地 / 神秘商人倾向)。整块可缺省。
+	// WorldMapPlay: 世界地图总览读模型(开服控图 / 热度阈值 / 神秘商人倾向)。整块可缺省。
+	// 灵潮与今日旺地的时间表不在这里:C++ scene 判灵潮副本能不能进时也要读,放在 WorldTideRule 配置表。
 	// 设计文档:docs/design/world-map-play-v2.md §2.3–§2.5。
 	WorldMapPlay WorldMapPlayConfig `json:",optional"`
 
@@ -709,20 +710,11 @@ func (c *Config) ValidateWorldChannelRouting() error {
 	return nil
 }
 
-// WorldMapPlayConfig 控制世界地图总览读模型与双层潮汐(docs/planning/world-map-play-v2.md §2.3–§2.5)。
-// 字段全部 optional,零值即默认开服控图 [1, 30, 34, 9000] 与野外潮汐池 [9000, 30, 34]。
+// WorldMapPlayConfig 控制世界地图总览读模型(docs/planning/world-map-play-v2.md §2.3–§2.5)。
+// 字段全部 optional,零值即默认开服控图 [1, 30, 34, 9000]。灵潮的地图池、周期与时长在 WorldTideRule 配置表。
 type WorldMapPlayConfig struct {
 	// OpenWorldMapIds: 进总览的开放大世界地图名单,不决定先后(下发按地图 ID 升序)。空 = 默认 [1, 30, 34, 9000]。
 	OpenWorldMapIds []uint32 `json:",optional"`
-
-	// TideCandidateMapIds: 灵潮与今日旺地轮转的野外地图池。空 = 默认 [9000, 30, 34]。
-	TideCandidateMapIds []uint32 `json:",optional"`
-
-	// TideIntervalSeconds: 灵潮轮转周期(秒)。0 = 默认 3600; 钳到 [60, 86400]。
-	TideIntervalSeconds int64 `json:",optional"`
-
-	// TideDurationSeconds: 单轮灵潮持续时长(秒)。0 = 默认 2400; 钳到 [30, TideIntervalSeconds]。
-	TideDurationSeconds int64 `json:",optional"`
 
 	// CrowdedPlayerThreshold: 地图总人数 >= 该值判定为「热闹」。0 = 默认 8。
 	CrowdedPlayerThreshold uint32 `json:",optional"`
@@ -732,28 +724,15 @@ type WorldMapPlayConfig struct {
 }
 
 const (
-	defaultWorldMapTideIntervalSeconds int64  = 3600
-	minWorldMapTideIntervalSeconds     int64  = 60
-	maxWorldMapTideIntervalSeconds     int64  = 24 * 60 * 60
-	defaultWorldMapTideDurationSeconds int64  = 2400
-	minWorldMapTideDurationSeconds     int64  = 30
-	defaultWorldMapCrowdedThreshold    uint32 = 8
-	defaultMerchantTideBiasPercent     int    = 80
+	defaultWorldMapCrowdedThreshold uint32 = 8
+	defaultMerchantTideBiasPercent  int    = 80
 )
 
-var (
-	defaultOpenWorldMapIds     = []uint32{1, 30, 34, 9000}
-	defaultTideCandidateMapIds = []uint32{9000, 30, 34}
-)
+var defaultOpenWorldMapIds = []uint32{1, 30, 34, 9000}
 
 // EffectiveOpenWorldMapIds 返回开放大世界地图列表(去重、过滤 0)。
 func (c WorldMapPlayConfig) EffectiveOpenWorldMapIds() []uint32 {
 	return normalizeWorldMapIds(c.OpenWorldMapIds, defaultOpenWorldMapIds)
-}
-
-// EffectiveTideCandidateMapIds 返回灵潮与今日旺地轮转池(去重、过滤 0)。
-func (c WorldMapPlayConfig) EffectiveTideCandidateMapIds() []uint32 {
-	return normalizeWorldMapIds(c.TideCandidateMapIds, defaultTideCandidateMapIds)
 }
 
 func normalizeWorldMapIds(raw, fallback []uint32) []uint32 {
@@ -777,36 +756,6 @@ func normalizeWorldMapIds(raw, fallback []uint32) []uint32 {
 		out = append(out, fallback...)
 	}
 	return out
-}
-
-// EffectiveTideIntervalSeconds 返回灵潮周期(秒),恒在 [60, 86400]。
-func (c WorldMapPlayConfig) EffectiveTideIntervalSeconds() int64 {
-	v := c.TideIntervalSeconds
-	switch {
-	case v == 0:
-		return defaultWorldMapTideIntervalSeconds
-	case v < minWorldMapTideIntervalSeconds:
-		return minWorldMapTideIntervalSeconds
-	case v > maxWorldMapTideIntervalSeconds:
-		return maxWorldMapTideIntervalSeconds
-	}
-	return v
-}
-
-// EffectiveTideDurationSeconds 返回单轮灵潮持续时长(秒),恒在 [30, EffectiveTideIntervalSeconds]。
-func (c WorldMapPlayConfig) EffectiveTideDurationSeconds() int64 {
-	interval := c.EffectiveTideIntervalSeconds()
-	v := c.TideDurationSeconds
-	if v == 0 {
-		v = defaultWorldMapTideDurationSeconds
-	}
-	if v < minWorldMapTideDurationSeconds {
-		v = minWorldMapTideDurationSeconds
-	}
-	if v > interval {
-		v = interval
-	}
-	return v
 }
 
 // EffectiveCrowdedPlayerThreshold 返回「热闹」热度档的人数阈值(恒 >= 1)。

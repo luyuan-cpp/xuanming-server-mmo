@@ -39,10 +39,10 @@ MONSTER_ROWS = [
 ]
 DUNGEON_ROWS = [
     # id, 地图, 队伍上限, 时限秒, 怪物 3 槽, 可捕宠, 首领玩法, 难度, 回合上限(0 = 按时限换算,帮战再夹到 20 回合)
-    # 地图随 2026-12-15～17 换图改过(原为 6 / 4 / 3),与 war.AllLeylines 的 SceneConfigID 一致。
+    # 地图随 2026-12-15～17 换图改过(原为 6 / 4 / 3),2026-12-25 图 23007 整张删掉、灵脉 3 挪到图 30,与 war.AllLeylines 的 SceneConfigID 一致。
     (401, 9000, 5, 1800, 401, None, None, 0, 0, 0, 0),  # 灵脉 1 观海长堤
     (402, 34, 5, 1800, 402, None, None, 0, 0, 0, 0),  # 灵脉 2 瀑布镇
-    (403, 23007, 5, 1800, 403, None, None, 0, 0, 0, 0),  # 灵脉 3 听涛渔寨
+    (403, 30, 5, 1800, 403, None, None, 0, 0, 0, 0),  # 灵脉 3 古庙庭院
 ]
 MONSTER_HEADER = ("id", "designer", "health", "strength", "armor", "resistance", "critchance", "speed",
                   "drop", None, None, None, None, None, "exp_reward", "gold_reward",

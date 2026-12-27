@@ -5,8 +5,10 @@
 
 #include <gtest/gtest.h>
 
+#include <algorithm>
 #include <cstdint>
 #include <memory>
+#include <vector>
 
 #include "engine/core/type_define/player_guid_comp.h"
 #include "modules/currency/comp/player_currency_comp.h"
@@ -24,6 +26,7 @@
 #include "proto/scene/player_rewarded_ad.pb.h"
 #include "proto/scene/scene_info.pb.h"
 #include <modules/scene/comp/scene_comp.h>
+#include "services/battle/constants/wuxing_expansion_rules.h"
 #include "services/scene/player/comp/player_frozen_comp.h"
 #include "services/scene/player/comp/player_ownership_comp.h"
 #include "services/scene/player/system/player_appearance.h"
@@ -56,7 +59,7 @@ std::shared_ptr<RewardedAdSlotTableSnapshot> BuildSlotSnapshot(bool enabled, uin
 	row->set_id(1);
 	row->set_enabled(enabled ? 1u : 0u);
 	row->set_min_level(10);
-	row->set_daily_limit(2);
+	row->set_weekly_limit(2);
 	row->set_cooldown_sec(60);
 	row->set_min_watch_sec(15);
 	row->set_session_ttl_sec(300);
@@ -107,7 +110,7 @@ TEST(RewardedAdRulesTest, StrictBindGoldOnlyAndAntiClockRollback)
 	cfg.slotId = 1;
 	cfg.enabled = true;
 	cfg.minLevel = 10;
-	cfg.dailyLimit = 2;
+	cfg.weeklyLimit = 2;
 	cfg.cooldownSec = 60;
 	cfg.minWatchSec = 15;
 	cfg.sessionTtlSec = 300;
@@ -131,11 +134,11 @@ TEST(RewardedAdRulesTest, StrictBindGoldOnlyAndAntiClockRollback)
 	EXPECT_EQ(weekStart + rewarded_ad_rules::kWeekMs, nextWeek);
 
 	RewardedAdLedger ledger;
-	ledger.set_day_starts_at_ms(weekStart);
-	ledger.set_claimed_today(2);
-	EXPECT_EQ(2u, rewarded_ad_rules::EffectiveClaimedToday(ledger, weekStart));
-	EXPECT_EQ(2u, rewarded_ad_rules::EffectiveClaimedToday(ledger, weekStart - rewarded_ad_rules::kWeekMs));
-	EXPECT_EQ(0u, rewarded_ad_rules::EffectiveClaimedToday(ledger, nextWeek));
+	ledger.set_week_starts_at_ms(weekStart);
+	ledger.set_claimed_this_week(2);
+	EXPECT_EQ(2u, rewarded_ad_rules::EffectiveSlotClaimed(ledger, 1u, weekStart));
+	EXPECT_EQ(2u, rewarded_ad_rules::EffectiveSlotClaimed(ledger, 1u, weekStart - rewarded_ad_rules::kWeekMs));
+	EXPECT_EQ(0u, rewarded_ad_rules::EffectiveSlotClaimed(ledger, 1u, nextWeek));
 }
 
 TEST_F(PlayerRewardedAdTest, DefaultDisabledAndInvalidCurrencyFailClosed)
@@ -228,7 +231,7 @@ TEST_F(PlayerRewardedAdTest, FullLifecycleBindGoldIdempotencyReconnectAndLimits)
 	claim2.set_ad_session_id(session2);
 	ASSERT_EQ(kSuccess, PlayerRewardedAdSystem::Claim(player_, claim2, secondStartMs + 20000, claimResp));
 	EXPECT_EQ(600u, CurrencySystem::GetBalance(player_, kCurrencyBindGold));
-	EXPECT_EQ(2u, claimResp.slot().claimed_today());
+	EXPECT_EQ(2u, claimResp.slot().claimed_this_week());
 
 	EXPECT_EQ(kRewardedAdDailyLimitReached,
 			  PlayerRewardedAdSystem::BeginSession(player_, beginReq, secondStartMs + 120000, beginResp));
@@ -257,7 +260,7 @@ TEST_F(PlayerRewardedAdTest, BatchB4_MultiKindSlots_TowerReroll_WardrobeTrial_Me
 	// 1. 校验非货币槽位禁止配置 reward_amount > 0。
 	rewarded_ad_rules::SlotConfig badNonCurrency;
 	badNonCurrency.slotId = 2;
-	badNonCurrency.dailyLimit = 7;
+	badNonCurrency.weeklyLimit = 7;
 	badNonCurrency.minWatchSec = 15;
 	badNonCurrency.sessionTtlSec = 300;
 	badNonCurrency.currencyType = static_cast<uint32_t>(common::base::CURRENCY_TYPE_BIND_GOLD);
@@ -274,7 +277,7 @@ TEST_F(PlayerRewardedAdTest, BatchB4_MultiKindSlots_TowerReroll_WardrobeTrial_Me
 		row->set_id(id);
 		row->set_enabled(1u);
 		row->set_min_level(minLv);
-		row->set_daily_limit(limit);
+		row->set_weekly_limit(limit);
 		row->set_cooldown_sec(1);
 		row->set_min_watch_sec(15);
 		row->set_session_ttl_sec(300);
@@ -295,19 +298,25 @@ TEST_F(PlayerRewardedAdTest, BatchB4_MultiKindSlots_TowerReroll_WardrobeTrial_Me
 	// ── Slot 2：五行幻境 V2 奇策重随（M-7 硬锁每局 run_id 最多 1 次，0 资产产出）──
 	auto &seasonComp = tlsEcs.actorRegistry.emplace<PlayerSeasonComp>(player_);
 	auto *tower = seasonComp.mutable_wuxing_tower();
+	tower->set_realm_version(turnbattle::wuxing::kRealmV2Version);
 	tower->set_run_active(true);
 	tower->set_run_id(77u);
 	tower->set_current_floor(1u);
-	tower->set_current_node_kind(1u);
-	tower->add_pending_offer_sigil_ids(601u);
-	tower->add_pending_offer_sigil_ids(602u);
-	tower->add_pending_offer_sigil_ids(603u);
+	tower->set_current_node_kind(turnbattle::wuxing::kRealmNodeNormal);
 
 	BeginRewardedAdSessionRequest b2;
 	b2.set_slot_id(2u);
 	b2.set_client_platform(AD_CLIENT_PLATFORM_WECHAT_MINIGAME);
 	BeginRewardedAdSessionResponse b2Resp;
+	// 没有待选的奇策：换不了的一批不签发会话，不让玩家白看广告。
+	EXPECT_EQ(kInvalidParameter, PlayerRewardedAdSystem::BeginSession(player_, b2, kNowMs, b2Resp));
+	EXPECT_EQ(0u, b2Resp.ad_session_id());
+
+	const std::vector<uint32_t> originalOffers{601u, 602u, 603u};
+	tower->mutable_pending_offer_sigil_ids()->Assign(originalOffers.begin(), originalOffers.end());
 	ASSERT_EQ(kSuccess, PlayerRewardedAdSystem::BeginSession(player_, b2, kNowMs, b2Resp));
+	EXPECT_TRUE(std::equal(originalOffers.begin(), originalOffers.end(), tower->pending_offer_sigil_ids().begin()))
+		<< "签发会话时的预检不动眼前这三枚";
 
 	ClaimRewardedAdRequest c2;
 	c2.set_client_request_id(20001u);
@@ -320,10 +329,19 @@ TEST_F(PlayerRewardedAdTest, BatchB4_MultiKindSlots_TowerReroll_WardrobeTrial_Me
 	EXPECT_EQ(0u, c2Resp.reward_amount());
 	EXPECT_EQ(0u, CurrencySystem::GetBalance(player_, kCurrencyBindGold));
 	EXPECT_EQ(3, c2Resp.rerolled_sigil_ids_size());
+	for (const uint32_t boonId : c2Resp.rerolled_sigil_ids())
+	{
+		EXPECT_EQ(0, std::count(originalOffers.begin(), originalOffers.end(), boonId));
+	}
 	EXPECT_EQ(77u, tower->ad_reroll_used_run_id());
 
-	// 同一局 run_id=77 再次重随必须被 M-7 硬闸拦截。
+	// 同一局 run_id=77 再次重随必须被 M-7 硬闸拦截：签发会话时就拒，不让玩家白看广告。
+	EXPECT_EQ(kRewardedAdDailyLimitReached,
+			  PlayerRewardedAdSystem::BeginSession(player_, b2, kNowMs + 30000ULL, b2Resp));
+	// 会话签发之后机会才被用掉（另一份会话先领了），领奖时照样拦下。
+	tower->clear_ad_reroll_used_run_id();
 	ASSERT_EQ(kSuccess, PlayerRewardedAdSystem::BeginSession(player_, b2, kNowMs + 30000ULL, b2Resp));
+	tower->set_ad_reroll_used_run_id(77u);
 	ClaimRewardedAdRequest c2Dup;
 	c2Dup.set_client_request_id(20002u);
 	c2Dup.set_slot_id(2u);
@@ -395,6 +413,9 @@ TEST_F(PlayerRewardedAdTest, BatchB4_MultiKindSlots_TowerReroll_WardrobeTrial_Me
 	b4.set_slot_id(4u);
 	b4.set_client_platform(AD_CLIENT_PLATFORM_WECHAT_MINIGAME);
 	BeginRewardedAdSessionResponse b4Resp;
+	EXPECT_EQ(kMysteryMerchantNotPresent,
+			  PlayerRewardedAdSystem::BeginSession(player_, b4, mState.expire_at_ms() + 1u, b4Resp))
+		<< "商人已经走了，不签发会话";
 	ASSERT_EQ(kSuccess, PlayerRewardedAdSystem::BeginSession(player_, b4, kNowMs + 90000ULL, b4Resp));
 	ClaimRewardedAdRequest c4;
 	c4.set_client_request_id(40001u);
@@ -406,8 +427,13 @@ TEST_F(PlayerRewardedAdTest, BatchB4_MultiKindSlots_TowerReroll_WardrobeTrial_Me
 	EXPECT_EQ(rewarded_ad_rules::kRewardMerchantPersonalRefresh, c4Resp.reward_kind());
 	EXPECT_EQ(501u, tlsEcs.actorRegistry.get<ClientRequestLedgerComp>(player_).rewarded_ad().merchant_reroll_round_id());
 
-	// 同一轮 round_id=501 再次个人换货拦截。
+	// 同一轮 round_id=501 再次个人换货拦截：签发会话时就拒；会话签发之后才用掉的，领奖时照样拦下。
+	EXPECT_EQ(kMysteryMerchantLimitReached,
+			  PlayerRewardedAdSystem::BeginSession(player_, b4, kNowMs + 120000ULL, b4Resp));
+	auto &adLedger = *tlsEcs.actorRegistry.get<ClientRequestLedgerComp>(player_).mutable_rewarded_ad();
+	adLedger.clear_merchant_reroll_round_id();
 	ASSERT_EQ(kSuccess, PlayerRewardedAdSystem::BeginSession(player_, b4, kNowMs + 120000ULL, b4Resp));
+	adLedger.set_merchant_reroll_round_id(501u);
 	ClaimRewardedAdRequest c4Dup;
 	c4Dup.set_client_request_id(40002u);
 	c4Dup.set_slot_id(4u);

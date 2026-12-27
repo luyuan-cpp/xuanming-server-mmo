@@ -656,12 +656,13 @@ func (s *Store) PrepareTacticalPuzzleLaunch(
 }
 
 // recordTacticalPuzzleBattleCompletionTx 在 CommitBattleOutcome 唯一终局 SQL 事务内原子结算残局自证发布与破局统计。
-// 依赖 match_battle_completion 主键防重放，保证同一 battle_id 仅结算一次。
+// 依赖 match_battle_completion 主键防重放，保证同一 battle_id 仅结算一次。标准解录像引用数的增减记进 refs，由调用方在事务末尾一次改完。
 func (s *Store) recordTacticalPuzzleBattleCompletionTx(
 	ctx context.Context,
 	tx *sql.Tx,
 	f *pb.MatchFormationRecord,
 	event *kafkapb.BattleResultEvent,
+	refs map[uint64]int64,
 	stamp uint64,
 ) error {
 	if f == nil || len(f.TacticalPuzzleContext) == 0 || event == nil {
@@ -707,22 +708,18 @@ func (s *Store) recordTacticalPuzzleBattleCompletionTx(
 		var reportExists int
 		hasReport := false
 		if qErr := tx.QueryRowContext(ctx,
-			"SELECT 1 FROM match_battle_report WHERE battle_id=? FOR UPDATE",
+			"SELECT 1 FROM match_battle_report WHERE battle_id=?",
 			f.BattleId,
 		).Scan(&reportExists); qErr == nil {
 			hasReport = true
 		} else if !errors.Is(qErr, sql.ErrNoRows) {
 			return qErr
 		}
-		oldVerified := rec.VerifiedBattleId
-		newVerified := oldVerified
-		if hasReport {
+		newVerified := rec.VerifiedBattleId
+		if hasReport && f.BattleId != rec.VerifiedBattleId {
 			newVerified = f.BattleId
-			if newVerified != oldVerified {
-				if _, err = tx.ExecContext(ctx, "UPDATE match_battle_report SET ref_count=ref_count+1 WHERE battle_id=?", newVerified); err != nil {
-					return err
-				}
-			}
+			refs[newVerified]++
+			refs[rec.VerifiedBattleId]-- // 0 = 原来没有标准解，改引用数时跳过
 		}
 		authorBest := rec.AuthorBestRounds
 		if authorBest == 0 || rounds < authorBest {
@@ -741,11 +738,6 @@ func (s *Store) recordTacticalPuzzleBattleCompletionTx(
 			puzzle.StatePublished, newVerified, authorBest, globalBest, pubMs, stamp, rec.PuzzleId,
 		); err != nil {
 			return err
-		}
-		if hasReport && oldVerified != 0 && oldVerified != newVerified {
-			if err = releaseBattleReportsTx(ctx, tx, map[uint64]uint32{oldVerified: 1}); err != nil {
-				return err
-			}
 		}
 		return nil
 	}

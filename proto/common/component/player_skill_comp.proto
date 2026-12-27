@@ -22,6 +22,8 @@ message SkillLoadoutScheme {
   repeated uint32 pursuit_skill_ids = 4;  // 最多 1 个追击战法
   repeated uint32 opening_skill_ids = 5;  // 最多 1 个开场战法
   string name = 6;                        // 自定义方案名（UTF-8 1..12 字符；空则回退「方案一..七」）
+  uint32 wuxing_element = 7;              // 0 = 不联动；1..5 = 联动已参悟本命五行（战外 0 银两秒切）
+  uint32 yinyang_stance = 8;              // 0 = 不联动；1..2 = 联动阴阳攻守拨片
 }
 
 message PlayerSkillListComp {

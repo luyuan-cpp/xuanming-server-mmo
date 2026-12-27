@@ -91,7 +91,7 @@ const (
 	// 开战预算:匹配 gather + battle 建房,与 battle-smoke 同值。
 	teamSmokeBattleStartTimeout = 30 * time.Second
 	// 终局预算:覆盖自动战斗打满回合上限的最坏情况,与 battle-smoke 同值。
-	teamSmokeBattleEndTimeout = 120 * time.Second
+	teamSmokeBattleEndTimeout = battleSmokeEndTimeout
 	// 上一场战斗收尾的过渡态(结算落地前 battle:lock 仍在、ready 票据未清)的等待上限。
 	// 过渡态有界:结算经 battle → Kafka → scene 应用,本地秒级;超过这个时间按真实故障失败。
 	teamSmokeSettleTimeout = 20 * time.Second

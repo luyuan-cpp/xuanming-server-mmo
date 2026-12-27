@@ -15,7 +15,7 @@ message GuildDonateTable {
 	uint64 cost_amount = 4;
 	uint64 contribution_gain = 5;
 	uint64 funds_gain = 6;
-	uint32 daily_limit = 7;
+	uint32 weekly_limit = 7;
 	uint32 min_guild_level = 8;
 }
 

@@ -36,6 +36,7 @@
 #include "player/system/player_appearance.h"
 #include "player/system/player_skill.h"
 #include "player/system/scheme_name_rules.h"
+#include "player/system/utility_expand_rule.h"
 #include "services/battle/system/class_skill_rules.h"
 
 #include "rpc/service_metadata/player_pet_service_metadata.h"
@@ -678,7 +679,8 @@ uint32_t PetSystem::BuildList(entt::entity player, PetListInfo& list) {
 	list.set_unlocked_squad_preset_slots(permSlots);
 	list.set_effective_squad_preset_slots(effSlots);
 	list.set_max_squad_preset_slots(kMaxSquadPresetSlots);
-	list.set_next_squad_slot_price_diamond(permSlots < kMaxSquadPresetSlots ? kSquadPresetSlotPriceDiamond : 0ULL);
+	list.set_next_squad_slot_price_diamond(
+		permSlots < kMaxSquadPresetSlots ? UtilityExpandRule().pet_squad_slot_price_diamond() : 0ULL);
 	std::vector<const PetSquadPreset*> orderedPresets;
 	orderedPresets.reserve(static_cast<std::size_t>(comp.squad_presets_size()));
 	for (const auto& p : comp.squad_presets()) {
@@ -1842,15 +1844,17 @@ void PetSystem::UnlockSquadPresetSlot(entt::entity player, const UnlockPetSquadP
 		response.set_diamond_balance(CurrencySystem::GetBalance(player, kCurrencyDiamond));
 		return;
 	}
-	if (request.expected_unlocked_slots() != curSlots ||
-		request.expected_price_diamond() != kSquadPresetSlotPriceDiamond) {
+	const uint64_t slotPrice = UtilityExpandRule().pet_squad_slot_price_diamond();
+	// 价格 0 = 当前不卖,先于比对拒绝:客户端也报 0 时不能白送。
+	if (slotPrice == 0u || request.expected_unlocked_slots() != curSlots ||
+		request.expected_price_diamond() != slotPrice) {
 		response.mutable_error_message()->set_id(kPetSquadPriceChanged);
 		response.set_unlocked_slots(curSlots);
 		response.set_diamond_balance(CurrencySystem::GetBalance(player, kCurrencyDiamond));
 		return;
 	}
 	if (const uint32_t err = CurrencySystem::DeductCurrency(
-			player, kCurrencyDiamond, kSquadPresetSlotPriceDiamond, TX_PET_SQUAD_SLOT_UNLOCK, clientRequestId);
+			player, kCurrencyDiamond, static_cast<int64_t>(slotPrice), TX_PET_SQUAD_SLOT_UNLOCK, clientRequestId);
 		err != kSuccess) {
 		response.mutable_error_message()->set_id(err);
 		response.set_unlocked_slots(curSlots);
@@ -1861,15 +1865,15 @@ void PetSystem::UnlockSquadPresetSlot(entt::entity player, const UnlockPetSquadP
 	comp->set_unlocked_squad_preset_slots(newSlots);
 	ClientRequestResult rec;
 	rec.petSquadUnlockedSlots = newSlots;
-	rec.petSquadSpentDiamond = kSquadPresetSlotPriceDiamond;
+	rec.petSquadSpentDiamond = slotPrice;
 	client_request_dedup::Remember(player, clientRequestId, ClientRequestKind::kUnlockPetSquadPresetSlot, fingerprint, rec);
 	(void)PlayerLifecycleSystem::SavePlayerForAssetCommit(player);
 	LOG_INFO << "[PlayerPet] metric=pet_squad_slot_unlocked player_id=" << tlsEcs.GetPlayerId(player)
 			 << " before=" << curSlots << " after=" << newSlots
-			 << " spent_diamond=" << kSquadPresetSlotPriceDiamond
+			 << " spent_diamond=" << slotPrice
 			 << " client_request_id=" << clientRequestId;
 	response.set_unlocked_slots(newSlots);
-	response.set_spent_diamond(kSquadPresetSlotPriceDiamond);
+	response.set_spent_diamond(slotPrice);
 	response.set_diamond_balance(CurrencySystem::GetBalance(player, kCurrencyDiamond));
 	if (BuildList(player, *response.mutable_pets()) != kSuccess) {
 		response.clear_pets();

@@ -236,6 +236,7 @@ pwsh -File tools/scripts/redis_cluster_capacity.ps1 -Target docker-cluster:redis
 - 指定客户端：`pwsh -File tools/scripts/start_game.ps1 -OpenClient -ClientPath "E:/其他目录/mmorpg.exe"`。
 - 只检查运行文件：`pwsh -File tools/scripts/start_game.ps1 -CheckOnly`。
 - 前置：PowerShell 7、Java 23+、本机 Docker Desktop、已缓存镜像与游戏编译产物；日常启动不执行构建或镜像下载。
+- 配置表核对：第 1 步用各程序自带的 `--validate-tables` 核对 `generated/tables`。对不上就列出哪些程序过期并停下，不起任何服务；多半是重新导表后没重编，改跑 `build_and_start_game.ps1`。份数已经起齐的程序不查；设了 `MMORPG_TABLE_BUNDLE_ROOT`（本机热更）时整项跳过。
 - 写者授权：第 3 步每次都重新生成（见下一节）。第 1 步要求 `bin/go_services/` 下有 `writer_authority.exe`、`db_migrate.exe`、`private_control_file.exe`，由不带 `-GoServices` 的 `dev_tools.ps1 -Command go-svc-build` 一并编出。
 - 日志：`run/logs/game-launcher/<时间>/`；服务日志仍位于 `run/logs/go_services` 和 `run/logs/cpp_nodes`，上一轮的在各自的 `archive/<启动标识>/` 下（与本次的 game-launcher 目录同名，每个日志文件留最近 20 代、合计至多 32 MiB）。
 - 旧 PID 会核对程序完整路径，失效记录先备份。Docker 停止时，已知遗留通信目录与独立 socket 会重命名备份；不删除数据卷、账号或角色。

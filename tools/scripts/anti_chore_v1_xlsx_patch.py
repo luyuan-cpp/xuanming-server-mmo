@@ -205,7 +205,7 @@ def patch_rewarded_ad_slot(dry_run: bool) -> None:
             # 严守零拒审合规红线：enabled 必须保持 0，currency_type 必须保持 3
             assert ws.cell(r, cols["enabled"]).value == 0, "RewardedAdSlot.enabled MUST remain 0!"
             assert ws.cell(r, cols["currency_type"]).value == 3, "RewardedAdSlot.currency_type MUST remain 3!"
-            cell = ws.cell(r, cols["daily_limit"])
+            cell = ws.cell(r, cols["weekly_limit"])
             if cell.value != 14:
                 cell.value = 14
                 changed = True

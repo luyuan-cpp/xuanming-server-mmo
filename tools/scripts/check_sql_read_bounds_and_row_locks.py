@@ -170,6 +170,11 @@ JUDGED_BATCH_LOCKS: dict[tuple[str, str], str] = {
     ('go/mail/internal/data/sweep.go', 'DELETE FROM mail_state'): '先锁邮件行;玩家的事务在一封邮件里只锁自己那一行,不会和这里互等',
     ('go/match/internal/authority/battle_script.go', 'DELETE FROM match_battle_script_review'):
         '审核流水只插不改;两个副本删到同一页时,输的一方下一轮再删',
+    ('go/match/internal/authority/challenge.go', 'DELETE FROM match_challenge_invitation WHERE challenger_player_id=?'):
+        '先锁发起人的角色护栏行;别的事务一笔只碰一张战书,会删到同几张的只有应战人的删角清理,撞上时输的一方重做',
+    ('go/match/internal/authority/challenge.go', 'DELETE FROM match_jianghu_duel_invitation WHERE challenger_captain_id=?'): '同上',
+    ('go/match/internal/authority/jianghu_duel.go', 'DELETE FROM match_jianghu_duel_cooldown WHERE challenger_player_id=?'):
+        '先锁发起人的角色护栏行,他下战书和他的删角清理都在那里排队;成局后扣回次数不锁护栏行,只改 target_player_id=0 那一行,这里不删它',
     ('go/match/internal/authority/completion_payload_purge.go', 'UPDATE match_formation SET create_request'):
         '都是已经了结的局,别的事务一笔只锁一局;同一局只归一个副本清',
     ('go/match/internal/authority/completion_payload_purge.go', 'UPDATE match_battle_completion SET'): '同上',

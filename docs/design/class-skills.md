@@ -136,9 +136,16 @@
 - 整个关掉 `ReleaseSkill`:robot 登录冒烟用它验证「施法进入战斗状态、脱战后要离开」,关掉就少一条回归。
 - 放行施法、落点时不扣血:别人会看见自己被打却没事,也照样能刷屏。
 
-**以后要开放实时对战**,先补齐敌我判定、安全区、对人系数、实时冷却与耗蓝,再改这一个函数。
+**对自己放,有害的一下不落在自己身上**(2026-12-25)。堵掉别的玩家以后,能选的目标只剩自己,于是同一个洞换了个样子:对自己连放攻击技能,
+气血照样能打到 0,照样进不了野外和副本。做法是放行施法、只在落点挡:目标就是施法者时,`HandleSkillSpell` 不结算伤害,
+`TriggerSkillEffect` 跳过带 `Debuff` 标签的效果,增益照挂,前摇后摇照走。
+- 不在入口拒绝「攻击技能对自己放」:robot 登录冒烟靠它验证施法与脱战,入口也没法只看表就分清有害无害(同一招可以又有伤害又带增益)。
+- 判据用「目标 == 施法者」,不看是不是玩家:怪物的技能打到自己,同样没有道理。
 
-单测 `SkillUtilTest.SceneCastTargetAllowsAnyoneButAnotherPlayer`。robot 的两处施法改成对自己放。
+**以后要开放实时对战**,先补齐敌我判定、安全区、对人系数、实时冷却与耗蓝,再改入口这一个函数;落点「不伤自己」的规则不用动。
+
+单测 `SkillUtilTest.SceneCastTargetAllowsAnyoneButAnotherPlayer`、`SkillUtilTest.HarmfulPartOfASkillNeverLandsOnItsCaster`(12-25,还没运行)。
+robot 的两处施法改成对自己放。
 
 ## 4. 协议
 

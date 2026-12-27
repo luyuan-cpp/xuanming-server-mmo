@@ -551,30 +551,31 @@ func TestGrpcServiceHandler_UnconsumedUnnamedSectionsRefuseGeneration(t *testing
 
 // 当前工作区 4 个已迁移的 handler 文件(只读,不写回):更严的扫描不得误报;两份文件照常生成,
 // 文件里的每个守护段(FirstCode、Handle* 体、grpc.<M>.guard、头文件三段)都逐字出现在生成结果里,且不多不少。
-// 方法表是照抄 proto 的夹具(buildGrpcHandlerTestMethods / buildBattleGrpcPreservationMethods):proto 增删方法后须同步夹具。
+// 方法表直接从 .proto 读:照抄一份的话,每加一个 RPC 都要记得来改测试(2026-12-25 第一次在 CI 上跑,就落后了三个方法)。
 func TestGrpcServiceHandler_WorkspaceHandlersRegenerateWithoutFalsePositive(t *testing.T) {
 	root := grpcWorkspaceRoot(t)
 	for _, tc := range []struct {
-		name    string
-		dir     string
-		base    string
-		methods RPCMethods
+		name      string
+		dir       string
+		base      string
+		protoPath string
 	}{
-		{"scene", "cpp/nodes/scene/handler/grpc", "scene_node_service", buildGrpcHandlerTestMethods()},
-		{"battle", "cpp/nodes/battle/handler/grpc", "battle_node", buildBattleGrpcPreservationMethods()},
+		{"scene", "cpp/nodes/scene/handler/grpc", "scene_node_service", "proto/scene_manager/scene_node_service.proto"},
+		{"battle", "cpp/nodes/battle/handler/grpc", "battle_node", "proto/battle/battle_node.proto"},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			setGrpcPreservationTestConfig(t)
+			methods := grpcMethodsFromProto(t, root, tc.protoPath)
 			headerPath := filepath.Join(root, filepath.FromSlash(tc.dir), tc.base+".h")
 			cppPath := filepath.Join(root, filepath.FromSlash(tc.dir), tc.base+".cpp")
-			if err := checkLegacyGrpcSections(cppPath, tc.methods); err != nil {
-				t.Fatalf("已迁移的工作区文件不应报旧段(若 proto 增删了方法,先同步方法表夹具): %v", err)
+			if err := checkLegacyGrpcSections(cppPath, methods); err != nil {
+				t.Fatalf("已迁移的工作区文件不应报旧段(proto 删过方法的话,先把它的处理函数从 C++ 里搬走再生成): %v", err)
 			}
-			header, err := GetGrpcServiceHandlerHeadFromFileStr(headerPath, tc.methods)
+			header, err := GetGrpcServiceHandlerHeadFromFileStr(headerPath, methods)
 			if err != nil {
 				t.Fatalf("工作区头文件应照常生成: %v", err)
 			}
-			cpp := GetGrpcServiceHandlerCppStr(cppPath, tc.methods, "", "")
+			cpp := GetGrpcServiceHandlerCppStr(cppPath, methods, "", "")
 			for path, generated := range map[string]string{headerPath: header, cppPath: cpp} {
 				source := readGrpcFileLF(t, path)
 				blocks := grpcGuardedBlocks(source)
@@ -582,7 +583,7 @@ func TestGrpcServiceHandler_WorkspaceHandlersRegenerateWithoutFalsePositive(t *t
 					t.Fatalf("%s 里没有守护段,夹具路径可能已变", path)
 				}
 				if got := len(grpcGuardedBlocks(generated)); got != len(blocks) {
-					t.Fatalf("%s 重生成后守护段数量变了: got=%d want=%d", path, got, len(blocks))
+					t.Fatalf("%s 重生成后守护段数量变了(proto 加过方法的话,先重新生成 C++): got=%d want=%d", path, got, len(blocks))
 				}
 				for _, block := range blocks {
 					if got, want := strings.Count(generated, block), strings.Count(source, block); got != want {
@@ -969,6 +970,28 @@ func grpcWorkspaceRoot(t *testing.T) string {
 		}
 		dir = parent
 	}
+}
+
+// grpcMethodsFromProto 从仓库的 .proto 读出方法表(每个文件只有一个服务)。类型名不补包名:用到它的测试只比守护段,不看签名。
+func grpcMethodsFromProto(t *testing.T, root, protoPath string) RPCMethods {
+	t.Helper()
+	text := readGrpcFileLF(t, filepath.Join(root, filepath.FromSlash(protoPath)))
+	service := regexp.MustCompile(`(?m)^service\s+(\w+)`).FindStringSubmatch(text)
+	rpcs := regexp.MustCompile(`(?m)^\s*rpc\s+(\w+)\s*\(\s*([\w.]+)\s*\)\s*returns\s*\(\s*([\w.]+)\s*\)`).FindAllStringSubmatch(text, -1)
+	if service == nil || len(rpcs) == 0 {
+		t.Fatalf("%s 里没有读到服务或方法", protoPath)
+	}
+	file := ProtoFileInfo{
+		Fd:                     &descriptorpb.FileDescriptorProto{Name: proto.String(protoPath)},
+		ServiceDescriptorProto: &descriptorpb.ServiceDescriptorProto{Name: proto.String(service[1])},
+	}
+	methods := make(RPCMethods, 0, len(rpcs))
+	for _, rpc := range rpcs {
+		methods = append(methods, &MethodInfo{ProtoFileInfo: file, MethodDescriptorProto: &descriptorpb.MethodDescriptorProto{
+			Name: proto.String(rpc[1]), InputType: proto.String("." + rpc[2]), OutputType: proto.String("." + rpc[3]),
+		}})
+	}
+	return methods
 }
 
 func buildBattleGrpcPreservationMethods() RPCMethods {

@@ -32,8 +32,7 @@ inline constexpr uint32_t kMaxPursuitSlots = 1;
 inline constexpr uint32_t kMaxOpeningSlots = 1;
 inline constexpr uint32_t kMaxNameCodePoints = 12;
 
-// 2026-12-07 95:5 与时间保值升级：单套 60 真实灵石永久买断（period=0、expires=0 表示永久不过期）。
-inline constexpr uint64_t kRentUnitPriceDiamond = 60;
+// 2026-12-07 95:5 与时间保值升级：单套真实灵石永久买断（period=0、expires=0 表示永久不过期）；单价在 UtilityExpandRule 表。
 inline constexpr uint32_t kRentPeriodDays = 0;
 inline constexpr uint64_t kSecondsPerDay = 86400;
 inline constexpr uint64_t kRentPeriodSeconds = 0;
@@ -152,13 +151,14 @@ inline bool ValidateSchemeName(std::string_view name,
     return schemename::ValidateSchemeName(name, sensitiveWordFilter, kMaxNameCodePoints);
 }
 
-// 单套永久买断纯规划（时间保值：60 真实灵石/套永久拥有，永不过期、永不锁槽，仅按新增席位差额一次性扣费）：
+// 单套永久买断纯规划（时间保值：按单价买断一套永久拥有，永不过期、永不锁槽，仅按新增席位差额一次性扣费）：
 // - 不允许缩减已永久买断席位，不允许超出当前 7 套总上限（含免费席 + 轻享卡附赠席）重复购买；
 // - addPeriods 仅接受 0（永久买断）或 1（兼容旧客户端入参），>1 拒回 StackLimit；
-// - newExpiresAtSec 恒为 0（永久有效）。
+// - newExpiresAtSec 恒为 0（永久有效）；
+// - 单价 0 = 当前不卖，总价随之为 0，调用方必须拒绝总价 0。
 inline RentPlan PlanRent(bool lightCardActive, uint32_t storedRentedSlots, uint64_t /*currentExpiresAtSec*/,
                          uint64_t /*nowUnixSec*/, uint32_t targetRentedSlots, uint32_t addPeriods,
-                         uint32_t freeSchemes = kBaseFreeSchemes) {
+                         uint64_t unitPriceDiamond, uint32_t freeSchemes = kBaseFreeSchemes) {
     RentPlan plan;
     const uint32_t maxBuyable = MaxRentableExtraSlots(freeSchemes, lightCardActive);
     const uint32_t currentOwned =
@@ -174,7 +174,7 @@ inline RentPlan PlanRent(bool lightCardActive, uint32_t storedRentedSlots, uint6
     }
 
     const uint32_t addedSlots = targetRentedSlots - currentOwned;
-    const uint64_t totalCost = static_cast<uint64_t>(addedSlots) * kRentUnitPriceDiamond;
+    const uint64_t totalCost = static_cast<uint64_t>(addedSlots) * unitPriceDiamond;
     plan.newRentedSlots = targetRentedSlots;
     plan.newExpiresAtSec = 0u;
     plan.prorateCostDiamond = 0u;

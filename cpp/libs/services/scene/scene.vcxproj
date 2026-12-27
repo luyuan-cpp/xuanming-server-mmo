@@ -423,6 +423,7 @@
     <ClInclude Include="player\system\travel_pass_rules.h" />
     <ClInclude Include="player\system\player_travel_pass.h" />
     <ClInclude Include="player\system\equip_loadout_rules.h" />
+    <ClInclude Include="player\system\utility_expand_rule.h" />
     <ClInclude Include="player\system\player_equip_loadout.h" />
   </ItemGroup>
   <ItemGroup>

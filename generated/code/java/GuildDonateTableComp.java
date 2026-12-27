@@ -53,9 +53,9 @@ public final class GuildDonateTableComp {
         }
     }
 
-    public record Daily_limit(int value) {
-        public static Daily_limit from(GuildDonateTable row) {
-            return new Daily_limit(row.getDailyLimit());
+    public record Weekly_limit(int value) {
+        public static Weekly_limit from(GuildDonateTable row) {
+            return new Weekly_limit(row.getWeeklyLimit());
         }
     }
 

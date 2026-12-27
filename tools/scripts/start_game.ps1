@@ -467,6 +467,28 @@ function Repair-PidRecords([string]$FileName, [switch]$Cpp) {
     }
     return $records
 }
+# 会读配置表的程序。Go 的以 tablebundle.MaybeRunValidateTablesCLI 的调用点为准，start_game_command_contract.tests.ps1 核对名单没漏。
+$configTableReaders = @('gate','scene','battle','login','match','scene_manager','guild','trade','mail','rank')
+# 配置表重新导出后没重编的程序，一启动就因表结构指纹（schema_digest）不符退出；C++ Debug 版还会弹 abort 窗口，启动器只能干等超时。
+# 起服务之前用各程序自带的 --validate-tables 查一遍（只读表，不连任何依赖），每个没通过的返回一行。
+# 份数已经起齐的不查：本次只复用它们，用的表在它们自己启动时核对过。缺了任何一份都要查，补起的那份会重新读表。
+# shortcut: 只数份数、不认区号，旧的几个区还在跑时换成别的区启动会漏查；真有这种用法时改按 run/pids 的实例键认。
+function Get-ConfigTableCheckFailures([string[]]$ProgramNames) {
+    # 同时跑：C++ Debug 版每个都要几秒，逐个等会让每次冷启动多等二十多秒。
+    $arguments = "--validate-tables `"$(Join-Path $serverRoot 'generated/tables')`""
+    $checks = @(foreach ($name in $ProgramNames) {
+        $path = @("bin/$name.exe","bin/go_services/$name.exe","go/$name/$name.exe") | ForEach-Object { Join-Path $serverRoot $_ } | Where-Object { Test-Path -LiteralPath $_ -PathType Leaf } | Select-Object -First 1
+        $wantedInstances = if ($name -in (@('gate','scene') + $zoneScopedGoServices)) { $Zones.Count } else { 1 }
+        if (@(Get-Process -Name $name -ErrorAction SilentlyContinue | Where-Object Path -eq $path).Count -ge $wantedInstances) { continue }
+        $log = Join-Path $logDir "validate-tables-$name"
+        $process = Start-Process -FilePath $path -ArgumentList $arguments -WorkingDirectory $serverRoot -WindowStyle Hidden -RedirectStandardOutput "$log.stdout.log" -RedirectStandardError "$log.stderr.log" -PassThru
+        [pscustomobject]@{ Name = $name; Process = $process; ErrorLog = "$log.stderr.log" }
+    })
+    foreach ($check in $checks) {
+        if (-not $check.Process.WaitForExit(60000)) { $check.Process.Kill(); "$($check.Name): --validate-tables timed out after 60 s" }
+        elseif ($check.Process.ExitCode -ne 0) { "$($check.Name) (exit $($check.Process.ExitCode)): $((Read-SharedLog $check.ErrorLog).Trim())" }
+    }
+}
 function Assert-NodeStartup([string]$Name, [int]$Zone = 1) {
     $nodeLog = Join-Path $serverRoot "run/logs/cpp_nodes/z${Zone}_$Name.stderr.log"
     if (Test-Path -LiteralPath $nodeLog) {
@@ -671,6 +693,14 @@ try {
         $env:LOGIN_DEV_PASSWORD_SHARED_SECRET = $passwordMatch.Groups[1].Value
         $config = $null
         $passwordMatch = $null
+    }
+    # 表包模式下进程先按自己的指纹从表包取表，generated/tables 对不上不等于起不来，所以不在这里拦。
+    if (-not $env:MMORPG_TABLE_BUNDLE_ROOT) {
+        Write-Host '  Checking that the programs match generated/tables...'
+        $tableFailures = @(Get-ConfigTableCheckFailures @($configTableReaders | Where-Object { $_ -notin $skippedServices }))
+        if ($tableFailures.Count -gt 0) {
+            throw "Config table check failed; no services started.`n  $($tableFailures -join "`n  ")`nA schema_digest mismatch means the tables were re-exported after these programs were built. Rebuild and start: pwsh -File tools/scripts/build_and_start_game.ps1 -Zones $($Zones -join ',') (add -ForceBuild if it reports up-to-date)."
+        }
     }
     if ($CheckOnly) {
         Write-Host 'Startup files and runtime environment checks passed; no services started.' -ForegroundColor Green

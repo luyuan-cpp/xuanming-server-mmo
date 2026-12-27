@@ -26,7 +26,7 @@ struct RewardedAdSlotMin_levelComp {
     uint32_t value;
 };
 
-struct RewardedAdSlotDaily_limitComp {
+struct RewardedAdSlotWeekly_limitComp {
     uint32_t value;
 };
 
@@ -76,8 +76,8 @@ inline RewardedAdSlotEnabledComp MakeRewardedAdSlotEnabledComp(const RewardedAdS
 inline RewardedAdSlotMin_levelComp MakeRewardedAdSlotMin_levelComp(const RewardedAdSlotTable& row) {
     return { row.min_level() };
 }
-inline RewardedAdSlotDaily_limitComp MakeRewardedAdSlotDaily_limitComp(const RewardedAdSlotTable& row) {
-    return { row.daily_limit() };
+inline RewardedAdSlotWeekly_limitComp MakeRewardedAdSlotWeekly_limitComp(const RewardedAdSlotTable& row) {
+    return { row.weekly_limit() };
 }
 inline RewardedAdSlotCooldown_secComp MakeRewardedAdSlotCooldown_secComp(const RewardedAdSlotTable& row) {
     return { row.cooldown_sec() };
