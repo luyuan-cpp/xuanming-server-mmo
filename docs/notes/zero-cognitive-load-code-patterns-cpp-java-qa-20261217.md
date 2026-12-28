@@ -4,7 +4,7 @@
 > 读者：关注业务代码可读性、低认知负担设计以及 Modern C++ / Java 工程落地的开发者。
 > 性质：学习交流的完整问答归档与代码详解；讨论面向通用软件工程（不限定于本项目），不代表对本仓库代码完成了审查或验证，也不新增项目强制规范。
 > 记录范围：第 1～2 节按真实对话顺序完整保留全部 2 轮提问与原始答复；附录 A～H 为归档整理时补充的 C++ / Java 反例 vs 正例代码对照、速查表与自检红线，便于日后检索复用。
-> 关联阅读：同日姐妹篇 [config-switch-and-se-principles-complete-qa-20261217.md](config-switch-and-se-principles-complete-qa-20261217.md)（聚焦配置开关解耦与软件工程「道 · 法 · 术」体系）。
+> 关联阅读：同日姐妹篇 [config-switch-and-se-principles-complete-qa-20261217.md](../rules/config-switch-and-se-principles-complete-qa-20261217.md)（聚焦配置开关解耦与软件工程「道 · 法 · 术」体系，已升格迁入 `docs/rules/`）。
 
 ---
 

@@ -1,7 +1,7 @@
 # 工程设计与编码原则
 
 > 对应根索引 [AGENTS.md §11](../../AGENTS.md#11-工程设计与编码原则强制)。适用于新增、修改、重构和评审。“成熟工程团队标准”是模块接口清楚、接缝明确、改动可审、结果可验证，不是堆设计模式、层数、文件数或框架。
-> **核心配套必读全景文档**：[config-switch-and-se-principles-complete-qa-20261217.md](../notes/config-switch-and-se-principles-complete-qa-20261217.md)（配置开关解耦、不给业务增加认知负担与软件工程「道 · 法 · 术」完整体系）与姐妹篇 [zero-cognitive-load-code-patterns-cpp-java-qa-20261217.md](../notes/zero-cognitive-load-code-patterns-cpp-java-qa-20261217.md)（C++ / Java 低认知负担落地正反例）；涉及配置/环境开关、职责边界切分、设计模式与架构范式选型时必查。
+> **核心配套必读全景文档**：[config-switch-and-se-principles-complete-qa-20261217.md](config-switch-and-se-principles-complete-qa-20261217.md)（配置开关解耦、不给业务增加认知负担与软件工程「道 · 法 · 术」完整体系）与姐妹篇 [zero-cognitive-load-code-patterns-cpp-java-qa-20261217.md](../notes/zero-cognitive-load-code-patterns-cpp-java-qa-20261217.md)（C++ / Java 低认知负担落地正反例）；涉及配置/环境开关、职责边界切分、设计模式与架构范式选型时必查。
 
 原则冲突时按以下顺序取舍：
 
@@ -11,7 +11,7 @@
 
 ## 0. 软件工程「母原则」、道 · 法 · 术三层金字塔与「不给业务增加认知负担」（§11.0，总纲，强制）
 
-新增、修改、重构与代码评审必须遵循**「道 → 法 → 术」三层金字塔**自顶向下推导，以**不给业务增加认知负担**为核心准绳（完整推导、全景图与跨语言正反例见 [config-switch-and-se-principles-complete-qa-20261217.md](../notes/config-switch-and-se-principles-complete-qa-20261217.md)）：
+新增、修改、重构与代码评审必须遵循**「道 → 法 → 术」三层金字塔**自顶向下推导，以**不给业务增加认知负担**为核心准绳（完整推导、全景图与跨语言正反例见 [config-switch-and-se-principles-complete-qa-20261217.md](config-switch-and-se-principles-complete-qa-20261217.md)）：
 
 ### 0.1 软件工程四大组「母原则」与「道 · 法 · 术」三层金字塔（以道驭术，禁止倒果为因）
 
