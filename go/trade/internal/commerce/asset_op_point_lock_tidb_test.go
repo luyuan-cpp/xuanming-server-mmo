@@ -15,24 +15,20 @@ import (
 	"github.com/stretchr/testify/require"
 )
 
-// 复用 tiDBEngine 的随机库与强 TiDB 连接策略。等待图必须可读；缺 PROCESS 权限直接失败，
-// 不把无法观察竞争退化为概率并发。KEY_INFO 的 PRIMARY + FOR UPDATE 同时确认等的是悲观点锁，
-// 旧自动提交写或按 ref 的批改即使也等待同一行，也不能满足这条断言。
-// 字段依据：https://docs.pingcap.com/tidb/dev/information-schema-data-lock-waits/
-const pendingPrimaryLocks = `SELECT COUNT(*) FROM information_schema.data_lock_waits
- WHERE JSON_UNQUOTE(JSON_EXTRACT(key_info, '$.db_name')) = DATABASE()
- AND JSON_UNQUOTE(JSON_EXTRACT(key_info, '$.table_name')) = 'trade_asset_op'
- AND JSON_UNQUOTE(JSON_EXTRACT(key_info, '$.index_name')) = 'PRIMARY'
- AND LOWER(COALESCE(sql_digest_text, '')) LIKE '%for update%'`
+// 单机 TiDB 的 DATA_LOCK_WAITS 出行晚，首次执行的摘要也可能为空。
+// 由夹具的观察连接核对持续等待的事务和完整主键点锁语句，业务连接不授予 PROCESS。
+const pendingPrimaryLocks = `SELECT COUNT(*) FROM information_schema.TIDB_TRX t
+ JOIN information_schema.PROCESSLIST p ON p.ID=t.SESSION_ID
+ WHERE t.DB=DATABASE() AND t.STATE='LockWaiting' AND t.WAITING_TIME>=0.01 AND p.INFO=?`
 
 type pointLockResult struct {
 	name string
 	err  error
 }
 
-// 在真正持有目标 op PRIMARY 期间启动生产入口，先在 TiKV 等待图里观察全部写者排队，再放锁。
+// 在真正持有目标 op PRIMARY 期间启动生产入口，先在 TiDB 事务视图里观察全部写者排队，再放锁。
 // 所有 goroutine 的结果均在返回前收回；失败也先释放持锁事务和取消调用，不向下一例遗留竞争者。
-func runBehindAssetOpPointLock(t *testing.T, e *Engine, opID uint64, calls map[string]func(context.Context) error) []pointLockResult {
+func runBehindAssetOpPointLock(t *testing.T, e *Engine, observer *sql.DB, op assetop.Op, calls map[string]func(context.Context) error) []pointLockResult {
 	t.Helper()
 	ctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
 	defer cancel()
@@ -40,8 +36,9 @@ func runBehindAssetOpPointLock(t *testing.T, e *Engine, opID uint64, calls map[s
 	require.NoError(t, err)
 	defer holder.Rollback()
 	var locked uint64
-	require.NoError(t, holder.QueryRowContext(ctx, "SELECT op_id FROM trade_asset_op WHERE op_id=? FOR UPDATE", opID).Scan(&locked))
-	require.Equal(t, opID, locked)
+	require.NoError(t, holder.QueryRowContext(ctx, "SELECT op_id FROM trade_asset_op WHERE op_id=? AND player_id=? FOR UPDATE", op.OpID, op.PlayerID).Scan(&locked))
+	require.Equal(t, op.OpID, locked)
+	statement := fmt.Sprintf("SELECT `op_id` FROM trade_asset_op WHERE `op_id` = %d AND `player_id` = %d FOR UPDATE", op.OpID, op.PlayerID)
 	done := make(chan pointLockResult, len(calls))
 	for name, call := range calls {
 		go func() { done <- pointLockResult{name: name, err: call(ctx)} }()
@@ -50,7 +47,7 @@ func runBehindAssetOpPointLock(t *testing.T, e *Engine, opID uint64, calls map[s
 	var observed int
 	var observeErr error
 	for {
-		if err := e.Repo.DB.QueryRowContext(observeCtx, pendingPrimaryLocks).Scan(&observed); err != nil {
+		if err := observer.QueryRowContext(observeCtx, pendingPrimaryLocks, statement).Scan(&observed); err != nil {
 			observeErr = fmt.Errorf("读取 TiDB 等待图: %w", err)
 			break
 		}
@@ -110,10 +107,10 @@ func pendingTradeDebit(t *testing.T, e *Engine) (uint64, assetop.Op) {
 }
 
 func TestTiDBRescheduleAndFinalizeQueueOnPrimaryLock(t *testing.T) {
-	e := tiDBEngine(t)
+	e, observer := tiDBEngineWithInstall(t)
 	_, op := pendingTradeDebit(t, e)
 	now := e.now()
-	results := runBehindAssetOpPointLock(t, e, op.OpID, map[string]func(context.Context) error{
+	results := runBehindAssetOpPointLock(t, e, observer, op, map[string]func(context.Context) error{
 		"重排": func(ctx context.Context) error {
 			return e.Repo.Ops.Reschedule(ctx, op, now+60_000, assetop.Result{Local: true}, now)
 		},
@@ -136,7 +133,7 @@ func TestTiDBRescheduleAndFinalizeQueueOnPrimaryLock(t *testing.T) {
 	var status uint32
 	var durable bool
 	var next uint64
-	require.NoError(t, e.Repo.DB.QueryRow("SELECT status,durable,next_attempt_ms FROM trade_asset_op WHERE op_id=?", op.OpID).Scan(&status, &durable, &next))
+	require.NoError(t, e.Repo.DB.QueryRow("SELECT status,durable,next_attempt_ms FROM trade_asset_op WHERE op_id=? AND player_id=?", op.OpID, op.PlayerID).Scan(&status, &durable, &next))
 	require.Equal(t, uint32(tradepb.TradeAssetOpStatus_TRADE_ASSET_OP_STATUS_APPLIED), status)
 	require.True(t, durable)
 	require.Equal(t, now+1, next, "过时重排不能把终态的清理时刻推迟")
@@ -145,9 +142,9 @@ func TestTiDBRescheduleAndFinalizeQueueOnPrimaryLock(t *testing.T) {
 func TestTiDBCommerceCancelAndConsumeQueueOnPrimaryLock(t *testing.T) {
 	for _, action := range []string{"取消", "业务消费"} {
 		t.Run(action, func(t *testing.T) {
-			e := tiDBEngine(t)
+			e, observer := tiDBEngineWithInstall(t)
 			commerceID, op := pendingTradeDebit(t, e)
-			results := runBehindAssetOpPointLock(t, e, op.OpID, map[string]func(context.Context) error{
+			results := runBehindAssetOpPointLock(t, e, observer, op, map[string]func(context.Context) error{
 				action: func(ctx context.Context) error {
 					if action == "取消" {
 						_, err := e.Mutate(ctx, 11, commerceID, "cancel")
@@ -165,7 +162,7 @@ func TestTiDBCommerceCancelAndConsumeQueueOnPrimaryLock(t *testing.T) {
 			var status uint32
 			var deadline uint64
 			var consumed bool
-			require.NoError(t, e.Repo.DB.QueryRow("SELECT status,deadline_ms,business_consumed FROM trade_asset_op WHERE op_id=?", op.OpID).Scan(&status, &deadline, &consumed))
+			require.NoError(t, e.Repo.DB.QueryRow("SELECT status,deadline_ms,business_consumed FROM trade_asset_op WHERE op_id=? AND player_id=?", op.OpID, op.PlayerID).Scan(&status, &deadline, &consumed))
 			require.Equal(t, uint32(tradepb.TradeAssetOpStatus_TRADE_ASSET_OP_STATUS_PENDING), status)
 			if action == "取消" {
 				require.LessOrEqual(t, deadline, e.now())

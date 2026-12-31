@@ -476,9 +476,9 @@ TEST_F(SkillUtilTest, ReleaseSkillHandlerRejectsAnotherPlayerWithoutSideEffects)
 TEST_F(SkillUtilTest, HarmfulPartOfASkillNeverLandsOnItsCaster) {
     constexpr uint32_t kAttackWithDebuff = 1104; // 戈鸣断势:伤害 + 减益 11104
     constexpr uint32_t kGuard = 1304;            // 灵鼎护元:只有增益 11304
-    constexpr uint64_t kSkillInstanceId = 95;
     const auto scene = tlsEcs.sceneRegistry.create();
     const auto land = [](entt::entity caster, entt::entity target, uint32_t skillTableId) {
+        constexpr uint64_t kSkillInstanceId = 95;
         auto context = std::make_shared<SkillContextComp>();
         context->set_skillid(kSkillInstanceId);
         context->set_skilltableid(skillTableId);

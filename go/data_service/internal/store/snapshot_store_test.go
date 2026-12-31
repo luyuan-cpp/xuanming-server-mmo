@@ -293,41 +293,13 @@ func TestSnapshotDedupeBudget(t *testing.T) {
 	}
 }
 
-// TestGuidDedupeStatementFollowsProbe:探到唯一键 → 普通 INSERT + 按唯一键点查;探不到 → NOT EXISTS + 按普通索引点查。
-// 占位符个数与实参个数必须相等 —— 两条语句的实参不同(NOT EXISTS 多绑一次 guid),错一个就是运行期
-// "Column count doesn't match",且只在退路那条分支上才出现。
-func TestGuidDedupeStatementFollowsProbe(t *testing.T) {
+func TestGuidDedupeStatementArguments(t *testing.T) {
 	row := &SnapshotRow{PlayerID: 1, ZoneID: 2, SnapshotType: 3, CreatedAt: 4, Reason: "r", Operator: "o",
 		Data: []byte("d"), SnapshotGuid: 777, Source: SnapshotSourceSceneKafka}
 
-	for _, tc := range []struct {
-		name       string
-		hasKey     bool
-		wantInsert string
-		wantLookup string
-	}{
-		{"有唯一键", true, insertSnapshotOnDuplicateKeepSQL, lookupSnapshotIDByGuidNzSQL},
-		{"无唯一键", false, insertSnapshotIfGuidAbsentLegacySQL, lookupSnapshotIDByGuidSQL},
-	} {
-		t.Run(tc.name, func(t *testing.T) {
-			s := &SnapshotStore{uniqueGuidKey: tc.hasKey}
-			query, args := s.guidDedupeStatement(99, row)
-			if query != tc.wantInsert {
-				t.Fatalf("选错了写入语句:\n%s", query)
-			}
-			if got, want := strings.Count(query, "?"), len(args); got != want {
-				t.Fatalf("占位符 %d 个,实参 %d 个:\n%s", got, want, query)
-			}
-			if got := s.guidLookupStatement(); got != tc.wantLookup {
-				t.Fatalf("选错了点查语句:\n%s", got)
-			}
-			if got := strings.Count(s.guidLookupStatement(), "?"); got != 1 {
-				t.Fatalf("点查语句应恰好一个占位符(guid),got %d", got)
-			}
-		})
+	if got := strings.Count(lookupSnapshotIDByGuidNzSQL, "?"); got != 1 {
+		t.Fatalf("按唯一键点查应只绑定一次 guid，实际有 %d 个占位符", got)
 	}
-
-	// 普通 INSERT 与 NOT EXISTS 的前十一个实参必须一致:两条语句列清单相同,顺序只在 snapshotInsertArgs 定义一次。
 	base := snapshotInsertArgs(99, row)
 	if len(base) != 11 {
 		t.Fatalf("列清单是 11 列,snapshotInsertArgs 给了 %d 个", len(base))
@@ -336,9 +308,8 @@ func TestGuidDedupeStatementFollowsProbe(t *testing.T) {
 	if base[len(base)-1] != any(AuditShard(99)) || AuditShard(99) != 3 {
 		t.Fatalf("最后一个实参应是 AuditShard(行号)=3,got %v", base[len(base)-1])
 	}
-	_, legacyArgs := (&SnapshotStore{}).guidDedupeStatement(99, row)
-	if len(legacyArgs) != len(base)+1 || legacyArgs[len(legacyArgs)-1] != any(row.SnapshotGuid) {
-		t.Fatalf("NOT EXISTS 形态应在十一个实参之后再绑一次 guid,got %v", legacyArgs)
+	if strings.Count(insertSnapshotOnDuplicateKeepSQL, "?") != len(base) || base[8] != row.SnapshotGuid {
+		t.Fatalf("按唯一键去重的参数与插入列不匹配: %v", base)
 	}
 }
 
@@ -421,10 +392,6 @@ func TestMigrateOptionsDedupeMaxRows(t *testing.T) {
 			t.Errorf("dedupeMaxRows(%d)=%d,want %d", tc.in, got, tc.want)
 		}
 	}
-	// 默认必须 fail-closed:TiDB 上建不出唯一键时迁移应失败,而不是靠零值放行。
-	if (MigrateOptions{}).AllowMissingGuidUniqueKey {
-		t.Fatal("AllowMissingGuidUniqueKey 的零值必须是 false —— 否则 TiDB 上快照 guid 去重会静默失效")
-	}
 }
 
 // TestDedupePointDeleteSQLIsPrimaryKeyPoint:迁移去重删的是**主键点删**,不是二级索引上的范围删。
@@ -445,7 +412,7 @@ func TestDedupePointDeleteSQLIsPrimaryKeyPoint(t *testing.T) {
 	}
 }
 
-// TestIsDupEntryMySQL:1062 在**退路**形态上是正常的去重结果,必须与 1213 / 1205 / 非 MySQL 错误分开。
+// TestIsDupEntryMySQL:批量插入撞 1062 会回退到逐行去重,必须与 1213 / 1205 / 非 MySQL 错误分开。
 // 把它误判成故障,症状是重放一条已落库的快照就报错;把别的错误误判成 1062,症状是丢写入还报成功。
 func TestIsDupEntryMySQL(t *testing.T) {
 	for _, tc := range []struct {
@@ -512,7 +479,7 @@ func TestInsertSnapshotsSQLShape(t *testing.T) {
 // TestInsertSnapshotsRejectsZeroGuidAndOversizeBatchBeforeTouchingDB:非法批在碰库之前就被拒(db=nil 也不 panic)。
 // guid=0 的行没有去重依据;超过行数上限的批会撞占位符 / 包大小上限 —— 两者都要在这里明确报错,而不是在库里炸。
 func TestInsertSnapshotsRejectsZeroGuidAndOversizeBatchBeforeTouchingDB(t *testing.T) {
-	s := &SnapshotStore{uniqueGuidKey: true} // db 为 nil:任何一次真正的 Exec 都会 panic
+	s := &SnapshotStore{} // db 为 nil，触库就会 panic
 	ctx := context.Background()
 
 	if n, err := s.InsertSnapshotsIfGuidAbsent(ctx, nil); err != nil || n != 0 {

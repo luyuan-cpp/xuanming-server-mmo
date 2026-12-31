@@ -176,7 +176,9 @@ func TestWarStartIntegrationQuickAutoSkipsOwnLeyline(t *testing.T) {
 	require.NotEqual(t, gold, gw.GetLeylineId())
 
 	for _, l := range war.AllLeylines {
-		env.setLeylineOwner(t, l.ID, warStartAttackerG)
+		if l.ID != gold {
+			env.setLeylineOwner(t, l.ID, warStartAttackerG)
+		}
 	}
 	require.Equal(t, constants.ErrWarSameGuild, env.start(t, quickAuto).GetErrorMessage().GetId())
 }

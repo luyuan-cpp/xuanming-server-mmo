@@ -61,6 +61,7 @@ func containsColumn(columns, column string) bool {
 // multiPartitionStatements 是有意读多个分区的语句(按语句文本里的一段认),值是原因。
 // 新加一条之前先想清楚能不能带上 player_id;登记了却不再出现的条目,下面的用例会报出来。
 var multiPartitionStatements = map[string]string{
+	"FROM mail_asset_op WHERE status=1 AND op_id>? ORDER BY op_id LIMIT ?":              "按操作号分页汇总全服未决指令，需要覆盖所有玩家分区",
 	"FROM mail_asset_op WHERE status=1 ORDER BY next_attempt_ms,op_id LIMIT ?) AS head": "最老未决行的 gauge,每 30 秒一次,要看全部分区;行数封顶",
 	"FROM mail_state s WHERE s.mail_id=m.mail_id":                                       "过期清理的候选读与广播邮件复核:广播邮件的状态行散在全部玩家的分区里",
 	"FROM mail_asset_op o WHERE o.mail_id=m.mail_id":                                    "同上:广播邮件的领取指令散在全部玩家的分区里",

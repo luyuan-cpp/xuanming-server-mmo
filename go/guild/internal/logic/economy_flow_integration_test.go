@@ -530,11 +530,16 @@ func (e *economyFlowEnv) opRow(t *testing.T, opID uint64) flowOpRow {
 	return row
 }
 
+const (
+	flowFundsGain        uint64 = 2000
+	flowContributionGain uint64 = 20
+)
+
 // 升级用例的数值,出处 generated/tables/guildlevel.json:
 // id=1 的 upgrade_cost_funds(1 级升 2 级的花费)、id=2 的 upgrade_cost_funds(2 级升 3 级)与 max_members(2 级成员上限)。
 const (
-	flowUpgradeCostL1 uint64 = 20000
-	flowUpgradeCostL2 uint64 = 50000
+	flowUpgradeCostL1 uint64 = 5000
+	flowUpgradeCostL2 uint64 = 12000
 	flowMaxMembersL2  uint32 = 35
 )
 
@@ -554,7 +559,7 @@ func requireUpgradeTable(t *testing.T) {
 // ── 用例 ──────────────────────────────────────────────────────
 
 // TestEconomyFlowDonateAppliedSynchronously:同步投递拿到 APPLIED + durable → 当场入资金与帮贡、
-// 今日次数保留;同步路径上终结不推送(调用方手上就是回包)。
+// 本周次数保留;同步路径上终结不推送(调用方手上就是回包)。
 func TestEconomyFlowDonateAppliedSynchronously(t *testing.T) {
 	env := newEconomyFlowEnv(t, 8)
 	env.seedGuild(t, flowGuildID, flowLeader)
@@ -567,17 +572,17 @@ func TestEconomyFlowDonateAppliedSynchronously(t *testing.T) {
 	assert.Equal(t, pb.GuildAssetOrderStatus_GUILD_ASSET_ORDER_STATUS_APPLIED, donation.GetStatus())
 	assert.Equal(t, uint32(0), donation.GetCurrencyType())
 	assert.Equal(t, uint64(10000), donation.GetCostAmount())
-	assert.Equal(t, uint64(1000), resp.GetGuild().GetFunds(), "回包里的 GuildInfo 必须是入账之后的")
+	assert.Equal(t, flowFundsGain, resp.GetGuild().GetFunds(), "回包里的 GuildInfo 必须是入账之后的")
 
-	assert.Equal(t, uint64(1000), env.funds(t, flowGuildID))
+	assert.Equal(t, flowFundsGain, env.funds(t, flowGuildID))
 	total, balance, found := env.contribution(t, flowGuildID, flowLeader)
 	require.True(t, found)
-	assert.Equal(t, uint64(10), total)
-	assert.Equal(t, uint64(10), balance)
+	assert.Equal(t, flowContributionGain, total)
+	assert.Equal(t, flowContributionGain, balance)
 	st, _ := env.opStatus(t, donation.GetOpId())
 	assert.Equal(t, pb.GuildAssetOpStatus_GUILD_ASSET_OP_STATUS_APPLIED, st)
 	assert.Equal(t, uint32(1), env.usedCount(t, flowLeader, pb.GuildDailyCounterKind_GUILD_DAILY_COUNTER_KIND_DONATE,
-		1, gameday.DayKey(env.clock.Now())), "APPLIED 保留今日次数")
+		1, gameday.WeekKey(env.clock.Now())), "APPLIED 保留本周次数")
 	assert.Equal(t, []assetop.RPC{assetop.RPCDebit}, env.scene.callsFor(donation.GetOpId()))
 	assert.Empty(t, env.notifier.pushesOf(pb.GuildChangeKind_GUILD_CHANGE_KIND_FUNDS_CHANGED),
 		"同步投递里终结的不推送:标记要穿过 assetop 的 settleContext 到达 OnFinalized")
@@ -590,7 +595,7 @@ func TestEconomyFlowPendingThenFinalizedByTick(t *testing.T) {
 	env.seedGuild(t, flowGuildID, flowLeader)
 	env.scene.answer(always(flowInBattle))
 
-	resp := env.donate(t, flowLeader, 2)
+	resp := env.donate(t, flowLeader, 1)
 
 	assert.Nil(t, resp.GetErrorMessage(), "PENDING 不是错误,只能用视图表达")
 	opID := resp.GetDonation().GetOpId()
@@ -602,7 +607,7 @@ func TestEconomyFlowPendingThenFinalizedByTick(t *testing.T) {
 	require.NoError(t, err)
 	require.Len(t, options.GetPendingDonations(), 1)
 	assert.Equal(t, opID, options.GetPendingDonations()[0].GetOpId())
-	assert.Equal(t, uint64(100000), options.GetPendingDonations()[0].GetCostAmount(), "待结算视图的数额从 payload 解出")
+	assert.Equal(t, uint64(10000), options.GetPendingDonations()[0].GetCostAmount(), "待结算视图的数额从 payload 解出")
 
 	env.scene.answer(always(flowApplied))
 	env.clock.Advance(5 * time.Second) // 越过退避(attempts=0 时 1× 重投基准)
@@ -610,9 +615,9 @@ func TestEconomyFlowPendingThenFinalizedByTick(t *testing.T) {
 
 	st, _ := env.opStatus(t, opID)
 	assert.Equal(t, pb.GuildAssetOpStatus_GUILD_ASSET_OP_STATUS_APPLIED, st)
-	assert.Equal(t, uint64(12000), env.funds(t, flowGuildID))
+	assert.Equal(t, flowFundsGain, env.funds(t, flowGuildID))
 	total, _, _ := env.contribution(t, flowGuildID, flowLeader)
-	assert.Equal(t, uint64(120), total)
+	assert.Equal(t, flowContributionGain, total)
 	pushes := env.notifier.pushesOf(pb.GuildChangeKind_GUILD_CHANGE_KIND_FUNDS_CHANGED)
 	require.Len(t, pushes, 1)
 	assert.Equal(t, []uint64{flowLeader}, pushes[0].recipients)
@@ -666,7 +671,7 @@ func TestEconomyFlowLeaveAcceleratesAbortThatTurnsOutApplied(t *testing.T) {
 	assert.Equal(t, assetop.RPCAbort, calls[len(calls)-1], "离帮之后必须改发中止,而不是继续扣款")
 	st, _ := env.opStatus(t, opID)
 	assert.Equal(t, pb.GuildAssetOpStatus_GUILD_ASSET_OP_STATUS_APPLIED, st)
-	assert.Equal(t, uint64(1000), env.funds(t, flowGuildID), "资金照记到 op.guild_id")
+	assert.Equal(t, flowFundsGain, env.funds(t, flowGuildID), "资金照记到 op.guild_id")
 	_, _, found := env.contribution(t, flowGuildID, member)
 	assert.False(t, found, "成员行已删,帮贡无处可记(只计 orphan,不补偿)")
 
@@ -677,11 +682,19 @@ func TestEconomyFlowLeaveAcceleratesAbortThatTurnsOutApplied(t *testing.T) {
 	require.Len(t, env.notifier.pushesOf(pb.GuildChangeKind_GUILD_CHANGE_KIND_FUNDS_CHANGED), 1)
 }
 
+// 商品 101 已不限购，退回限购次数的用例需要二级帮会的周限购商品 105。
+func (e *economyFlowEnv) seedLimitedShop(t *testing.T) {
+	t.Helper()
+	e.seedGuild(t, flowGuildID, flowLeader)
+	_, err := e.db.ExecContext(context.Background(), "UPDATE guild SET level=2 WHERE guild_id=?", flowGuildID)
+	require.NoError(t, err)
+}
+
 // TestEconomyFlowShopRejectedRefundsContributionAndLimit:兑换被 scene 永久拒绝 → 退帮贡、退限购,
 // 回包 error_message = kGuildAssetRejected,余额是退回之后直读 MySQL 的值。
 func TestEconomyFlowShopRejectedRefundsContributionAndLimit(t *testing.T) {
 	env := newEconomyFlowEnv(t, 8)
-	env.seedGuild(t, flowGuildID, flowLeader)
+	env.seedLimitedShop(t)
 	// 在任何缓存读之前改库:economyCaller 的帮贡预判读的是之后才装进缓存的快照。
 	_, err := env.db.ExecContext(context.Background(),
 		"UPDATE guild_member SET contribution_total = ?, contribution_balance = ? WHERE guild_id = ? AND player_id = ?",
@@ -689,7 +702,7 @@ func TestEconomyFlowShopRejectedRefundsContributionAndLimit(t *testing.T) {
 	require.NoError(t, err)
 	env.scene.answer(always(flowBlocked))
 
-	resp, err := env.logic.BuyGuildShopGoods(clientCtx(flowLeader), &pb.BuyGuildShopGoodsRequest{GoodsId: 101, Count: 2})
+	resp, err := env.logic.BuyGuildShopGoods(clientCtx(flowLeader), &pb.BuyGuildShopGoodsRequest{GoodsId: 105, Count: 2})
 
 	require.NoError(t, err)
 	assert.Equal(t, constants.ErrAssetRejected, resp.GetErrorMessage().GetId())
@@ -697,7 +710,7 @@ func TestEconomyFlowShopRejectedRefundsContributionAndLimit(t *testing.T) {
 	require.NotNil(t, order)
 	assert.Equal(t, pb.GuildAssetOrderStatus_GUILD_ASSET_ORDER_STATUS_REJECTED, order.GetStatus())
 	assert.Equal(t, uint32(2), order.GetCount())
-	assert.Equal(t, uint64(60), order.GetCostContribution())
+	assert.Equal(t, uint64(240), order.GetCostContribution())
 	assert.Equal(t, assetop.ReasonBlocked, order.GetReasonTipId())
 	assert.Equal(t, uint64(1000), resp.GetContributionBalance(), "拒绝后余额必须是退回之后的")
 
@@ -705,7 +718,7 @@ func TestEconomyFlowShopRejectedRefundsContributionAndLimit(t *testing.T) {
 	require.True(t, found)
 	assert.Equal(t, uint64(1000), balance)
 	assert.Zero(t, env.usedCount(t, flowLeader, pb.GuildDailyCounterKind_GUILD_DAILY_COUNTER_KIND_SHOP,
-		101, gameday.DayKey(env.clock.Now())), "限购份数按 ref_count 全部退回")
+		105, gameday.WeekKey(env.clock.Now())), "限购份数按 ref_count 全部退回")
 	st, reasonTip := env.opStatus(t, order.GetOpId())
 	assert.Equal(t, pb.GuildAssetOpStatus_GUILD_ASSET_OP_STATUS_REJECTED, st)
 	assert.Equal(t, assetop.ReasonBlocked, reasonTip)
@@ -757,14 +770,14 @@ func TestEconomyFlowWorkersFinalizeEachOpExactlyOnce(t *testing.T) {
 		st, _ := env.opStatus(t, opID)
 		assert.Equal(t, pb.GuildAssetOpStatus_GUILD_ASSET_OP_STATUS_APPLIED, st, "op %d", opID)
 	}
-	assert.Equal(t, uint64(players*1000), env.funds(t, flowGuildID), "资金恰好记 N 次")
+	assert.Equal(t, players*flowFundsGain, env.funds(t, flowGuildID), "资金恰好记 N 次")
 	assert.Len(t, env.notifier.pushesOf(pb.GuildChangeKind_GUILD_CHANGE_KIND_FUNDS_CHANGED), players)
 }
 
 // ── 捐献与兑换的非典型结局(完整性审查 finding 4)──────────────────
 //
-// 捐献 1 的数值出处 generated/tables/guilddonate.json id=1:扣 10000 银两、帮贡 +10、资金 +1000、每日 5 次。
-// 商品 101 的数值出处 generated/tables/guildshop.json id=101:每份 30 帮贡、每日限 10 份(limit_period=1)。
+// 捐献 1 每次扣 10000 银两、帮贡 +20、资金 +2000，每周限 3 次。
+// 商品 105 要求帮会 2 级，每份 120 帮贡，每周限 5 份。
 
 // TestEconomyFlowDonateBudgetShortSkipsSyncDelivery(裁决 K):请求只剩 900ms,扣掉 1000ms 尾巴后预算为负
 // → 不做同步投递:假 scene 调用 0 次,回包视图 PENDING(原因 0)、不进 error_message。
@@ -804,7 +817,7 @@ func TestEconomyFlowDonateBudgetShortSkipsSyncDelivery(t *testing.T) {
 	assert.Equal(t, []assetop.RPC{assetop.RPCDebit}, env.scene.callsFor(opID), "租约到期后由循环按扣款投递一次")
 	st, _ := env.opStatus(t, opID)
 	assert.Equal(t, pb.GuildAssetOpStatus_GUILD_ASSET_OP_STATUS_APPLIED, st)
-	assert.Equal(t, uint64(1000), env.funds(t, flowGuildID))
+	assert.Equal(t, flowFundsGain, env.funds(t, flowGuildID))
 	pushes := env.notifier.pushesOf(pb.GuildChangeKind_GUILD_CHANGE_KIND_FUNDS_CHANGED)
 	require.Len(t, pushes, 1, "循环里终结的要推本人")
 	assert.Equal(t, []uint64{flowLeader}, pushes[0].recipients)
@@ -812,20 +825,20 @@ func TestEconomyFlowDonateBudgetShortSkipsSyncDelivery(t *testing.T) {
 
 // TestEconomyFlowDonateDeadlineAbortsAndRefundsCount(finding 4 ②):scene 一直回战斗中,捐献拖到截止
 // → 循环改发中止 → scene 回 REJECTED、reason=0、durable(中止占位)→ 行终结为 ABORTED:
-// 今日次数退回、资金与帮贡都不动、reason_tip_id=0,推 FUNDS_CHANGED 给本人(客户端据此重拉捐献页,看到次数已退)。
+// 本周次数退回、资金与帮贡都不动、reason_tip_id=0,推 FUNDS_CHANGED 给本人(客户端据此重拉捐献页,看到次数已退)。
 func TestEconomyFlowDonateDeadlineAbortsAndRefundsCount(t *testing.T) {
 	env := newEconomyFlowEnv(t, 8)
 	env.seedGuild(t, flowGuildID, flowLeader)
 	env.scene.answer(always(flowInBattle))
 	// 周期键在发起时取定:之后假钟要拨过 10 分钟,不能再按拨过之后的时刻算(可能跨游戏日切点)。
-	dayKey := gameday.DayKey(env.clock.Now())
+	weekKey := gameday.WeekKey(env.clock.Now())
 
 	resp := env.donate(t, flowLeader, 1)
 
 	opID := resp.GetDonation().GetOpId()
 	require.Equal(t, pb.GuildAssetOrderStatus_GUILD_ASSET_ORDER_STATUS_PENDING, resp.GetDonation().GetStatus())
-	require.Equal(t, uint32(1), env.usedCount(t, flowLeader, pb.GuildDailyCounterKind_GUILD_DAILY_COUNTER_KIND_DONATE, 1, dayKey),
-		"预留即占今日次数")
+	require.Equal(t, uint32(1), env.usedCount(t, flowLeader, pb.GuildDailyCounterKind_GUILD_DAILY_COUNTER_KIND_DONATE, 1, weekKey),
+		"预留即占本周次数")
 	deadlineAfterMs, ok := assetOpDeadlineMs()
 	require.True(t, ok)
 	row := env.opRow(t, opID)
@@ -846,8 +859,8 @@ func TestEconomyFlowDonateDeadlineAbortsAndRefundsCount(t *testing.T) {
 	st, reasonTip := env.opStatus(t, opID)
 	assert.Equal(t, pb.GuildAssetOpStatus_GUILD_ASSET_OP_STATUS_ABORTED, st, "Abort + REJECTED + reason=0 = 中止占位")
 	assert.Zero(t, reasonTip, "ABORTED 的 reason_tip_id 恒 0")
-	assert.Zero(t, env.usedCount(t, flowLeader, pb.GuildDailyCounterKind_GUILD_DAILY_COUNTER_KIND_DONATE, 1, dayKey),
-		"中止退回今日次数")
+	assert.Zero(t, env.usedCount(t, flowLeader, pb.GuildDailyCounterKind_GUILD_DAILY_COUNTER_KIND_DONATE, 1, weekKey),
+		"中止退回本周次数")
 	assert.Zero(t, env.funds(t, flowGuildID), "中止不记资金")
 	total, balance, found := env.contribution(t, flowGuildID, flowLeader)
 	require.True(t, found)
@@ -890,14 +903,14 @@ func TestEconomyFlowDonateAppliedNotDurableWaitsThenCreditsOnce(t *testing.T) {
 
 	st, _ := env.opStatus(t, opID)
 	assert.Equal(t, pb.GuildAssetOpStatus_GUILD_ASSET_OP_STATUS_APPLIED, st)
-	assert.Equal(t, uint64(1000), env.funds(t, flowGuildID), "落盘之后入账")
+	assert.Equal(t, flowFundsGain, env.funds(t, flowGuildID), "落盘之后入账")
 	total, balance, _ := env.contribution(t, flowGuildID, flowLeader)
-	assert.Equal(t, uint64(10), total)
-	assert.Equal(t, uint64(10), balance)
+	assert.Equal(t, flowContributionGain, total)
+	assert.Equal(t, flowContributionGain, balance)
 
 	env.clock.Advance(env.loopCfg.MaxBackoff)
 	assert.Zero(t, env.loop.Tick(context.Background()), "已终结的行不会再被领取")
-	assert.Equal(t, uint64(1000), env.funds(t, flowGuildID), "只入一次")
+	assert.Equal(t, flowFundsGain, env.funds(t, flowGuildID), "只入一次")
 	assert.Equal(t, []assetop.RPC{assetop.RPCDebit, assetop.RPCDebit}, env.scene.callsFor(opID))
 	require.Len(t, env.notifier.pushesOf(pb.GuildChangeKind_GUILD_CHANGE_KIND_FUNDS_CHANGED), 1,
 		"终结发生在循环里,推本人一次")
@@ -913,14 +926,14 @@ func TestEconomyFlowShopBagFullStaysPending(t *testing.T) {
 		rounds              = 3
 	)
 	env := newEconomyFlowEnv(t, 8)
-	env.seedGuild(t, flowGuildID, flowLeader)
+	env.seedLimitedShop(t)
 	env.setContribution(t, flowGuildID, flowLeader, startBalance)
 	env.scene.answer(always(flowBagFull))
-	dayKey := gameday.DayKey(env.clock.Now())
-	// 101 每份 30 帮贡(guildshop.json),2 份扣 60。
-	afterBalance := startBalance - 30*uint64(count)
+	weekKey := gameday.WeekKey(env.clock.Now())
+	// 105 每份 120 帮贡(guildshop.json),2 份扣 240。
+	afterBalance := startBalance - 120*uint64(count)
 
-	resp, err := env.logic.BuyGuildShopGoods(clientCtx(flowLeader), &pb.BuyGuildShopGoodsRequest{GoodsId: 101, Count: count})
+	resp, err := env.logic.BuyGuildShopGoods(clientCtx(flowLeader), &pb.BuyGuildShopGoodsRequest{GoodsId: 105, Count: count})
 
 	require.NoError(t, err)
 	assert.Nil(t, resp.GetErrorMessage(), "PENDING 不是错误,只能用视图表达")
@@ -938,7 +951,7 @@ func TestEconomyFlowShopBagFullStaysPending(t *testing.T) {
 	require.Len(t, shop.GetPendingOrders(), 1)
 	pending := shop.GetPendingOrders()[0]
 	assert.Equal(t, opID, pending.GetOpId())
-	assert.Equal(t, uint32(101), pending.GetGoodsId())
+	assert.Equal(t, uint32(105), pending.GetGoodsId())
 	assert.Equal(t, count, pending.GetCount())
 	assert.Equal(t, pb.GuildAssetOrderStatus_GUILD_ASSET_ORDER_STATUS_PENDING, pending.GetStatus())
 	assert.Equal(t, assetop.ReasonBagFull, pending.GetReasonTipId(), "待结算视图展示最近一次暂时原因")
@@ -956,7 +969,7 @@ func TestEconomyFlowShopBagFullStaysPending(t *testing.T) {
 	_, balance, found := env.contribution(t, flowGuildID, flowLeader)
 	require.True(t, found)
 	assert.Equal(t, afterBalance, balance, "PENDING 期间不退帮贡")
-	assert.Equal(t, count, env.usedCount(t, flowLeader, pb.GuildDailyCounterKind_GUILD_DAILY_COUNTER_KIND_SHOP, 101, dayKey),
+	assert.Equal(t, count, env.usedCount(t, flowLeader, pb.GuildDailyCounterKind_GUILD_DAILY_COUNTER_KIND_SHOP, 105, weekKey),
 		"PENDING 期间不退限购")
 	calls := env.scene.callsFor(opID)
 	require.Len(t, calls, 1+rounds, "同步投递一次 + 每轮重投一次")
@@ -1142,7 +1155,7 @@ func TestEconomyFlowSyncDigestBumpOnBackgroundFinalize(t *testing.T) {
 	env.seedGuild(t, flowGuildID, flowLeader)
 	env.scene.answer(always(flowInBattle))
 
-	resp := env.donate(t, flowLeader, 2)
+	resp := env.donate(t, flowLeader, 1)
 
 	require.Equal(t, pb.GuildAssetOrderStatus_GUILD_ASSET_ORDER_STATUS_PENDING, resp.GetDonation().GetStatus())
 	require.Equal(t, 1, env.syncBumps.countOf(syncEconomy), "预留提交后 bump 一次;PENDING 不是终结")
@@ -1259,7 +1272,7 @@ func (e *economyFlowEnv) clientRequestCount(t *testing.T) int {
 var flowInvalidParameter = uint32(tablepb.CommonError_kInvalidParameter)
 
 // TestEconomyFlowClientRequestDonateReplaysCurrentView:首次捐献停在 PENDING(战斗中)→ 重投循环终结为 APPLIED →
-// 带同一个键重发:回同一个 op_id、指令的**当前**状态 APPLIED,不发号、不再投递,资金与今日次数只记一次。
+// 带同一个键重发:回同一个 op_id、指令的**当前**状态 APPLIED,不发号、不再投递,资金与本周次数只记一次。
 func TestEconomyFlowClientRequestDonateReplaysCurrentView(t *testing.T) {
 	const key uint64 = 0xD0_0001
 	env := newEconomyFlowEnv(t, 8)
@@ -1289,15 +1302,15 @@ func TestEconomyFlowClientRequestDonateReplaysCurrentView(t *testing.T) {
 	assert.Equal(t, uint64(10000), donation.GetCostAmount(), "数额从行上的 payload 解出,与首次回包一致")
 	assert.Equal(t, first.GetDonation().GetCreatedMs(), donation.GetCreatedMs())
 	require.NotNil(t, retry.GetGuild(), "本人仍在帮:GuildInfo 必填")
-	assert.Equal(t, uint64(1000), retry.GetGuild().GetFunds())
+	assert.Equal(t, flowFundsGain, retry.GetGuild().GetFunds())
 
 	assert.Equal(t, callsBefore, env.scene.totalCalls(), "重发不再投递")
 	assert.Equal(t, 1, env.opCountOf(t, flowLeader), "只有一行指令")
 	assert.Equal(t, 1, env.clientRequestCount(t))
-	assert.Equal(t, uint64(1000), env.funds(t, flowGuildID), "资金只记一次")
-	dayKey := gameday.DayKey(time.UnixMilli(int64(first.GetDonation().GetCreatedMs())))
-	assert.Equal(t, uint32(1), env.usedCount(t, flowLeader, pb.GuildDailyCounterKind_GUILD_DAILY_COUNTER_KIND_DONATE, 1, dayKey),
-		"今日次数只占一次")
+	assert.Equal(t, flowFundsGain, env.funds(t, flowGuildID), "资金只记一次")
+	weekKey := gameday.WeekKey(time.UnixMilli(int64(first.GetDonation().GetCreatedMs())))
+	assert.Equal(t, uint32(1), env.usedCount(t, flowLeader, pb.GuildDailyCounterKind_GUILD_DAILY_COUNTER_KIND_DONATE, 1, weekKey),
+		"本周次数只占一次")
 }
 
 // TestEconomyFlowClientRequestShopDebitsOnce:帮贡恰好够一份,兑换 APPLIED 后带同一个键重发 —— 不能回"帮贡不足",
@@ -1401,7 +1414,7 @@ func TestEconomyFlowClientRequestZeroKeyIsNotDeduplicated(t *testing.T) {
 
 	assert.NotEqual(t, first.GetDonation().GetOpId(), second.GetDonation().GetOpId())
 	assert.Equal(t, 2, env.opCountOf(t, flowLeader))
-	assert.Equal(t, uint64(2000), env.funds(t, flowGuildID))
+	assert.Equal(t, 2*flowFundsGain, env.funds(t, flowGuildID))
 	assert.Zero(t, env.clientRequestCount(t), "键 0 不写去重记录")
 }
 
@@ -1537,6 +1550,6 @@ func TestEconomyFlowClientRequestConcurrentRetriesShareOneOp(t *testing.T) {
 		assert.Equal(t, opID, resps[i].GetDonation().GetOpId(), "第 %d 路", i)
 	}
 	assert.Equal(t, 1, env.opCountOf(t, flowLeader), "同一个键只写一行")
-	assert.Equal(t, uint64(1000), env.funds(t, flowGuildID), "资金只记一次")
+	assert.Equal(t, flowFundsGain, env.funds(t, flowGuildID), "资金只记一次")
 	assert.Len(t, env.scene.callsFor(opID), 1, "只投递一次")
 }

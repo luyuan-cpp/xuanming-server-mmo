@@ -1053,9 +1053,9 @@ TEST_F(RpcClientLoopback, ClientChannelDoesNotPinDeadConnection)
     RunInLoopAndWait([&] {
         clientConnWeak = client->GetConnection();
         channelWeak = client->Channel();
-        server.reset();   // ~TcpServer → 对端所有连接 connectDestroyed → client 收到 DOWN;之后重连必失败
     });
     ASSERT_FALSE(channelWeak.expired()) << "a connected RpcClient must have a channel for its current connection";
+    RunInLoopAndWait([&] { server.reset(); });   // DOWN 可能立刻释放 channel，先确认连接期间它还在。
     const auto deadline = std::chrono::steady_clock::now() + 5s;   // 只作活性上限,判据是 DOWN 事件本身
     while (events->down.load() == 0 && std::chrono::steady_clock::now() < deadline)
     {

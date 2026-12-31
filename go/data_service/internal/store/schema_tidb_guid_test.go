@@ -79,7 +79,6 @@ func TestTiDBSnapshotGuidMigrationAndStore(t *testing.T) {
 	require.NoError(t, err)
 	ss.UseRowIDs(store.RowIDsForTest, store.RowIDsForTest)
 	t.Cleanup(func() { require.NoError(t, ss.Close()) })
-	require.True(t, ss.UniqueGuidKeyForTest(), "真实 store 必须启用数据库唯一约束")
 	marker := fmt.Sprintf("tidb-guid-%d", time.Now().UnixNano())
 	t.Cleanup(func() {
 		_, err := db.Exec("DELETE FROM player_snapshot WHERE reason = ? AND operator = ?", marker, marker)

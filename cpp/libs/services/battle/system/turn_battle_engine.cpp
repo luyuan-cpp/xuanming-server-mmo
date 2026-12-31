@@ -883,7 +883,7 @@ bool TurnBattleEngine::InitPlayers(const CreateBattleRequest& request) {
             const uint64_t cappedHp = underdog::ApplyRestraintStat(actor.max_health(), trialRestraintTier);
             actor.set_max_health(cappedHp);
             actor.mutable_attributes()->set_health(
-                std::min(actor.attributes().health() > 0 ? underdog::ApplyRestraintStat(actor.attributes().health(), trialRestraintTier) : 0ULL,
+                std::min(underdog::ApplyRestraintStat(actor.attributes().health(), trialRestraintTier),
                          cappedHp));
             actor.set_physical_attack(underdog::ApplyRestraintStat(actor.physical_attack(), trialRestraintTier));
             actor.set_magic_attack(underdog::ApplyRestraintStat(actor.magic_attack(), trialRestraintTier));
@@ -1052,7 +1052,7 @@ bool TurnBattleEngine::BuildPetActor(const BattlePlayerSnapshot& snapshot, const
         const uint64_t cappedPetHp = underdog::ApplyRestraintStat(actor.max_health(), trialRestraintTier);
         actor.set_max_health(cappedPetHp);
         actor.mutable_attributes()->set_health(
-            std::min(actor.attributes().health() > 0 ? underdog::ApplyRestraintStat(actor.attributes().health(), trialRestraintTier) : 0ULL,
+            std::min(underdog::ApplyRestraintStat(actor.attributes().health(), trialRestraintTier),
                      cappedPetHp));
         actor.set_physical_attack(underdog::ApplyRestraintStat(actor.physical_attack(), trialRestraintTier));
         actor.set_magic_attack(underdog::ApplyRestraintStat(actor.magic_attack(), trialRestraintTier));

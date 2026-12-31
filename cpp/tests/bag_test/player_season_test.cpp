@@ -1241,7 +1241,8 @@ protected:
     // 本人流派周榜从第 1 名往下的名字。
     std::vector<std::string> BoardNames(uint64_t nowMs = kRealmNowMs) const {
         std::vector<std::string> names;
-        for (const auto& entry : State(nowMs).weekly_leaderboard()) {
+        const auto state = State(nowMs);
+        for (const auto& entry : state.weekly_leaderboard()) {
             names.push_back(entry.player_name());
         }
         return names;
@@ -1252,7 +1253,7 @@ protected:
         request.set_use_free_preset(useFreePreset);
         StartWuxingTowerRunResponse response;
         PlayerSeasonSystem::StartWuxingTowerRun(player, nowMs, request, response);
-        return response.error_message().id();
+        return response.has_error_message() ? response.error_message().id() : static_cast<uint32_t>(kSuccess);
     }
 
     uint32_t Abandon(uint64_t nowMs = kRealmNowMs) const {
@@ -1260,7 +1261,7 @@ protected:
         request.set_expected_run_id(Tower().run_id());
         AbandonWuxingTowerRunResponse response;
         PlayerSeasonSystem::AbandonWuxingTowerRun(player, nowMs, request, response);
-        return response.error_message().id();
+        return response.has_error_message() ? response.error_message().id() : static_cast<uint32_t>(kSuccess);
     }
 
     uint32_t Pick(uint32_t boonId) const {
@@ -1269,7 +1270,7 @@ protected:
         request.set_sigil_id(boonId);
         PickWuxingTowerSigilResponse response;
         PlayerSeasonSystem::PickWuxingTowerSigil(player, kRealmNowMs, request, response);
-        return response.error_message().id();
+        return response.has_error_message() ? response.error_message().id() : static_cast<uint32_t>(kSuccess);
     }
 
     uint32_t PickFirst() const {
@@ -1283,7 +1284,7 @@ protected:
         request.set_branch(branch);
         ChooseWuxingRealmBranchResponse response;
         PlayerSeasonSystem::ChooseWuxingRealmBranch(player, kRealmNowMs, request, response);
-        return response.error_message().id();
+        return response.has_error_message() ? response.error_message().id() : static_cast<uint32_t>(kSuccess);
     }
 
     uint32_t Resolve(uint32_t optionIndex) const {
@@ -1292,7 +1293,7 @@ protected:
         request.set_option_index(optionIndex);
         ResolveWuxingRealmEventResponse response;
         PlayerSeasonSystem::ResolveWuxingRealmEvent(player, kRealmNowMs, request, response);
-        return response.error_message().id();
+        return response.has_error_message() ? response.error_message().id() : static_cast<uint32_t>(kSuccess);
     }
 
     uint32_t Reroll(uint32_t runId, std::vector<uint32_t>& offers, bool dryRun = false) const {

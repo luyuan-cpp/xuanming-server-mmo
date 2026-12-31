@@ -205,6 +205,7 @@ protected:
         if (this->loop)
         {
             this->loop->queueInLoop([loop = this->loop.get()] { loop->quit(); });
+            this->loop->wakeup();
             this->loop->loop();
         }
         gTerminalQueries.clear();

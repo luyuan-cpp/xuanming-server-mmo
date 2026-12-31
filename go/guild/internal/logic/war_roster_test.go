@@ -279,7 +279,7 @@ func (s *stubWarLevels) BatchGetPlayerDisplay(_ context.Context, in *dspb.BatchG
 // 等级没读到是单独一种结论,不能落成「没到门槛」或「够了」;到过门槛的人不再问第二次,没到的下次还问。
 func TestWarLevelsOf(t *testing.T) {
 	levels := &stubWarLevels{levels: map[uint64]uint32{1: war.DefaultMinLevel, 2: war.DefaultMinLevel - 1}}
-	l := NewGuildLogic(nil, nil, nil, nil, WithWar(WarDeps{Display: levels}))
+	l := NewGuildLogic(nil, nil, nil, nil, WithWar(WarDeps{Repo: &data.WarRepo{}, Display: levels}))
 	got := l.warLevelsOf(context.Background(), []uint64{1, 2, 3})
 	assert.Equal(t, []warLevel{warLevelReached, warLevelTooLow, warLevelUnread}, []warLevel{got[1], got[2], got[3]})
 

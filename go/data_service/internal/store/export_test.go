@@ -3,14 +3,11 @@ package store
 import (
 	"context"
 	"database/sql"
-	"fmt"
 	"sync/atomic"
 	"time"
 
 	"shared/assetop"
 	"shared/idsegment"
-
-	"github.com/luyuancpp/proto2mysql"
 )
 
 // 仅供同目录 store_test 包(真库集成用例)使用的只读出口;_test.go 文件不进生产二进制。

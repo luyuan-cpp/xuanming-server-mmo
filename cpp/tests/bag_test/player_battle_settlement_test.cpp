@@ -225,7 +225,11 @@ public:
     }
     ~ScopedLockScriptRecorder() {
         tasks.reset();
-        if (this->loop) { this->loop->queueInLoop([loop = this->loop.get()] { loop->quit(); }); this->loop->loop(); }
+        if (this->loop) {
+            this->loop->queueInLoop([loop = this->loop.get()] { loop->quit(); });
+            this->loop->wakeup();
+            this->loop->loop();
+        }
         PlayerBattleSystem::SetLockScriptSenderForTest(nullptr);
         PlayerBattleSystem::SetLockRetrySchedulerForTest(nullptr);
         PlayerBattleSystem::SetLockScriptObserverForTest(nullptr);
@@ -4203,6 +4207,7 @@ TEST_F(PlayerBattleSettlementTest, CoroutineLockWaitAndStopIgnoreLateErrorAndTim
     auto* loop = muduo::net::EventLoop::getEventLoopOfCurrentThread();
     bool progressed = false;
     loop->queueInLoop([&] { progressed = true; loop->quit(); });
+    loop->wakeup();
     loop->loop();
     EXPECT_TRUE(progressed);
     recorder.StopAll();

@@ -23,7 +23,7 @@ import (
 )
 
 // player_snapshot 的 source 列契约(设计 §2.0c 步骤 5)在真实表上的表现:
-//   - snapshot_guid 去重由唯一键 uk_snapshot_guid_nz 兜住(唯一键缺失时 MySQL 退回 NOT EXISTS),同一 guid 两次只落一行;
+//   - snapshot_guid 去重由唯一键 uk_snapshot_guid_nz 兜住(键缺失或形状不符时拒绝开池),同一 guid 两次只落一行;
 //   - GM 行(source=0,guid=0)可以有任意多条,与 source=1 行同表共存(snapshot_guid 索引非 UNIQUE,生成列 snapshot_guid_nz 上 guid=0 是 NULL);
 //   - 现有 GM 读路径一律只看 source=0,source=1 行对它们不可见;
 //   - source=1 行的 data 原样存取(消费者写的是 PlayerSnapshotEntry 原始字节)。
@@ -186,12 +186,6 @@ func TestSnapshotStore_GmReadersExcludeSceneRows(t *testing.T) {
 }
 
 // ── 审计 #11:并发写者在 idx(snapshot_guid) 同一段间隙上互等插入意向锁,1213 由 InsertSnapshotIfGuidAbsent 就地吸收 ──
-
-// legacyInsertArgs 按 store.InsertSnapshotIfGuidAbsentLegacySQLForTest 的占位符顺序展开一行:
-// 行号 + 九个列值(顺序由生产代码的 store.SnapshotInsertArgsForTest 给,用例不再拄一份)+ 子查询里再绑一次 guid。
-func legacyInsertArgs(r *store.SnapshotRow) []any {
-	return append(store.SnapshotInsertArgsForTest(r), r.SnapshotGuid)
-}
 
 // requireGlobalRepeatableRead:store 的 DSN 不设隔离级别,走库的全局默认。本组用例证的是 RR(生产默认)下的
 // 间隙锁行为;库被全局改成 RC 时这个环根本不存在(去重也同时失效,见 InsertSnapshotIfGuidAbsent),只能跳过。
@@ -367,17 +361,11 @@ func TestLockWaitsQueryErrorClassification(t *testing.T) {
 // 重跑必然收敛(见 InsertSnapshotIfGuidAbsent 的收敛论证),对 err 的断言是确定的。某一轮是否真的撞上 1213
 // 取决于调度,只记日志不断言 —— 确定性的证据分在两处:
 // 唯一键路径看 TestSnapshotStore_SameGuidQueueDeadlockIsAbsorbed 与
-// TestSnapshotStore_DistinctGuidDoesNotWaitOnUncommittedNeighbour,退路看
-// TestSnapshotStore_LegacyGapDeadlockIsAbsorbedInPlace。
+// TestSnapshotStore_DistinctGuidDoesNotWaitOnUncommittedNeighbour。
 func TestSnapshotStore_ConcurrentWritersNeverSurfaceDeadlock(t *testing.T) {
 	db := storetest.NewMigratedDB(t)
 	requireDeadlockDetect(t, db.Raw)
 	ss := newSnapshotStore(t, db)
-	if !ss.UniqueGuidKeyForTest() {
-		// 退路那条语句的去重靠 RR 的加锁读;库被全局改成 RC 时它根本不成立。
-		// 唯一键路径不依赖隔离级别,所以这条前提只在退路上检查。
-		requireGlobalRepeatableRead(t, db)
-	}
 	ctx, cancel := context.WithTimeout(context.Background(), 2*time.Minute)
 	defer cancel()
 
@@ -435,120 +423,6 @@ func TestSnapshotStore_ConcurrentWritersNeverSurfaceDeadlock(t *testing.T) {
 	assert.Equal(t, int64(0), dupGuids, "同一 guid 不许落成两行 source=1")
 	// 种子 1 行 + 同 guid 轮每轮 1 行 + 不同 guid 轮每轮 2 行。
 	assert.Equal(t, int64(1+rounds/2+rounds), db.Count(t, "player_snapshot", "source = 1"))
-}
-
-// TestSnapshotStore_LegacyGapDeadlockIsAbsorbedInPlace 按审计 #11 的交错一步一步摆出那个间隙环,
-// 证明 1213 真的发生了、并且被 InsertSnapshotIfGuidAbsent 就地吸收,调用方看到的只是一次成功插入。
-//
-// 这条环已经被 uk_snapshot_guid_nz 消掉了(普通 INSERT 不做加锁读),所以本用例把 store
-// 强行拉回**退路**那条语句再测 —— 退路不是死代码:迁移还没跑、DDL 刚回滚、以及对端是 TiDB
-// 时都走它。同时它也是"为什么要做唯一键"的证据:注意第 3 / 4 步里两个写者的 guid
-// **完全不同**(3000 与 4000),本来毫无冲突,却因为同在一段间隙上而互杀。
-//
-// 编排(库的全局隔离级别必须是 RR,即生产默认):
-//  1. 表里先有 guid=1000(已提交),新 guid 都比它大 —— 全部落在 (1000, +∞) 这段间隙,SnowFlake 单调递增的常态。
-//  2. 写者 A = 显式 RR 事务,执行生产同一条语句插 guid=2000 且**先不提交**:持有 idx(snapshot_guid) supremum 上的
-//     S 间隙锁。再往 A 里塞几条 GM 行加重它的事务权重,让 InnoDB 选牺牲者时确定地选 B(InnoDB 优先回滚改动行数少的一方)。
-//  3. 写者 B = 被测的 store.InsertSnapshotIfGuidAbsent(guid=3000):子查询同样拿到 supremum 上的 S 间隙锁(与 A 兼容),
-//     插索引项时的插入意向锁被 A 的 S 间隙锁挡住 —— 在 performance_schema.data_lock_waits 里**看见**它排队才走下一步。
-//  4. A 再执行同一条语句插 guid=4000:插入意向锁被 B 的 S 间隙锁挡住 → 成环,B 被回滚、收到 1213。
-//  5. B 在函数内部短退避后重跑:此后只会单向等 A;提交 A 之后 B 必须成功插入。
-//
-// 判据:B 返回 err == nil 且 inserted=true;就地重跑计数至少涨 1(证明环确实成了,而不是这一轮根本没撞上);
-// 四个 guid 各恰好一行。把就地重试删掉(1213 冒泡)本用例稳定变红。
-// (InnoDB 的取锁细节按手册推演,以真库上跑出来的结果为准;编排步骤与推演不符时用例判红并说明卡在哪一步。)
-func TestSnapshotStore_LegacyGapDeadlockIsAbsorbedInPlace(t *testing.T) {
-	db := storetest.NewMigratedDB(t)
-	requireGlobalRepeatableRead(t, db)
-	requireDeadlockDetect(t, db.Raw)
-	ss := newSnapshotStore(t, db)
-	// 本用例测的是退路那条语句的间隙环,与这张表上唯一键存在与否无关(库里有键也不影响
-	// NOT EXISTS 子查询在 idx(snapshot_guid) 上取 S 间隙锁)。所以直接强行拉回退路。
-	ss.ForceLegacyGuidDedupeForTest()
-	ctx, cancel := context.WithTimeout(context.Background(), time.Minute)
-	defer cancel()
-
-	const (
-		createdAt  = uint64(1700000000)
-		waitBudget = 10 * time.Second
-		weightRows = 8
-	)
-
-	// 1. 已提交的旧快照。
-	_, _, err := ss.InsertSnapshotIfGuidAbsent(ctx, sceneRow(1, 1000, createdAt, []byte("seed")))
-	require.NoError(t, err)
-
-	// 2. 写者 A。任何提前失败的路径都必须放掉 A 的锁,否则 B 会一直挂到 ctx 超时;Commit 之后的 Rollback 无害。
-	txA, err := db.Raw.BeginTx(ctx, &sql.TxOptions{Isolation: sql.LevelRepeatableRead})
-	require.NoError(t, err)
-	defer txA.Rollback()
-	res, err := txA.ExecContext(ctx, store.InsertSnapshotIfGuidAbsentLegacySQLForTest,
-		legacyInsertArgs(sceneRow(2, 2000, createdAt, []byte("a1")))...)
-	require.NoError(t, err)
-	affected, err := res.RowsAffected()
-	require.NoError(t, err)
-	require.Equal(t, int64(1), affected, "夹具:A 应插入 guid=2000")
-	for i := 0; i < weightRows; i++ {
-		// GM 行 guid=0,落在 idx(snapshot_guid) 的最左端,不碰 supremum 那段间隙,只用来加重 A 的事务权重。
-		rowID, err := store.RowIDsForTest.Next(ctx)
-		require.NoError(t, err)
-		_, err = txA.ExecContext(ctx,
-			`INSERT INTO player_snapshot (id, player_id, zone_id, snapshot_type, created_at, reason, operator, data, snapshot_guid, source)
-			 VALUES (?, ?, 4, 1, ?, 'weight', 'it', '{}', 0, 0)`, rowID, 900+i, createdAt)
-		require.NoError(t, err)
-	}
-
-	// 3. 写者 B。
-	type result struct {
-		id       uint64
-		inserted bool
-		err      error
-	}
-	retriesBefore := ss.DeadlockRetriesForTest()
-	doneB := make(chan result, 1)
-	go func() {
-		id, inserted, err := ss.InsertSnapshotIfGuidAbsent(ctx, sceneRow(3, 3000, createdAt, []byte("b")))
-		doneB <- result{id: id, inserted: inserted, err: err}
-	}()
-	if err := awaitLockWaiters(ctx, db.Raw, "player_snapshot", 1, waitBudget); err != nil {
-		_ = txA.Rollback()
-		<-doneB
-		skipOrFailOnLockWait(t, err, "B 的插入意向锁应被 A 在 idx(snapshot_guid) supremum 上的 S 间隙锁挡住")
-	}
-
-	// 4. A 插 guid=4000:成环的时刻。
-	if _, err := txA.ExecContext(ctx, store.InsertSnapshotIfGuidAbsentLegacySQLForTest,
-		legacyInsertArgs(sceneRow(4, 4000, createdAt, []byte("a2")))...); err != nil {
-		_ = txA.Rollback()
-		<-doneB
-		t.Fatalf("A 的第二条语句失败:%v —— 若是 1213,说明 InnoDB 选了 A 当牺牲者(夹具\"A 更重\"的前提不成立),"+
-			"本轮没有测到 B 的就地重试", err)
-	}
-
-	// 5. 提交 A,B 的重跑只会单向等它。
-	require.NoError(t, txA.Commit())
-	b := <-doneB
-	require.NoError(t, b.err, "B 把错误冒泡给了调用方:InsertSnapshotIfGuidAbsent 没有就地吸收 1213")
-	assert.True(t, b.inserted, "guid=3000 此前不存在,B 应插入")
-	assert.NotZero(t, b.id)
-	assert.GreaterOrEqual(t, ss.DeadlockRetriesForTest()-retriesBefore, uint64(1),
-		"B 成功了但就地重跑计数没涨:这一轮没有真的成环,编排与推演不符(见本用例头注)")
-
-	for _, g := range []uint64{1000, 2000, 3000, 4000} {
-		assert.Equalf(t, int64(1), db.Count(t, "player_snapshot", "snapshot_guid = ?", g), "guid=%d 应恰好一行", g)
-	}
-}
-
-// ── 审计 #11 第二步:可空唯一列(snapshot_guid_nz + uk_snapshot_guid_nz)的真库回归 ──────────
-
-// requireGuidUniqueKey:唯一键不在就跳过。探不到的合法原因只有两个 —— 对端是 TiDB
-// (官方文档不支持 ALTER 加 STORED 生成列),或迁移没跑成。两者都不是"本用例失败",但也**不代表通过**。
-func requireGuidUniqueKey(t *testing.T, ss *store.SnapshotStore) {
-	t.Helper()
-	if !ss.UniqueGuidKeyForTest() {
-		t.Skipf("%s.%s 不存在(TiDB 或迁移未生效):本用例证的是唯一键路径,跳过(不代表通过)",
-			store.PlayerSnapshotTableName, store.SnapshotGuidUniqueKey)
-	}
 }
 
 // dropGuidUniqueKey 把表拉回"唯一键还没加"的形态(键先删、列后删:列上挂着键时删不掉)。
@@ -612,7 +486,7 @@ func snapshotIDsOfGuid(t *testing.T, ctx context.Context, db *storetest.DB, guid
 func TestSnapshotStore_GuidUniqueKeyIsEnforcedByTheDatabase(t *testing.T) {
 	db := storetest.NewMigratedDB(t)
 	ss := newSnapshotStore(t, db)
-	requireGuidUniqueKey(t, ss)
+
 	ctx, cancel := context.WithTimeout(context.Background(), time.Minute)
 	defer cancel()
 
@@ -656,7 +530,7 @@ func TestSnapshotStore_GuidUniqueKeyIsEnforcedByTheDatabase(t *testing.T) {
 func TestSnapshotStore_GuidLookupUsesUniqueKey(t *testing.T) {
 	db := storetest.NewMigratedDB(t)
 	ss := newSnapshotStore(t, db)
-	requireGuidUniqueKey(t, ss)
+
 	ctx, cancel := context.WithTimeout(context.Background(), time.Minute)
 	defer cancel()
 
@@ -707,7 +581,7 @@ func explainFirstRow(t *testing.T, ctx context.Context, raw *sql.DB, stmt string
 func TestSnapshotStore_SameGuidConcurrentWritersLandOneRow(t *testing.T) {
 	db := storetest.NewMigratedDB(t)
 	ss := newSnapshotStore(t, db)
-	requireGuidUniqueKey(t, ss)
+
 	ctx, cancel := context.WithTimeout(context.Background(), 2*time.Minute)
 	defer cancel()
 
@@ -767,7 +641,7 @@ func TestSnapshotStore_SameGuidConcurrentWritersLandOneRow(t *testing.T) {
 func TestSnapshotStore_DistinctGuidDoesNotWaitOnUncommittedNeighbour(t *testing.T) {
 	db := storetest.NewMigratedDB(t)
 	ss := newSnapshotStore(t, db)
-	requireGuidUniqueKey(t, ss)
+
 	ctx, cancel := context.WithTimeout(context.Background(), time.Minute)
 	defer cancel()
 
@@ -821,7 +695,7 @@ func testDistinctGuidsNeverDeadlock(t *testing.T, rowIDs idsegment.Source) {
 	db := storetest.NewMigratedDB(t)
 	ss := newSnapshotStore(t, db)
 	ss.UseRowIDs(rowIDs, rowIDs)
-	requireGuidUniqueKey(t, ss)
+
 	ctx, cancel := context.WithTimeout(context.Background(), 2*time.Minute)
 	defer cancel()
 
@@ -890,7 +764,7 @@ func TestSnapshotStore_SameGuidQueueDeadlockIsAbsorbed(t *testing.T) {
 	db := storetest.NewMigratedDB(t)
 	requireDeadlockDetect(t, db.Raw)
 	ss := newSnapshotStore(t, db)
-	requireGuidUniqueKey(t, ss)
+
 	ctx, cancel := context.WithTimeout(context.Background(), time.Minute)
 	defer cancel()
 
@@ -966,7 +840,7 @@ func TestSnapshotStore_BatchOutOfGuidOrderOverlapDoesNotDeadlock(t *testing.T) {
 	db := storetest.NewMigratedDB(t)
 	requireDeadlockDetect(t, db.Raw)
 	ss := newSnapshotStore(t, db)
-	requireGuidUniqueKey(t, ss)
+
 	ctx, cancel := context.WithTimeout(context.Background(), time.Minute)
 	defer cancel()
 
@@ -1028,8 +902,8 @@ func TestSnapshotStore_BatchOutOfGuidOrderOverlapDoesNotDeadlock(t *testing.T) {
 // 的判断也依赖它。要给这张表加唯一键,先改两条写入路径的判重,再改这里。(2026-10-16 复核员真库实测)
 func TestSnapshotTableUniqueIndexesAreOnlyGuidKey(t *testing.T) {
 	db := storetest.NewMigratedDB(t)
-	ss := newSnapshotStore(t, db)
-	requireGuidUniqueKey(t, ss)
+	newSnapshotStore(t, db)
+
 	rows, err := db.Raw.QueryContext(context.Background(),
 		`SELECT DISTINCT INDEX_NAME FROM information_schema.STATISTICS
 		  WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = ? AND NON_UNIQUE = 0 ORDER BY INDEX_NAME`,
@@ -1051,9 +925,9 @@ func TestSnapshotTableUniqueIndexesAreOnlyGuidKey(t *testing.T) {
 // rebalance 重叠时两个实例的批量落库不成环。编排照搬复核员复现旧实现 3/3 成环的那一组:
 //
 //	库里已有 1000、2000;C 插 9000 不提交(扮演一个没写完的写者);
-//	A 批 [2001, 9000, 1001]:2001 先插下,9000 排在 C 后面;
-//	B 批 [2000, 2001, 1001](新属主从更早的 offset 重读):2001 排在 A 后面;
-//	C 回滚 → A 继续插 9000、1001 并提交 → B 撞 1062 → 逐行判重。
+//	A 批 [2001, 9000, 1001]:按 guid 升序插入 1001、2001,9000 排在 C 后面;
+//	B 批 [2000, 2001, 1001](新属主从更早的 offset 重读):预读剔掉 2000,1001 排在 A 后面;
+//	C 回滚 → A 插入 9000 并提交 → B 撞 1062 → 逐行判重。
 //
 // 旧实现(多行 ODKU)里 B 的第一行 2000 撞已提交记录,在主键末尾(用例的行号单调,与当年的自增一样)留下 X 间隙锁直到语句结束,A 回来要在主键末尾
 // 插 9000 / 1001 时被它挡住,而 B 正等着 A 的 2001 —— 环,1213 由就地重跑吸收,这里的重跑计数就不为 0。
@@ -1071,9 +945,11 @@ func TestSnapshotStore_BatchOverlapDoesNotDeadlock_MixedRowIDs(t *testing.T) {
 func testBatchOverlapDoesNotDeadlock(t *testing.T, rowIDs idsegment.Source) {
 	db := storetest.NewMigratedDB(t)
 	requireDeadlockDetect(t, db.Raw)
-	ss := newSnapshotStore(t, db)
-	ss.UseRowIDs(rowIDs, rowIDs)
-	requireGuidUniqueKey(t, ss)
+	// 模拟两个实例，先分别建池并校验唯一键，避免在 A 的 1 秒锁等待期间才为 B 建连。
+	writerA, writerB := newSnapshotStore(t, db), newSnapshotStore(t, db)
+	writerA.UseRowIDs(rowIDs, rowIDs)
+	writerB.UseRowIDs(rowIDs, rowIDs)
+
 	ctx, cancel := context.WithTimeout(context.Background(), time.Minute)
 	defer cancel()
 
@@ -1082,7 +958,7 @@ func testBatchOverlapDoesNotDeadlock(t *testing.T, rowIDs idsegment.Source) {
 		waitBudget = 10 * time.Second
 	)
 	for _, g := range []uint64{1000, 2000} {
-		_, inserted, err := ss.InsertSnapshotIfGuidAbsent(ctx, sceneRow(10, g, createdAt, []byte("stored")))
+		_, inserted, err := writerA.InsertSnapshotIfGuidAbsent(ctx, sceneRow(10, g, createdAt, []byte("stored")))
 		require.NoError(t, err)
 		require.True(t, inserted)
 	}
@@ -1098,10 +974,9 @@ func testBatchOverlapDoesNotDeadlock(t *testing.T, rowIDs idsegment.Source) {
 		n   int64
 		err error
 	}
-	retriesBefore, fallbacksBefore := ss.DeadlockRetriesForTest(), ss.BatchFallbacksForTest()
 	doneA := make(chan result, 1)
 	go func() {
-		n, err := ss.InsertSnapshotsIfGuidAbsent(ctx, []*store.SnapshotRow{
+		n, err := writerA.InsertSnapshotsIfGuidAbsent(ctx, []*store.SnapshotRow{
 			sceneRow(11, 2001, createdAt, []byte("a")), sceneRow(11, 9000, createdAt, []byte("a")), sceneRow(11, 1001, createdAt, []byte("a")),
 		})
 		doneA <- result{n, err}
@@ -1113,7 +988,7 @@ func testBatchOverlapDoesNotDeadlock(t *testing.T, rowIDs idsegment.Source) {
 	}
 	doneB := make(chan result, 1)
 	go func() {
-		n, err := ss.InsertSnapshotsIfGuidAbsent(ctx, []*store.SnapshotRow{
+		n, err := writerB.InsertSnapshotsIfGuidAbsent(ctx, []*store.SnapshotRow{
 			sceneRow(11, 2000, createdAt, []byte("b")), sceneRow(11, 2001, createdAt, []byte("b")), sceneRow(11, 1001, createdAt, []byte("b")),
 		})
 		doneB <- result{n, err}
@@ -1122,7 +997,7 @@ func testBatchOverlapDoesNotDeadlock(t *testing.T, rowIDs idsegment.Source) {
 		_ = txC.Rollback()
 		<-doneA
 		<-doneB
-		skipOrFailOnLockWait(t, err, "B 的 2001 应排在 A 那条未提交记录后面")
+		skipOrFailOnLockWait(t, err, "B 的 1001 应排在 A 那条未提交记录后面")
 	}
 
 	require.NoError(t, txC.Rollback())
@@ -1131,68 +1006,14 @@ func testBatchOverlapDoesNotDeadlock(t *testing.T, rowIDs idsegment.Source) {
 	require.NoError(t, b.err, "B")
 	assert.Equal(t, int64(3), a.n, "A 的三行都是新插入")
 	assert.Equal(t, int64(0), b.n, "B 的三行都已被 A 或之前落过")
-	assert.Zero(t, ss.DeadlockRetriesForTest()-retriesBefore, "批量重叠不许再靠 1213 就地重跑吸收(#20)")
-	assert.Equal(t, uint64(1), ss.BatchFallbacksForTest()-fallbacksBefore,
+	assert.Zero(t, writerA.DeadlockRetriesForTest()+writerB.DeadlockRetriesForTest(), "批量重叠不许再靠 1213 就地重跑吸收(#20)")
+	assert.Zero(t, writerA.BatchFallbacksForTest())
+	assert.Equal(t, uint64(1), writerB.BatchFallbacksForTest(),
 		"只有 B 撞 1062 转逐行一次:A 预读时 2001 / 1001 / 9000 都不在;B 的预读剔掉了已提交的 2000")
 	for _, g := range []uint64{1000, 1001, 2000, 2001, 9000} {
 		assert.Equalf(t, int64(1), db.Count(t, store.PlayerSnapshotTableName, "snapshot_guid = ?", g), "guid=%d 必须恰好一行", g)
 	}
 	assert.Equal(t, []byte("a"), snapshotDataOf(t, ctx, db, 2001), "2001 由 A 先落")
-}
-
-// TestSnapshotStore_LegacyWriterCoexistsWithUniqueKey 钉住 NOT EXISTS 退路语句对着已有唯一键的表写时的行为:
-// 不会违反唯一键,也不会写出重复行。这是唯一键迁移可以单独回滚的前提(见 schema.go 的「回滚方案」)。
-//
-// 用例执行的是现在的语句文本,带 id 列。2026-10-30 去掉自增之前的旧二进制不写 id,在新表上会落成 id=0,第二行就撞主键,
-// 所以它**不**证明旧二进制能对着新表跑。新旧二进制不能混跑,项目未上线,整批起步。
-func TestSnapshotStore_LegacyWriterCoexistsWithUniqueKey(t *testing.T) {
-	db := storetest.NewMigratedDB(t)
-	ss := newSnapshotStore(t, db)
-	requireGuidUniqueKey(t, ss)
-	ctx, cancel := context.WithTimeout(context.Background(), time.Minute)
-	defer cancel()
-
-	const (
-		guid      = uint64(31000)
-		gmRows    = 3
-		createdAt = uint64(1700000000)
-	)
-	row := sceneRow(60, guid, createdAt, []byte("legacy"))
-
-	// 旧版第一次写:NOT EXISTS 判真,插一行。
-	res, err := db.Raw.ExecContext(ctx, store.InsertSnapshotIfGuidAbsentLegacySQLForTest, legacyInsertArgs(row)...)
-	require.NoError(t, err)
-	affected, err := res.RowsAffected()
-	require.NoError(t, err)
-	assert.Equal(t, int64(1), affected)
-
-	// 旧版重放同一条:NOT EXISTS 判假,0 行受影响 —— 不是 1062,所以旧版连错误都看不到。
-	res, err = db.Raw.ExecContext(ctx, store.InsertSnapshotIfGuidAbsentLegacySQLForTest, legacyInsertArgs(row)...)
-	require.NoError(t, err, "旧版重放撞上唯一键了:说明 NOT EXISTS 没能在插入前挡住重复,回滚窗口不安全")
-	affected, err = res.RowsAffected()
-	require.NoError(t, err)
-	assert.Equal(t, int64(0), affected, "旧版重放应 0 行受影响")
-
-	// 新版看到的是同一行。
-	id, inserted, err := ss.InsertSnapshotIfGuidAbsent(ctx, row)
-	require.NoError(t, err)
-	assert.False(t, inserted, "新版应看到旧版已经写过这个 guid")
-	assert.NotZero(t, id)
-	assert.Equal(t, int64(1), db.Count(t, store.PlayerSnapshotTableName, "snapshot_guid = ?", guid))
-
-	// 旧版写 GM 行(guid=0)也不受唯一键影响。
-	for i := 0; i < gmRows; i++ {
-		_, err := ss.InsertSnapshot(ctx, gmRow(60, createdAt+uint64(i)))
-		require.NoError(t, err)
-	}
-	assert.EqualValues(t, gmRows, db.Count(t, store.PlayerSnapshotTableName, "snapshot_guid = 0"))
-
-	// 反过来:store 被拉回退路(TiDB / 迁移未生效)时,对着有唯一键的表写也照样只落一行。
-	ss.ForceLegacyGuidDedupeForTest()
-	id2, inserted, err := ss.InsertSnapshotIfGuidAbsent(ctx, row)
-	require.NoError(t, err)
-	assert.False(t, inserted)
-	assert.Equal(t, id, id2, "退路形态回出的 id 应与唯一键形态一致")
 }
 
 // TestSnapshotMigration_DedupesDuplicateGuidsAndIsRerunnable:迁移在建唯一键之前把历史重复行清掉,
@@ -1205,11 +1026,6 @@ func TestSnapshotMigration_DedupesDuplicateGuidsAndIsRerunnable(t *testing.T) {
 	ctx, cancel := context.WithTimeout(context.Background(), 3*time.Minute)
 	defer cancel()
 
-	// 迁移没建出唯一键(TiDB)时,本用例证不了任何东西。
-	hasKey := newSnapshotStore(t, db).UniqueGuidKeyForTest()
-	if !hasKey {
-		t.Skipf("迁移没有建出 %s(TiDB?):跳过(不代表通过)", store.SnapshotGuidUniqueKey)
-	}
 	dropGuidUniqueKey(t, ctx, db)
 
 	const createdAt = uint64(1700000000)
@@ -1243,8 +1059,7 @@ func TestSnapshotMigration_DedupesDuplicateGuidsAndIsRerunnable(t *testing.T) {
 		"GM 行不参与去重(生成列是 NULL),一条都不该被删")
 
 	// 唯一键与生成列都已就位,新的重复写入由库拒掉。
-	ss := newSnapshotStore(t, db)
-	require.True(t, ss.UniqueGuidKeyForTest(), "迁移之后 store 应探到唯一键")
+	newSnapshotStore(t, db)
 	_, err := db.Raw.ExecContext(ctx, store.InsertSnapshotSQLForTest,
 		store.SnapshotInsertArgsForTest(sceneRow(71, 41000, createdAt, []byte("dup again")))...)
 	require.Error(t, err, "去重之后库必须拒掉同 guid 的第二行")
@@ -1253,40 +1068,30 @@ func TestSnapshotMigration_DedupesDuplicateGuidsAndIsRerunnable(t *testing.T) {
 	before := db.Count(t, store.PlayerSnapshotTableName, "1 = 1")
 	require.NoError(t, db.Migrate(ctx, store.MigrateOptions{}))
 	assert.Equal(t, before, db.Count(t, store.PlayerSnapshotTableName, "1 = 1"), "重跑迁移不该再删任何行")
-	assert.True(t, newSnapshotStore(t, db).UniqueGuidKeyForTest(),
-		"重跑迁移之后唯一键应还在:proto 的列 / 索引同步不该删掉 proto 里没有的生成列与唯一键")
+	newSnapshotStore(t, db)
 }
 
-// TestSnapshotStore_FallsBackWhenUniqueKeyAbsent:表上没有唯一键时(TiDB / 迁移未跑 / DDL 刚回滚),
-// store 必须探出来并退回 NOT EXISTS 形态,去重照旧有效 —— 而不是拿普通 INSERT 静默写出重复行。
-//
-// 这是"探测"这一步存在的全部理由:猜错方向的代价不对称。假设键在而它不在 = 同一 guid 落两行且零报错。
-func TestSnapshotStore_FallsBackWhenUniqueKeyAbsent(t *testing.T) {
+func TestSnapshotStore_RejectsMissingUniqueKey(t *testing.T) {
 	db := storetest.NewMigratedDB(t)
 	ctx, cancel := context.WithTimeout(context.Background(), time.Minute)
 	defer cancel()
-
-	if !newSnapshotStore(t, db).UniqueGuidKeyForTest() {
-		t.Skipf("迁移没有建出 %s(TiDB?):本用例要先有键再删掉,跳过(不代表通过)", store.SnapshotGuidUniqueKey)
-	}
 	dropGuidUniqueKey(t, ctx, db)
-
-	ss := newSnapshotStore(t, db)
-	require.False(t, ss.UniqueGuidKeyForTest(), "键已删掉,store 必须探出「不存在」")
-
-	const (
-		guid      = uint64(51000)
-		createdAt = uint64(1700000000)
-	)
-	id, inserted, err := ss.InsertSnapshotIfGuidAbsent(ctx, sceneRow(80, guid, createdAt, []byte("raw")))
+	ss, err := store.NewSnapshotStore(db.Cfg)
+	require.ErrorContains(t, err, store.SnapshotGuidUniqueKey)
+	require.Nil(t, ss)
+	require.NoError(t, db.Migrate(ctx, store.MigrateOptions{}))
+	ss = newSnapshotStore(t, db)
+	row := sceneRow(40, 84001, 1700000000, []byte("a"))
+	id, inserted, err := ss.InsertSnapshotIfGuidAbsent(ctx, row)
 	require.NoError(t, err)
 	require.True(t, inserted)
-
-	id2, inserted, err := ss.InsertSnapshotIfGuidAbsent(ctx, sceneRow(80, guid, createdAt, []byte("raw")))
+	count, err := ss.InsertSnapshotsIfGuidAbsent(ctx, []*store.SnapshotRow{row, row})
 	require.NoError(t, err)
-	assert.False(t, inserted, "退路形态也必须去重")
-	assert.Equal(t, id, id2)
-	assert.Equal(t, int64(1), db.Count(t, store.PlayerSnapshotTableName, "snapshot_guid = ?", guid))
+	require.Zero(t, count)
+	found, inserted, err := ss.InsertSnapshotIfGuidAbsent(ctx, row)
+	require.NoError(t, err)
+	require.False(t, inserted)
+	require.Equal(t, id, found)
 }
 
 // ── 复审补的三条回归:形状守卫 fail-closed、去重点删的执行计划 ────────────────────────────
@@ -1294,8 +1099,8 @@ func TestSnapshotStore_FallsBackWhenUniqueKeyAbsent(t *testing.T) {
 // TestSnapshotMigration_RefusesSameNamedNonUniqueIndex:表上有一个**同名但非唯一**的索引时,
 // 迁移必须报错停住,而不是当成"键已存在"直接跳过。
 //
-// 这是最坏的一种放行:迁移在快路径 return nil(既不去重也不建唯一键),SnapshotStore 探测置
-// uniqueGuidKey=true、写路径切到 ODKU —— 而 ODKU 在没有唯一约束的表上永远撞不到重复键,
+// 如果迁移直接返回成功,而 SnapshotStore 也放行写入,
+// ODKU 在没有唯一约束的表上永远撞不到重复键,
 // 同一个 guid 静默落成多行、全程零报错。把 UNIQUE 悄悄降级成普通索引的兼容层(代理 / 旧版本),
 // 与 assertNullableUniqueKey 头注里那条"ALTER 被解析后忽略"落在同一个威胁模型里。
 func TestSnapshotMigration_RefusesSameNamedNonUniqueIndex(t *testing.T) {
@@ -1303,9 +1108,6 @@ func TestSnapshotMigration_RefusesSameNamedNonUniqueIndex(t *testing.T) {
 	ctx, cancel := context.WithTimeout(context.Background(), time.Minute)
 	defer cancel()
 
-	if !newSnapshotStore(t, db).UniqueGuidKeyForTest() {
-		t.Skipf("迁移没有建出 %s(TiDB?):本用例要先有键再换成非唯一的,跳过(不代表通过)", store.SnapshotGuidUniqueKey)
-	}
 	dropGuidUniqueKey(t, ctx, db)
 
 	// 造出"同名非唯一索引":建在源列上,名字与唯一键一样。
@@ -1319,8 +1121,9 @@ func TestSnapshotMigration_RefusesSameNamedNonUniqueIndex(t *testing.T) {
 	assert.Contains(t, err.Error(), store.SnapshotGuidUniqueKey, "错误里要指名是哪个索引,运维才知道去 DROP 哪条")
 
 	// store 侧同一判据:探测也必须**不**把它当成唯一键。
-	_, probeErr := store.NewSnapshotStore(db.Cfg)
-	require.NoError(t, probeErr, "探测失败不该让建 store 失败(它 fail-safe 到退路那条语句)")
+	ss, probeErr := store.NewSnapshotStore(db.Cfg)
+	require.ErrorContains(t, probeErr, store.SnapshotGuidUniqueKey)
+	require.Nil(t, ss)
 }
 
 // TestSnapshotMigration_RefusesSameNamedPlainColumn:表上有一个**同名但不是生成列**的普通列时,
@@ -1333,9 +1136,6 @@ func TestSnapshotMigration_RefusesSameNamedPlainColumn(t *testing.T) {
 	ctx, cancel := context.WithTimeout(context.Background(), time.Minute)
 	defer cancel()
 
-	if !newSnapshotStore(t, db).UniqueGuidKeyForTest() {
-		t.Skipf("迁移没有建出 %s(TiDB?):本用例要先有键再把列换成普通列,跳过(不代表通过)", store.SnapshotGuidUniqueKey)
-	}
 	dropGuidUniqueKey(t, ctx, db)
 
 	// 造出"同名普通列"(可空、无生成表达式)——人工加列、或兼容层把生成列降级成普通列的形态。
@@ -1359,7 +1159,7 @@ func TestSnapshotMigration_RefusesSameNamedPlainColumn(t *testing.T) {
 func TestSnapshotMigration_DedupePointDeleteUsesPrimaryKey(t *testing.T) {
 	db := storetest.NewMigratedDB(t)
 	ss := newSnapshotStore(t, db)
-	requireGuidUniqueKey(t, ss)
+
 	ctx, cancel := context.WithTimeout(context.Background(), time.Minute)
 	defer cancel()
 
@@ -1393,7 +1193,6 @@ func TestSnapshotMigration_DedupePointDeleteUsesPrimaryKey(t *testing.T) {
 //
 // 这个交错没法在两条语句之间稳定塞进一次删除(store 走自己的连接池、全程自动提交),
 // 所以直接对**内部出口**取证:对一个库里不存在的 guid 调用点查,断言它报错而不是回 nil。
-// 两个形态都要覆盖 —— 有唯一键时走 uk 点查,退路时走 idx(snapshot_guid) 点查。
 func TestSnapshotStore_LookupMissIsAnError(t *testing.T) {
 	db := storetest.NewMigratedDB(t)
 	ctx, cancel := context.WithTimeout(context.Background(), time.Minute)
@@ -1401,28 +1200,15 @@ func TestSnapshotStore_LookupMissIsAnError(t *testing.T) {
 
 	const missingGuid = uint64(71000)
 
-	for _, tc := range []struct {
-		name   string
-		legacy bool
-	}{{"唯一键形态", false}, {"退路形态", true}} {
-		t.Run(tc.name, func(t *testing.T) {
-			ss := newSnapshotStore(t, db)
-			if tc.legacy {
-				ss.ForceLegacyGuidDedupeForTest()
-			} else {
-				requireGuidUniqueKey(t, ss)
-			}
-			id, inserted, err := ss.LookupSnapshotIDByGuidForTest(ctx, missingGuid)
-			require.Errorf(t, err, "查不到这一行时必须报错:回出 (id=0, inserted=false, err=nil) 会让消费者"+
-				"记一条 duplicate、打一条 already stored as id=0 的 INFO,然后提交 offset 把这条快照丢掉")
-			assert.Zero(t, id)
-			assert.False(t, inserted)
-			assert.Contains(t, err.Error(), fmt.Sprintf("%d", missingGuid), "错误里要带上 guid,运维才定位得到")
-		})
-	}
+	ss := newSnapshotStore(t, db)
+	id, inserted, err := ss.LookupSnapshotIDByGuidForTest(ctx, missingGuid)
+	require.Errorf(t, err, "查不到这一行时必须报错:回出 (id=0, inserted=false, err=nil) 会让消费者"+
+		"记一条 duplicate、打一条 already stored as id=0 的 INFO,然后提交 offset 把这条快照丢掉")
+	assert.Zero(t, id)
+	assert.False(t, inserted)
+	assert.Contains(t, err.Error(), fmt.Sprintf("%d", missingGuid), "错误里要带上 guid,运维才定位得到")
 
 	// 反面:行在的时候照常回出 id,不报错 —— 否则上面那条断言用"永远报错"也能通过。
-	ss := newSnapshotStore(t, db)
 	wantID, _, err := ss.InsertSnapshotIfGuidAbsent(ctx, sceneRow(95, missingGuid+1, 1700000000, []byte("raw")))
 	require.NoError(t, err)
 	gotID, inserted, err := ss.LookupSnapshotIDByGuidForTest(ctx, missingGuid+1)
@@ -1434,8 +1220,7 @@ func TestSnapshotStore_LookupMissIsAnError(t *testing.T) {
 // ── G2a 批量落库(InsertSnapshotsIfGuidAbsent)的真库回归 ─────────────────────────────────────
 //
 // 这几条证的是「批量不改变去重语义」:批内重复、跨批重放、两个写者重叠写同一批,结局都与逐条消费相同 ——
-// 每个 guid 恰好一行、先到者赢、RowsAffected 恰好等于新插入行数。MySQL 上一律不许 Skip(只有 TiDB 建不出唯一键时
-// requireGuidUniqueKey 才会跳过,那不代表通过)。
+// 每个 guid 恰好一行、先到者赢、RowsAffected 恰好等于新插入行数。
 
 // snapshotDataOf 读某个 guid 那一行的 data 列。
 func snapshotDataOf(t *testing.T, ctx context.Context, db *storetest.DB, guid uint64) []byte {
@@ -1451,7 +1236,7 @@ func snapshotDataOf(t *testing.T, ctx context.Context, db *storetest.DB, guid ui
 func TestSnapshotStore_BatchDedupsAgainstStoredAndWithinBatch(t *testing.T) {
 	db := storetest.NewMigratedDB(t)
 	ss := newSnapshotStore(t, db)
-	requireGuidUniqueKey(t, ss)
+
 	ctx, cancel := context.WithTimeout(context.Background(), time.Minute)
 	defer cancel()
 
@@ -1483,7 +1268,7 @@ func TestSnapshotStore_BatchDedupsAgainstStoredAndWithinBatch(t *testing.T) {
 func TestSnapshotStore_BatchReplayIsNoop(t *testing.T) {
 	db := storetest.NewMigratedDB(t)
 	ss := newSnapshotStore(t, db)
-	requireGuidUniqueKey(t, ss)
+
 	ctx, cancel := context.WithTimeout(context.Background(), time.Minute)
 	defer cancel()
 
@@ -1518,7 +1303,7 @@ func TestSnapshotStore_BatchReplayIsNoop(t *testing.T) {
 func TestSnapshotStore_BatchIdsFollowGuidOrder(t *testing.T) {
 	db := storetest.NewMigratedDB(t)
 	ss := newSnapshotStore(t, db)
-	requireGuidUniqueKey(t, ss)
+
 	ctx, cancel := context.WithTimeout(context.Background(), time.Minute)
 	defer cancel()
 
@@ -1567,7 +1352,7 @@ func (f fixedRowID) Next(context.Context) (uint64, error) { return uint64(f), ni
 func TestSnapshotStore_RowIDCollisionIsNotSwallowed(t *testing.T) {
 	db := storetest.NewMigratedDB(t)
 	ss := newSnapshotStore(t, db)
-	requireGuidUniqueKey(t, ss)
+
 	ctx, cancel := context.WithTimeout(context.Background(), time.Minute)
 	defer cancel()
 
@@ -1589,38 +1374,6 @@ func TestSnapshotStore_RowIDCollisionIsNotSwallowed(t *testing.T) {
 	assert.Equal(t, []uint64{id}, snapshotIDsOfGuid(t, ctx, db, 84002))
 }
 
-// TestSnapshotStore_BatchFallsBackWhenUniqueKeyAbsent:唯一键不在(迁移未跑 / DDL 回滚 / TiDB)时,批量入口退回逐行
-// NOT EXISTS,去重与返回值照样正确 —— 而不是拿多行普通 INSERT 静默写出重复行(同 TestSnapshotStore_FallsBackWhenUniqueKeyAbsent)。
-func TestSnapshotStore_BatchFallsBackWhenUniqueKeyAbsent(t *testing.T) {
-	db := storetest.NewMigratedDB(t)
-	ctx, cancel := context.WithTimeout(context.Background(), time.Minute)
-	defer cancel()
-
-	if !newSnapshotStore(t, db).UniqueGuidKeyForTest() {
-		t.Skipf("迁移没有建出 %s(TiDB?):本用例要先有键再删掉,跳过(不代表通过)", store.SnapshotGuidUniqueKey)
-	}
-	dropGuidUniqueKey(t, ctx, db)
-
-	ss := newSnapshotStore(t, db)
-	require.False(t, ss.UniqueGuidKeyForTest(), "键已删掉,store 必须探出「不存在」")
-
-	batch := []*store.SnapshotRow{
-		sceneRow(40, 84001, 1700000000, []byte("a")),
-		sceneRow(40, 84002, 1700000000, []byte("b")),
-		sceneRow(40, 84001, 1700000000, []byte("a-dup")), // 批内重复
-	}
-	n, err := ss.InsertSnapshotsIfGuidAbsent(ctx, batch)
-	require.NoError(t, err)
-	assert.Equal(t, int64(2), n)
-
-	n, err = ss.InsertSnapshotsIfGuidAbsent(ctx, batch)
-	require.NoError(t, err)
-	assert.Equal(t, int64(0), n, "退路形态的重放也必须去重")
-	assert.Equal(t, int64(1), db.Count(t, store.PlayerSnapshotTableName, "snapshot_guid = ?", 84001))
-	assert.Equal(t, int64(1), db.Count(t, store.PlayerSnapshotTableName, "snapshot_guid = ?", 84002))
-	assert.Equal(t, []byte("a"), snapshotDataOf(t, ctx, db, 84001), "先出现的那条落库")
-}
-
 // TestSnapshotStore_OverlappingBatchesFromTwoWritersLandOneRowEach:两个写者(各自一个连接池 = 两个 data_service 实例)
 // 并发写**部分重叠**的批,模拟消费组 rebalance 重叠窗口里同一分区被两个实例同时处理。
 // 判据:无错误外泄(1213 由就地重试吸收)、每个 guid 恰好一行、两人回报的新插入数之和 = 并集大小(没有一行被算两次)。
@@ -1628,7 +1381,7 @@ func TestSnapshotStore_BatchFallsBackWhenUniqueKeyAbsent(t *testing.T) {
 func TestSnapshotStore_OverlappingBatchesFromTwoWritersLandOneRowEach(t *testing.T) {
 	db := storetest.NewMigratedDB(t)
 	ssA := newSnapshotStore(t, db)
-	requireGuidUniqueKey(t, ssA)
+
 	ssB := newSnapshotStore(t, db)
 	ctx, cancel := context.WithTimeout(context.Background(), 2*time.Minute)
 	defer cancel()
@@ -1678,7 +1431,7 @@ func TestSnapshotStore_OverlappingBatchesFromTwoWritersLandOneRowEach(t *testing
 func TestSnapshotStore_BatchOfLargeBlobsFitsPacket(t *testing.T) {
 	db := storetest.NewMigratedDB(t)
 	ss := newSnapshotStore(t, db)
-	requireGuidUniqueKey(t, ss)
+
 	ctx, cancel := context.WithTimeout(context.Background(), 2*time.Minute)
 	defer cancel()
 
@@ -1703,4 +1456,25 @@ func TestSnapshotStore_BatchOfLargeBlobsFitsPacket(t *testing.T) {
 		require.Equalf(t, len(r.Data), len(got), "guid=%d 读回长度", r.SnapshotGuid)
 		assert.Truef(t, string(r.Data) == string(got), "guid=%d 读回字节与写入不一致", r.SnapshotGuid)
 	}
+}
+
+type brokenRowID struct{ err error }
+
+func (b brokenRowID) Next(context.Context) (uint64, error) { return 0, b.err }
+
+// 批量路径先按唯一键预读，发号失败时不得写入新行。
+func TestSnapshotStore_BatchRequiresRowID(t *testing.T) {
+	db := storetest.NewMigratedDB(t)
+	ss, err := store.NewSnapshotStore(db.Cfg)
+	require.NoError(t, err)
+	defer ss.Close()
+	ctx := context.Background()
+	rows := []*store.SnapshotRow{sceneRow(1, 7, 1700000000, []byte("a"))}
+	_, err = ss.InsertSnapshotsIfGuidAbsent(ctx, rows)
+	require.ErrorIs(t, err, store.ErrNoRowIDSource)
+	mintFailure := errors.New("issuer down")
+	ss.UseRowIDs(brokenRowID{mintFailure}, store.RowIDsForTest)
+	_, err = ss.InsertSnapshotsIfGuidAbsent(ctx, rows)
+	require.ErrorIs(t, err, mintFailure)
+	require.Zero(t, db.Count(t, store.PlayerSnapshotTableName, "snapshot_guid = ?", 7))
 }

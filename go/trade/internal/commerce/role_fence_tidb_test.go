@@ -252,7 +252,14 @@ func TestTiDBOfficialIntentHealsStaleFrozenReplicaBeforeRefunding(t *testing.T) 
 	directory.set(finalFenceOf(23, "account-23", 1, 88, 2))
 	r, err = m.accept(ctx, mallIntent{OrderID: "00112233-4455-6677-8899-aabbccddee00", BuyerID: "23", BuyerAccount: "account-23", BuyerOwnerRevision: "1", SKU: 1, Quantity: 1, Config: 10, Count: 1, Amount: 101, Currency: "CNY"})
 	require.NoError(t, err)
-	require.EqualValues(t, 8, r.Status)
+	requireOfficialRefund(t, e, r.CommerceId)
+}
+
+func requireOfficialRefund(t *testing.T, e *Engine, id uint64) {
+	t.Helper()
+	record, workflow := state(t, e, id)
+	require.Equal(t, Cancelled, record.Status)
+	require.Equal(t, stageOfficialRefund, workflow.Stage)
 }
 
 // 规格 §3.5:还在投票的准备令牌不是最终结论。退款判定回可重试,不留合同;撤销之后照常发货,转最终之后才退款。
@@ -284,14 +291,14 @@ func TestTiDBOfficialIntentPreparingIsRetriedOnlyFinalRefunds(t *testing.T) {
 	directory.set(finalFenceOf(25, "account-25", 1, 88, 3))
 	r, err = m.accept(ctx, frozen)
 	require.NoError(t, err)
-	require.EqualValues(t, 8, r.Status)
+	requireOfficialRefund(t, e, r.CommerceId)
 
 	// 投票中的新主:换主是最终结论,不等投票。
 	moved := intent("00112233-4455-6677-8899-aabbccddee03", 26, "account-26")
 	directory.set(fenceOf(26, "buyer", 2, 88, 4))
 	r, err = m.accept(ctx, moved)
 	require.NoError(t, err)
-	require.EqualValues(t, 8, r.Status)
+	requireOfficialRefund(t, e, r.CommerceId)
 }
 
 // 规格 §3.6:自愈读不到目录、目录里没有这名角色时事务已回滚,后台不能打 Hold;目录恢复之后同一条意图接着做。
@@ -473,7 +480,7 @@ func TestTiDBRoleNullAssetStateRemainsBlocking(t *testing.T) {
 	e, install := tiDBEngineWithInstall(t)
 	insertFenceFixture(t, install, "trade_asset_op", &tradepb.TradeAssetOpRecord{OpId: 51, PlayerId: 11, Status: 2})
 	// 只破坏本例随机库,模拟绕过 schema 装配后的坏值:不能把 NULL 当成安全终态。
-	_, err := install.Exec("ALTER TABLE `trade_asset_op` MODIFY `status` INT UNSIGNED NULL")
+	_, err := install.Exec("ALTER TABLE `trade_asset_op` MODIFY `status` INT NULL")
 	require.NoError(t, err)
 	_, err = install.Exec("UPDATE `trade_asset_op` SET `status`=NULL WHERE player_id=11")
 	require.NoError(t, err)

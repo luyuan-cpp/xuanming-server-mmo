@@ -13,7 +13,7 @@ type failingRowIDs struct{ err error }
 
 func (f failingRowIDs) Next(context.Context) (uint64, error) { return 0, f.err }
 
-// TestSnapshotWritesFailWithoutRowID:发不出行号时四个写入口都要失败,而且在碰库之前(db 为 nil 不 panic)。
+// TestSnapshotWritesFailWithoutRowID:发不出行号时三个单行写入口都要失败,而且在碰库之前(db 为 nil 不 panic)。
 // 没有回退:用 0 或自造的值顶替,撞上别的行就是静默丢数据。
 func TestSnapshotWritesFailWithoutRowID(t *testing.T) {
 	mintFailure := errors.New("issuer down")
@@ -34,9 +34,6 @@ func TestSnapshotWritesFailWithoutRowID(t *testing.T) {
 			if _, inserted, err := tc.s.InsertSnapshotIfGuidAbsent(ctx, row); !errors.Is(err, tc.want) || inserted {
 				t.Fatalf("InsertSnapshotIfGuidAbsent: inserted=%v err=%v", inserted, err)
 			}
-			if _, err := tc.s.InsertSnapshotsIfGuidAbsent(ctx, []*SnapshotRow{row}); !errors.Is(err, tc.want) {
-				t.Fatalf("InsertSnapshotsIfGuidAbsent: %v", err)
-			}
 			if err := tc.s.InsertAuditLog(ctx, &AuditLogRow{}); !errors.Is(err, tc.want) {
 				t.Fatalf("InsertAuditLog: %v", err)
 			}
@@ -54,8 +51,8 @@ func TestSnapshotInsertCarriesRowID(t *testing.T) {
 		t.Fatalf("占位符 %d 个,实参 %d 个", got, len(args))
 	}
 	for name, stmt := range map[string]string{
-		"insertSnapshotSQL":                   insertSnapshotSQL,
-		"insertSnapshotIfGuidAbsentLegacySQL": insertSnapshotIfGuidAbsentLegacySQL,
+		"insertSnapshotSQL":                insertSnapshotSQL,
+		"insertSnapshotOnDuplicateKeepSQL": insertSnapshotOnDuplicateKeepSQL,
 	} {
 		if !strings.Contains(stmt, "(id, player_id,") {
 			t.Fatalf("%s 没写 id 列,主键去掉自增之后插入会失败:\n%s", name, stmt)

@@ -168,6 +168,9 @@ func chatPrivilegeDenied(t *testing.T, phase string, err error) {
 		t.Fatalf("%s未得到MySQL权限错误（驱动类型=%T）", phase, err)
 	}
 	switch mysqlErr.Number {
+	case 8121:
+		// TiDB 的 UPDATE 权限检查可能先于表级拒绝返回。
+		require.Equal(t, "privilege check for 'Update' fail", mysqlErr.Message, phase)
 	case 1044, 1142, 1143, 1227: // 库/表/列/指定权限拒绝；语法错、缺表、超时和连接错不能冒充权限通过。
 	default:
 		t.Fatalf("%s错误不是权限拒绝（MySQL错误号=%d）", phase, mysqlErr.Number)
@@ -362,10 +365,10 @@ func chatPrivilegeWriter(t *testing.T, ctx context.Context, fixture *sqltest.Fix
 	raw, err := protojson.Marshal(&dbpb.SqlWriterBootGrantSet{Format: authoritysql.GrantSetFormat, Grants: []*dbpb.SqlWriterBootGrant{grant}})
 	require.NoError(t, err)
 	sum := sha256.Sum256(raw)
-	directory := t.TempDir()
-	require.NoError(t, os.Chmod(directory, 0700))
-	grantFile := filepath.Join(directory, "grant.json")
-	require.NoError(t, os.WriteFile(grantFile, raw, 0600))
+	// 复用夹具已核对访问权限的目录，Windows 上 Chmod 无法设置私有 ACL。
+	directory := opts.ReceiptDirectory
+	grantFile := filepath.Join(directory, deployment+".json")
+	require.NoError(t, authoritysql.WritePrivateControlFile(grantFile, raw))
 	env := map[string]string{"MMORPG_SQL_WRITER_GRANT_FILE": grantFile, "MMORPG_SQL_WRITER_GRANT_SHA256": hex.EncodeToString(sum[:]), "MMORPG_SQL_WRITER_CONSUME_DIR": directory, "MMORPG_SQL_DEPLOYMENT_ID": deployment, "MMORPG_SQL_PHYSICAL_AUTHORITY_SHA256": hex.EncodeToString(opts.PhysicalAuthoritySHA256)}
 	config, err := authoritysql.LoadWriterConfig(func(name string) string { return env[name] })
 	require.NoError(t, err)
