@@ -1,0 +1,59 @@
+{
+  "worldRect": {
+    "x": 0.0,
+    "y": 0.0,
+    "width": 300.0,
+    "height": 300.0
+  },
+  "effectiveWorldRect": {
+    "x": 0.0,
+    "y": 0.0,
+    "width": 300.0,
+    "height": 300.0
+  },
+  "spawnWorld": {
+    "x": 199.5,
+    "y": 0.0,
+    "z": 174.5
+  },
+  "cellSize": 1.0,
+  "walkmaskColumns": 300,
+  "walkmaskRows": 300,
+  "imageRect": {
+    "x": 0,
+    "y": 0,
+    "width": 16384,
+    "height": 16384
+  },
+  "referenceWidth": 16384,
+  "referenceHeight": 16384,
+  "schemaVersion": 2,
+  "key": "xuanchao-marsh",
+  "sceneId": 13,
+  "revision": "hd50-26-13-new-charstyle-v2-20261229",
+  "name": "玄潮泽",
+  "appearance": "normal",
+  "resourceRoot": "World/QdaoMaps20261102/xuanchao-marsh/hd50-26-13-new-charstyle-v2-20261229/normal/b316d886e1ccac7604318770429b0586e15518573e31c74ad48610f470537517/",
+  "hasAlpha": false,
+  "clientOnly": false,
+  "authoritativeServerRegistered": true,
+  "artStatus": "formal_tiles_overview",
+  "layoutPixels": {
+    "width": 2048,
+    "height": 2048
+  },
+  "layoutSha256": "b316d886e1ccac7604318770429b0586e15518573e31c74ad48610f470537517",
+  "layoutDerivation": "area half of 4096 overview",
+  "sourceMasterPath": "designs/hd50-26-13-new-20261229/charstyle-v2/plates/terrain_plate_16k.png",
+  "sourceMasterSha256": "34ce246d81b9f4f7a9f8f47e6b9350826ede142487bcd5ac59985bee5e90f1c2",
+  "navigationPlanPath": "Docs/VerificationEvidence/hd50-26-13-new-charstyle-v2-20261229/navigation-plan.json",
+  "navigationPlanSha256": "5c26e742c1f7ebd09036f92faf95824aff9cfe5a4f4e008042e7c89e11a457eb",
+  "navigationSha256": "41fd9ee6d1e61195eedf4a952e42a6279f1570f91c5ffa55f874d8f4cbb6452b",
+  "walkmaskSha256": "df577f196e5633670b69271846aa5836e09cffee19a515d291790c3b52f3876b",
+  "walkmaskPackedSha256": "7ed5f97065e66a4fd0b7f7d25c95bd3fc9e00af34805a1d7ad4f23dc19e66a50",
+  "maskEncoding": "base64-msb-first-row-major-top-to-bottom",
+  "walkableCellCount": 70892,
+  "navigationStatus": "offline_bake_verified",
+  "runtimeEngineAcceptance": false,
+  "sceneBinSha256": "6f99c3bb88fb5c4e43cdc469927b7cd26ecf18452e9764dc71bfc567967432b2"
+}

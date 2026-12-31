@@ -1,0 +1,64 @@
+{
+  "sceneId": 27,
+  "mapKey": "taixuan-temple",
+  "revision": "hd50-31-27-new-20261229",
+  "columns": 285,
+  "rows": 285,
+  "cellSize": 0.5,
+  "walkable": 64943,
+  "blocked": 16282,
+  "cells": 81225,
+  "walkablePercent": 79.954448,
+  "blockedPercent": 20.045552,
+  "originalComponents": 4,
+  "retainedComponents": 1,
+  "portalTriggerCoverage": {
+    "1096": {
+      "centerXZ": [
+        130.25,
+        114.75
+      ],
+      "radius": 3.2,
+      "triggerCellsInBounds": 124,
+      "blockedInside": 0,
+      "radiusOutsideMeters": 0
+    },
+    "1099": {
+      "centerXZ": [
+        27.75,
+        10.75
+      ],
+      "radius": 3.2,
+      "triggerCellsInBounds": 108,
+      "blockedInside": 0,
+      "radiusOutsideMeters": 1.2
+    },
+    "1103": {
+      "centerXZ": [
+        39.25,
+        78.75
+      ],
+      "radius": 3.2,
+      "triggerCellsInBounds": 124,
+      "blockedInside": 0,
+      "radiusOutsideMeters": 0
+    },
+    "1125": {
+      "centerXZ": [
+        64.75,
+        123.25
+      ],
+      "radius": 3.2,
+      "triggerCellsInBounds": 124,
+      "blockedInside": 0,
+      "radiusOutsideMeters": 0
+    }
+  },
+  "maskEncoding": "base64-msb-first-row-major-top-to-bottom",
+  "packedBytes": 10154,
+  "packedSHA256": "de03295da656e732b84980acff603d2ad288203d070789545fc3750427dc641a",
+  "offline": true,
+  "activated": false,
+  "planSha256": "26535a56736f28acb1472c82e556c7c159dd30068d879698b28fbefcc4a6b419",
+  "navigationPlanSha256": "26535a56736f28acb1472c82e556c7c159dd30068d879698b28fbefcc4a6b419"
+}

@@ -1,0 +1,22 @@
+{
+  "schemaVersion": 1,
+  "sceneId": 34,
+  "key": "waterfall-town",
+  "revision": "hd50-15-34-new-20261229",
+  "navPath": "data/scene_nav_bin/current_maps/waterfall-town/hd50-15-34-new-20261229/scene.bin",
+  "sourceSha256": "adffb5898940b2baffdec4b9960cecd52b2a5b6f43364b414fa5c6f1d5cb64c0",
+  "walkmaskPackedSha256": "ac683ef96658361789b2c994af339ed2b323e48568671d57ae88244e2dc13e63",
+  "navSha256": "6541edfc68079ad5740986b9071a164560e0c35ba954de44940485103d4aea63",
+  "maskSha256": "fed8154ab76bd588388f8e9a3491d1f6e014547bec0f7ce5b5c0d657d384a8ae",
+  "navBytes": 731728,
+  "maskBytes": 71740,
+  "walkmaskRows": 448,
+  "walkmaskColumns": 640,
+  "walkableCells": 188645,
+  "spawnWorld": {
+    "x": 167.75,
+    "y": 0,
+    "z": 108.25
+  },
+  "plan2SceneSha256": "ffda261450812b53bcba58753d5abfc67a44e3f9b972f0a28de193461f45cc2b"
+}

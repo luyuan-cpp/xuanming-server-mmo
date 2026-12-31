@@ -1,0 +1,22 @@
+{
+  "schemaVersion": 1,
+  "sceneId": 27,
+  "key": "taixuan-temple",
+  "revision": "hd50-31-27-new-20261229",
+  "navPath": "data/scene_nav_bin/current_maps/taixuan-temple/hd50-31-27-new-20261229/scene.bin",
+  "sourceSha256": "e27a9bc8c9a2459fa10dd572d183792ae7bcc72cabc56c6f263ee5c9fe4f1b60",
+  "walkmaskPackedSha256": "de03295da656e732b84980acff603d2ad288203d070789545fc3750427dc641a",
+  "navSha256": "4bef68b1e421639b4a927159e605df282aa16689cf9d46a88e04fb8a41bf7945",
+  "maskSha256": "516b6b377c0c492f9be6a188ee1823684375a9e22438498a8bc79a27b0ce3444",
+  "navBytes": 198200,
+  "maskBytes": 20373,
+  "walkmaskRows": 285,
+  "walkmaskColumns": 285,
+  "walkableCells": 64943,
+  "spawnWorld": {
+    "x": 82.5,
+    "y": 0.0,
+    "z": 76.25
+  },
+  "plan2SceneSha256": "b894822d71a89499ef7c100b6b7099e7082c306473d03111c527d46b9d526b3f"
+}

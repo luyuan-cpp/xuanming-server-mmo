@@ -1,0 +1,1831 @@
+{
+  "schemaVersion": 1,
+  "planSha256": "1d3d9688ce32773ef18cfe138214b68afaf0f2ac4caa3ec0a27b12dd21d3c4ac",
+  "navigationPlanSha256": "1d3d9688ce32773ef18cfe138214b68afaf0f2ac4caa3ec0a27b12dd21d3c4ac",
+  "source": {
+    "worldRect": {
+      "x": 0.0,
+      "y": 31.875,
+      "width": 319.90625,
+      "height": 352.125
+    },
+    "effectiveWorldRect": {
+      "x": 0.0,
+      "y": 31.875,
+      "width": 319.90625,
+      "height": 352.125
+    },
+    "cellSize": 0.5,
+    "imageRect": {
+      "x": 0,
+      "y": 0,
+      "width": 14848,
+      "height": 16384
+    },
+    "referenceWidth": 14848,
+    "referenceHeight": 16384,
+    "walkmaskColumns": 640,
+    "walkmaskRows": 705,
+    "spawnWorld": {
+      "x": 248.0,
+      "y": 0.0,
+      "z": 240.0
+    }
+  },
+  "stats": {
+    "walkableCells": 354850,
+    "totalCells": 451200,
+    "blockedCells": 96350,
+    "walkableFraction": 0.7864583333333334,
+    "componentCount": 1,
+    "componentSizes": [
+      354850
+    ],
+    "spawnComponent": 0,
+    "landmarks": {
+      "spawn": {
+        "world": {
+          "x": 248.0,
+          "y": 0,
+          "z": 240.0
+        },
+        "column": 496,
+        "row": 288,
+        "contextXY": [
+          1348.895,
+          785.176
+        ]
+      },
+      "1067": {
+        "world": {
+          "x": 223.25,
+          "y": 0,
+          "z": 365.82
+        },
+        "column": 446,
+        "row": 37,
+        "contextXY": [
+          1214.278,
+          99.128
+        ]
+      },
+      "1068": {
+        "world": {
+          "x": 230.25,
+          "y": 0,
+          "z": 365.82
+        },
+        "column": 460,
+        "row": 37,
+        "contextXY": [
+          1252.351,
+          99.128
+        ]
+      },
+      "1069": {
+        "world": {
+          "x": 294.75,
+          "y": 0,
+          "z": 249.32
+        },
+        "column": 589,
+        "row": 270,
+        "contextXY": [
+          1603.173,
+          734.357
+        ]
+      },
+      "1070": {
+        "world": {
+          "x": 287.75,
+          "y": 0,
+          "z": 249.32
+        },
+        "column": 575,
+        "row": 270,
+        "contextXY": [
+          1565.099,
+          734.357
+        ]
+      },
+      "1073": {
+        "world": {
+          "x": 32.25,
+          "y": 0,
+          "z": 165.82
+        },
+        "column": 64,
+        "row": 437,
+        "contextXY": [
+          175.411,
+          1189.65
+        ]
+      },
+      "1074": {
+        "world": {
+          "x": 39.25,
+          "y": 0,
+          "z": 165.82
+        },
+        "column": 78,
+        "row": 437,
+        "contextXY": [
+          213.484,
+          1189.65
+        ]
+      },
+      "1075": {
+        "world": {
+          "x": 246.75,
+          "y": 0,
+          "z": 49.82
+        },
+        "column": 493,
+        "row": 669,
+        "contextXY": [
+          1342.096,
+          1822.153
+        ]
+      },
+      "1076": {
+        "world": {
+          "x": 246.75,
+          "y": 0,
+          "z": 56.82
+        },
+        "column": 493,
+        "row": 655,
+        "contextXY": [
+          1342.096,
+          1783.985
+        ]
+      },
+      "northTrail": {
+        "world": {
+          "x": 229.45,
+          "y": 0,
+          "z": 377.39766
+        },
+        "column": 458,
+        "row": 13,
+        "contextXY": [
+          1248.0,
+          36.0
+        ]
+      },
+      "northBend": {
+        "world": {
+          "x": 147.26719,
+          "y": 0,
+          "z": 346.31162
+        },
+        "column": 294,
+        "row": 76,
+        "contextXY": [
+          801.0,
+          205.5
+        ]
+      },
+      "woodPass": {
+        "world": {
+          "x": 30.06016,
+          "y": 0,
+          "z": 311.37422
+        },
+        "column": 60,
+        "row": 146,
+        "contextXY": [
+          163.5,
+          396.0
+        ]
+      },
+      "westBend": {
+        "world": {
+          "x": 34.47266,
+          "y": 0,
+          "z": 286.61543
+        },
+        "column": 68,
+        "row": 195,
+        "contextXY": [
+          187.5,
+          531.0
+        ]
+      },
+      "belowWoods": {
+        "world": {
+          "x": 76.94297,
+          "y": 0,
+          "z": 278.9127
+        },
+        "column": 153,
+        "row": 210,
+        "contextXY": [
+          418.5,
+          573.0
+        ]
+      },
+      "logNorth": {
+        "world": {
+          "x": 84.38906,
+          "y": 0,
+          "z": 236.82275
+        },
+        "column": 168,
+        "row": 295,
+        "contextXY": [
+          459.0,
+          802.5
+        ]
+      },
+      "logEast": {
+        "world": {
+          "x": 121.89531,
+          "y": 0,
+          "z": 211.23867
+        },
+        "column": 243,
+        "row": 346,
+        "contextXY": [
+          663.0,
+          942.0
+        ]
+      },
+      "logSouth": {
+        "world": {
+          "x": 67.29063,
+          "y": 0,
+          "z": 190.88145
+        },
+        "column": 134,
+        "row": 386,
+        "contextXY": [
+          366.0,
+          1053.0
+        ]
+      },
+      "logWest": {
+        "world": {
+          "x": 35.3,
+          "y": 0,
+          "z": 215.64023
+        },
+        "column": 70,
+        "row": 337,
+        "contextXY": [
+          192.0,
+          918.0
+        ]
+      },
+      "westExit": {
+        "world": {
+          "x": 9.92812,
+          "y": 0,
+          "z": 175.20088
+        },
+        "column": 19,
+        "row": 418,
+        "contextXY": [
+          54.0,
+          1138.5
+        ]
+      },
+      "westBranch": {
+        "world": {
+          "x": 113.62188,
+          "y": 0,
+          "z": 180.15264
+        },
+        "column": 227,
+        "row": 408,
+        "contextXY": [
+          618.0,
+          1111.5
+        ]
+      },
+      "mainFork": {
+        "world": {
+          "x": 138.16641,
+          "y": 0,
+          "z": 218.39121
+        },
+        "column": 276,
+        "row": 331,
+        "contextXY": [
+          751.5,
+          903.0
+        ]
+      },
+      "waterApproach": {
+        "world": {
+          "x": 215.93672,
+          "y": 0,
+          "z": 245.07568
+        },
+        "column": 431,
+        "row": 278,
+        "contextXY": [
+          1174.5,
+          757.5
+        ]
+      },
+      "flowerMeadow": {
+        "world": {
+          "x": 199.66563,
+          "y": 0,
+          "z": 228.84492
+        },
+        "column": 399,
+        "row": 311,
+        "contextXY": [
+          1086.0,
+          846.0
+        ]
+      },
+      "spring": {
+        "world": {
+          "x": 155.54063,
+          "y": 0,
+          "z": 255.52939
+        },
+        "column": 311,
+        "row": 257,
+        "contextXY": [
+          846.0,
+          700.5
+        ]
+      },
+      "northBank": {
+        "world": {
+          "x": 293.15547,
+          "y": 0,
+          "z": 274.23604
+        },
+        "column": 586,
+        "row": 220,
+        "contextXY": [
+          1594.5,
+          598.5
+        ]
+      },
+      "eastTrail": {
+        "world": {
+          "x": 307.22031,
+          "y": 0,
+          "z": 231.5959
+        },
+        "column": 614,
+        "row": 305,
+        "contextXY": [
+          1671.0,
+          831.0
+        ]
+      },
+      "eastTrailLow": {
+        "world": {
+          "x": 301.70469,
+          "y": 0,
+          "z": 192.80713
+        },
+        "column": 603,
+        "row": 383,
+        "contextXY": [
+          1641.0,
+          1042.5
+        ]
+      },
+      "eastFordW": {
+        "world": {
+          "x": 209.86953,
+          "y": 0,
+          "z": 173.2752
+        },
+        "column": 419,
+        "row": 422,
+        "contextXY": [
+          1141.5,
+          1149.0
+        ]
+      },
+      "eastFord": {
+        "world": {
+          "x": 233.31094,
+          "y": 0,
+          "z": 177.67676
+        },
+        "column": 466,
+        "row": 413,
+        "contextXY": [
+          1269.0,
+          1125.0
+        ]
+      },
+      "eastFordE": {
+        "world": {
+          "x": 257.85547,
+          "y": 0,
+          "z": 177.40166
+        },
+        "column": 515,
+        "row": 413,
+        "contextXY": [
+          1402.5,
+          1126.5
+        ]
+      },
+      "southFork": {
+        "world": {
+          "x": 139.82109,
+          "y": 0,
+          "z": 151.81758
+        },
+        "column": 279,
+        "row": 465,
+        "contextXY": [
+          760.5,
+          1266.0
+        ]
+      },
+      "southRun": {
+        "world": {
+          "x": 127.9625,
+          "y": 0,
+          "z": 123.20742
+        },
+        "column": 255,
+        "row": 522,
+        "contextXY": [
+          696.0,
+          1422.0
+        ]
+      },
+      "southFordN": {
+        "world": {
+          "x": 129.89297,
+          "y": 0,
+          "z": 97.62334
+        },
+        "column": 259,
+        "row": 573,
+        "contextXY": [
+          706.5,
+          1561.5
+        ]
+      },
+      "southFord": {
+        "world": {
+          "x": 151.67969,
+          "y": 0,
+          "z": 89.64551
+        },
+        "column": 303,
+        "row": 589,
+        "contextXY": [
+          825.0,
+          1605.0
+        ]
+      },
+      "southFordS": {
+        "world": {
+          "x": 171.81172,
+          "y": 0,
+          "z": 81.94277
+        },
+        "column": 343,
+        "row": 604,
+        "contextXY": [
+          934.5,
+          1647.0
+        ]
+      },
+      "lowerWest": {
+        "world": {
+          "x": 83.28594,
+          "y": 0,
+          "z": 102.3
+        },
+        "column": 166,
+        "row": 564,
+        "contextXY": [
+          453.0,
+          1536.0
+        ]
+      },
+      "lowerEast": {
+        "world": {
+          "x": 242.96328,
+          "y": 0,
+          "z": 106.15137
+        },
+        "column": 485,
+        "row": 556,
+        "contextXY": [
+          1321.5,
+          1515.0
+        ]
+      },
+      "southExit": {
+        "world": {
+          "x": 238.275,
+          "y": 0,
+          "z": 42.60381
+        },
+        "column": 476,
+        "row": 683,
+        "contextXY": [
+          1296.0,
+          1861.5
+        ]
+      }
+    },
+    "blocked": {
+      "ancientTree": {
+        "world": {
+          "x": 240.75703,
+          "y": 0,
+          "z": 265.70801
+        },
+        "column": 481,
+        "row": 237,
+        "contextXY": [
+          1309.5,
+          645.0
+        ]
+      },
+      "fall": {
+        "world": {
+          "x": 214.28203,
+          "y": 0,
+          "z": 269.28428
+        },
+        "column": 428,
+        "row": 230,
+        "contextXY": [
+          1165.5,
+          625.5
+        ]
+      },
+      "pool": {
+        "world": {
+          "x": 196.08047,
+          "y": 0,
+          "z": 256.90488
+        },
+        "column": 392,
+        "row": 254,
+        "contextXY": [
+          1066.5,
+          693.0
+        ]
+      },
+      "upstream": {
+        "world": {
+          "x": 269.1625,
+          "y": 0,
+          "z": 252.22822
+        },
+        "column": 538,
+        "row": 264,
+        "contextXY": [
+          1464.0,
+          718.5
+        ]
+      },
+      "stream1": {
+        "world": {
+          "x": 261.99219,
+          "y": 0,
+          "z": 234.34688
+        },
+        "column": 523,
+        "row": 300,
+        "contextXY": [
+          1425.0,
+          816.0
+        ]
+      },
+      "stream2": {
+        "world": {
+          "x": 272.47188,
+          "y": 0,
+          "z": 209.86318
+        },
+        "column": 544,
+        "row": 349,
+        "contextXY": [
+          1482.0,
+          949.5
+        ]
+      },
+      "stream3": {
+        "world": {
+          "x": 252.33984,
+          "y": 0,
+          "z": 191.43164
+        },
+        "column": 504,
+        "row": 385,
+        "contextXY": [
+          1372.5,
+          1050.0
+        ]
+      },
+      "stream4": {
+        "world": {
+          "x": 222.27969,
+          "y": 0,
+          "z": 161.99619
+        },
+        "column": 444,
+        "row": 444,
+        "contextXY": [
+          1209.0,
+          1210.5
+        ]
+      },
+      "stream5": {
+        "world": {
+          "x": 180.9125,
+          "y": 0,
+          "z": 111.92842
+        },
+        "column": 361,
+        "row": 544,
+        "contextXY": [
+          984.0,
+          1483.5
+        ]
+      },
+      "stream6": {
+        "world": {
+          "x": 101.4875,
+          "y": 0,
+          "z": 72.31436
+        },
+        "column": 202,
+        "row": 624,
+        "contextXY": [
+          552.0,
+          1699.5
+        ]
+      },
+      "stream7": {
+        "world": {
+          "x": 63.98125,
+          "y": 0,
+          "z": 42.60381
+        },
+        "column": 127,
+        "row": 683,
+        "contextXY": [
+          348.0,
+          1861.5
+        ]
+      },
+      "log": {
+        "world": {
+          "x": 85.76797,
+          "y": 0,
+          "z": 214.26475
+        },
+        "column": 171,
+        "row": 340,
+        "contextXY": [
+          466.5,
+          925.5
+        ]
+      },
+      "grove": {
+        "world": {
+          "x": 100.66016,
+          "y": 0,
+          "z": 287.71582
+        },
+        "column": 201,
+        "row": 193,
+        "contextXY": [
+          547.5,
+          525.0
+        ]
+      },
+      "westTree": {
+        "world": {
+          "x": 18.20156,
+          "y": 0,
+          "z": 238.47334
+        },
+        "column": 36,
+        "row": 291,
+        "contextXY": [
+          99.0,
+          793.5
+        ]
+      },
+      "westRocks": {
+        "world": {
+          "x": 17.09844,
+          "y": 0,
+          "z": 188.68066
+        },
+        "column": 34,
+        "row": 391,
+        "contextXY": [
+          93.0,
+          1065.0
+        ]
+      },
+      "flowerRocks": {
+        "world": {
+          "x": 208.76641,
+          "y": 0,
+          "z": 204.36123
+        },
+        "column": 417,
+        "row": 360,
+        "contextXY": [
+          1135.5,
+          979.5
+        ]
+      },
+      "bamboo": {
+        "world": {
+          "x": 268.61094,
+          "y": 0,
+          "z": 138.88799
+        },
+        "column": 537,
+        "row": 490,
+        "contextXY": [
+          1461.0,
+          1336.5
+        ]
+      },
+      "rock": {
+        "world": {
+          "x": 138.16641,
+          "y": 0,
+          "z": 42.05361
+        },
+        "column": 276,
+        "row": 684,
+        "contextXY": [
+          751.5,
+          1864.5
+        ]
+      },
+      "westFern": {
+        "world": {
+          "x": 12.13438,
+          "y": 0,
+          "z": 140.26348
+        },
+        "column": 24,
+        "row": 488,
+        "contextXY": [
+          66.0,
+          1329.0
+        ]
+      },
+      "hill": {
+        "world": {
+          "x": 261.44063,
+          "y": 0,
+          "z": 309.17344
+        },
+        "column": 522,
+        "row": 150,
+        "contextXY": [
+          1422.0,
+          408.0
+        ]
+      }
+    }
+  },
+  "routes": {
+    "1067-1068": {
+      "meters": 7.0,
+      "straight": true,
+      "complete": true,
+      "cornerCount": 2
+    },
+    "1067-1069": {
+      "meters": 143.461,
+      "straight": false,
+      "complete": true,
+      "cornerCount": 4
+    },
+    "1067-1070": {
+      "meters": 142.489,
+      "straight": false,
+      "complete": true,
+      "cornerCount": 5
+    },
+    "1067-1073": {
+      "meters": 287.938,
+      "straight": false,
+      "complete": true,
+      "cornerCount": 9
+    },
+    "1067-1074": {
+      "meters": 281.118,
+      "straight": false,
+      "complete": true,
+      "cornerCount": 9
+    },
+    "1067-1075": {
+      "meters": 358.862,
+      "straight": false,
+      "complete": true,
+      "cornerCount": 9
+    },
+    "1067-1076": {
+      "meters": 348.968,
+      "straight": false,
+      "complete": true,
+      "cornerCount": 14
+    },
+    "1067-spawn": {
+      "meters": 209.906,
+      "straight": false,
+      "complete": true,
+      "cornerCount": 11
+    },
+    "1068-1067": {
+      "meters": 7.0,
+      "straight": true,
+      "complete": true,
+      "cornerCount": 2
+    },
+    "1068-1069": {
+      "meters": 138.474,
+      "straight": false,
+      "complete": true,
+      "cornerCount": 3
+    },
+    "1068-1070": {
+      "meters": 137.502,
+      "straight": false,
+      "complete": true,
+      "cornerCount": 4
+    },
+    "1068-1073": {
+      "meters": 292.146,
+      "straight": false,
+      "complete": true,
+      "cornerCount": 9
+    },
+    "1068-1074": {
+      "meters": 285.326,
+      "straight": false,
+      "complete": true,
+      "cornerCount": 9
+    },
+    "1068-1075": {
+      "meters": 353.875,
+      "straight": false,
+      "complete": true,
+      "cornerCount": 8
+    },
+    "1068-1076": {
+      "meters": 343.981,
+      "straight": false,
+      "complete": true,
+      "cornerCount": 13
+    },
+    "1068-spawn": {
+      "meters": 214.113,
+      "straight": false,
+      "complete": true,
+      "cornerCount": 11
+    },
+    "1069-1067": {
+      "meters": 143.461,
+      "straight": false,
+      "complete": true,
+      "cornerCount": 4
+    },
+    "1069-1068": {
+      "meters": 138.474,
+      "straight": false,
+      "complete": true,
+      "cornerCount": 3
+    },
+    "1069-1070": {
+      "meters": 7.0,
+      "straight": true,
+      "complete": true,
+      "cornerCount": 2
+    },
+    "1069-1073": {
+      "meters": 302.794,
+      "straight": false,
+      "complete": true,
+      "cornerCount": 10
+    },
+    "1069-1074": {
+      "meters": 295.81,
+      "straight": false,
+      "complete": true,
+      "cornerCount": 10
+    },
+    "1069-1075": {
+      "meters": 216.541,
+      "straight": false,
+      "complete": true,
+      "cornerCount": 5
+    },
+    "1069-1076": {
+      "meters": 212.104,
+      "straight": false,
+      "complete": true,
+      "cornerCount": 5
+    },
+    "1069-spawn": {
+      "meters": 158.279,
+      "straight": false,
+      "complete": true,
+      "cornerCount": 12
+    },
+    "1070-1067": {
+      "meters": 142.489,
+      "straight": false,
+      "complete": true,
+      "cornerCount": 5
+    },
+    "1070-1068": {
+      "meters": 137.502,
+      "straight": false,
+      "complete": true,
+      "cornerCount": 4
+    },
+    "1070-1069": {
+      "meters": 7.0,
+      "straight": true,
+      "complete": true,
+      "cornerCount": 2
+    },
+    "1070-1073": {
+      "meters": 300.631,
+      "straight": false,
+      "complete": true,
+      "cornerCount": 12
+    },
+    "1070-1074": {
+      "meters": 293.647,
+      "straight": false,
+      "complete": true,
+      "cornerCount": 12
+    },
+    "1070-1075": {
+      "meters": 216.417,
+      "straight": false,
+      "complete": true,
+      "cornerCount": 6
+    },
+    "1070-1076": {
+      "meters": 207.348,
+      "straight": false,
+      "complete": true,
+      "cornerCount": 10
+    },
+    "1070-spawn": {
+      "meters": 156.116,
+      "straight": false,
+      "complete": true,
+      "cornerCount": 14
+    },
+    "1073-1067": {
+      "meters": 288.297,
+      "straight": false,
+      "complete": true,
+      "cornerCount": 7
+    },
+    "1073-1068": {
+      "meters": 293.508,
+      "straight": false,
+      "complete": true,
+      "cornerCount": 8
+    },
+    "1073-1069": {
+      "meters": 308.992,
+      "straight": false,
+      "complete": true,
+      "cornerCount": 14
+    },
+    "1073-1070": {
+      "meters": 306.828,
+      "straight": false,
+      "complete": true,
+      "cornerCount": 16
+    },
+    "1073-1074": {
+      "meters": 7.0,
+      "straight": true,
+      "complete": true,
+      "cornerCount": 2
+    },
+    "1073-1075": {
+      "meters": 246.594,
+      "straight": false,
+      "complete": true,
+      "cornerCount": 8
+    },
+    "1073-1076": {
+      "meters": 243.774,
+      "straight": false,
+      "complete": true,
+      "cornerCount": 8
+    },
+    "1073-spawn": {
+      "meters": 228.448,
+      "straight": false,
+      "complete": true,
+      "cornerCount": 4
+    },
+    "1074-1067": {
+      "meters": 281.083,
+      "straight": false,
+      "complete": true,
+      "cornerCount": 8
+    },
+    "1074-1068": {
+      "meters": 286.295,
+      "straight": false,
+      "complete": true,
+      "cornerCount": 9
+    },
+    "1074-1069": {
+      "meters": 298.885,
+      "straight": false,
+      "complete": true,
+      "cornerCount": 12
+    },
+    "1074-1070": {
+      "meters": 296.722,
+      "straight": false,
+      "complete": true,
+      "cornerCount": 14
+    },
+    "1074-1073": {
+      "meters": 7.0,
+      "straight": true,
+      "complete": true,
+      "cornerCount": 2
+    },
+    "1074-1075": {
+      "meters": 238.042,
+      "straight": false,
+      "complete": true,
+      "cornerCount": 7
+    },
+    "1074-1076": {
+      "meters": 235.222,
+      "straight": false,
+      "complete": true,
+      "cornerCount": 7
+    },
+    "1074-spawn": {
+      "meters": 221.718,
+      "straight": false,
+      "complete": true,
+      "cornerCount": 4
+    },
+    "1075-1067": {
+      "meters": 351.408,
+      "straight": false,
+      "complete": true,
+      "cornerCount": 10
+    },
+    "1075-1068": {
+      "meters": 346.421,
+      "straight": false,
+      "complete": true,
+      "cornerCount": 9
+    },
+    "1075-1069": {
+      "meters": 209.135,
+      "straight": false,
+      "complete": true,
+      "cornerCount": 6
+    },
+    "1075-1070": {
+      "meters": 208.927,
+      "straight": false,
+      "complete": true,
+      "cornerCount": 7
+    },
+    "1075-1073": {
+      "meters": 244.315,
+      "straight": false,
+      "complete": true,
+      "cornerCount": 4
+    },
+    "1075-1074": {
+      "meters": 238.289,
+      "straight": false,
+      "complete": true,
+      "cornerCount": 5
+    },
+    "1075-1076": {
+      "meters": 7.0,
+      "straight": true,
+      "complete": true,
+      "cornerCount": 2
+    },
+    "1075-spawn": {
+      "meters": 224.853,
+      "straight": false,
+      "complete": true,
+      "cornerCount": 9
+    },
+    "1076-1067": {
+      "meters": 344.527,
+      "straight": false,
+      "complete": true,
+      "cornerCount": 10
+    },
+    "1076-1068": {
+      "meters": 339.54,
+      "straight": false,
+      "complete": true,
+      "cornerCount": 9
+    },
+    "1076-1069": {
+      "meters": 202.253,
+      "straight": false,
+      "complete": true,
+      "cornerCount": 6
+    },
+    "1076-1070": {
+      "meters": 202.046,
+      "straight": false,
+      "complete": true,
+      "cornerCount": 7
+    },
+    "1076-1073": {
+      "meters": 241.181,
+      "straight": false,
+      "complete": true,
+      "cornerCount": 3
+    },
+    "1076-1074": {
+      "meters": 235.155,
+      "straight": false,
+      "complete": true,
+      "cornerCount": 4
+    },
+    "1076-1075": {
+      "meters": 7.0,
+      "straight": true,
+      "complete": true,
+      "cornerCount": 2
+    },
+    "1076-spawn": {
+      "meters": 217.972,
+      "straight": false,
+      "complete": true,
+      "cornerCount": 9
+    },
+    "belowWoods-mainFork": {
+      "meters": 91.452,
+      "straight": false,
+      "complete": true,
+      "cornerCount": 4
+    },
+    "belowWoods-spawn": {
+      "meters": 180.156,
+      "straight": false,
+      "complete": true,
+      "cornerCount": 10
+    },
+    "belowWoods-westBend": {
+      "meters": 45.72,
+      "straight": true,
+      "complete": true,
+      "cornerCount": 3
+    },
+    "eastFord-eastFordE": {
+      "meters": 24.546,
+      "straight": true,
+      "complete": true,
+      "cornerCount": 2
+    },
+    "eastFord-eastFordW": {
+      "meters": 23.851,
+      "straight": true,
+      "complete": true,
+      "cornerCount": 2
+    },
+    "eastFord-spawn": {
+      "meters": 64.031,
+      "straight": true,
+      "complete": true,
+      "cornerCount": 2
+    },
+    "eastFordE-eastFord": {
+      "meters": 24.546,
+      "straight": true,
+      "complete": true,
+      "cornerCount": 2
+    },
+    "eastFordE-eastFordW": {
+      "meters": 48.163,
+      "straight": true,
+      "complete": true,
+      "cornerCount": 2
+    },
+    "eastFordE-eastTrailLow": {
+      "meters": 46.477,
+      "straight": true,
+      "complete": true,
+      "cornerCount": 2
+    },
+    "eastFordE-spawn": {
+      "meters": 81.985,
+      "straight": false,
+      "complete": true,
+      "cornerCount": 4
+    },
+    "eastFordW-eastFord": {
+      "meters": 23.851,
+      "straight": true,
+      "complete": true,
+      "cornerCount": 2
+    },
+    "eastFordW-eastFordE": {
+      "meters": 48.163,
+      "straight": true,
+      "complete": true,
+      "cornerCount": 2
+    },
+    "eastFordW-southFork": {
+      "meters": 73.408,
+      "straight": true,
+      "complete": true,
+      "cornerCount": 3
+    },
+    "eastFordW-spawn": {
+      "meters": 77.167,
+      "straight": false,
+      "complete": true,
+      "cornerCount": 3
+    },
+    "eastTrail-eastTrailLow": {
+      "meters": 39.179,
+      "straight": true,
+      "complete": true,
+      "cornerCount": 2
+    },
+    "eastTrail-spawn": {
+      "meters": 150.906,
+      "straight": false,
+      "complete": true,
+      "cornerCount": 8
+    },
+    "eastTrailLow-eastFordE": {
+      "meters": 46.477,
+      "straight": true,
+      "complete": true,
+      "cornerCount": 2
+    },
+    "eastTrailLow-eastTrail": {
+      "meters": 39.179,
+      "straight": true,
+      "complete": true,
+      "cornerCount": 2
+    },
+    "eastTrailLow-spawn": {
+      "meters": 127.24,
+      "straight": false,
+      "complete": true,
+      "cornerCount": 7
+    },
+    "flowerMeadow-spawn": {
+      "meters": 49.605,
+      "straight": true,
+      "complete": true,
+      "cornerCount": 2
+    },
+    "logEast-spawn": {
+      "meters": 129.473,
+      "straight": true,
+      "complete": true,
+      "cornerCount": 3
+    },
+    "logNorth-spawn": {
+      "meters": 163.642,
+      "straight": true,
+      "complete": true,
+      "cornerCount": 2
+    },
+    "logSouth-spawn": {
+      "meters": 187.271,
+      "straight": false,
+      "complete": true,
+      "cornerCount": 4
+    },
+    "logWest-spawn": {
+      "meters": 219.703,
+      "straight": false,
+      "complete": true,
+      "cornerCount": 7
+    },
+    "lowerEast-spawn": {
+      "meters": 180.423,
+      "straight": false,
+      "complete": true,
+      "cornerCount": 7
+    },
+    "lowerWest-spawn": {
+      "meters": 216.374,
+      "straight": false,
+      "complete": true,
+      "cornerCount": 6
+    },
+    "mainFork-belowWoods": {
+      "meters": 91.452,
+      "straight": false,
+      "complete": true,
+      "cornerCount": 4
+    },
+    "mainFork-spawn": {
+      "meters": 112.318,
+      "straight": true,
+      "complete": true,
+      "cornerCount": 3
+    },
+    "mainFork-waterApproach": {
+      "meters": 82.221,
+      "straight": true,
+      "complete": true,
+      "cornerCount": 2
+    },
+    "northBank-spawn": {
+      "meters": 181.623,
+      "straight": false,
+      "complete": true,
+      "cornerCount": 15
+    },
+    "northBend-northTrail": {
+      "meters": 87.906,
+      "straight": true,
+      "complete": true,
+      "cornerCount": 3
+    },
+    "northBend-spawn": {
+      "meters": 188.558,
+      "straight": false,
+      "complete": true,
+      "cornerCount": 13
+    },
+    "northBend-woodPass": {
+      "meters": 123.165,
+      "straight": false,
+      "complete": true,
+      "cornerCount": 4
+    },
+    "northTrail-northBend": {
+      "meters": 87.906,
+      "straight": true,
+      "complete": true,
+      "cornerCount": 3
+    },
+    "northTrail-spawn": {
+      "meters": 222.983,
+      "straight": false,
+      "complete": true,
+      "cornerCount": 11
+    },
+    "southExit-southFordS": {
+      "meters": 77.233,
+      "straight": true,
+      "complete": true,
+      "cornerCount": 2
+    },
+    "southExit-spawn": {
+      "meters": 233.951,
+      "straight": false,
+      "complete": true,
+      "cornerCount": 8
+    },
+    "southFord-southFordN": {
+      "meters": 23.201,
+      "straight": true,
+      "complete": true,
+      "cornerCount": 2
+    },
+    "southFord-southFordS": {
+      "meters": 21.555,
+      "straight": true,
+      "complete": true,
+      "cornerCount": 2
+    },
+    "southFord-spawn": {
+      "meters": 185.114,
+      "straight": false,
+      "complete": true,
+      "cornerCount": 6
+    },
+    "southFordN-southFord": {
+      "meters": 23.201,
+      "straight": true,
+      "complete": true,
+      "cornerCount": 2
+    },
+    "southFordN-southFordS": {
+      "meters": 44.756,
+      "straight": true,
+      "complete": true,
+      "cornerCount": 2
+    },
+    "southFordN-southRun": {
+      "meters": 25.657,
+      "straight": true,
+      "complete": true,
+      "cornerCount": 2
+    },
+    "southFordN-spawn": {
+      "meters": 186.373,
+      "straight": false,
+      "complete": true,
+      "cornerCount": 4
+    },
+    "southFordS-southExit": {
+      "meters": 77.233,
+      "straight": true,
+      "complete": true,
+      "cornerCount": 2
+    },
+    "southFordS-southFord": {
+      "meters": 21.555,
+      "straight": true,
+      "complete": true,
+      "cornerCount": 2
+    },
+    "southFordS-southFordN": {
+      "meters": 44.756,
+      "straight": true,
+      "complete": true,
+      "cornerCount": 2
+    },
+    "southFordS-spawn": {
+      "meters": 196.877,
+      "straight": false,
+      "complete": true,
+      "cornerCount": 8
+    },
+    "southFork-eastFordW": {
+      "meters": 73.408,
+      "straight": true,
+      "complete": true,
+      "cornerCount": 3
+    },
+    "southFork-southRun": {
+      "meters": 31.226,
+      "straight": true,
+      "complete": true,
+      "cornerCount": 3
+    },
+    "southFork-spawn": {
+      "meters": 141.267,
+      "straight": false,
+      "complete": true,
+      "cornerCount": 6
+    },
+    "southFork-westBranch": {
+      "meters": 38.591,
+      "straight": true,
+      "complete": true,
+      "cornerCount": 2
+    },
+    "southRun-southFordN": {
+      "meters": 25.657,
+      "straight": true,
+      "complete": true,
+      "cornerCount": 2
+    },
+    "southRun-southFork": {
+      "meters": 31.226,
+      "straight": true,
+      "complete": true,
+      "cornerCount": 3
+    },
+    "southRun-spawn": {
+      "meters": 170.312,
+      "straight": false,
+      "complete": true,
+      "cornerCount": 4
+    },
+    "spawn-1067": {
+      "meters": 209.906,
+      "straight": false,
+      "complete": true,
+      "cornerCount": 11
+    },
+    "spawn-1068": {
+      "meters": 214.113,
+      "straight": false,
+      "complete": true,
+      "cornerCount": 11
+    },
+    "spawn-1069": {
+      "meters": 158.279,
+      "straight": false,
+      "complete": true,
+      "cornerCount": 12
+    },
+    "spawn-1070": {
+      "meters": 156.116,
+      "straight": false,
+      "complete": true,
+      "cornerCount": 14
+    },
+    "spawn-1073": {
+      "meters": 228.538,
+      "straight": false,
+      "complete": true,
+      "cornerCount": 4
+    },
+    "spawn-1074": {
+      "meters": 221.718,
+      "straight": false,
+      "complete": true,
+      "cornerCount": 4
+    },
+    "spawn-1075": {
+      "meters": 224.481,
+      "straight": false,
+      "complete": true,
+      "cornerCount": 8
+    },
+    "spawn-1076": {
+      "meters": 217.6,
+      "straight": false,
+      "complete": true,
+      "cornerCount": 8
+    },
+    "spawn-belowWoods": {
+      "meters": 180.156,
+      "straight": false,
+      "complete": true,
+      "cornerCount": 10
+    },
+    "spawn-eastFord": {
+      "meters": 64.031,
+      "straight": true,
+      "complete": true,
+      "cornerCount": 2
+    },
+    "spawn-eastFordE": {
+      "meters": 81.985,
+      "straight": false,
+      "complete": true,
+      "cornerCount": 4
+    },
+    "spawn-eastFordW": {
+      "meters": 77.167,
+      "straight": false,
+      "complete": true,
+      "cornerCount": 3
+    },
+    "spawn-eastTrail": {
+      "meters": 150.906,
+      "straight": false,
+      "complete": true,
+      "cornerCount": 8
+    },
+    "spawn-eastTrailLow": {
+      "meters": 126.886,
+      "straight": false,
+      "complete": true,
+      "cornerCount": 6
+    },
+    "spawn-flowerMeadow": {
+      "meters": 49.605,
+      "straight": true,
+      "complete": true,
+      "cornerCount": 2
+    },
+    "spawn-logEast": {
+      "meters": 129.473,
+      "straight": true,
+      "complete": true,
+      "cornerCount": 3
+    },
+    "spawn-logNorth": {
+      "meters": 163.642,
+      "straight": true,
+      "complete": true,
+      "cornerCount": 2
+    },
+    "spawn-logSouth": {
+      "meters": 187.271,
+      "straight": false,
+      "complete": true,
+      "cornerCount": 4
+    },
+    "spawn-logWest": {
+      "meters": 220.677,
+      "straight": false,
+      "complete": true,
+      "cornerCount": 7
+    },
+    "spawn-lowerEast": {
+      "meters": 180.423,
+      "straight": false,
+      "complete": true,
+      "cornerCount": 7
+    },
+    "spawn-lowerWest": {
+      "meters": 216.518,
+      "straight": false,
+      "complete": true,
+      "cornerCount": 8
+    },
+    "spawn-mainFork": {
+      "meters": 112.006,
+      "straight": true,
+      "complete": true,
+      "cornerCount": 3
+    },
+    "spawn-northBank": {
+      "meters": 181.623,
+      "straight": false,
+      "complete": true,
+      "cornerCount": 15
+    },
+    "spawn-northBend": {
+      "meters": 188.558,
+      "straight": false,
+      "complete": true,
+      "cornerCount": 13
+    },
+    "spawn-northTrail": {
+      "meters": 222.983,
+      "straight": false,
+      "complete": true,
+      "cornerCount": 11
+    },
+    "spawn-southExit": {
+      "meters": 233.579,
+      "straight": false,
+      "complete": true,
+      "cornerCount": 8
+    },
+    "spawn-southFord": {
+      "meters": 184.791,
+      "straight": false,
+      "complete": true,
+      "cornerCount": 8
+    },
+    "spawn-southFordN": {
+      "meters": 187.44,
+      "straight": false,
+      "complete": true,
+      "cornerCount": 6
+    },
+    "spawn-southFordS": {
+      "meters": 199.272,
+      "straight": false,
+      "complete": true,
+      "cornerCount": 9
+    },
+    "spawn-southFork": {
+      "meters": 141.411,
+      "straight": false,
+      "complete": true,
+      "cornerCount": 8
+    },
+    "spawn-southRun": {
+      "meters": 172.837,
+      "straight": false,
+      "complete": true,
+      "cornerCount": 4
+    },
+    "spawn-spring": {
+      "meters": 93.973,
+      "straight": false,
+      "complete": true,
+      "cornerCount": 5
+    },
+    "spawn-waterApproach": {
+      "meters": 32.463,
+      "straight": true,
+      "complete": true,
+      "cornerCount": 2
+    },
+    "spawn-westBend": {
+      "meters": 223.559,
+      "straight": false,
+      "complete": true,
+      "cornerCount": 7
+    },
+    "spawn-westBranch": {
+      "meters": 147.103,
+      "straight": true,
+      "complete": true,
+      "cornerCount": 2
+    },
+    "spawn-westExit": {
+      "meters": 246.736,
+      "straight": false,
+      "complete": true,
+      "cornerCount": 4
+    },
+    "spawn-woodPass": {
+      "meters": 242.951,
+      "straight": false,
+      "complete": true,
+      "cornerCount": 9
+    },
+    "spring-spawn": {
+      "meters": 93.973,
+      "straight": false,
+      "complete": true,
+      "cornerCount": 5
+    },
+    "waterApproach-mainFork": {
+      "meters": 82.221,
+      "straight": true,
+      "complete": true,
+      "cornerCount": 2
+    },
+    "waterApproach-spawn": {
+      "meters": 32.463,
+      "straight": true,
+      "complete": true,
+      "cornerCount": 2
+    },
+    "westBend-belowWoods": {
+      "meters": 45.72,
+      "straight": true,
+      "complete": true,
+      "cornerCount": 3
+    },
+    "westBend-spawn": {
+      "meters": 223.559,
+      "straight": false,
+      "complete": true,
+      "cornerCount": 7
+    },
+    "westBend-woodPass": {
+      "meters": 25.149,
+      "straight": true,
+      "complete": true,
+      "cornerCount": 2
+    },
+    "westBranch-southFork": {
+      "meters": 38.591,
+      "straight": true,
+      "complete": true,
+      "cornerCount": 2
+    },
+    "westBranch-spawn": {
+      "meters": 147.103,
+      "straight": true,
+      "complete": true,
+      "cornerCount": 2
+    },
+    "westBranch-westExit": {
+      "meters": 104.158,
+      "straight": false,
+      "complete": true,
+      "cornerCount": 4
+    },
+    "westExit-spawn": {
+      "meters": 246.736,
+      "straight": false,
+      "complete": true,
+      "cornerCount": 4
+    },
+    "westExit-westBranch": {
+      "meters": 104.158,
+      "straight": false,
+      "complete": true,
+      "cornerCount": 4
+    },
+    "woodPass-northBend": {
+      "meters": 123.165,
+      "straight": false,
+      "complete": true,
+      "cornerCount": 4
+    },
+    "woodPass-spawn": {
+      "meters": 236.987,
+      "straight": false,
+      "complete": true,
+      "cornerCount": 16
+    },
+    "woodPass-westBend": {
+      "meters": 25.149,
+      "straight": true,
+      "complete": true,
+      "cornerCount": 2
+    }
+  },
+  "bakeReport": {
+    "file": "C:/Users/luyua/.codex/visualizations/2026/12/29/01a2c012-9a79-70c0-845b-08ccb92fa6e3/15景真实联机验收/bake/37/bake-report.json",
+    "sha256": "3ef2007d2a0f98591f108453e80ebabd781c60d3e9048008f073295c7b838b91",
+    "bytes": 4027
+  }
+}

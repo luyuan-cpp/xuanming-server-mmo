@@ -1,0 +1,57 @@
+{
+  "schemaVersion": 2,
+  "key": "map08100",
+  "sceneId": 8100,
+  "revision": "hd50-41-8100-new-hq-20261229",
+  "name": "幽洞石厅",
+  "appearance": "normal",
+  "resourceRoot": "World/QdaoMaps20261102/map08100/hd50-41-8100-new-hq-20261229/normal/790b57e9f6de2e37a8bb7ed16cac39baa64a8a8d184e9403fda181a90884caf9/",
+  "hasAlpha": true,
+  "clientOnly": false,
+  "authoritativeServerRegistered": true,
+  "artStatus": "formal_tiles_overview",
+  "layoutPixels": {
+    "width": 5120,
+    "height": 3072
+  },
+  "layoutSha256": "790b57e9f6de2e37a8bb7ed16cac39baa64a8a8d184e9403fda181a90884caf9",
+  "layoutDerivation": "Overview Lanczos4 in historical effective region [343,113,4433,2845]. Transparent outside artwork only in navigation layout.",
+  "worldRect": {
+    "x": 0,
+    "y": 0,
+    "width": 200,
+    "height": 120
+  },
+  "effectiveWorldRect": {
+    "x": 13.3984375,
+    "y": 4.453125,
+    "width": 173.1640625,
+    "height": 111.1328125
+  },
+  "cellSize": 0.5,
+  "imageRect": {
+    "x": 686,
+    "y": 226,
+    "width": 8866,
+    "height": 5690
+  },
+  "referenceWidth": 3743,
+  "referenceHeight": 2402,
+  "walkmaskColumns": 400,
+  "walkmaskRows": 240,
+  "spawnWorld": {
+    "x": 102.5,
+    "y": 0,
+    "z": 47.5
+  },
+  "navigationPlanPath": "Docs/VerificationEvidence/hd50-41-8100-new-hq-20261229/navigation-plan.json",
+  "navigationPlanSha256": "e2d8af5e61b0b04e23a86a13b3d480798c905ecbd7095782b08b1dadd6bf305a",
+  "navigationSha256": "85e351e54ba7deda3589a6f4ad4070778a3e91a824f153f0e2ef85f80069ae84",
+  "walkmaskSha256": "e694fcb3d9c701e93a288998306107519b3801081913226310e78481b99db972",
+  "walkmaskPackedSha256": "9469bb7674103dd27f2667c7c259f38378c0fbd26e6870bb96c8c9422dad4556",
+  "maskEncoding": "base64-msb-first-row-major-top-to-bottom",
+  "walkableCellCount": 36054,
+  "navigationStatus": "offline_bake_verified_legacy_portal_remap_required",
+  "runtimeEngineAcceptance": false,
+  "sceneBinSha256": "5432ea9ad3e2bca13a7ab6b3ce366d20e2600aa846524bf04a3d6bc5a4a7be5c"
+}

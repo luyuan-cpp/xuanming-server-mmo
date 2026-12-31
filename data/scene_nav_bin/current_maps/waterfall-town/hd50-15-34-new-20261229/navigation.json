@@ -1,0 +1,2089 @@
+{
+  "schemaVersion": 1,
+  "planSha256": "848af9c7651df262e373b9187a76b85f787e913604ef502a2ec579072c79f593",
+  "navigationPlanSha256": "848af9c7651df262e373b9187a76b85f787e913604ef502a2ec579072c79f593",
+  "source": {
+    "referenceWidth": 32768,
+    "referenceHeight": 20224,
+    "worldRect": {
+      "x": 0.0,
+      "y": 0.0,
+      "width": 320.0,
+      "height": 224.0
+    },
+    "effectiveWorldRect": {
+      "x": 0.0,
+      "y": 31.40625,
+      "width": 312.5,
+      "height": 192.59375
+    },
+    "cellSize": 0.5,
+    "walkmaskColumns": 640,
+    "walkmaskRows": 448,
+    "spawnWorld": {
+      "x": 167.75,
+      "y": 0,
+      "z": 108.25
+    },
+    "imageRect": {
+      "x": 0,
+      "y": 0,
+      "width": 32768,
+      "height": 20224
+    }
+  },
+  "stats": {
+    "walkableCells": 188645,
+    "totalCells": 286720,
+    "blockedCells": 98075,
+    "walkableFraction": 0.6579415457589286,
+    "effectiveWalkableFraction": 0.7839792207792208,
+    "effectiveCells": 240625,
+    "effectiveBlocked": 51980,
+    "componentCount": 1,
+    "componentSizes": [
+      188645
+    ],
+    "spawnComponent": 0,
+    "landmarks": {
+      "spawn": {
+        "world": {
+          "x": 167.75,
+          "y": 0,
+          "z": 108.25
+        },
+        "pixel": [
+          17589.862,
+          12154.745
+        ],
+        "component": 0
+      },
+      "到达1053": {
+        "world": {
+          "x": 172.75,
+          "y": 0,
+          "z": 215.25
+        },
+        "pixel": [
+          18114.15,
+          918.825
+        ],
+        "component": 0
+      },
+      "出发1054": {
+        "world": {
+          "x": 175.75,
+          "y": 0,
+          "z": 221.75
+        },
+        "pixel": [
+          18428.723,
+          236.269
+        ],
+        "component": 0
+      },
+      "出发1055": {
+        "world": {
+          "x": 306.25,
+          "y": 0,
+          "z": 59.75
+        },
+        "pixel": [
+          32112.64,
+          17247.663
+        ],
+        "component": 0
+      },
+      "到达1056": {
+        "world": {
+          "x": 299.25,
+          "y": 0,
+          "z": 61.25
+        },
+        "pixel": [
+          31378.637,
+          17090.15
+        ],
+        "component": 0
+      },
+      "到达1157": {
+        "world": {
+          "x": 28.25,
+          "y": 0,
+          "z": 135.75
+        },
+        "pixel": [
+          2962.227,
+          9267.009
+        ],
+        "component": 0
+      },
+      "出发1158": {
+        "world": {
+          "x": 21.25,
+          "y": 0,
+          "z": 138.25
+        },
+        "pixel": [
+          2228.224,
+          9004.487
+        ],
+        "component": 0
+      },
+      "北阶": {
+        "world": {
+          "x": 165.76251,
+          "y": 0,
+          "z": 209.32977
+        },
+        "pixel": [
+          17381.459,
+          1540.5
+        ],
+        "component": 0
+      },
+      "北阶下": {
+        "world": {
+          "x": 166.51597,
+          "y": 0,
+          "z": 200.86618
+        },
+        "pixel": [
+          17460.465,
+          2429.25
+        ],
+        "component": 0
+      },
+      "茶田": {
+        "world": {
+          "x": 204.75437,
+          "y": 0,
+          "z": 202.93506
+        },
+        "pixel": [
+          21470.052,
+          2212.0
+        ],
+        "component": 0
+      },
+      "晒纸场": {
+        "world": {
+          "x": 192.88728,
+          "y": 0,
+          "z": 177.92044
+        },
+        "pixel": [
+          20225.697,
+          4838.75
+        ],
+        "component": 0
+      },
+      "纸坊": {
+        "world": {
+          "x": 126.77064,
+          "y": 0,
+          "z": 171.52573
+        },
+        "pixel": [
+          13292.865,
+          5510.25
+        ],
+        "component": 0
+      },
+      "纸坊阶顶": {
+        "world": {
+          "x": 138.63773,
+          "y": 0,
+          "z": 164.56677
+        },
+        "pixel": [
+          14537.22,
+          6241.0
+        ],
+        "component": 0
+      },
+      "纸坊阶下": {
+        "world": {
+          "x": 154.64888,
+          "y": 0,
+          "z": 146.32303
+        },
+        "pixel": [
+          16216.11,
+          8156.75
+        ],
+        "component": 0
+      },
+      "西岔口": {
+        "world": {
+          "x": 48.22182,
+          "y": 0,
+          "z": 135.97864
+        },
+        "pixel": [
+          5056.424,
+          9243.0
+        ],
+        "component": 0
+      },
+      "东桥西头": {
+        "world": {
+          "x": 256.36679,
+          "y": 0,
+          "z": 140.11639
+        },
+        "pixel": [
+          26882.006,
+          8808.5
+        ],
+        "component": 0
+      },
+      "东桥东头": {
+        "world": {
+          "x": 282.7381,
+          "y": 0,
+          "z": 140.11639
+        },
+        "pixel": [
+          29647.239,
+          8808.5
+        ],
+        "component": 0
+      },
+      "东大路": {
+        "world": {
+          "x": 305.53044,
+          "y": 0,
+          "z": 140.11639
+        },
+        "pixel": [
+          32037.189,
+          8808.5
+        ],
+        "component": 0
+      },
+      "街心": {
+        "world": {
+          "x": 174.05063,
+          "y": 0,
+          "z": 118.29913
+        },
+        "pixel": [
+          18250.531,
+          11099.5
+        ],
+        "component": 0
+      },
+      "牌坊": {
+        "world": {
+          "x": 159.54641,
+          "y": 0,
+          "z": 101.37195
+        },
+        "pixel": [
+          16729.654,
+          12877.0
+        ],
+        "component": 0
+      },
+      "牌坊南": {
+        "world": {
+          "x": 168.02291,
+          "y": 0,
+          "z": 84.0686
+        },
+        "pixel": [
+          17618.479,
+          14694.0
+        ],
+        "component": 0
+      },
+      "南桥北": {
+        "world": {
+          "x": 156.15582,
+          "y": 0,
+          "z": 53.97583
+        },
+        "pixel": [
+          16374.125,
+          17854.0
+        ],
+        "component": 0
+      },
+      "南桥南": {
+        "world": {
+          "x": 155.59072,
+          "y": 0,
+          "z": 34.79169
+        },
+        "pixel": [
+          16314.869,
+          19868.5
+        ],
+        "component": 0
+      },
+      "南岸": {
+        "world": {
+          "x": 202.49397,
+          "y": 0,
+          "z": 33.47513
+        },
+        "pixel": [
+          21233.032,
+          20006.75
+        ],
+        "component": 0
+      },
+      "南岸东": {
+        "world": {
+          "x": 271.05937,
+          "y": 0,
+          "z": 45.70032
+        },
+        "pixel": [
+          28422.635,
+          18723.0
+        ],
+        "component": 0
+      },
+      "北宅内": {
+        "world": {
+          "x": 85.89512,
+          "y": 0,
+          "z": 107.76666
+        },
+        "pixel": [
+          9006.756,
+          12205.5
+        ],
+        "component": 0
+      },
+      "西宅内": {
+        "world": {
+          "x": 67.81193,
+          "y": 0,
+          "z": 79.17853
+        },
+        "pixel": [
+          7110.596,
+          15207.5
+        ],
+        "component": 0
+      },
+      "南宅内": {
+        "world": {
+          "x": 128.46594,
+          "y": 0,
+          "z": 74.47653
+        },
+        "pixel": [
+          13470.63,
+          15701.25
+        ],
+        "component": 0
+      },
+      "西街": {
+        "world": {
+          "x": 80.99759,
+          "y": 0,
+          "z": 91.40372
+        },
+        "pixel": [
+          8493.213,
+          13923.75
+        ],
+        "component": 0
+      },
+      "纸坊西口": {
+        "world": {
+          "x": 127.71248,
+          "y": 0,
+          "z": 151.58926
+        },
+        "pixel": [
+          13391.624,
+          7603.75
+        ],
+        "component": 0
+      },
+      "东铺": {
+        "world": {
+          "x": 219.63532,
+          "y": 0,
+          "z": 132.40512
+        },
+        "pixel": [
+          23030.433,
+          9618.25
+        ],
+        "component": 0
+      },
+      "南铺": {
+        "world": {
+          "x": 226.03978,
+          "y": 0,
+          "z": 99.67923
+        },
+        "pixel": [
+          23701.989,
+          13054.75
+        ],
+        "component": 0
+      },
+      "西铺": {
+        "world": {
+          "x": 120.93128,
+          "y": 0,
+          "z": 120.74417
+        },
+        "pixel": [
+          12680.564,
+          10842.75
+        ],
+        "component": 0
+      },
+      "水榭": {
+        "world": {
+          "x": 269.55244,
+          "y": 0,
+          "z": 87.45404
+        },
+        "pixel": [
+          28264.622,
+          14338.5
+        ],
+        "component": 0
+      },
+      "石拱西": {
+        "world": {
+          "x": 199.66847,
+          "y": 0,
+          "z": 66.20102
+        },
+        "pixel": [
+          20936.757,
+          16570.25
+        ],
+        "component": 0
+      },
+      "石拱中": {
+        "world": {
+          "x": 221.33062,
+          "y": 0,
+          "z": 77.67389
+        },
+        "pixel": [
+          23208.198,
+          15365.5
+        ],
+        "component": 0
+      },
+      "石拱东": {
+        "world": {
+          "x": 240.35564,
+          "y": 0,
+          "z": 73.34805
+        },
+        "pixel": [
+          25203.116,
+          15819.75
+        ],
+        "component": 0
+      },
+      "曲廊": {
+        "world": {
+          "x": 253.16456,
+          "y": 0,
+          "z": 78.42621
+        },
+        "pixel": [
+          26546.228,
+          15286.5
+        ],
+        "component": 0
+      },
+      "西林": {
+        "world": {
+          "x": 30.51537,
+          "y": 0,
+          "z": 170.20917
+        },
+        "pixel": [
+          3199.768,
+          5648.5
+        ],
+        "component": 0
+      },
+      "北巷": {
+        "world": {
+          "x": 186.29445,
+          "y": 0,
+          "z": 198.23306
+        },
+        "pixel": [
+          19534.389,
+          2705.75
+        ],
+        "component": 0
+      }
+    },
+    "portalChecks": {
+      "出发1054": {
+        "center": [
+          175.75,
+          0,
+          221.75
+        ],
+        "radiusMeters": 3.2,
+        "total": 117,
+        "open": 117,
+        "outsideNorthMeters": 0.95
+      },
+      "出发1055": {
+        "center": [
+          306.25,
+          0,
+          59.75
+        ],
+        "radiusMeters": 3.2,
+        "total": 129,
+        "open": 129,
+        "outsideNorthMeters": 0
+      },
+      "出发1158": {
+        "center": [
+          21.25,
+          0,
+          138.25
+        ],
+        "radiusMeters": 3.2,
+        "total": 129,
+        "open": 129,
+        "outsideNorthMeters": 0
+      }
+    },
+    "completeRoutes": [
+      {
+        "start": "spawn",
+        "end": "到达1053",
+        "meters": 161.076,
+        "lineOfSight": false
+      },
+      {
+        "start": "spawn",
+        "end": "出发1054",
+        "meters": 166.679,
+        "lineOfSight": false
+      },
+      {
+        "start": "spawn",
+        "end": "出发1055",
+        "meters": 215.43,
+        "lineOfSight": false
+      },
+      {
+        "start": "spawn",
+        "end": "到达1056",
+        "meters": 208.775,
+        "lineOfSight": false
+      },
+      {
+        "start": "spawn",
+        "end": "到达1157",
+        "meters": 142.42,
+        "lineOfSight": true
+      },
+      {
+        "start": "spawn",
+        "end": "出发1158",
+        "meters": 149.811,
+        "lineOfSight": true
+      },
+      {
+        "start": "spawn",
+        "end": "纸坊",
+        "meters": 75.432,
+        "lineOfSight": false
+      },
+      {
+        "start": "spawn",
+        "end": "水榭",
+        "meters": 121.195,
+        "lineOfSight": false
+      },
+      {
+        "start": "spawn",
+        "end": "东大路",
+        "meters": 146.248,
+        "lineOfSight": false
+      },
+      {
+        "start": "spawn",
+        "end": "北宅内",
+        "meters": 84.067,
+        "lineOfSight": false
+      },
+      {
+        "start": "spawn",
+        "end": "西宅内",
+        "meters": 112.406,
+        "lineOfSight": false
+      },
+      {
+        "start": "spawn",
+        "end": "南宅内",
+        "meters": 61.716,
+        "lineOfSight": false
+      },
+      {
+        "start": "spawn",
+        "end": "南岸东",
+        "meters": 178.205,
+        "lineOfSight": false
+      },
+      {
+        "start": "到达1053",
+        "end": "spawn",
+        "meters": 156.579,
+        "lineOfSight": false
+      },
+      {
+        "start": "到达1053",
+        "end": "出发1054",
+        "meters": 7.159,
+        "lineOfSight": true
+      },
+      {
+        "start": "到达1053",
+        "end": "出发1055",
+        "meters": 221.455,
+        "lineOfSight": false
+      },
+      {
+        "start": "到达1053",
+        "end": "到达1056",
+        "meters": 218.992,
+        "lineOfSight": false
+      },
+      {
+        "start": "到达1053",
+        "end": "到达1157",
+        "meters": 169.867,
+        "lineOfSight": false
+      },
+      {
+        "start": "到达1053",
+        "end": "出发1158",
+        "meters": 174.218,
+        "lineOfSight": false
+      },
+      {
+        "start": "到达1053",
+        "end": "纸坊",
+        "meters": 173.308,
+        "lineOfSight": false
+      },
+      {
+        "start": "到达1053",
+        "end": "水榭",
+        "meters": 246.352,
+        "lineOfSight": false
+      },
+      {
+        "start": "到达1053",
+        "end": "东大路",
+        "meters": 160.703,
+        "lineOfSight": false
+      },
+      {
+        "start": "到达1053",
+        "end": "北宅内",
+        "meters": 218.457,
+        "lineOfSight": false
+      },
+      {
+        "start": "到达1053",
+        "end": "西宅内",
+        "meters": 249.215,
+        "lineOfSight": false
+      },
+      {
+        "start": "到达1053",
+        "end": "南宅内",
+        "meters": 217.868,
+        "lineOfSight": false
+      },
+      {
+        "start": "到达1053",
+        "end": "南岸东",
+        "meters": 241.253,
+        "lineOfSight": false
+      },
+      {
+        "start": "出发1054",
+        "end": "spawn",
+        "meters": 162.182,
+        "lineOfSight": false
+      },
+      {
+        "start": "出发1054",
+        "end": "到达1053",
+        "meters": 7.159,
+        "lineOfSight": true
+      },
+      {
+        "start": "出发1054",
+        "end": "出发1055",
+        "meters": 227.058,
+        "lineOfSight": false
+      },
+      {
+        "start": "出发1054",
+        "end": "到达1056",
+        "meters": 224.595,
+        "lineOfSight": false
+      },
+      {
+        "start": "出发1054",
+        "end": "到达1157",
+        "meters": 176.236,
+        "lineOfSight": false
+      },
+      {
+        "start": "出发1054",
+        "end": "出发1158",
+        "meters": 180.588,
+        "lineOfSight": false
+      },
+      {
+        "start": "出发1054",
+        "end": "纸坊",
+        "meters": 178.911,
+        "lineOfSight": false
+      },
+      {
+        "start": "出发1054",
+        "end": "水榭",
+        "meters": 251.955,
+        "lineOfSight": false
+      },
+      {
+        "start": "出发1054",
+        "end": "东大路",
+        "meters": 166.306,
+        "lineOfSight": false
+      },
+      {
+        "start": "出发1054",
+        "end": "北宅内",
+        "meters": 225.019,
+        "lineOfSight": false
+      },
+      {
+        "start": "出发1054",
+        "end": "西宅内",
+        "meters": 255.777,
+        "lineOfSight": false
+      },
+      {
+        "start": "出发1054",
+        "end": "南宅内",
+        "meters": 223.47,
+        "lineOfSight": false
+      },
+      {
+        "start": "出发1054",
+        "end": "南岸东",
+        "meters": 246.856,
+        "lineOfSight": false
+      },
+      {
+        "start": "出发1055",
+        "end": "spawn",
+        "meters": 200.76,
+        "lineOfSight": false
+      },
+      {
+        "start": "出发1055",
+        "end": "到达1053",
+        "meters": 219.417,
+        "lineOfSight": false
+      },
+      {
+        "start": "出发1055",
+        "end": "出发1054",
+        "meters": 225.02,
+        "lineOfSight": false
+      },
+      {
+        "start": "出发1055",
+        "end": "到达1056",
+        "meters": 7.159,
+        "lineOfSight": true
+      },
+      {
+        "start": "出发1055",
+        "end": "到达1157",
+        "meters": 317.228,
+        "lineOfSight": false
+      },
+      {
+        "start": "出发1055",
+        "end": "出发1158",
+        "meters": 324.661,
+        "lineOfSight": false
+      },
+      {
+        "start": "出发1055",
+        "end": "纸坊",
+        "meters": 242.724,
+        "lineOfSight": false
+      },
+      {
+        "start": "出发1055",
+        "end": "水榭",
+        "meters": 272.649,
+        "lineOfSight": false
+      },
+      {
+        "start": "出发1055",
+        "end": "东大路",
+        "meters": 80.37,
+        "lineOfSight": true
+      },
+      {
+        "start": "出发1055",
+        "end": "北宅内",
+        "meters": 252.305,
+        "lineOfSight": false
+      },
+      {
+        "start": "出发1055",
+        "end": "西宅内",
+        "meters": 251.033,
+        "lineOfSight": false
+      },
+      {
+        "start": "出发1055",
+        "end": "南宅内",
+        "meters": 195.556,
+        "lineOfSight": false
+      },
+      {
+        "start": "出发1055",
+        "end": "南岸东",
+        "meters": 38.406,
+        "lineOfSight": true
+      },
+      {
+        "start": "到达1056",
+        "end": "spawn",
+        "meters": 197.186,
+        "lineOfSight": false
+      },
+      {
+        "start": "到达1056",
+        "end": "到达1053",
+        "meters": 215.842,
+        "lineOfSight": false
+      },
+      {
+        "start": "到达1056",
+        "end": "出发1054",
+        "meters": 221.445,
+        "lineOfSight": false
+      },
+      {
+        "start": "到达1056",
+        "end": "出发1055",
+        "meters": 7.159,
+        "lineOfSight": true
+      },
+      {
+        "start": "到达1056",
+        "end": "到达1157",
+        "meters": 310.702,
+        "lineOfSight": false
+      },
+      {
+        "start": "到达1056",
+        "end": "出发1158",
+        "meters": 318.135,
+        "lineOfSight": false
+      },
+      {
+        "start": "到达1056",
+        "end": "纸坊",
+        "meters": 240.208,
+        "lineOfSight": false
+      },
+      {
+        "start": "到达1056",
+        "end": "水榭",
+        "meters": 266.714,
+        "lineOfSight": false
+      },
+      {
+        "start": "到达1056",
+        "end": "东大路",
+        "meters": 79.496,
+        "lineOfSight": true
+      },
+      {
+        "start": "到达1056",
+        "end": "北宅内",
+        "meters": 245.779,
+        "lineOfSight": false
+      },
+      {
+        "start": "到达1056",
+        "end": "西宅内",
+        "meters": 244.507,
+        "lineOfSight": false
+      },
+      {
+        "start": "到达1056",
+        "end": "南宅内",
+        "meters": 189.03,
+        "lineOfSight": false
+      },
+      {
+        "start": "到达1056",
+        "end": "南岸东",
+        "meters": 32.558,
+        "lineOfSight": true
+      },
+      {
+        "start": "到达1157",
+        "end": "spawn",
+        "meters": 142.37,
+        "lineOfSight": true
+      },
+      {
+        "start": "到达1157",
+        "end": "到达1053",
+        "meters": 169.867,
+        "lineOfSight": false
+      },
+      {
+        "start": "到达1157",
+        "end": "出发1054",
+        "meters": 176.236,
+        "lineOfSight": false
+      },
+      {
+        "start": "到达1157",
+        "end": "出发1055",
+        "meters": 320.303,
+        "lineOfSight": false
+      },
+      {
+        "start": "到达1157",
+        "end": "到达1056",
+        "meters": 313.648,
+        "lineOfSight": false
+      },
+      {
+        "start": "到达1157",
+        "end": "出发1158",
+        "meters": 7.433,
+        "lineOfSight": true
+      },
+      {
+        "start": "到达1157",
+        "end": "纸坊",
+        "meters": 110.711,
+        "lineOfSight": false
+      },
+      {
+        "start": "到达1157",
+        "end": "水榭",
+        "meters": 259.156,
+        "lineOfSight": false
+      },
+      {
+        "start": "到达1157",
+        "end": "东大路",
+        "meters": 277.459,
+        "lineOfSight": false
+      },
+      {
+        "start": "到达1157",
+        "end": "北宅内",
+        "meters": 83.984,
+        "lineOfSight": false
+      },
+      {
+        "start": "到达1157",
+        "end": "西宅内",
+        "meters": 104.949,
+        "lineOfSight": false
+      },
+      {
+        "start": "到达1157",
+        "end": "南宅内",
+        "meters": 135.294,
+        "lineOfSight": false
+      },
+      {
+        "start": "到达1157",
+        "end": "南岸东",
+        "meters": 283.051,
+        "lineOfSight": false
+      },
+      {
+        "start": "出发1158",
+        "end": "spawn",
+        "meters": 149.712,
+        "lineOfSight": true
+      },
+      {
+        "start": "出发1158",
+        "end": "到达1053",
+        "meters": 174.591,
+        "lineOfSight": false
+      },
+      {
+        "start": "出发1158",
+        "end": "出发1054",
+        "meters": 180.961,
+        "lineOfSight": false
+      },
+      {
+        "start": "出发1158",
+        "end": "出发1055",
+        "meters": 326.658,
+        "lineOfSight": false
+      },
+      {
+        "start": "出发1158",
+        "end": "到达1056",
+        "meters": 320.003,
+        "lineOfSight": false
+      },
+      {
+        "start": "出发1158",
+        "end": "到达1157",
+        "meters": 7.433,
+        "lineOfSight": true
+      },
+      {
+        "start": "出发1158",
+        "end": "纸坊",
+        "meters": 116.116,
+        "lineOfSight": false
+      },
+      {
+        "start": "出发1158",
+        "end": "水榭",
+        "meters": 266.524,
+        "lineOfSight": false
+      },
+      {
+        "start": "出发1158",
+        "end": "东大路",
+        "meters": 284.452,
+        "lineOfSight": false
+      },
+      {
+        "start": "出发1158",
+        "end": "北宅内",
+        "meters": 90.654,
+        "lineOfSight": false
+      },
+      {
+        "start": "出发1158",
+        "end": "西宅内",
+        "meters": 107.554,
+        "lineOfSight": false
+      },
+      {
+        "start": "出发1158",
+        "end": "南宅内",
+        "meters": 141.971,
+        "lineOfSight": false
+      },
+      {
+        "start": "出发1158",
+        "end": "南岸东",
+        "meters": 289.721,
+        "lineOfSight": false
+      },
+      {
+        "start": "纸坊",
+        "end": "spawn",
+        "meters": 75.914,
+        "lineOfSight": false
+      },
+      {
+        "start": "纸坊",
+        "end": "到达1053",
+        "meters": 171.235,
+        "lineOfSight": false
+      },
+      {
+        "start": "纸坊",
+        "end": "出发1054",
+        "meters": 176.838,
+        "lineOfSight": false
+      },
+      {
+        "start": "纸坊",
+        "end": "出发1055",
+        "meters": 253.441,
+        "lineOfSight": false
+      },
+      {
+        "start": "纸坊",
+        "end": "到达1056",
+        "meters": 250.978,
+        "lineOfSight": false
+      },
+      {
+        "start": "纸坊",
+        "end": "到达1157",
+        "meters": 110.711,
+        "lineOfSight": false
+      },
+      {
+        "start": "纸坊",
+        "end": "出发1158",
+        "meters": 115.618,
+        "lineOfSight": false
+      },
+      {
+        "start": "纸坊",
+        "end": "水榭",
+        "meters": 197.932,
+        "lineOfSight": false
+      },
+      {
+        "start": "纸坊",
+        "end": "东大路",
+        "meters": 184.929,
+        "lineOfSight": false
+      },
+      {
+        "start": "纸坊",
+        "end": "北宅内",
+        "meters": 90.761,
+        "lineOfSight": false
+      },
+      {
+        "start": "纸坊",
+        "end": "西宅内",
+        "meters": 128.955,
+        "lineOfSight": false
+      },
+      {
+        "start": "纸坊",
+        "end": "南宅内",
+        "meters": 119.088,
+        "lineOfSight": false
+      },
+      {
+        "start": "纸坊",
+        "end": "南岸东",
+        "meters": 253.415,
+        "lineOfSight": false
+      },
+      {
+        "start": "水榭",
+        "end": "spawn",
+        "meters": 121.195,
+        "lineOfSight": false
+      },
+      {
+        "start": "水榭",
+        "end": "到达1053",
+        "meters": 249.403,
+        "lineOfSight": false
+      },
+      {
+        "start": "水榭",
+        "end": "出发1054",
+        "meters": 255.006,
+        "lineOfSight": false
+      },
+      {
+        "start": "水榭",
+        "end": "出发1055",
+        "meters": 269.676,
+        "lineOfSight": false
+      },
+      {
+        "start": "水榭",
+        "end": "到达1056",
+        "meters": 263.021,
+        "lineOfSight": false
+      },
+      {
+        "start": "水榭",
+        "end": "到达1157",
+        "meters": 255.797,
+        "lineOfSight": false
+      },
+      {
+        "start": "水榭",
+        "end": "出发1158",
+        "meters": 263.23,
+        "lineOfSight": false
+      },
+      {
+        "start": "水榭",
+        "end": "纸坊",
+        "meters": 198.237,
+        "lineOfSight": false
+      },
+      {
+        "start": "水榭",
+        "end": "东大路",
+        "meters": 210.523,
+        "lineOfSight": false
+      },
+      {
+        "start": "水榭",
+        "end": "北宅内",
+        "meters": 192.399,
+        "lineOfSight": false
+      },
+      {
+        "start": "水榭",
+        "end": "西宅内",
+        "meters": 211.695,
+        "lineOfSight": false
+      },
+      {
+        "start": "水榭",
+        "end": "南宅内",
+        "meters": 150.014,
+        "lineOfSight": false
+      },
+      {
+        "start": "水榭",
+        "end": "南岸东",
+        "meters": 232.451,
+        "lineOfSight": false
+      },
+      {
+        "start": "东大路",
+        "end": "spawn",
+        "meters": 142.47,
+        "lineOfSight": false
+      },
+      {
+        "start": "东大路",
+        "end": "到达1053",
+        "meters": 160.454,
+        "lineOfSight": false
+      },
+      {
+        "start": "东大路",
+        "end": "出发1054",
+        "meters": 166.057,
+        "lineOfSight": false
+      },
+      {
+        "start": "东大路",
+        "end": "出发1055",
+        "meters": 80.37,
+        "lineOfSight": true
+      },
+      {
+        "start": "东大路",
+        "end": "到达1056",
+        "meters": 79.496,
+        "lineOfSight": true
+      },
+      {
+        "start": "东大路",
+        "end": "到达1157",
+        "meters": 277.459,
+        "lineOfSight": false
+      },
+      {
+        "start": "东大路",
+        "end": "出发1158",
+        "meters": 284.452,
+        "lineOfSight": false
+      },
+      {
+        "start": "东大路",
+        "end": "纸坊",
+        "meters": 184.929,
+        "lineOfSight": false
+      },
+      {
+        "start": "东大路",
+        "end": "水榭",
+        "meters": 219.958,
+        "lineOfSight": false
+      },
+      {
+        "start": "东大路",
+        "end": "北宅内",
+        "meters": 225.242,
+        "lineOfSight": false
+      },
+      {
+        "start": "东大路",
+        "end": "西宅内",
+        "meters": 261.255,
+        "lineOfSight": false
+      },
+      {
+        "start": "东大路",
+        "end": "南宅内",
+        "meters": 199.173,
+        "lineOfSight": false
+      },
+      {
+        "start": "东大路",
+        "end": "南岸东",
+        "meters": 103.582,
+        "lineOfSight": false
+      },
+      {
+        "start": "北宅内",
+        "end": "spawn",
+        "meters": 84.067,
+        "lineOfSight": false
+      },
+      {
+        "start": "北宅内",
+        "end": "到达1053",
+        "meters": 221.456,
+        "lineOfSight": false
+      },
+      {
+        "start": "北宅内",
+        "end": "出发1054",
+        "meters": 227.059,
+        "lineOfSight": false
+      },
+      {
+        "start": "北宅内",
+        "end": "出发1055",
+        "meters": 255.146,
+        "lineOfSight": false
+      },
+      {
+        "start": "北宅内",
+        "end": "到达1056",
+        "meters": 248.491,
+        "lineOfSight": false
+      },
+      {
+        "start": "北宅内",
+        "end": "到达1157",
+        "meters": 84.012,
+        "lineOfSight": false
+      },
+      {
+        "start": "北宅内",
+        "end": "出发1158",
+        "meters": 90.31,
+        "lineOfSight": false
+      },
+      {
+        "start": "北宅内",
+        "end": "纸坊",
+        "meters": 90.761,
+        "lineOfSight": false
+      },
+      {
+        "start": "北宅内",
+        "end": "水榭",
+        "meters": 193.333,
+        "lineOfSight": false
+      },
+      {
+        "start": "北宅内",
+        "end": "东大路",
+        "meters": 229.926,
+        "lineOfSight": false
+      },
+      {
+        "start": "北宅内",
+        "end": "西宅内",
+        "meters": 51.397,
+        "lineOfSight": false
+      },
+      {
+        "start": "北宅内",
+        "end": "南宅内",
+        "meters": 78.799,
+        "lineOfSight": false
+      },
+      {
+        "start": "北宅内",
+        "end": "南岸东",
+        "meters": 217.856,
+        "lineOfSight": false
+      },
+      {
+        "start": "西宅内",
+        "end": "spawn",
+        "meters": 111.558,
+        "lineOfSight": false
+      },
+      {
+        "start": "西宅内",
+        "end": "到达1053",
+        "meters": 264.534,
+        "lineOfSight": false
+      },
+      {
+        "start": "西宅内",
+        "end": "出发1054",
+        "meters": 262.057,
+        "lineOfSight": false
+      },
+      {
+        "start": "西宅内",
+        "end": "出发1055",
+        "meters": 251.003,
+        "lineOfSight": false
+      },
+      {
+        "start": "西宅内",
+        "end": "到达1056",
+        "meters": 244.348,
+        "lineOfSight": false
+      },
+      {
+        "start": "西宅内",
+        "end": "到达1157",
+        "meters": 104.949,
+        "lineOfSight": false
+      },
+      {
+        "start": "西宅内",
+        "end": "出发1158",
+        "meters": 107.554,
+        "lineOfSight": false
+      },
+      {
+        "start": "西宅内",
+        "end": "纸坊",
+        "meters": 129.424,
+        "lineOfSight": false
+      },
+      {
+        "start": "西宅内",
+        "end": "水榭",
+        "meters": 211.695,
+        "lineOfSight": false
+      },
+      {
+        "start": "西宅内",
+        "end": "东大路",
+        "meters": 256.081,
+        "lineOfSight": false
+      },
+      {
+        "start": "西宅内",
+        "end": "北宅内",
+        "meters": 51.397,
+        "lineOfSight": false
+      },
+      {
+        "start": "西宅内",
+        "end": "南宅内",
+        "meters": 71.96,
+        "lineOfSight": false
+      },
+      {
+        "start": "西宅内",
+        "end": "南岸东",
+        "meters": 213.778,
+        "lineOfSight": false
+      },
+      {
+        "start": "南宅内",
+        "end": "spawn",
+        "meters": 62.472,
+        "lineOfSight": false
+      },
+      {
+        "start": "南宅内",
+        "end": "到达1053",
+        "meters": 215.795,
+        "lineOfSight": false
+      },
+      {
+        "start": "南宅内",
+        "end": "出发1054",
+        "meters": 221.398,
+        "lineOfSight": false
+      },
+      {
+        "start": "南宅内",
+        "end": "出发1055",
+        "meters": 195.525,
+        "lineOfSight": false
+      },
+      {
+        "start": "南宅内",
+        "end": "到达1056",
+        "meters": 188.87,
+        "lineOfSight": false
+      },
+      {
+        "start": "南宅内",
+        "end": "到达1157",
+        "meters": 135.276,
+        "lineOfSight": false
+      },
+      {
+        "start": "南宅内",
+        "end": "出发1158",
+        "meters": 141.574,
+        "lineOfSight": false
+      },
+      {
+        "start": "南宅内",
+        "end": "纸坊",
+        "meters": 115.016,
+        "lineOfSight": false
+      },
+      {
+        "start": "南宅内",
+        "end": "水榭",
+        "meters": 149.954,
+        "lineOfSight": false
+      },
+      {
+        "start": "南宅内",
+        "end": "东大路",
+        "meters": 200.196,
+        "lineOfSight": false
+      },
+      {
+        "start": "南宅内",
+        "end": "北宅内",
+        "meters": 78.799,
+        "lineOfSight": false
+      },
+      {
+        "start": "南宅内",
+        "end": "西宅内",
+        "meters": 71.96,
+        "lineOfSight": false
+      },
+      {
+        "start": "南宅内",
+        "end": "南岸东",
+        "meters": 158.301,
+        "lineOfSight": false
+      },
+      {
+        "start": "南岸东",
+        "end": "spawn",
+        "meters": 180.092,
+        "lineOfSight": false
+      },
+      {
+        "start": "南岸东",
+        "end": "到达1053",
+        "meters": 238.823,
+        "lineOfSight": false
+      },
+      {
+        "start": "南岸东",
+        "end": "出发1054",
+        "meters": 244.426,
+        "lineOfSight": false
+      },
+      {
+        "start": "南岸东",
+        "end": "出发1055",
+        "meters": 38.406,
+        "lineOfSight": true
+      },
+      {
+        "start": "南岸东",
+        "end": "到达1056",
+        "meters": 33.094,
+        "lineOfSight": true
+      },
+      {
+        "start": "南岸东",
+        "end": "到达1157",
+        "meters": 281.859,
+        "lineOfSight": false
+      },
+      {
+        "start": "南岸东",
+        "end": "出发1158",
+        "meters": 289.292,
+        "lineOfSight": false
+      },
+      {
+        "start": "南岸东",
+        "end": "纸坊",
+        "meters": 249.734,
+        "lineOfSight": false
+      },
+      {
+        "start": "南岸东",
+        "end": "水榭",
+        "meters": 237.029,
+        "lineOfSight": false
+      },
+      {
+        "start": "南岸东",
+        "end": "东大路",
+        "meters": 103.582,
+        "lineOfSight": false
+      },
+      {
+        "start": "南岸东",
+        "end": "北宅内",
+        "meters": 216.936,
+        "lineOfSight": false
+      },
+      {
+        "start": "南岸东",
+        "end": "西宅内",
+        "meters": 215.664,
+        "lineOfSight": false
+      },
+      {
+        "start": "南岸东",
+        "end": "南宅内",
+        "meters": 160.187,
+        "lineOfSight": false
+      },
+      {
+        "start": "spawn",
+        "end": "北阶",
+        "meters": 162.884,
+        "lineOfSight": false
+      },
+      {
+        "start": "北阶",
+        "end": "spawn",
+        "meters": 157.481,
+        "lineOfSight": false
+      },
+      {
+        "start": "spawn",
+        "end": "北阶下",
+        "meters": 159.246,
+        "lineOfSight": false
+      },
+      {
+        "start": "北阶下",
+        "end": "spawn",
+        "meters": 155.001,
+        "lineOfSight": false
+      },
+      {
+        "start": "spawn",
+        "end": "茶田",
+        "meters": 127.694,
+        "lineOfSight": false
+      },
+      {
+        "start": "茶田",
+        "end": "spawn",
+        "meters": 121.124,
+        "lineOfSight": false
+      },
+      {
+        "start": "spawn",
+        "end": "晒纸场",
+        "meters": 135.104,
+        "lineOfSight": false
+      },
+      {
+        "start": "晒纸场",
+        "end": "spawn",
+        "meters": 128.534,
+        "lineOfSight": false
+      },
+      {
+        "start": "spawn",
+        "end": "纸坊阶顶",
+        "meters": 63.912,
+        "lineOfSight": true
+      },
+      {
+        "start": "纸坊阶顶",
+        "end": "spawn",
+        "meters": 63.912,
+        "lineOfSight": true
+      },
+      {
+        "start": "spawn",
+        "end": "纸坊阶下",
+        "meters": 40.264,
+        "lineOfSight": true
+      },
+      {
+        "start": "纸坊阶下",
+        "end": "spawn",
+        "meters": 40.264,
+        "lineOfSight": true
+      },
+      {
+        "start": "spawn",
+        "end": "西岔口",
+        "meters": 122.88,
+        "lineOfSight": true
+      },
+      {
+        "start": "西岔口",
+        "end": "spawn",
+        "meters": 122.88,
+        "lineOfSight": true
+      },
+      {
+        "start": "spawn",
+        "end": "东桥西头",
+        "meters": 94.202,
+        "lineOfSight": true
+      },
+      {
+        "start": "东桥西头",
+        "end": "spawn",
+        "meters": 94.202,
+        "lineOfSight": true
+      },
+      {
+        "start": "spawn",
+        "end": "东桥东头",
+        "meters": 123.498,
+        "lineOfSight": false
+      },
+      {
+        "start": "东桥东头",
+        "end": "spawn",
+        "meters": 119.72,
+        "lineOfSight": false
+      },
+      {
+        "start": "spawn",
+        "end": "街心",
+        "meters": 11.861,
+        "lineOfSight": true
+      },
+      {
+        "start": "街心",
+        "end": "spawn",
+        "meters": 11.861,
+        "lineOfSight": true
+      },
+      {
+        "start": "spawn",
+        "end": "牌坊",
+        "meters": 10.705,
+        "lineOfSight": true
+      },
+      {
+        "start": "牌坊",
+        "end": "spawn",
+        "meters": 10.705,
+        "lineOfSight": true
+      },
+      {
+        "start": "spawn",
+        "end": "牌坊南",
+        "meters": 24.183,
+        "lineOfSight": true
+      },
+      {
+        "start": "牌坊南",
+        "end": "spawn",
+        "meters": 24.183,
+        "lineOfSight": true
+      },
+      {
+        "start": "spawn",
+        "end": "南桥北",
+        "meters": 55.688,
+        "lineOfSight": true
+      },
+      {
+        "start": "南桥北",
+        "end": "spawn",
+        "meters": 55.597,
+        "lineOfSight": true
+      },
+      {
+        "start": "spawn",
+        "end": "南桥南",
+        "meters": 74.695,
+        "lineOfSight": true
+      },
+      {
+        "start": "南桥南",
+        "end": "spawn",
+        "meters": 74.695,
+        "lineOfSight": true
+      },
+      {
+        "start": "spawn",
+        "end": "南岸",
+        "meters": 109.51,
+        "lineOfSight": false
+      },
+      {
+        "start": "南岸",
+        "end": "spawn",
+        "meters": 109.51,
+        "lineOfSight": false
+      },
+      {
+        "start": "spawn",
+        "end": "西街",
+        "meters": 88.458,
+        "lineOfSight": false
+      },
+      {
+        "start": "西街",
+        "end": "spawn",
+        "meters": 88.458,
+        "lineOfSight": false
+      },
+      {
+        "start": "spawn",
+        "end": "纸坊西口",
+        "meters": 59.019,
+        "lineOfSight": false
+      },
+      {
+        "start": "纸坊西口",
+        "end": "spawn",
+        "meters": 59.019,
+        "lineOfSight": false
+      },
+      {
+        "start": "spawn",
+        "end": "东铺",
+        "meters": 57.232,
+        "lineOfSight": true
+      },
+      {
+        "start": "东铺",
+        "end": "spawn",
+        "meters": 57.232,
+        "lineOfSight": true
+      },
+      {
+        "start": "spawn",
+        "end": "南铺",
+        "meters": 58.974,
+        "lineOfSight": false
+      },
+      {
+        "start": "南铺",
+        "end": "spawn",
+        "meters": 58.974,
+        "lineOfSight": false
+      },
+      {
+        "start": "spawn",
+        "end": "西铺",
+        "meters": 48.553,
+        "lineOfSight": true
+      },
+      {
+        "start": "西铺",
+        "end": "spawn",
+        "meters": 48.553,
+        "lineOfSight": true
+      },
+      {
+        "start": "spawn",
+        "end": "石拱西",
+        "meters": 52.942,
+        "lineOfSight": false
+      },
+      {
+        "start": "石拱西",
+        "end": "spawn",
+        "meters": 52.942,
+        "lineOfSight": false
+      },
+      {
+        "start": "spawn",
+        "end": "石拱中",
+        "meters": 71.243,
+        "lineOfSight": false
+      },
+      {
+        "start": "石拱中",
+        "end": "spawn",
+        "meters": 71.243,
+        "lineOfSight": false
+      },
+      {
+        "start": "spawn",
+        "end": "石拱东",
+        "meters": 89.581,
+        "lineOfSight": false
+      },
+      {
+        "start": "石拱东",
+        "end": "spawn",
+        "meters": 89.581,
+        "lineOfSight": false
+      },
+      {
+        "start": "spawn",
+        "end": "曲廊",
+        "meters": 102.702,
+        "lineOfSight": false
+      },
+      {
+        "start": "曲廊",
+        "end": "spawn",
+        "meters": 102.702,
+        "lineOfSight": false
+      },
+      {
+        "start": "spawn",
+        "end": "西林",
+        "meters": 150.881,
+        "lineOfSight": false
+      },
+      {
+        "start": "西林",
+        "end": "spawn",
+        "meters": 151.472,
+        "lineOfSight": false
+      },
+      {
+        "start": "spawn",
+        "end": "北巷",
+        "meters": 139.628,
+        "lineOfSight": false
+      },
+      {
+        "start": "北巷",
+        "end": "spawn",
+        "meters": 134.58,
+        "lineOfSight": false
+      },
+      {
+        "start": "东桥西头",
+        "end": "东桥东头",
+        "meters": 26.371,
+        "lineOfSight": true
+      },
+      {
+        "start": "东桥东头",
+        "end": "东桥西头",
+        "meters": 26.371,
+        "lineOfSight": true
+      },
+      {
+        "start": "南桥北",
+        "end": "南桥南",
+        "meters": 19.192,
+        "lineOfSight": true
+      },
+      {
+        "start": "南桥南",
+        "end": "南桥北",
+        "meters": 19.192,
+        "lineOfSight": true
+      },
+      {
+        "start": "石拱西",
+        "end": "石拱中",
+        "meters": 24.513,
+        "lineOfSight": true
+      },
+      {
+        "start": "石拱中",
+        "end": "石拱西",
+        "meters": 24.513,
+        "lineOfSight": true
+      },
+      {
+        "start": "石拱中",
+        "end": "石拱东",
+        "meters": 19.511,
+        "lineOfSight": true
+      },
+      {
+        "start": "石拱东",
+        "end": "石拱中",
+        "meters": 19.511,
+        "lineOfSight": true
+      },
+      {
+        "start": "石拱东",
+        "end": "曲廊",
+        "meters": 13.779,
+        "lineOfSight": true
+      },
+      {
+        "start": "曲廊",
+        "end": "石拱东",
+        "meters": 13.779,
+        "lineOfSight": true
+      },
+      {
+        "start": "曲廊",
+        "end": "水榭",
+        "meters": 18.931,
+        "lineOfSight": false
+      },
+      {
+        "start": "水榭",
+        "end": "曲廊",
+        "meters": 18.798,
+        "lineOfSight": false
+      },
+      {
+        "start": "纸坊阶顶",
+        "end": "纸坊阶下",
+        "meters": 24.321,
+        "lineOfSight": true
+      },
+      {
+        "start": "纸坊阶下",
+        "end": "纸坊阶顶",
+        "meters": 24.321,
+        "lineOfSight": true
+      },
+      {
+        "start": "北阶",
+        "end": "北阶下",
+        "meters": 8.497,
+        "lineOfSight": true
+      },
+      {
+        "start": "北阶下",
+        "end": "北阶",
+        "meters": 8.497,
+        "lineOfSight": true
+      }
+    ],
+    "separatedRoutes": [],
+    "maskSha256": "ac683ef96658361789b2c994af339ed2b323e48568671d57ae88244e2dc13e63",
+    "maskBytes": 35840,
+    "engineAccepted": false,
+    "serverNavigationPublished": false
+  },
+  "navigationPlanPath": "Docs/VerificationEvidence/hd50-15-34-new-20261229/navigation-plan.json",
+  "spawnAdjustment": {
+    "fromClient": {
+      "x": 167.5,
+      "y": 0.0,
+      "z": 111.0
+    },
+    "sourceCommit": "939c83eb8",
+    "used": {
+      "x": 167.75,
+      "y": 0,
+      "z": 108.25
+    },
+    "reason": "New version only. The original point is on the painted lintel. The adjusted spawn is on paving below it, clear of both timber posts.",
+    "keptPortalRecords": true
+  }
+}

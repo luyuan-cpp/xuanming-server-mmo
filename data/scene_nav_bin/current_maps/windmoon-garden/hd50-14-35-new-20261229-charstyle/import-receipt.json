@@ -1,0 +1,22 @@
+{
+  "schemaVersion": 1,
+  "sceneId": 35,
+  "key": "windmoon-garden",
+  "revision": "hd50-14-35-new-20261229-charstyle",
+  "navPath": "data/scene_nav_bin/current_maps/windmoon-garden/hd50-14-35-new-20261229-charstyle/scene.bin",
+  "sourceSha256": "6de7114261c52a7e3f73cbd8ed86e7cf12640b0a00646df7b97960f88a3967da",
+  "walkmaskPackedSha256": "4b5e856e444822491d9517ca65a1d21a6e333a45ab8d848f2a1b6135b66ae27f",
+  "navSha256": "113b810590015ac6bf37a1eaf8dc2e7a39bce9986c3444fddb312419b3dc45f2",
+  "maskSha256": "2779f62582eab7187f0d300247c4c870610868e1d9ce78c1cdb322de504aab79",
+  "navBytes": 432784,
+  "maskBytes": 64576,
+  "walkmaskRows": 448,
+  "walkmaskColumns": 576,
+  "walkableCells": 186977,
+  "spawnWorld": {
+    "x": 130.25,
+    "y": 0.0,
+    "z": 101.75
+  },
+  "plan2SceneSha256": "6ece6ac27e390cf8b545d7d1c51932f77131a8cdc6ecc56e34f26ac85ae3ceb0"
+}

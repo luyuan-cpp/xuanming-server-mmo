@@ -1,0 +1,57 @@
+{
+  "schemaVersion": 2,
+  "key": "chitao-market",
+  "name": "赤陶集",
+  "sceneId": 33,
+  "worldRect": {
+    "x": 0.0,
+    "y": 0.0,
+    "width": 160.0,
+    "height": 128.0
+  },
+  "effectiveWorldRect": {
+    "x": 0.0,
+    "y": 15.5,
+    "width": 150.0,
+    "height": 112.5
+  },
+  "cellSize": 0.5,
+  "walkmaskColumns": 320,
+  "walkmaskRows": 256,
+  "spawnWorld": {
+    "x": 16.25,
+    "y": 0.0,
+    "z": 27.421875
+  },
+  "layoutPixels": {
+    "width": 2560,
+    "height": 2048
+  },
+  "revision": "hd50-35-33-new-detail-20261229",
+  "appearance": "normal",
+  "resourceRoot": "World/QdaoMaps20261102/chitao-market/hd50-35-33-new-detail-20261229/normal/8fd1d6882b76ed0be6140d4e812e9a588d8573bd02c2e8b0a0478e1ff822d9e2/",
+  "hasAlpha": true,
+  "clientOnly": false,
+  "authoritativeServerRegistered": true,
+  "artStatus": "formal_tiles_overview",
+  "layoutSha256": "8fd1d6882b76ed0be6140d4e812e9a588d8573bd02c2e8b0a0478e1ff822d9e2",
+  "layoutDerivation": "NW anchored 2400x1800 active region in 2560x2048 RGBA at 16 pixels per meter. Only the layout carries padding.",
+  "imageRect": {
+    "x": 0,
+    "y": 0,
+    "width": 16384,
+    "height": 12288
+  },
+  "referenceWidth": 16384,
+  "referenceHeight": 12288,
+  "navigationPlanPath": "Docs/VerificationEvidence/hd50-35-33-new-detail-20261229/navigation-plan.json",
+  "navigationPlanSha256": "eae888a44bafcc4927e2c14d2cd543d2a45c8170250eedfb597d982a84aa927a",
+  "navigationSha256": "d0dd9256b90042c140476b935da933fcc39ef7f996b1ae0081070b0ce241a5cb",
+  "walkmaskSha256": "48e4bb2bbccd269f0ce6ab3ed97da741bc2152e265acf342f67d3fa70fdbc928",
+  "walkmaskPackedSha256": "edb8d0919b29ffa2ff9bb0b0f6749c7fd830e801a5fc0420a3feb9e106bf5437",
+  "maskEncoding": "base64-msb-first-row-major-top-to-bottom",
+  "walkableCellCount": 54040,
+  "navigationStatus": "offline_bake_verified",
+  "runtimeEngineAcceptance": false,
+  "sceneBinSha256": "e4735a0d5750aae4e6beb913156db1653fc2ad8100204791d2001961b6d0c81a"
+}

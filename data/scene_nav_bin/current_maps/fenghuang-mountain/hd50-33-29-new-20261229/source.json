@@ -1,0 +1,57 @@
+{
+  "schemaVersion": 2,
+  "key": "fenghuang-mountain",
+  "sceneId": 29,
+  "revision": "hd50-33-29-new-20261229",
+  "name": "凤凰山",
+  "appearance": "normal",
+  "resourceRoot": "World/QdaoMaps20261102/fenghuang-mountain/hd50-33-29-new-20261229/normal/56bff8624e590f691e28df8b5febfa9dd90d96c9a5314bf645d8e7f74b28da33/",
+  "hasAlpha": false,
+  "clientOnly": false,
+  "authoritativeServerRegistered": true,
+  "artStatus": "formal_tiles_overview",
+  "layoutPixels": {
+    "width": 2000,
+    "height": 2000
+  },
+  "layoutSha256": "56bff8624e590f691e28df8b5febfa9dd90d96c9a5314bf645d8e7f74b28da33",
+  "layoutDerivation": "8 px/m effective area, area resampled from plates/overview_4k.png",
+  "worldRect": {
+    "x": 0.0,
+    "y": 0.0,
+    "width": 256.0,
+    "height": 256.0
+  },
+  "effectiveWorldRect": {
+    "x": 0.0,
+    "y": 6.0,
+    "width": 250.0,
+    "height": 250.0
+  },
+  "cellSize": 0.5,
+  "walkmaskColumns": 512,
+  "walkmaskRows": 512,
+  "spawnWorld": {
+    "x": 120.0,
+    "y": 0.0,
+    "z": 88.0
+  },
+  "referenceWidth": 16384,
+  "referenceHeight": 16384,
+  "imageRect": {
+    "x": 0,
+    "y": 0,
+    "width": 16384,
+    "height": 16384
+  },
+  "navigationPlanPath": "Docs/VerificationEvidence/hd50-33-29-new-20261229/navigation-plan.json",
+  "navigationPlanSha256": "e19ff6d4392a8aa7113de958c35f3fb4034eacc6041e35919f46c1e0f2408927",
+  "navigationSha256": "da986887227231261441b2eaad3b603189ec320e4d207e6763ddea01867d4b7e",
+  "walkmaskSha256": "df7079aa3895c93a45bd9e658ab84069b68a7ded703f1bd4ef8d7c5e16237a65",
+  "walkmaskPackedSha256": "bc8041b7c11de9883afe565c97a7acdc44f364f1d46f77ba940fe7178b38f384",
+  "maskEncoding": "base64-msb-first-row-major-top-to-bottom",
+  "walkableCellCount": 196836,
+  "navigationStatus": "offline_bake_verified",
+  "runtimeEngineAcceptance": false,
+  "sceneBinSha256": "b1d006d5cad43ef7726b59e637835586aebe6a185f077068adc9e962e86de436"
+}

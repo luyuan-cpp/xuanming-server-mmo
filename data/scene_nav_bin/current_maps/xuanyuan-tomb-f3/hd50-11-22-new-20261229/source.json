@@ -1,0 +1,58 @@
+{
+  "schemaVersion": 2,
+  "key": "xuanyuan-tomb-f3",
+  "sceneId": 22,
+  "revision": "hd50-11-22-new-20261229",
+  "name": "轩辕坟三层",
+  "appearance": "normal",
+  "resourceRoot": "World/QdaoMaps20261102/xuanyuan-tomb-f3/hd50-11-22-new-20261229/normal/c51d1a047ef039c6379b88171cb4e9b893e556f4568f24ccbf54385e1e55161f/",
+  "hasAlpha": true,
+  "terrainHasAlpha": false,
+  "clientOnly": false,
+  "authoritativeServerRegistered": true,
+  "artStatus": "formal_tiles_overview",
+  "layoutPixels": {
+    "width": 5120,
+    "height": 3072
+  },
+  "layoutSha256": "c51d1a047ef039c6379b88171cb4e9b893e556f4568f24ccbf54385e1e55161f",
+  "layoutDerivation": "Full 200x120 grid at 25.6px/m, overview resampled to 4407x2857 at NW corner. Transparent east/south grid overhang only.",
+  "worldRect": {
+    "x": 0.0,
+    "y": 0.0,
+    "width": 200.0,
+    "height": 120.0
+  },
+  "effectiveWorldRect": {
+    "x": 0.0,
+    "y": 8.3984375,
+    "width": 172.1484375,
+    "height": 111.6015625
+  },
+  "imageRect": {
+    "x": 0,
+    "y": 0,
+    "width": 16384,
+    "height": 10624
+  },
+  "referenceWidth": 4407,
+  "referenceHeight": 2857,
+  "cellSize": 0.5,
+  "walkmaskColumns": 400,
+  "walkmaskRows": 240,
+  "spawnWorld": {
+    "x": 74.25,
+    "y": 0.0,
+    "z": 58.25
+  },
+  "navigationPlanPath": "Docs/VerificationEvidence/hd50-11-22-new-20261229/navigation-plan.json",
+  "navigationPlanSha256": "1a09222fe63f7490865eeaa4c8a85b31cfc6abe4cb6830e74dd75a499955cdcc",
+  "navigationSha256": "15352f35654329da11429082cfe6d879511b2654e98d725419909b8d8601744f",
+  "walkmaskSha256": "f20828033c194d0c27423b68a08de9fd16f859a3b43eadd382a39736661d0d1e",
+  "walkmaskPackedSha256": "7047b466fb5cb0e9f1a391705c334088655240566f8c3b27abbc82f8d5d34842",
+  "maskEncoding": "base64-msb-first-row-major-top-to-bottom",
+  "walkableCellCount": 60044,
+  "navigationStatus": "offline_bake_verified",
+  "runtimeEngineAcceptance": false,
+  "sceneBinSha256": "886cf5ee6f065a6e4e7345efd77447a2b3efb304c5c11f49eb9a0e7094d1dc51"
+}

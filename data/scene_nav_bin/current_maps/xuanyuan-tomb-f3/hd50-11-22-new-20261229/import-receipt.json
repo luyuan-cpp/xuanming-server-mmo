@@ -1,0 +1,22 @@
+{
+  "schemaVersion": 1,
+  "sceneId": 22,
+  "key": "xuanyuan-tomb-f3",
+  "revision": "hd50-11-22-new-20261229",
+  "navPath": "data/scene_nav_bin/current_maps/xuanyuan-tomb-f3/hd50-11-22-new-20261229/scene.bin",
+  "sourceSha256": "9c3363f63907f2ddd62b612d10991a54bbb16e9d237ab7c7800582295b862316",
+  "walkmaskPackedSha256": "7047b466fb5cb0e9f1a391705c334088655240566f8c3b27abbc82f8d5d34842",
+  "navSha256": "886cf5ee6f065a6e4e7345efd77447a2b3efb304c5c11f49eb9a0e7094d1dc51",
+  "maskSha256": "565400840977919c9d014946f4fa358f5eaa8adf9a90a6794dcc805f349ec9c7",
+  "navBytes": 436944,
+  "maskBytes": 24069,
+  "walkmaskRows": 240,
+  "walkmaskColumns": 400,
+  "walkableCells": 60044,
+  "spawnWorld": {
+    "x": 74.25,
+    "y": 0.0,
+    "z": 58.25
+  },
+  "plan2SceneSha256": "0b6958901c616d38166146eec950c10326b72816935c46ffb1ab8e432370956d"
+}

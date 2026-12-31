@@ -1,0 +1,22 @@
+{
+  "schemaVersion": 1,
+  "sceneId": 33,
+  "key": "chitao-market",
+  "revision": "hd50-35-33-new-detail-20261229",
+  "navPath": "data/scene_nav_bin/current_maps/chitao-market/hd50-35-33-new-detail-20261229/scene.bin",
+  "sourceSha256": "3c8f7031fd4d3258362f81a6eadbf3e688a8380f4acaeee2bbd280ce0294f086",
+  "walkmaskPackedSha256": "edb8d0919b29ffa2ff9bb0b0f6749c7fd830e801a5fc0420a3feb9e106bf5437",
+  "navSha256": "e4735a0d5750aae4e6beb913156db1653fc2ad8100204791d2001961b6d0c81a",
+  "maskSha256": "5f39e1f771427f8855e9f5885c788e84c6b4da2e46215f284c4f2d803b90bcdf",
+  "navBytes": 203280,
+  "maskBytes": 20530,
+  "walkmaskRows": 256,
+  "walkmaskColumns": 320,
+  "walkableCells": 54040,
+  "spawnWorld": {
+    "x": 16.25,
+    "y": 0.0,
+    "z": 27.421875
+  },
+  "plan2SceneSha256": "b865f6f9cd26cc2cfe8da1ceceff159909b318f8c6667dd7053a3f40a8c0fe1a"
+}

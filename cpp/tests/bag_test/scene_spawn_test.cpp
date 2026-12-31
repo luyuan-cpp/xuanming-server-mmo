@@ -117,7 +117,7 @@ TEST_F(SceneSpawnTest, ReentryPreservesLegalPositionWhileMapTravelUsesDestinatio
     }
 }
 
-TEST_F(SceneSpawnTest, SummitSnowLoadedMapRoutesReachShrineTerraceLowerPoolAndBlockObstacles) {
+TEST_F(SceneSpawnTest, SummitSnowLoadedMapRoutesReachBridgesPavilionAndPoolAndBlockObstacles) {
     SelectScene(18000);
     auto* nav = SceneNavManager::Instance().Get(18000);
     ASSERT_NE(nullptr, nav);
@@ -127,14 +127,11 @@ TEST_F(SceneSpawnTest, SummitSnowLoadedMapRoutesReachShrineTerraceLowerPoolAndBl
     EXPECT_NEAR(249.84375, spawn.x(), 1e-9);
     EXPECT_NEAR(148.4375, spawn.y(), 1e-9);
     EXPECT_DOUBLE_EQ(0, spawn.z());
-    // 山顶雪区双节共享导航关键地标（西北浮空石阶顶、山顶雪祠东/西前院、圆台中心、中层雪台、下层双石像雪台南/东侧），服务端 Z-up 坐标。
-    for (const auto& [x, y] : {std::pair{352.96875, 9.375},
-                               std::pair{323.28125, 121.09375},
-                               std::pair{335.0, 153.125},
-                               std::pair{259.21875, 169.53125},
-                               std::pair{189.6875, 127.34375},
-                               std::pair{35.78125, 197.65625},
-                               std::pair{61.5625, 254.6875}}) {
+    // 琼华雪台现役图的北口、西桥、东桥、亭台、水池岸、冰瀑下沿和南口，取服务端格心。
+    for (const auto& [x, y] : {std::pair{341.5, 150.5}, std::pair{232.5, 175.5},
+                               std::pair{227.5, 214.5}, std::pair{216.5, 153.5},
+                               std::pair{223.5, 44.5}, std::pair{188.5, 198.5},
+                               std::pair{32.5, 181.5}}) {
         Location goal;
         goal.set_x(x); goal.set_y(y);
         std::vector<Location> route;
@@ -156,12 +153,11 @@ TEST_F(SceneSpawnTest, SummitSnowLoadedMapRoutesReachShrineTerraceLowerPoolAndBl
     SetPosition(3.359375, 140.625, 0);
     EXPECT_TRUE(SceneSpawnSystem::EnsureValidEnterLocation(player, scene));
     ExpectPosition(spawn);
-    // 右侧与底部填充边、道祠屋顶、冰瀑、双石像与雪池水面、左下未连通秋径必须全部阻挡。
+    // 右侧与底部填充边、屋舍、冰瀑、双石狮、水池和南侧山石均阻挡。
     for (const auto& [x, y] : {std::pair{184.21875, 300.78125}, std::pair{3.359375, 140.625},
-                               std::pair{346.71875, 121.09375},
-                               std::pair{203.75, 203.125}, std::pair{70.9375, 184.375},
-                               std::pair{84.21875, 219.53125}, std::pair{58.4375, 203.125},
-                               std::pair{43.59375, 31.25}}) {
+                               std::pair{284.5, 120.5}, std::pair{199.5, 209.5},
+                               std::pair{237.5, 26.5}, std::pair{240.5, 62.5},
+                               std::pair{233.5, 42.5}, std::pair{64.5, 137.5}}) {
         Location blocked, accepted;
         blocked.set_x(x); blocked.set_y(y);
         EXPECT_FALSE(NavQuerySystem::SnapToMesh(*nav, blocked, accepted)) << x << ',' << y;
@@ -169,7 +165,7 @@ TEST_F(SceneSpawnTest, SummitSnowLoadedMapRoutesReachShrineTerraceLowerPoolAndBl
     }
 }
 
-TEST_F(SceneSpawnTest, Batch20261129LoadedMapsRouteAllLandmarksBlockObstaclesAndSupportApproach) {
+TEST_F(SceneSpawnTest, CurrentMapsRouteAllLandmarksBlockObstaclesAndSupportApproach) {
     struct MapCase {
         uint32_t sceneId;
         double spawnX;
@@ -183,10 +179,10 @@ TEST_F(SceneSpawnTest, Batch20261129LoadedMapsRouteAllLandmarksBlockObstaclesAnd
          {{18.25, 64.25}, {32.25, 64.75}, {72.0, 53.25}, {89.25, 69.75}, {86.25, 110.25}, {98.25, 118.25}, {91.25, 156.25}, {28.25, 150.25}, {50.25, 180.25}, {82.25, 196.25}},
          {{58.25, 54.25}, {82.25, 53.25}, {96.25, 68.25}, {32.25, 79.0}, {100.25, 156.25}, {92.25, 184.25}, {64.25, 232.25}, {2.25, 120.25}},
          {58.25, 54.25}},
-        {9000, 85.0, 172.00000000000003,
-         {{100.0, 12.000000000000002}, {16.500000000000025, 168.50000000000003}, {7.999999999999988, 393.0}, {273.0, 253.5}, {288.0, 269.0}, {303.0, 275.0}},
-         {{272.0, 83.00000000000001}, {233.5, 108.0}, {143.0, 81.5}, {207.0, 219.0}, {190.0, 150.0}},
-         {190.0, 150.0}},
+        {9000, 85.0, 172.0,
+         {{85, 3}, {13, 173}, {49, 361}, {193, 305}, {283, 181}, {315, 319}},
+         {{237, 325}, {191, 289}, {179, 93}, {121, 205}, {51, 199}},
+         {191, 289}},
         {1, 64.0, 150.0,
          {{132.5, 35.0}, {103.75, 40.0}, {96.0, 208.0}, {140.625, 273.75}, {70.625, 65.0}, {28.0, 240.0}, {21.0, 266.0}, {11.0, 131.0}, {20.0, 29.0}, {70.0, 252.0}},
          {{96.0, 56.0}, {48.0, 32.0}, {103.75, 140.0}, {122.5, 208.0}, {120.0, 240.0}, {76.0, 95.0}, {99.0, 252.0}, {24.0, 53.125}},
@@ -196,13 +192,17 @@ TEST_F(SceneSpawnTest, Batch20261129LoadedMapsRouteAllLandmarksBlockObstaclesAnd
          {{66.0, 24.0}, {36.0, 14.0}, {44.0, 36.0}, {46.0, 92.0}, {48.0, 148.0}, {2.0, 80.0}},
          {46.0, 92.0}},
         {30, 52.0, 116.0,
-         {{136.75, 5.25}, {6.75, 185.25}, {6.75, 47.25}, {132.75, 139.25}, {56.75, 111.25}, {64.75, 5.25}},
-         {{142.75, 1.25}, {2.75, 189.25}, {142.75, 147.25}, {2.75, 43.25}, {88.75, 73.25}, {78.75, 189.25}},
-         {88.75, 73.25}},
-        {34, 111.0, 167.5,
-         {{220.0, 176.0}, {171.0, 181.0}, {168.0, 92.0}, {203.0, 62.0}, {134.0, 179.0}, {154.0, 244.0}, {195.0, 250.0}, {173.0, 280.0}, {104.0, 284.0}, {69.0, 286.0}, {57.25, 240.25}, {126.0, 132.0}, {88.0, 50.0}, {47.0, 58.0}, {137.0, 26.0}},
-         {{186.5, 25.0}, {127.125, 200.0}, {80.25, 260.0}, {184.0, 105.0}, {76.0, 170.0}, {84.0, 300.0}, {130.0, 316.0}, {16.0, 156.5}},
-         {127.125, 200.0}},
+         {{113.75, 54.75}, {87.25, 52.25}, {66.75, 90.75}, {79.25, 135.75}, {96.75, 160.25}, {43.75, 61.75}},
+         {{115.75, 45.75}, {103.25, 166.25}, {90.75, 51.75}, {98.75, 143.75}, {45.75, 52.25}, {46.25, 147.75}},
+         {90.75, 51.75}},
+        // 清溪飞瀑镇从门下石路出生，检查六个入口、桥头、纸坊和三处商人落点。
+        {34, 108.25, 167.75,
+         {{220.75, 175.75}, {220.75, 163.75}, {59.75, 306.25}, {58.75, 292.25}, {138.25, 21.25}, {137.25, 36.75},
+          {140.25, 256.25}, {140.25, 282.75}, {53.75, 156.25}, {34.75, 155.75}, {171.75, 126.75}, {77.75, 221.25},
+          {98.25, 53.75}, {111.75, 173.25}, {148.25, 247.25}},
+         {{118.75, 271.25}, {158.25, 160.25}, {193.75, 271.75}, {181.75, 102.25},
+          {103.25, 164.75}, {87.25, 51.75}, {130.0, 316.0}, {16.0, 156.5}},
+         {103.25, 164.75}},
     };
     for (const auto& c : cases) {
         SelectScene(c.sceneId);

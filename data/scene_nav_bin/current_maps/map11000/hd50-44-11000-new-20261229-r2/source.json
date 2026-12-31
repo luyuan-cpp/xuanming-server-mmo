@@ -1,0 +1,65 @@
+{
+  "schemaVersion": 2,
+  "key": "map11000",
+  "sceneId": 11000,
+  "revision": "hd50-44-11000-new-20261229-r2",
+  "name": "翠林渔村",
+  "appearance": "normal",
+  "resourceRoot": "World/QdaoMaps20261102/map11000/hd50-44-11000-new-20261229-r2/normal/18e2c78836a274862f31aeacb141e8b00c47394821792e27628d1685d5674ab2/",
+  "hasAlpha": true,
+  "clientOnly": false,
+  "authoritativeServerRegistered": true,
+  "artStatus": "formal_tiles_overview",
+  "layoutPixels": {
+    "width": 1792,
+    "height": 1280
+  },
+  "layoutImageRect": {
+    "x": 0,
+    "y": 0,
+    "width": 1675,
+    "height": 1200
+  },
+  "layoutSha256": "18e2c78836a274862f31aeacb141e8b00c47394821792e27628d1685d5674ab2",
+  "layoutDerivation": "AREA from 4K to 1675x1200 at 8px/m, northwest aligned. Transparent 117px east and 80px south outside effective bounds.",
+  "worldRect": {
+    "x": 0.0,
+    "y": 0.0,
+    "width": 224.0,
+    "height": 160.0
+  },
+  "effectiveWorldRect": {
+    "x": 0.0,
+    "y": 10.0,
+    "width": 209.375,
+    "height": 150.0
+  },
+  "cellSize": 0.5,
+  "walkmaskColumns": 448,
+  "walkmaskRows": 320,
+  "spawnWorld": {
+    "x": 81.25,
+    "y": 0.0,
+    "z": 81.25
+  },
+  "imageRect": {
+    "x": 0,
+    "y": 0,
+    "width": 16384,
+    "height": 11776
+  },
+  "referenceWidth": 16384,
+  "referenceHeight": 11776,
+  "sourceMasterPath": "designs/hd50-44-11000-new-20261229-r2/plates/terrain_plate_16k.png",
+  "sourceMasterSha256": "6569908099aa61c65c8872cc82029f904fbad512dca278eeb9f1df749aabc29d",
+  "navigationPlanPath": "Docs/VerificationEvidence/hd50-44-11000-new-20261229-r2/navigation-plan.json",
+  "navigationPlanSha256": "7788d516cb7dc82b894d0ce8167b216fce502d136dd376d137310e5c9a5f2b77",
+  "navigationSha256": "e5c763204622d9f994df5387ac65535cdc6ba5b953de1f330b39d0f28569b394",
+  "walkmaskSha256": "098e1f0bb38958f5aea8170b1b1db4f4c067f45f641397ca510357f64a958296",
+  "walkmaskPackedSha256": "a40b5e56b12b3530011ab8bf9bd653463dd2403f97441168d4faedc2de4b707c",
+  "maskEncoding": "base64-msb-first-row-major-top-to-bottom",
+  "walkableCellCount": 92555,
+  "navigationStatus": "offline_bake_verified",
+  "runtimeEngineAcceptance": false,
+  "sceneBinSha256": "86989a589d72202e4d086b707b1b8f59bcae1edf32230db37b25aa8d9fa37ff4"
+}

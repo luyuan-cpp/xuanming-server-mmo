@@ -1,0 +1,57 @@
+{
+  "schemaVersion": 2,
+  "key": "palace-gallery",
+  "sceneId": 16,
+  "revision": "hd50-28-16-new-20261229-charstyle-v2",
+  "name": "宫观阶台",
+  "appearance": "normal",
+  "resourceRoot": "World/QdaoMaps20261102/palace-gallery/hd50-28-16-new-20261229-charstyle-v2/normal/adecb94712e634f527a7e8b3330b10c6bb13a17f51d386cd7dd46e769c63b581/",
+  "hasAlpha": false,
+  "clientOnly": false,
+  "authoritativeServerRegistered": true,
+  "artStatus": "formal_tiles_overview",
+  "layoutPixels": {
+    "width": 2560,
+    "height": 1536
+  },
+  "layoutSha256": "adecb94712e634f527a7e8b3330b10c6bb13a17f51d386cd7dd46e769c63b581",
+  "layoutDerivation": "Full template 2560x1536 for worldRect [0,0,200,120], northwest origin, 12.8 px/m. Exact existing 2200x1430 INTER_AREA sample of CharStyle v2 overview at [0,0]. Outside effectiveWorldRect pad east 360 columns and south 106 rows with RGB zero. Reference dimensions describe the original scene.",
+  "worldRect": {
+    "x": 0.0,
+    "y": 0.0,
+    "width": 200.0,
+    "height": 120.0
+  },
+  "effectiveWorldRect": {
+    "x": 0.0,
+    "y": 8.28125,
+    "width": 171.875,
+    "height": 111.71875
+  },
+  "cellSize": 0.5,
+  "walkmaskColumns": 400,
+  "walkmaskRows": 240,
+  "spawnWorld": {
+    "x": 100.25,
+    "y": 0.0,
+    "z": 58.25
+  },
+  "imageRect": {
+    "x": 0,
+    "y": 0,
+    "width": 16384,
+    "height": 10624
+  },
+  "referenceWidth": 4400,
+  "referenceHeight": 2860,
+  "navigationPlanPath": "Docs/VerificationEvidence/hd50-28-16-new-20261229-charstyle-v2/navigation-plan.json",
+  "navigationPlanSha256": "cf30793f58f0e352c9c3e715a7d1f32c7246aa43187b5505603b4e6a6d00c273",
+  "navigationSha256": "bc3f450f2efc83156e9c503f390b0a02458be795a023eb9f5ce0c50fe27226d6",
+  "walkmaskSha256": "b0ca6e44bffc35677f37a2aecacd448836bf865a9ec99832c2c4178d8772213f",
+  "walkmaskPackedSha256": "e32cbcfb7ead7529cc6651d055b621c35a5e1a8e8a2f3f75eb763541ae222535",
+  "maskEncoding": "base64-msb-first-row-major-top-to-bottom",
+  "walkableCellCount": 60365,
+  "navigationStatus": "offline_bake_verified",
+  "runtimeEngineAcceptance": false,
+  "sceneBinSha256": "739d83b73a7fcc75ff4e25f3c9b3a79f4d651acadaf62dac55acc91e034266a5"
+}

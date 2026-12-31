@@ -1,0 +1,22 @@
+{
+  "schemaVersion": 1,
+  "sceneId": 6,
+  "key": "canglan-harbor",
+  "revision": "hd50-06-6-new-20261229-hd2",
+  "navPath": "data/scene_nav_bin/current_maps/canglan-harbor/hd50-06-6-new-20261229-hd2/scene.bin",
+  "sourceSha256": "077c0442e930d522196e6c14b197be576be9411d24974bd9807a4818d704bc56",
+  "walkmaskPackedSha256": "e68b89fe2a489910ded0bbf61876dc1029a2226772dec8c489a9df9c2356ace1",
+  "navSha256": "9871b771689f69c9e95275125ba48d3002f2889f099f3e5d7684199ca0dba04d",
+  "maskSha256": "1cf9d99d73e82686dcb43c077b63e4be0eeef127167b5027083e29f7b180a840",
+  "navBytes": 222264,
+  "maskBytes": 15398,
+  "walkmaskRows": 247,
+  "walkmaskColumns": 247,
+  "walkableCells": 36417,
+  "spawnWorld": {
+    "x": 23.110906512290242,
+    "y": 0.0,
+    "z": 129.4218017965555
+  },
+  "plan2SceneSha256": "1fb7869ce5aed745da9979b6e43cfff99a958bca27605083cb9183e2ea72f371"
+}

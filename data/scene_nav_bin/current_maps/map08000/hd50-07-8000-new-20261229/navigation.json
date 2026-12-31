@@ -1,0 +1,1662 @@
+{
+  "schemaVersion": 1,
+  "planSha256": "da2c6af6524b9745319403d1ee91792a62b7f0ef4ae7aa1a53a28e46aeb35562",
+  "navigationPlanSha256": "da2c6af6524b9745319403d1ee91792a62b7f0ef4ae7aa1a53a28e46aeb35562",
+  "source": {
+    "worldRect": {
+      "x": 0.0,
+      "y": 0.0,
+      "width": 192.0,
+      "height": 144.0
+    },
+    "effectiveWorldRect": {
+      "x": 0.0,
+      "y": 0.0,
+      "width": 192.0,
+      "height": 144.0
+    },
+    "cellSize": 0.5,
+    "walkmaskColumns": 384,
+    "walkmaskRows": 288,
+    "spawnWorld": {
+      "x": 134.25,
+      "y": 0.0,
+      "z": 82.75
+    },
+    "imageRect": {
+      "x": 0,
+      "y": 0,
+      "width": 16384,
+      "height": 12288
+    },
+    "referenceWidth": 16384,
+    "referenceHeight": 12288
+  },
+  "stats": {
+    "walkableCells": 86117,
+    "totalCells": 110592,
+    "blockedCells": 24475,
+    "walkableFraction": 0.7786910445601852,
+    "componentCount": 1,
+    "componentSizes": [
+      86117
+    ],
+    "spawnComponent": 0,
+    "landmarks": {
+      "出生": {
+        "world": {
+          "x": 134.25,
+          "y": 0,
+          "z": 82.75
+        },
+        "pixel": [
+          11456.0,
+          5226.667
+        ],
+        "component": 0
+      },
+      "1123": {
+        "world": {
+          "x": 179.75,
+          "y": 0,
+          "z": 54.25
+        },
+        "pixel": [
+          15338.667,
+          7658.667
+        ],
+        "component": 0
+      },
+      "1124": {
+        "world": {
+          "x": 186.75,
+          "y": 0,
+          "z": 54.25
+        },
+        "pixel": [
+          15936.0,
+          7658.667
+        ],
+        "component": 0
+      },
+      "1125": {
+        "world": {
+          "x": 127.25,
+          "y": 0,
+          "z": 12.75
+        },
+        "pixel": [
+          10858.667,
+          11200.0
+        ],
+        "component": 0
+      },
+      "1126": {
+        "world": {
+          "x": 134.25,
+          "y": 0,
+          "z": 12.75
+        },
+        "pixel": [
+          11456.0,
+          11200.0
+        ],
+        "component": 0
+      },
+      "1129": {
+        "world": {
+          "x": 160.25,
+          "y": 0,
+          "z": 141.75
+        },
+        "pixel": [
+          13674.667,
+          192.0
+        ],
+        "component": 0
+      },
+      "1130": {
+        "world": {
+          "x": 167.25,
+          "y": 0,
+          "z": 140.25
+        },
+        "pixel": [
+          14272.0,
+          320.0
+        ],
+        "component": 0
+      },
+      "太极": {
+        "world": {
+          "x": 45.53571,
+          "y": 0,
+          "z": 78.10714
+        },
+        "pixel": [
+          3885.714,
+          5622.857
+        ],
+        "component": 0
+      },
+      "西阶外": {
+        "world": {
+          "x": 16.07143,
+          "y": 0,
+          "z": 93.32143
+        },
+        "pixel": [
+          1371.429,
+          4324.571
+        ],
+        "component": 0
+      },
+      "西阶内": {
+        "world": {
+          "x": 24.85714,
+          "y": 0,
+          "z": 81.10714
+        },
+        "pixel": [
+          2121.143,
+          5366.857
+        ],
+        "component": 0
+      },
+      "南阶外": {
+        "world": {
+          "x": 20.35714,
+          "y": 0,
+          "z": 55.07143
+        },
+        "pixel": [
+          1737.143,
+          7588.571
+        ],
+        "component": 0
+      },
+      "南阶内": {
+        "world": {
+          "x": 27.10714,
+          "y": 0,
+          "z": 72.21429
+        },
+        "pixel": [
+          2313.143,
+          6125.714
+        ],
+        "component": 0
+      },
+      "东阶内": {
+        "world": {
+          "x": 67.82143,
+          "y": 0,
+          "z": 70.17857
+        },
+        "pixel": [
+          5787.429,
+          6299.429
+        ],
+        "component": 0
+      },
+      "东阶外": {
+        "world": {
+          "x": 78.53571,
+          "y": 0,
+          "z": 61.82143
+        },
+        "pixel": [
+          6701.714,
+          7012.571
+        ],
+        "component": 0
+      },
+      "鼎前": {
+        "world": {
+          "x": 66.0,
+          "y": 0,
+          "z": 77.03571
+        },
+        "pixel": [
+          5632.0,
+          5714.286
+        ],
+        "component": 0
+      },
+      "曲道": {
+        "world": {
+          "x": 117.10714,
+          "y": 0,
+          "z": 51.10714
+        },
+        "pixel": [
+          9993.143,
+          7926.857
+        ],
+        "component": 0
+      },
+      "云台": {
+        "world": {
+          "x": 135.21429,
+          "y": 0,
+          "z": 36.75
+        },
+        "pixel": [
+          11538.286,
+          9152.0
+        ],
+        "component": 0
+      },
+      "洞门": {
+        "world": {
+          "x": 141.85714,
+          "y": 0,
+          "z": 105.85714
+        },
+        "pixel": [
+          12105.143,
+          3254.857
+        ],
+        "component": 0
+      },
+      "洞阶上": {
+        "world": {
+          "x": 135.21429,
+          "y": 0,
+          "z": 101.14286
+        },
+        "pixel": [
+          11538.286,
+          3657.143
+        ],
+        "component": 0
+      },
+      "洞阶下": {
+        "world": {
+          "x": 125.25,
+          "y": 0,
+          "z": 86.78571
+        },
+        "pixel": [
+          10688.0,
+          4882.286
+        ],
+        "component": 0
+      },
+      "下阶口": {
+        "world": {
+          "x": 144.64286,
+          "y": 0,
+          "z": 67.28571
+        },
+        "pixel": [
+          12342.857,
+          6546.286
+        ],
+        "component": 0
+      },
+      "山阶左下": {
+        "world": {
+          "x": 38.46429,
+          "y": 0,
+          "z": 102.75
+        },
+        "pixel": [
+          3282.286,
+          3520.0
+        ],
+        "component": 0
+      },
+      "山阶左上": {
+        "world": {
+          "x": 44.67857,
+          "y": 0,
+          "z": 114.53571
+        },
+        "pixel": [
+          3812.571,
+          2514.286
+        ],
+        "component": 0
+      },
+      "山阶右上": {
+        "world": {
+          "x": 102.64286,
+          "y": 0,
+          "z": 98.03571
+        },
+        "pixel": [
+          8758.857,
+          3922.286
+        ],
+        "component": 0
+      },
+      "山阶右下": {
+        "world": {
+          "x": 110.03571,
+          "y": 0,
+          "z": 87.75
+        },
+        "pixel": [
+          9389.714,
+          4800.0
+        ],
+        "component": 0
+      },
+      "北路": {
+        "world": {
+          "x": 127.39286,
+          "y": 0,
+          "z": 130.5
+        },
+        "pixel": [
+          10870.857,
+          1152.0
+        ],
+        "component": 0
+      },
+      "东路": {
+        "world": {
+          "x": 171.85714,
+          "y": 0,
+          "z": 73.5
+        },
+        "pixel": [
+          14665.143,
+          6016.0
+        ],
+        "component": 0
+      },
+      "南路": {
+        "world": {
+          "x": 118.07143,
+          "y": 0,
+          "z": 21.32143
+        },
+        "pixel": [
+          10075.429,
+          10468.571
+        ],
+        "component": 0
+      },
+      "西路": {
+        "world": {
+          "x": 22.07143,
+          "y": 0,
+          "z": 50.78571
+        },
+        "pixel": [
+          1883.429,
+          7954.286
+        ],
+        "component": 0
+      },
+      "西北路": {
+        "world": {
+          "x": 11.57143,
+          "y": 0,
+          "z": 104.14286
+        },
+        "pixel": [
+          987.429,
+          3401.143
+        ],
+        "component": 0
+      },
+      "崖下": {
+        "world": {
+          "x": 90.64286,
+          "y": 0,
+          "z": 80.89286
+        },
+        "pixel": [
+          7734.857,
+          5385.143
+        ],
+        "component": 0
+      },
+      "台外": {
+        "world": {
+          "x": 71.03571,
+          "y": 0,
+          "z": 35.46429
+        },
+        "pixel": [
+          6061.714,
+          9261.714
+        ],
+        "component": 0
+      },
+      "石桥": {
+        "world": {
+          "x": 95.35714,
+          "y": 0,
+          "z": 60.32143
+        },
+        "pixel": [
+          8137.143,
+          7140.571
+        ],
+        "component": 0
+      },
+      "石栏弯": {
+        "world": {
+          "x": 111.0,
+          "y": 0,
+          "z": 42.75
+        },
+        "pixel": [
+          9472.0,
+          8640.0
+        ],
+        "component": 0
+      }
+    }
+  },
+  "routes": [
+    {
+      "start": "出生",
+      "end": "1123",
+      "complete": true,
+      "straight": false,
+      "polyCount": 23
+    },
+    {
+      "start": "1123",
+      "end": "出生",
+      "complete": true,
+      "straight": false,
+      "polyCount": 20
+    },
+    {
+      "start": "出生",
+      "end": "1124",
+      "complete": true,
+      "straight": false,
+      "polyCount": 23
+    },
+    {
+      "start": "1124",
+      "end": "出生",
+      "complete": true,
+      "straight": false,
+      "polyCount": 20
+    },
+    {
+      "start": "出生",
+      "end": "1125",
+      "complete": true,
+      "straight": false,
+      "polyCount": 40
+    },
+    {
+      "start": "1125",
+      "end": "出生",
+      "complete": true,
+      "straight": false,
+      "polyCount": 38
+    },
+    {
+      "start": "出生",
+      "end": "1126",
+      "complete": true,
+      "straight": false,
+      "polyCount": 35
+    },
+    {
+      "start": "1126",
+      "end": "出生",
+      "complete": true,
+      "straight": false,
+      "polyCount": 37
+    },
+    {
+      "start": "出生",
+      "end": "1129",
+      "complete": true,
+      "straight": false,
+      "polyCount": 37
+    },
+    {
+      "start": "1129",
+      "end": "出生",
+      "complete": true,
+      "straight": false,
+      "polyCount": 52
+    },
+    {
+      "start": "出生",
+      "end": "1130",
+      "complete": true,
+      "straight": false,
+      "polyCount": 42
+    },
+    {
+      "start": "1130",
+      "end": "出生",
+      "complete": true,
+      "straight": false,
+      "polyCount": 52
+    },
+    {
+      "start": "1123",
+      "end": "1124",
+      "complete": true,
+      "straight": true,
+      "polyCount": 1
+    },
+    {
+      "start": "1124",
+      "end": "1123",
+      "complete": true,
+      "straight": true,
+      "polyCount": 1
+    },
+    {
+      "start": "1123",
+      "end": "1125",
+      "complete": true,
+      "straight": false,
+      "polyCount": 28
+    },
+    {
+      "start": "1125",
+      "end": "1123",
+      "complete": true,
+      "straight": false,
+      "polyCount": 26
+    },
+    {
+      "start": "1123",
+      "end": "1126",
+      "complete": true,
+      "straight": false,
+      "polyCount": 23
+    },
+    {
+      "start": "1126",
+      "end": "1123",
+      "complete": true,
+      "straight": false,
+      "polyCount": 25
+    },
+    {
+      "start": "1123",
+      "end": "1129",
+      "complete": true,
+      "straight": false,
+      "polyCount": 30
+    },
+    {
+      "start": "1129",
+      "end": "1123",
+      "complete": true,
+      "straight": false,
+      "polyCount": 28
+    },
+    {
+      "start": "1123",
+      "end": "1130",
+      "complete": true,
+      "straight": false,
+      "polyCount": 35
+    },
+    {
+      "start": "1130",
+      "end": "1123",
+      "complete": true,
+      "straight": false,
+      "polyCount": 28
+    },
+    {
+      "start": "1124",
+      "end": "1125",
+      "complete": true,
+      "straight": false,
+      "polyCount": 29
+    },
+    {
+      "start": "1125",
+      "end": "1124",
+      "complete": true,
+      "straight": false,
+      "polyCount": 29
+    },
+    {
+      "start": "1124",
+      "end": "1126",
+      "complete": true,
+      "straight": true,
+      "polyCount": 24
+    },
+    {
+      "start": "1126",
+      "end": "1124",
+      "complete": true,
+      "straight": true,
+      "polyCount": 28
+    },
+    {
+      "start": "1124",
+      "end": "1129",
+      "complete": true,
+      "straight": false,
+      "polyCount": 32
+    },
+    {
+      "start": "1129",
+      "end": "1124",
+      "complete": true,
+      "straight": false,
+      "polyCount": 28
+    },
+    {
+      "start": "1124",
+      "end": "1130",
+      "complete": true,
+      "straight": false,
+      "polyCount": 37
+    },
+    {
+      "start": "1130",
+      "end": "1124",
+      "complete": true,
+      "straight": false,
+      "polyCount": 28
+    },
+    {
+      "start": "1125",
+      "end": "1126",
+      "complete": true,
+      "straight": true,
+      "polyCount": 2
+    },
+    {
+      "start": "1126",
+      "end": "1125",
+      "complete": true,
+      "straight": true,
+      "polyCount": 2
+    },
+    {
+      "start": "1125",
+      "end": "1129",
+      "complete": true,
+      "straight": false,
+      "polyCount": 55
+    },
+    {
+      "start": "1129",
+      "end": "1125",
+      "complete": true,
+      "straight": false,
+      "polyCount": 55
+    },
+    {
+      "start": "1125",
+      "end": "1130",
+      "complete": true,
+      "straight": false,
+      "polyCount": 60
+    },
+    {
+      "start": "1130",
+      "end": "1125",
+      "complete": true,
+      "straight": false,
+      "polyCount": 55
+    },
+    {
+      "start": "1126",
+      "end": "1129",
+      "complete": true,
+      "straight": false,
+      "polyCount": 54
+    },
+    {
+      "start": "1129",
+      "end": "1126",
+      "complete": true,
+      "straight": false,
+      "polyCount": 50
+    },
+    {
+      "start": "1126",
+      "end": "1130",
+      "complete": true,
+      "straight": false,
+      "polyCount": 59
+    },
+    {
+      "start": "1130",
+      "end": "1126",
+      "complete": true,
+      "straight": false,
+      "polyCount": 50
+    },
+    {
+      "start": "1129",
+      "end": "1130",
+      "complete": true,
+      "straight": true,
+      "polyCount": 1
+    },
+    {
+      "start": "1130",
+      "end": "1129",
+      "complete": true,
+      "straight": true,
+      "polyCount": 1
+    },
+    {
+      "start": "出生",
+      "end": "太极",
+      "complete": true,
+      "straight": false,
+      "polyCount": 57
+    },
+    {
+      "start": "太极",
+      "end": "出生",
+      "complete": true,
+      "straight": false,
+      "polyCount": 56
+    },
+    {
+      "start": "出生",
+      "end": "西阶外",
+      "complete": true,
+      "straight": false,
+      "polyCount": 50
+    },
+    {
+      "start": "西阶外",
+      "end": "出生",
+      "complete": true,
+      "straight": false,
+      "polyCount": 50
+    },
+    {
+      "start": "出生",
+      "end": "西阶内",
+      "complete": true,
+      "straight": false,
+      "polyCount": 53
+    },
+    {
+      "start": "西阶内",
+      "end": "出生",
+      "complete": true,
+      "straight": false,
+      "polyCount": 52
+    },
+    {
+      "start": "出生",
+      "end": "南阶外",
+      "complete": true,
+      "straight": false,
+      "polyCount": 58
+    },
+    {
+      "start": "南阶外",
+      "end": "出生",
+      "complete": true,
+      "straight": false,
+      "polyCount": 57
+    },
+    {
+      "start": "出生",
+      "end": "南阶内",
+      "complete": true,
+      "straight": false,
+      "polyCount": 55
+    },
+    {
+      "start": "南阶内",
+      "end": "出生",
+      "complete": true,
+      "straight": false,
+      "polyCount": 54
+    },
+    {
+      "start": "出生",
+      "end": "东阶内",
+      "complete": true,
+      "straight": false,
+      "polyCount": 63
+    },
+    {
+      "start": "东阶内",
+      "end": "出生",
+      "complete": true,
+      "straight": false,
+      "polyCount": 63
+    },
+    {
+      "start": "出生",
+      "end": "东阶外",
+      "complete": true,
+      "straight": false,
+      "polyCount": 64
+    },
+    {
+      "start": "东阶外",
+      "end": "出生",
+      "complete": true,
+      "straight": false,
+      "polyCount": 64
+    },
+    {
+      "start": "出生",
+      "end": "鼎前",
+      "complete": true,
+      "straight": false,
+      "polyCount": 63
+    },
+    {
+      "start": "鼎前",
+      "end": "出生",
+      "complete": true,
+      "straight": false,
+      "polyCount": 62
+    },
+    {
+      "start": "出生",
+      "end": "曲道",
+      "complete": true,
+      "straight": false,
+      "polyCount": 98
+    },
+    {
+      "start": "曲道",
+      "end": "出生",
+      "complete": true,
+      "straight": false,
+      "polyCount": 93
+    },
+    {
+      "start": "出生",
+      "end": "云台",
+      "complete": true,
+      "straight": false,
+      "polyCount": 107
+    },
+    {
+      "start": "云台",
+      "end": "出生",
+      "complete": true,
+      "straight": false,
+      "polyCount": 103
+    },
+    {
+      "start": "出生",
+      "end": "洞门",
+      "complete": true,
+      "straight": false,
+      "polyCount": 12
+    },
+    {
+      "start": "洞门",
+      "end": "出生",
+      "complete": true,
+      "straight": false,
+      "polyCount": 12
+    },
+    {
+      "start": "出生",
+      "end": "洞阶上",
+      "complete": true,
+      "straight": false,
+      "polyCount": 10
+    },
+    {
+      "start": "洞阶上",
+      "end": "出生",
+      "complete": true,
+      "straight": false,
+      "polyCount": 10
+    },
+    {
+      "start": "出生",
+      "end": "洞阶下",
+      "complete": true,
+      "straight": true,
+      "polyCount": 6
+    },
+    {
+      "start": "洞阶下",
+      "end": "出生",
+      "complete": true,
+      "straight": true,
+      "polyCount": 6
+    },
+    {
+      "start": "出生",
+      "end": "下阶口",
+      "complete": true,
+      "straight": true,
+      "polyCount": 7
+    },
+    {
+      "start": "下阶口",
+      "end": "出生",
+      "complete": true,
+      "straight": true,
+      "polyCount": 7
+    },
+    {
+      "start": "出生",
+      "end": "山阶左下",
+      "complete": true,
+      "straight": false,
+      "polyCount": 37
+    },
+    {
+      "start": "山阶左下",
+      "end": "出生",
+      "complete": true,
+      "straight": false,
+      "polyCount": 37
+    },
+    {
+      "start": "出生",
+      "end": "山阶左上",
+      "complete": true,
+      "straight": false,
+      "polyCount": 53
+    },
+    {
+      "start": "山阶左上",
+      "end": "出生",
+      "complete": true,
+      "straight": false,
+      "polyCount": 45
+    },
+    {
+      "start": "出生",
+      "end": "山阶右上",
+      "complete": true,
+      "straight": false,
+      "polyCount": 24
+    },
+    {
+      "start": "山阶右上",
+      "end": "出生",
+      "complete": true,
+      "straight": false,
+      "polyCount": 23
+    },
+    {
+      "start": "出生",
+      "end": "山阶右下",
+      "complete": true,
+      "straight": true,
+      "polyCount": 15
+    },
+    {
+      "start": "山阶右下",
+      "end": "出生",
+      "complete": true,
+      "straight": true,
+      "polyCount": 14
+    },
+    {
+      "start": "出生",
+      "end": "北路",
+      "complete": true,
+      "straight": false,
+      "polyCount": 47
+    },
+    {
+      "start": "北路",
+      "end": "出生",
+      "complete": true,
+      "straight": false,
+      "polyCount": 45
+    },
+    {
+      "start": "出生",
+      "end": "东路",
+      "complete": true,
+      "straight": false,
+      "polyCount": 14
+    },
+    {
+      "start": "东路",
+      "end": "出生",
+      "complete": true,
+      "straight": false,
+      "polyCount": 14
+    },
+    {
+      "start": "出生",
+      "end": "南路",
+      "complete": true,
+      "straight": false,
+      "polyCount": 43
+    },
+    {
+      "start": "南路",
+      "end": "出生",
+      "complete": true,
+      "straight": false,
+      "polyCount": 41
+    },
+    {
+      "start": "出生",
+      "end": "西路",
+      "complete": true,
+      "straight": false,
+      "polyCount": 58
+    },
+    {
+      "start": "西路",
+      "end": "出生",
+      "complete": true,
+      "straight": false,
+      "polyCount": 57
+    },
+    {
+      "start": "出生",
+      "end": "西北路",
+      "complete": true,
+      "straight": false,
+      "polyCount": 52
+    },
+    {
+      "start": "西北路",
+      "end": "出生",
+      "complete": true,
+      "straight": false,
+      "polyCount": 52
+    },
+    {
+      "start": "出生",
+      "end": "崖下",
+      "complete": true,
+      "straight": true,
+      "polyCount": 17
+    },
+    {
+      "start": "崖下",
+      "end": "出生",
+      "complete": true,
+      "straight": true,
+      "polyCount": 17
+    },
+    {
+      "start": "出生",
+      "end": "台外",
+      "complete": true,
+      "straight": false,
+      "polyCount": 59
+    },
+    {
+      "start": "台外",
+      "end": "出生",
+      "complete": true,
+      "straight": false,
+      "polyCount": 59
+    },
+    {
+      "start": "出生",
+      "end": "石桥",
+      "complete": true,
+      "straight": false,
+      "polyCount": 77
+    },
+    {
+      "start": "石桥",
+      "end": "出生",
+      "complete": true,
+      "straight": false,
+      "polyCount": 77
+    },
+    {
+      "start": "出生",
+      "end": "石栏弯",
+      "complete": true,
+      "straight": false,
+      "polyCount": 89
+    },
+    {
+      "start": "石栏弯",
+      "end": "出生",
+      "complete": true,
+      "straight": false,
+      "polyCount": 98
+    },
+    {
+      "start": "太极",
+      "end": "1123",
+      "complete": true,
+      "straight": false,
+      "polyCount": 76
+    },
+    {
+      "start": "1123",
+      "end": "太极",
+      "complete": true,
+      "straight": false,
+      "polyCount": 77
+    },
+    {
+      "start": "太极",
+      "end": "1124",
+      "complete": true,
+      "straight": false,
+      "polyCount": 76
+    },
+    {
+      "start": "1124",
+      "end": "太极",
+      "complete": true,
+      "straight": false,
+      "polyCount": 77
+    },
+    {
+      "start": "太极",
+      "end": "1125",
+      "complete": true,
+      "straight": false,
+      "polyCount": 38
+    },
+    {
+      "start": "1125",
+      "end": "太极",
+      "complete": true,
+      "straight": false,
+      "polyCount": 51
+    },
+    {
+      "start": "太极",
+      "end": "1126",
+      "complete": true,
+      "straight": false,
+      "polyCount": 39
+    },
+    {
+      "start": "1126",
+      "end": "太极",
+      "complete": true,
+      "straight": false,
+      "polyCount": 42
+    },
+    {
+      "start": "太极",
+      "end": "1129",
+      "complete": true,
+      "straight": false,
+      "polyCount": 76
+    },
+    {
+      "start": "1129",
+      "end": "太极",
+      "complete": true,
+      "straight": false,
+      "polyCount": 74
+    },
+    {
+      "start": "太极",
+      "end": "1130",
+      "complete": true,
+      "straight": false,
+      "polyCount": 76
+    },
+    {
+      "start": "1130",
+      "end": "太极",
+      "complete": true,
+      "straight": false,
+      "polyCount": 74
+    },
+    {
+      "start": "太极",
+      "end": "西阶外",
+      "complete": true,
+      "straight": true,
+      "polyCount": 7
+    },
+    {
+      "start": "西阶外",
+      "end": "太极",
+      "complete": true,
+      "straight": true,
+      "polyCount": 7
+    },
+    {
+      "start": "太极",
+      "end": "西阶内",
+      "complete": true,
+      "straight": true,
+      "polyCount": 5
+    },
+    {
+      "start": "西阶内",
+      "end": "太极",
+      "complete": true,
+      "straight": true,
+      "polyCount": 5
+    },
+    {
+      "start": "太极",
+      "end": "南阶外",
+      "complete": true,
+      "straight": true,
+      "polyCount": 5
+    },
+    {
+      "start": "南阶外",
+      "end": "太极",
+      "complete": true,
+      "straight": true,
+      "polyCount": 5
+    },
+    {
+      "start": "太极",
+      "end": "南阶内",
+      "complete": true,
+      "straight": true,
+      "polyCount": 2
+    },
+    {
+      "start": "南阶内",
+      "end": "太极",
+      "complete": true,
+      "straight": true,
+      "polyCount": 2
+    },
+    {
+      "start": "太极",
+      "end": "东阶内",
+      "complete": true,
+      "straight": true,
+      "polyCount": 7
+    },
+    {
+      "start": "东阶内",
+      "end": "太极",
+      "complete": true,
+      "straight": true,
+      "polyCount": 7
+    },
+    {
+      "start": "太极",
+      "end": "东阶外",
+      "complete": true,
+      "straight": true,
+      "polyCount": 8
+    },
+    {
+      "start": "东阶外",
+      "end": "太极",
+      "complete": true,
+      "straight": true,
+      "polyCount": 8
+    },
+    {
+      "start": "太极",
+      "end": "鼎前",
+      "complete": true,
+      "straight": true,
+      "polyCount": 6
+    },
+    {
+      "start": "鼎前",
+      "end": "太极",
+      "complete": true,
+      "straight": true,
+      "polyCount": 7
+    },
+    {
+      "start": "太极",
+      "end": "曲道",
+      "complete": true,
+      "straight": false,
+      "polyCount": 37
+    },
+    {
+      "start": "曲道",
+      "end": "太极",
+      "complete": true,
+      "straight": false,
+      "polyCount": 28
+    },
+    {
+      "start": "太极",
+      "end": "云台",
+      "complete": true,
+      "straight": false,
+      "polyCount": 47
+    },
+    {
+      "start": "云台",
+      "end": "太极",
+      "complete": true,
+      "straight": false,
+      "polyCount": 39
+    },
+    {
+      "start": "太极",
+      "end": "洞门",
+      "complete": true,
+      "straight": false,
+      "polyCount": 64
+    },
+    {
+      "start": "洞门",
+      "end": "太极",
+      "complete": true,
+      "straight": false,
+      "polyCount": 74
+    },
+    {
+      "start": "太极",
+      "end": "洞阶上",
+      "complete": true,
+      "straight": false,
+      "polyCount": 62
+    },
+    {
+      "start": "洞阶上",
+      "end": "太极",
+      "complete": true,
+      "straight": false,
+      "polyCount": 72
+    },
+    {
+      "start": "太极",
+      "end": "洞阶下",
+      "complete": true,
+      "straight": false,
+      "polyCount": 56
+    },
+    {
+      "start": "洞阶下",
+      "end": "太极",
+      "complete": true,
+      "straight": false,
+      "polyCount": 57
+    },
+    {
+      "start": "太极",
+      "end": "下阶口",
+      "complete": true,
+      "straight": false,
+      "polyCount": 60
+    },
+    {
+      "start": "下阶口",
+      "end": "太极",
+      "complete": true,
+      "straight": false,
+      "polyCount": 61
+    },
+    {
+      "start": "太极",
+      "end": "山阶左下",
+      "complete": true,
+      "straight": false,
+      "polyCount": 20
+    },
+    {
+      "start": "山阶左下",
+      "end": "太极",
+      "complete": true,
+      "straight": false,
+      "polyCount": 23
+    },
+    {
+      "start": "太极",
+      "end": "山阶左上",
+      "complete": true,
+      "straight": false,
+      "polyCount": 32
+    },
+    {
+      "start": "山阶左上",
+      "end": "太极",
+      "complete": true,
+      "straight": false,
+      "polyCount": 35
+    },
+    {
+      "start": "太极",
+      "end": "山阶右上",
+      "complete": true,
+      "straight": false,
+      "polyCount": 37
+    },
+    {
+      "start": "山阶右上",
+      "end": "太极",
+      "complete": true,
+      "straight": false,
+      "polyCount": 45
+    },
+    {
+      "start": "太极",
+      "end": "山阶右下",
+      "complete": true,
+      "straight": false,
+      "polyCount": 47
+    },
+    {
+      "start": "山阶右下",
+      "end": "太极",
+      "complete": true,
+      "straight": false,
+      "polyCount": 48
+    },
+    {
+      "start": "太极",
+      "end": "北路",
+      "complete": true,
+      "straight": false,
+      "polyCount": 70
+    },
+    {
+      "start": "北路",
+      "end": "太极",
+      "complete": true,
+      "straight": false,
+      "polyCount": 62
+    },
+    {
+      "start": "太极",
+      "end": "东路",
+      "complete": true,
+      "straight": false,
+      "polyCount": 67
+    },
+    {
+      "start": "东路",
+      "end": "太极",
+      "complete": true,
+      "straight": false,
+      "polyCount": 68
+    },
+    {
+      "start": "太极",
+      "end": "南路",
+      "complete": true,
+      "straight": false,
+      "polyCount": 37
+    },
+    {
+      "start": "南路",
+      "end": "太极",
+      "complete": true,
+      "straight": false,
+      "polyCount": 50
+    },
+    {
+      "start": "太极",
+      "end": "西路",
+      "complete": true,
+      "straight": true,
+      "polyCount": 9
+    },
+    {
+      "start": "西路",
+      "end": "太极",
+      "complete": true,
+      "straight": true,
+      "polyCount": 9
+    },
+    {
+      "start": "太极",
+      "end": "西北路",
+      "complete": true,
+      "straight": false,
+      "polyCount": 13
+    },
+    {
+      "start": "西北路",
+      "end": "太极",
+      "complete": true,
+      "straight": false,
+      "polyCount": 13
+    },
+    {
+      "start": "太极",
+      "end": "崖下",
+      "complete": true,
+      "straight": false,
+      "polyCount": 40
+    },
+    {
+      "start": "崖下",
+      "end": "太极",
+      "complete": true,
+      "straight": false,
+      "polyCount": 41
+    },
+    {
+      "start": "太极",
+      "end": "台外",
+      "complete": true,
+      "straight": false,
+      "polyCount": 21
+    },
+    {
+      "start": "台外",
+      "end": "太极",
+      "complete": true,
+      "straight": false,
+      "polyCount": 21
+    },
+    {
+      "start": "太极",
+      "end": "石桥",
+      "complete": true,
+      "straight": true,
+      "polyCount": 21
+    },
+    {
+      "start": "石桥",
+      "end": "太极",
+      "complete": true,
+      "straight": true,
+      "polyCount": 12
+    },
+    {
+      "start": "太极",
+      "end": "石栏弯",
+      "complete": true,
+      "straight": false,
+      "polyCount": 33
+    },
+    {
+      "start": "石栏弯",
+      "end": "太极",
+      "complete": true,
+      "straight": false,
+      "polyCount": 33
+    },
+    {
+      "start": "西阶外",
+      "end": "西阶内",
+      "complete": true,
+      "straight": true,
+      "polyCount": 3
+    },
+    {
+      "start": "西阶内",
+      "end": "西阶外",
+      "complete": true,
+      "straight": true,
+      "polyCount": 3
+    },
+    {
+      "start": "南阶外",
+      "end": "南阶内",
+      "complete": true,
+      "straight": true,
+      "polyCount": 4
+    },
+    {
+      "start": "南阶内",
+      "end": "南阶外",
+      "complete": true,
+      "straight": true,
+      "polyCount": 4
+    },
+    {
+      "start": "东阶内",
+      "end": "东阶外",
+      "complete": true,
+      "straight": true,
+      "polyCount": 2
+    },
+    {
+      "start": "东阶外",
+      "end": "东阶内",
+      "complete": true,
+      "straight": true,
+      "polyCount": 2
+    },
+    {
+      "start": "山阶左下",
+      "end": "山阶左上",
+      "complete": true,
+      "straight": true,
+      "polyCount": 13
+    },
+    {
+      "start": "山阶左上",
+      "end": "山阶左下",
+      "complete": true,
+      "straight": true,
+      "polyCount": 13
+    },
+    {
+      "start": "山阶右下",
+      "end": "山阶右上",
+      "complete": true,
+      "straight": true,
+      "polyCount": 10
+    },
+    {
+      "start": "山阶右上",
+      "end": "山阶右下",
+      "complete": true,
+      "straight": true,
+      "polyCount": 10
+    },
+    {
+      "start": "洞阶上",
+      "end": "洞阶下",
+      "complete": true,
+      "straight": true,
+      "polyCount": 7
+    },
+    {
+      "start": "洞阶下",
+      "end": "洞阶上",
+      "complete": true,
+      "straight": true,
+      "polyCount": 7
+    }
+  ]
+}

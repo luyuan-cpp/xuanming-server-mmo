@@ -1,11 +1,11 @@
 {
   "schema_version": 2,
   "schema_digest": "344cc88378969426",
-  "version": 180,
-  "content_digest": "a6fc44c2c02be6e6e9f5902e13a083881a36913394a9275f8f60f1ee1661736c",
-  "generated_at": "2026-12-25T13:19:30Z",
+  "version": 181,
+  "content_digest": "bba0df165d87a21d373b63342416f7941b23de686e50bd6915e150d04dbb9b43",
+  "generated_at": "2026-12-31T05:32:16Z",
   "source_rev": {
-    "commit": "30615a11109d7705034f0659f34db69f4013cdd3",
+    "commit": "240c27fd5dd47d34fa20a8edb5797bfdcbd64930",
     "data_dirty": true
   },
   "table_count": 87,
@@ -339,24 +339,24 @@
       "name": "BaseScene",
       "hot_reload": false,
       "ids_permanent": false,
-      "rows": 12,
+      "rows": 54,
       "source": {
         "file": "BaseScene.xlsx",
-        "size": 5534,
-        "sha256": "d3c9cc1eaa7250556646621548ff334b9da6235596be529a7bc836ee87787b2a"
+        "size": 7312,
+        "sha256": "c27630d8062a1d58c39e4cdf5f89fca6082c6693b6325a903ccdd2803e436e6a"
       },
       "artifacts": [
         {
           "kind": "json",
           "file": "basescene.json",
-          "size": 2044,
-          "sha256": "07979c23c5b0b077c4dd8886a1024291cc6a6b79b1b9841a7abb003df0a27298"
+          "size": 10085,
+          "sha256": "b0c46f25bdc385331b194bafb8142394d813e145988ff1cd3fae7210e6044636"
         },
         {
           "kind": "binary",
           "file": "basescene.pb",
-          "size": 1051,
-          "sha256": "4848ded49ccd92f43d4b0412b00ad10d9ed3dbc8bbf5efaeee6d8a5dff030621"
+          "size": 5584,
+          "sha256": "54834e442282c89c5c5d5fbef322d8f91af661d8e2b83a6ae65cc3b1001d6705"
         }
       ]
     },
@@ -1342,21 +1342,21 @@
       "rows": 15,
       "source": {
         "file": "MysteryMerchantSpot.xlsx",
-        "size": 5964,
-        "sha256": "49c39cdd30c5f466d4fdde7041e81bd40f8f8df0c9760cf284db6e09a9b6da6a"
+        "size": 5957,
+        "sha256": "d0a65187676d5999dd9b37e37b2c89fcfd1cddaef1a96e467f3d5b90a0fbe5ae"
       },
       "artifacts": [
         {
           "kind": "json",
           "file": "mysterymerchantspot.json",
           "size": 2234,
-          "sha256": "3f06ef0c41963e9a8b3e5c330b427125cd63e6d2d6b4e989c58b7754b5ba51f3"
+          "sha256": "dae0307dd465faeb6a7a06fe65c158fa6a06cb09c7dec6f3ca188f7b0e51134b"
         },
         {
           "kind": "binary",
           "file": "mysterymerchantspot.pb",
           "size": 1053,
-          "sha256": "bcdb925d05a6a70db6c74380eae49b13c823ea8b2f0de4864c31737be7c92520"
+          "sha256": "f6419fceb78ab131a403963107b51b4b8a034ca4667529ff1ccd67e66dae7e84"
         }
       ]
     },
@@ -2114,24 +2114,24 @@
       "name": "World",
       "hot_reload": false,
       "ids_permanent": false,
-      "rows": 7,
+      "rows": 49,
       "source": {
         "file": "World.xlsx",
-        "size": 5001,
-        "sha256": "34b50ee78167867284577da51b0d7d3ab23aba5d8f773296cc3f8c80e677b75e"
+        "size": 5476,
+        "sha256": "33679d0783510b0343413ecf304c2660d9cedb204937d9f0b08656ab51216dd4"
       },
       "artifacts": [
         {
           "kind": "json",
           "file": "world.json",
-          "size": 310,
-          "sha256": "466b4c1a26b02db463002f498b34db9f8ce2f5b9bf0bdbb60e24a701d9615a2d"
+          "size": 2092,
+          "sha256": "5ad6b8ab00100925dc0dd23855429126e8a1e325ccccbd25a5269210314fd04c"
         },
         {
           "kind": "binary",
           "file": "world.pb",
-          "size": 52,
-          "sha256": "856a8e4483a4165561c2648974cf099f1323c8df6667e7482e1edb19ea33b58c"
+          "size": 364,
+          "sha256": "fa6af75b541d49d83809d71b9fc3f49a29206a8bc54d201f2a7aed5c7377dfb9"
         }
       ]
     },

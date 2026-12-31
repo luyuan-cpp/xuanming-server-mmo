@@ -1,0 +1,57 @@
+{
+  "schemaVersion": 2,
+  "key": "linghe-ferry",
+  "sceneId": 7,
+  "revision": "hd50-23-7-new-hd3-20261229",
+  "name": "灵禾渡",
+  "appearance": "normal",
+  "resourceRoot": "World/QdaoMaps20261102/linghe-ferry/hd50-23-7-new-hd3-20261229/normal/8e88e6174c7d95ad77363efb0ca3001d72fac48f86f4ad0897117f93ec5182c7/",
+  "clientOnly": false,
+  "authoritativeServerRegistered": true,
+  "artStatus": "formal_tiles_overview",
+  "hasAlpha": true,
+  "layoutPixels": {
+    "width": 3072,
+    "height": 4096
+  },
+  "layoutSha256": "8e88e6174c7d95ad77363efb0ca3001d72fac48f86f4ad0897117f93ec5182c7",
+  "layoutDerivation": "Area sample overview to 3000x3600, anchored NW, transparent padding to 3072x4096. Half original layout resolution. Terrain master stays opaque RGB.",
+  "worldRect": {
+    "x": 0.0,
+    "y": -56.2139892578125,
+    "width": 348.1640625,
+    "height": 464.21875
+  },
+  "effectiveWorldRect": {
+    "x": 0.0,
+    "y": 0.0,
+    "width": 340.00396728515625,
+    "height": 408.0047607421875
+  },
+  "cellSize": 1.5,
+  "imageRect": {
+    "x": 0,
+    "y": 0,
+    "width": 13696,
+    "height": 16384
+  },
+  "referenceWidth": 13696,
+  "referenceHeight": 16384,
+  "walkmaskColumns": 233,
+  "walkmaskRows": 310,
+  "spawnWorld": {
+    "x": 56.667327880859375,
+    "y": 0.0,
+    "z": 134.8682403564453
+  },
+  "navigationPlanPath": "Docs/VerificationEvidence/hd50-23-7-new-hd3-20261229/navigation-plan.json",
+  "navigationPlanSha256": "8b628356adabf89b39f808b3a490ef5724a5f403ec9acf8a4b8d05872e753a93",
+  "navigationSha256": "94b2c84c1c9c884b609c7d189a04c628061a7d3ee13c3f0a9718f4820bb11cbd",
+  "walkmaskSha256": "4e140bed54e190a0da3abbbb19983b377fb291c54a8ac3f69ec2a5ba414fb455",
+  "walkmaskPackedSha256": "49fb77abca48827c88242bd1861a36ac6e477d85dd67fc60d8d8833b8b607dee",
+  "maskEncoding": "base64-msb-first-row-major-top-to-bottom",
+  "walkableCellCount": 48571,
+  "navigationStatus": "offline_bake_verified",
+  "runtimeEngineAcceptance": false,
+  "sceneBinSha256": "57b5938808cb10bfc73906b4f96b278b00676e5d5b5d4aa73ef54f0c1cadade8"
+}

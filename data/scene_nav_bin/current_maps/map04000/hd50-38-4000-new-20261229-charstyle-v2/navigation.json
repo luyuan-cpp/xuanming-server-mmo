@@ -1,0 +1,353 @@
+{
+  "schemaVersion": 1,
+  "planSha256": "a0529e0346da2e0468584dae2647936d37a93259b011495407acb9eefcd81de0",
+  "navigationPlanSha256": "a0529e0346da2e0468584dae2647936d37a93259b011495407acb9eefcd81de0",
+  "source": {
+    "worldRect": {
+      "x": 0.0,
+      "y": 0.0,
+      "width": 224.0,
+      "height": 256.0
+    },
+    "effectiveWorldRect": {
+      "x": 0.09375,
+      "y": 0.0,
+      "width": 223.8125,
+      "height": 256.0
+    },
+    "cellSize": 0.5,
+    "imageRect": {
+      "x": 0,
+      "y": 0,
+      "width": 14336,
+      "height": 16384
+    },
+    "referenceWidth": 7168,
+    "referenceHeight": 8192,
+    "walkmaskColumns": 448,
+    "walkmaskRows": 512,
+    "spawnWorld": {
+      "x": 112.0,
+      "y": 0.0,
+      "z": 160.0
+    }
+  },
+  "stats": {
+    "walkableCells": 184487,
+    "totalCells": 229376,
+    "blockedCells": 44889,
+    "walkableFraction": 0.8042994907924107,
+    "componentCount": 1,
+    "componentSizes": [
+      184487
+    ],
+    "spawnComponent": 0,
+    "landmarks": {
+      "spawn": {
+        "world": {
+          "x": 112,
+          "y": 0,
+          "z": 160
+        },
+        "pixel": [
+          7168,
+          6144
+        ],
+        "component": 0
+      },
+      "1069": {
+        "world": {
+          "x": 27.75,
+          "y": 0,
+          "z": 72.25
+        },
+        "pixel": [
+          1776.0,
+          11760.0
+        ],
+        "component": 0
+      },
+      "1070": {
+        "world": {
+          "x": 20.75,
+          "y": 0,
+          "z": 72.25
+        },
+        "pixel": [
+          1328.0,
+          11760.0
+        ],
+        "component": 0
+      },
+      "1071": {
+        "world": {
+          "x": 170.25,
+          "y": 0,
+          "z": 253.75
+        },
+        "pixel": [
+          10896.0,
+          144.0
+        ],
+        "component": 0
+      },
+      "1072": {
+        "world": {
+          "x": 163.25,
+          "y": 0,
+          "z": 253.75
+        },
+        "pixel": [
+          10448.0,
+          144.0
+        ],
+        "component": 0
+      },
+      "1079": {
+        "world": {
+          "x": 112.25,
+          "y": 0,
+          "z": 2.25
+        },
+        "pixel": [
+          7184.0,
+          16240.0
+        ],
+        "component": 0
+      },
+      "1080": {
+        "world": {
+          "x": 119.25,
+          "y": 0,
+          "z": 2.25
+        },
+        "pixel": [
+          7632.0,
+          16240.0
+        ],
+        "component": 0
+      },
+      "westApproach": {
+        "world": {
+          "x": 74.4,
+          "y": 0,
+          "z": 85.19999999999999
+        },
+        "pixel": [
+          4761.6,
+          10931.2
+        ],
+        "component": 0
+      },
+      "westBridge": {
+        "world": {
+          "x": 86.2,
+          "y": 0,
+          "z": 88.6
+        },
+        "pixel": [
+          5516.8,
+          10713.6
+        ],
+        "component": 0
+      },
+      "westRamp": {
+        "world": {
+          "x": 100.6,
+          "y": 0,
+          "z": 99.80000000000001
+        },
+        "pixel": [
+          6438.4,
+          9996.8
+        ],
+        "component": 0
+      },
+      "midBridge": {
+        "world": {
+          "x": 113.2,
+          "y": 0,
+          "z": 107.4
+        },
+        "pixel": [
+          7244.8,
+          9510.4
+        ],
+        "component": 0
+      },
+      "eastRamp": {
+        "world": {
+          "x": 130.6,
+          "y": 0,
+          "z": 112.0
+        },
+        "pixel": [
+          8358.4,
+          9216.0
+        ],
+        "component": 0
+      },
+      "eastBridge": {
+        "world": {
+          "x": 150.0,
+          "y": 0,
+          "z": 116.19999999999999
+        },
+        "pixel": [
+          9600.0,
+          8947.2
+        ],
+        "component": 0
+      },
+      "eastApproach": {
+        "world": {
+          "x": 160.4,
+          "y": 0,
+          "z": 118.6
+        },
+        "pixel": [
+          10265.6,
+          8793.6
+        ],
+        "component": 0
+      },
+      "pavilion": {
+        "world": {
+          "x": 51.8,
+          "y": 0,
+          "z": 110.19999999999999
+        },
+        "pixel": [
+          3315.2,
+          9331.2
+        ],
+        "component": 0
+      },
+      "northPath": {
+        "world": {
+          "x": 143.0,
+          "y": 0,
+          "z": 182.2
+        },
+        "pixel": [
+          9152.0,
+          4723.200000000001
+        ],
+        "component": 0
+      },
+      "upperMeadow": {
+        "world": {
+          "x": 70.0,
+          "y": 0,
+          "z": 204.0
+        },
+        "pixel": [
+          4480.0,
+          3328.0
+        ],
+        "component": 0
+      },
+      "southMeadow": {
+        "world": {
+          "x": 113.6,
+          "y": 0,
+          "z": 58.19999999999999
+        },
+        "pixel": [
+          7270.4,
+          12659.2
+        ],
+        "component": 0
+      },
+      "westPath": {
+        "world": {
+          "x": 37.6,
+          "y": 0,
+          "z": 105.19999999999999
+        },
+        "pixel": [
+          2406.4,
+          9651.2
+        ],
+        "component": 0
+      },
+      "westTurn": {
+        "world": {
+          "x": 53.2,
+          "y": 0,
+          "z": 83.4
+        },
+        "pixel": [
+          3404.8,
+          11046.4
+        ],
+        "component": 0
+      },
+      "eastPath": {
+        "world": {
+          "x": 188.6,
+          "y": 0,
+          "z": 124.4
+        },
+        "pixel": [
+          12070.4,
+          8422.4
+        ],
+        "component": 0
+      },
+      "northCross": {
+        "world": {
+          "x": 97.6,
+          "y": 0,
+          "z": 127.0
+        },
+        "pixel": [
+          6246.4,
+          8256.0
+        ],
+        "component": 0
+      },
+      "southPath": {
+        "world": {
+          "x": 105.0,
+          "y": 0,
+          "z": 20.80000000000001
+        },
+        "pixel": [
+          6720.0,
+          15052.8
+        ],
+        "component": 0
+      },
+      "eastCross": {
+        "world": {
+          "x": 180.2,
+          "y": 0,
+          "z": 112.6
+        },
+        "pixel": [
+          11532.8,
+          9177.6
+        ],
+        "component": 0
+      }
+    }
+  },
+  "triggerCells": {
+    "1070": {
+      "inBounds": 129,
+      "blocked": 0,
+      "outsideM": 0
+    },
+    "1072": {
+      "inBounds": 117,
+      "blocked": 0,
+      "outsideM": 0.95
+    },
+    "1079": {
+      "inBounds": 117,
+      "blocked": 0,
+      "outsideM": 0.95
+    }
+  }
+}

@@ -1,0 +1,22 @@
+{
+  "schemaVersion": 1,
+  "sceneId": 25,
+  "key": "taoliu-forest",
+  "revision": "hd50-12-25-new-20261229-r2",
+  "navPath": "data/scene_nav_bin/current_maps/taoliu-forest/hd50-12-25-new-20261229-r2/scene.bin",
+  "sourceSha256": "3520e9461969a1daa4f1533a18d6a4bcd6a4570736626b7a5821538f96432188",
+  "walkmaskPackedSha256": "1977e2d0d8dbb09ec7e82da2211c2dabf614ba8178ac6cee2e5751ffaf0dae41",
+  "navSha256": "66b81ac178dcb8d0cf901c64d27758c9308a6120a8586cf505f4665fefabbe31",
+  "maskSha256": "0965dac2ed4adcccb12677c932ae830ffc7bde3de2ddea74e7d77a52184d568d",
+  "navBytes": 307760,
+  "maskBytes": 13881,
+  "walkmaskRows": 192,
+  "walkmaskColumns": 288,
+  "walkableCells": 38983,
+  "spawnWorld": {
+    "x": 67.5,
+    "y": 0.0,
+    "z": 57.875
+  },
+  "plan2SceneSha256": "338435a14066f257d83f15a623ab76c70248c7b85a3009fa1672f0849de92430"
+}

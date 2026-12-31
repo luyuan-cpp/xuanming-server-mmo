@@ -1,0 +1,57 @@
+{
+  "schemaVersion": 2,
+  "key": "map02000",
+  "sceneId": 2000,
+  "revision": "hd50-37-2000-new-20261229",
+  "name": "清溪古林",
+  "appearance": "normal",
+  "resourceRoot": "World/QdaoMaps20261102/map02000/hd50-37-2000-new-20261229/normal/16decd7003243c6f41a883eebf24a6dc545a0ddcfccfb25a89535b3b8ad4f299/",
+  "hasAlpha": false,
+  "clientOnly": false,
+  "authoritativeServerRegistered": true,
+  "artStatus": "formal_tiles_overview",
+  "layoutPixels": {
+    "width": 1600,
+    "height": 1761
+  },
+  "layoutSha256": "16decd7003243c6f41a883eebf24a6dc545a0ddcfccfb25a89535b3b8ad4f299",
+  "layoutDerivation": "Area resize of quality-v2/final/overview_4k.png within effectiveWorldRect, approximately 5 px/m.",
+  "worldRect": {
+    "x": 0.0,
+    "y": 31.875,
+    "width": 319.90625,
+    "height": 352.125
+  },
+  "effectiveWorldRect": {
+    "x": 0.0,
+    "y": 31.875,
+    "width": 319.90625,
+    "height": 352.125
+  },
+  "cellSize": 0.5,
+  "imageRect": {
+    "x": 0,
+    "y": 0,
+    "width": 14848,
+    "height": 16384
+  },
+  "referenceWidth": 14848,
+  "referenceHeight": 16384,
+  "walkmaskColumns": 640,
+  "walkmaskRows": 705,
+  "spawnWorld": {
+    "x": 248.0,
+    "y": 0.0,
+    "z": 240.0
+  },
+  "navigationPlanPath": "Docs/VerificationEvidence/hd50-37-2000-new-20261229/navigation-plan.json",
+  "navigationPlanSha256": "1d3d9688ce32773ef18cfe138214b68afaf0f2ac4caa3ec0a27b12dd21d3c4ac",
+  "navigationSha256": "73ccaa06a2420e518461fdf6a4ca7aebb8c71c50cf7a779eb84800cb954c9bc0",
+  "walkmaskSha256": "16f3b63463fcba60d0980da03bad8325433a4d2c4642f01a35d34e0fc157fc47",
+  "walkmaskPackedSha256": "4b2458049c22e12ecdef19f360dc801b8c893efa83e6073abb1896b4837c9454",
+  "maskEncoding": "base64-msb-first-row-major-top-to-bottom",
+  "walkableCellCount": 354850,
+  "navigationStatus": "offline_bake_verified",
+  "runtimeEngineAcceptance": false,
+  "sceneBinSha256": "9ecf9af78356d2908358ae8e55512496ba19a0e77a1cb1a5ea964ab4388652e9"
+}

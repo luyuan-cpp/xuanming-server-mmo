@@ -1,0 +1,57 @@
+{
+  "schemaVersion": 2,
+  "key": "xuanyuan-tomb-f1",
+  "sceneId": 10,
+  "name": "轩辕坟一层",
+  "revision": "hd50-10-10-new-charstyle-20261229",
+  "appearance": "normal",
+  "resourceRoot": "World/QdaoMaps20261102/xuanyuan-tomb-f1/hd50-10-10-new-charstyle-20261229/normal/a358c933181f315904bfa0e305f12cb61563e2d9a087985a3f5d1b1f81a0d907/",
+  "hasAlpha": true,
+  "clientOnly": false,
+  "authoritativeServerRegistered": true,
+  "artStatus": "formal_tiles_overview",
+  "layoutPixels": {
+    "width": 2000,
+    "height": 1200
+  },
+  "layoutSha256": "a358c933181f315904bfa0e305f12cb61563e2d9a087985a3f5d1b1f81a0d907",
+  "layoutDerivation": "Full world at 10px/m. Place active 1729x1111 pixels at the north-west corner. Transparent 271px east, 89px south. Effective bounds unchanged.",
+  "worldRect": {
+    "x": 0.0,
+    "y": 0.0,
+    "width": 200.0,
+    "height": 120.0
+  },
+  "effectiveWorldRect": {
+    "x": 0.0,
+    "y": 8.9453125,
+    "width": 172.9296875,
+    "height": 111.0546875
+  },
+  "cellSize": 0.5,
+  "walkmaskColumns": 400,
+  "walkmaskRows": 240,
+  "spawnWorld": {
+    "x": 90.0,
+    "y": 0.0,
+    "z": 55.0
+  },
+  "imageRect": {
+    "x": 0,
+    "y": 0,
+    "width": 16384,
+    "height": 10496
+  },
+  "referenceWidth": 16384,
+  "referenceHeight": 10496,
+  "navigationPlanPath": "Docs/VerificationEvidence/hd50-10-10-new-charstyle-20261229/navigation-plan.json",
+  "navigationPlanSha256": "cd33de0449e29ede6119157ac80947a59606e0e3102983530fa3eebe532539a9",
+  "navigationSha256": "044a2b03800d284574a18e97e45feeba08ddad6cecfc9ca0f0caea9c9050b86a",
+  "walkmaskSha256": "332c79a701a5efde775fae947d75f1048c5b18f0b2145d82e4fc8582c4f8c8ac",
+  "walkmaskPackedSha256": "316a2dcad9bd8f04d820dc3b09a9942a674f1a9750ab52748ecdd1b5d7bc6f66",
+  "maskEncoding": "base64-msb-first-row-major-top-to-bottom",
+  "walkableCellCount": 32479,
+  "navigationStatus": "offline_bake_verified",
+  "runtimeEngineAcceptance": false,
+  "sceneBinSha256": "a5f347a44a39b4c7a395d14047bd42b3c2d361ec2b2d56c168e6e56902dcedac"
+}

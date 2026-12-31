@@ -1,0 +1,47 @@
+{
+  "sceneId": 10100,
+  "mapKey": "map10100",
+  "worldRect": {
+    "x": 0.0,
+    "y": 0.0,
+    "width": 200.0,
+    "height": 120.0
+  },
+  "effectiveWorldRect": {
+    "x": 0.0,
+    "y": 15.234375,
+    "width": 183.3203125,
+    "height": 104.765625
+  },
+  "cellSize": 0.5,
+  "grid": [
+    400,
+    240
+  ],
+  "totalCells": 96000,
+  "usableCenterCount": 77070,
+  "fullyInsideCount": 76494,
+  "edgeCellsBlocked": 576,
+  "outsideCenterCount": 18930,
+  "walkableCellCount": 55113,
+  "blockedEffective": 21957,
+  "effectiveWalkablePercent": 71.51032,
+  "wholeGridWalkablePercent": 57.40938,
+  "intendedApprox": 80,
+  "connectedComponents4": 1,
+  "triggerCells": {
+    "1114": [
+      129,
+      129
+    ],
+    "1115": [
+      129,
+      129
+    ],
+    "1117": [
+      129,
+      129
+    ]
+  },
+  "comments": "按崖壁、水面、滑落边界与地面障碍实测，未为面积比开放不可站立部分。"
+}

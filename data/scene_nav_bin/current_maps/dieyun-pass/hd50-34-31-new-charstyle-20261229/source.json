@@ -1,0 +1,57 @@
+{
+  "schemaVersion": 2,
+  "key": "dieyun-pass",
+  "sceneId": 31,
+  "name": "叠云关",
+  "worldRect": {
+    "x": 0.0,
+    "y": -12.375,
+    "width": 144.0,
+    "height": 128.0
+  },
+  "effectiveWorldRect": {
+    "x": 0.0,
+    "y": 0.0,
+    "width": 143.625,
+    "height": 115.625
+  },
+  "walkmaskColumns": 288,
+  "walkmaskRows": 256,
+  "cellSize": 0.5,
+  "spawnWorld": {
+    "x": 65.489711,
+    "y": 0.0,
+    "z": 13.578734
+  },
+  "maskEncoding": "base64-msb-first-row-major-top-to-bottom",
+  "layoutPixels": {
+    "width": 2304,
+    "height": 2048
+  },
+  "imageRect": {
+    "x": 0,
+    "y": 0,
+    "width": 16384,
+    "height": 13184
+  },
+  "referenceWidth": 16384,
+  "referenceHeight": 13184,
+  "revision": "hd50-34-31-new-charstyle-20261229",
+  "appearance": "normal",
+  "resourceRoot": "World/QdaoMaps20261102/dieyun-pass/hd50-34-31-new-charstyle-20261229/normal/b6c535d5e3cd8a2c982bb558ea1edd512535f4f5381c622eb43cd3069ea902ab/",
+  "hasAlpha": true,
+  "clientOnly": false,
+  "authoritativeServerRegistered": true,
+  "artStatus": "formal_tiles_overview",
+  "layoutSha256": "b6c535d5e3cd8a2c982bb558ea1edd512535f4f5381c622eb43cd3069ea902ab",
+  "layoutDerivation": "NW-aligned effective 2298x1850, RGBA padded to 2304x2048, 16 px/m.",
+  "navigationPlanPath": "Docs/VerificationEvidence/hd50-34-31-new-charstyle-20261229/navigation-plan.json",
+  "navigationPlanSha256": "d212e46ae018878f6a0fcd06c5a6d91e954e564c45839fc74d0d3e00660d0e61",
+  "navigationSha256": "3b828557b7825477e8f589b9ac61b386f9529e75e4699b410775a6f0fc8befef",
+  "walkmaskSha256": "4785b93442d280cdda66b6ddbe3fa13ae6915893bc9809fbc8f3b790ea6ca613",
+  "walkmaskPackedSha256": "ede1a7cafe536847c407d15e7eee587e9b692c5cc2d56090156842076d0adeb3",
+  "walkableCellCount": 52507,
+  "navigationStatus": "offline_bake_verified",
+  "runtimeEngineAcceptance": false,
+  "sceneBinSha256": "09976778208f21086a18fd023c05562670554d20809e673586a89af434eafac1"
+}

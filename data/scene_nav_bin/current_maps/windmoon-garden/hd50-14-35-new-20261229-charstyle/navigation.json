@@ -1,0 +1,1723 @@
+{
+  "schemaVersion": 1,
+  "planSha256": "c943c62dfb277ce1d90263aca58d22d64dcd446f6f1bf90bbf97d9dca3c02364",
+  "navigationPlanSha256": "c943c62dfb277ce1d90263aca58d22d64dcd446f6f1bf90bbf97d9dca3c02364",
+  "source": {
+    "worldRect": {
+      "x": 0.0,
+      "y": 0.0,
+      "width": 288.0,
+      "height": 224.0
+    },
+    "effectiveWorldRect": {
+      "x": 0.0,
+      "y": 4.234375,
+      "width": 265.3125,
+      "height": 219.765625
+    },
+    "cellSize": 0.5,
+    "walkmaskColumns": 576,
+    "walkmaskRows": 448,
+    "spawnWorld": {
+      "x": 130.25,
+      "y": 0.0,
+      "z": 101.75
+    },
+    "imageRect": {
+      "x": 0,
+      "y": 0,
+      "width": 16384,
+      "height": 13568
+    },
+    "referenceWidth": 16384,
+    "referenceHeight": 13568
+  },
+  "stats": {
+    "walkableCells": 186977,
+    "totalCells": 258048,
+    "effectiveCells": 233640,
+    "effectiveBlockedCells": 46663,
+    "effectiveWalkableRatio": 0.8002782057866804,
+    "totalWalkableRatio": 0.7245822482638888,
+    "paddingBlockedCells": 24408,
+    "removedIsolatedCells": 4708,
+    "componentCount": 1
+  },
+  "triggerTests": [
+    {
+      "id": 1064,
+      "validCells": 129,
+      "blockedWithinValid": 0,
+      "outsideEffectiveGridCells": 0,
+      "radiusOverflowM": 0
+    },
+    {
+      "id": 1065,
+      "validCells": 129,
+      "blockedWithinValid": 0,
+      "outsideEffectiveGridCells": 0,
+      "radiusOverflowM": 0
+    },
+    {
+      "id": 1071,
+      "validCells": 124,
+      "blockedWithinValid": 0,
+      "outsideEffectiveGridCells": 5,
+      "radiusOverflowM": 0.6843750000000002
+    }
+  ],
+  "probes": [
+    {
+      "name": "出生",
+      "onMesh": true,
+      "actual": [
+        130.25,
+        0,
+        101.75
+      ]
+    },
+    {
+      "name": "1063",
+      "onMesh": true,
+      "actual": [
+        15.75,
+        0,
+        155.75
+      ]
+    },
+    {
+      "name": "1064",
+      "onMesh": true,
+      "actual": [
+        9.75,
+        0,
+        151.75
+      ]
+    },
+    {
+      "name": "1065",
+      "onMesh": true,
+      "actual": [
+        106.25,
+        0,
+        212.25
+      ]
+    },
+    {
+      "name": "1066",
+      "onMesh": true,
+      "actual": [
+        109.25,
+        0,
+        205.75
+      ]
+    },
+    {
+      "name": "1071",
+      "onMesh": true,
+      "actual": [
+        154.75,
+        0,
+        6.75
+      ]
+    },
+    {
+      "name": "1072",
+      "onMesh": true,
+      "actual": [
+        154.25,
+        0,
+        13.75
+      ]
+    },
+    {
+      "name": "山门后",
+      "onMesh": true,
+      "actual": [
+        34.02771,
+        0,
+        177.52441
+      ]
+    },
+    {
+      "name": "门槛",
+      "onMesh": true,
+      "actual": [
+        33.33679,
+        0,
+        169.92245
+      ]
+    },
+    {
+      "name": "山门前",
+      "onMesh": true,
+      "actual": [
+        35.92773,
+        0,
+        158.17398
+      ]
+    },
+    {
+      "name": "北亭阶",
+      "onMesh": true,
+      "actual": [
+        153.38379,
+        0,
+        158.69229
+      ]
+    },
+    {
+      "name": "北亭前",
+      "onMesh": true,
+      "actual": [
+        146.64734,
+        0,
+        162.83881
+      ]
+    },
+    {
+      "name": "东亭前",
+      "onMesh": true,
+      "actual": [
+        237.67578,
+        0,
+        128.1117
+      ]
+    },
+    {
+      "name": "东亭阶",
+      "onMesh": true,
+      "actual": [
+        228.69385,
+        0,
+        124.65626
+      ]
+    },
+    {
+      "name": "北桥西",
+      "onMesh": true,
+      "actual": [
+        159.60205,
+        0,
+        153.85468
+      ]
+    },
+    {
+      "name": "北桥中",
+      "onMesh": true,
+      "actual": [
+        169.62036,
+        0,
+        157.82843
+      ]
+    },
+    {
+      "name": "北桥东",
+      "onMesh": true,
+      "actual": [
+        178.77502,
+        0,
+        156.10071
+      ]
+    },
+    {
+      "name": "南桥西",
+      "onMesh": true,
+      "actual": [
+        195.70251,
+        0,
+        128.45724
+      ]
+    },
+    {
+      "name": "南桥中",
+      "onMesh": true,
+      "actual": [
+        205.5481,
+        0,
+        132.25822
+      ]
+    },
+    {
+      "name": "南桥东",
+      "onMesh": true,
+      "actual": [
+        216.77551,
+        0,
+        128.80278
+      ]
+    },
+    {
+      "name": "西路",
+      "onMesh": true,
+      "actual": [
+        13.30017,
+        0,
+        129.83941
+      ]
+    },
+    {
+      "name": "西南交叉",
+      "onMesh": true,
+      "actual": [
+        38.34595,
+        0,
+        64.87725
+      ]
+    },
+    {
+      "name": "北岔路",
+      "onMesh": true,
+      "actual": [
+        98.62854,
+        0,
+        165.43039
+      ]
+    },
+    {
+      "name": "南路",
+      "onMesh": true,
+      "actual": [
+        124.36523,
+        0,
+        62.45844
+      ]
+    },
+    {
+      "name": "东岔路",
+      "onMesh": true,
+      "actual": [
+        189.48425,
+        0,
+        126.21121
+      ]
+    },
+    {
+      "name": "东草坪",
+      "onMesh": true,
+      "actual": [
+        227.65747,
+        0,
+        87.85589
+      ]
+    },
+    {
+      "name": "下草坪",
+      "onMesh": true,
+      "actual": [
+        121.60156,
+        0,
+        35.50606
+      ]
+    },
+    {
+      "name": "花坛间一",
+      "onMesh": true,
+      "actual": [
+        56.48254,
+        0,
+        123.10132
+      ]
+    },
+    {
+      "name": "花坛间二",
+      "onMesh": true,
+      "actual": [
+        68.05542,
+        0,
+        98.91328
+      ]
+    },
+    {
+      "name": "花坛东",
+      "onMesh": true,
+      "actual": [
+        101.9104,
+        0,
+        108.41572
+      ]
+    },
+    {
+      "name": "溪外东路",
+      "onMesh": true,
+      "actual": [
+        247.1759,
+        0,
+        169.23137
+      ]
+    },
+    {
+      "name": "北潭岸",
+      "onMesh": true,
+      "actual": [
+        186.54785,
+        0,
+        158.34675
+      ]
+    },
+    {
+      "name": "西南草坪",
+      "onMesh": true,
+      "actual": [
+        50.43701,
+        0,
+        55.72035
+      ]
+    },
+    {
+      "name": "北路",
+      "onMesh": true,
+      "actual": [
+        110.20142,
+        0,
+        188.23625
+      ]
+    },
+    {
+      "name": "南弯",
+      "onMesh": true,
+      "actual": [
+        192.24792,
+        0,
+        49.32779
+      ]
+    },
+    {
+      "name": "岔路花石",
+      "onMesh": false,
+      "actual": [
+        108.99231,
+        0,
+        170.994375
+      ]
+    },
+    {
+      "name": "门外小石",
+      "onMesh": false,
+      "actual": [
+        68.51,
+        0,
+        166.994375
+      ]
+    },
+    {
+      "name": "西口北小石",
+      "onMesh": false,
+      "actual": [
+        3.80005,
+        0,
+        161.494375
+      ]
+    },
+    {
+      "name": "老树东石",
+      "onMesh": false,
+      "actual": [
+        251.51,
+        0,
+        48.994375
+      ]
+    },
+    {
+      "name": "粉花坛",
+      "onMesh": false,
+      "actual": null
+    },
+    {
+      "name": "黄花坛",
+      "onMesh": false,
+      "actual": null
+    },
+    {
+      "name": "红花坛",
+      "onMesh": false,
+      "actual": null
+    },
+    {
+      "name": "山门西",
+      "onMesh": false,
+      "actual": null
+    },
+    {
+      "name": "山门东",
+      "onMesh": false,
+      "actual": null
+    },
+    {
+      "name": "山脚",
+      "onMesh": false,
+      "actual": null
+    },
+    {
+      "name": "西岩",
+      "onMesh": false,
+      "actual": [
+        11.364078859060406,
+        0,
+        108.63140520134228
+      ]
+    },
+    {
+      "name": "东竹",
+      "onMesh": false,
+      "actual": null
+    },
+    {
+      "name": "树根",
+      "onMesh": false,
+      "actual": null
+    },
+    {
+      "name": "南岩",
+      "onMesh": false,
+      "actual": [
+        23.0173484,
+        0,
+        31.6512438
+      ]
+    },
+    {
+      "name": "中央岩",
+      "onMesh": false,
+      "actual": [
+        134.07015553241834,
+        0,
+        141.99483960719357
+      ]
+    },
+    {
+      "name": "双瀑",
+      "onMesh": false,
+      "actual": null
+    },
+    {
+      "name": "潭",
+      "onMesh": false,
+      "actual": null
+    },
+    {
+      "name": "东溪",
+      "onMesh": false,
+      "actual": null
+    },
+    {
+      "name": "溪中",
+      "onMesh": false,
+      "actual": [
+        188.2648505,
+        0,
+        142.0760915
+      ]
+    },
+    {
+      "name": "北亭桌",
+      "onMesh": false,
+      "actual": [
+        145.51,
+        0,
+        167.994375
+      ]
+    },
+    {
+      "name": "东亭桌",
+      "onMesh": false,
+      "actual": [
+        237.01,
+        0,
+        132.994375
+      ]
+    }
+  ],
+  "routes": [
+    {
+      "start": "出生",
+      "end": "1063",
+      "complete": true,
+      "straight": false,
+      "corners": 6
+    },
+    {
+      "start": "出生",
+      "end": "1064",
+      "complete": true,
+      "straight": false,
+      "corners": 8
+    },
+    {
+      "start": "出生",
+      "end": "1065",
+      "complete": true,
+      "straight": false,
+      "corners": 6
+    },
+    {
+      "start": "出生",
+      "end": "1066",
+      "complete": true,
+      "straight": false,
+      "corners": 6
+    },
+    {
+      "start": "出生",
+      "end": "1071",
+      "complete": true,
+      "straight": true,
+      "corners": 3
+    },
+    {
+      "start": "出生",
+      "end": "1072",
+      "complete": true,
+      "straight": true,
+      "corners": 3
+    },
+    {
+      "start": "1063",
+      "end": "出生",
+      "complete": true,
+      "straight": false,
+      "corners": 6
+    },
+    {
+      "start": "1063",
+      "end": "1064",
+      "complete": true,
+      "straight": true,
+      "corners": 2
+    },
+    {
+      "start": "1063",
+      "end": "1065",
+      "complete": true,
+      "straight": false,
+      "corners": 7
+    },
+    {
+      "start": "1063",
+      "end": "1066",
+      "complete": true,
+      "straight": false,
+      "corners": 5
+    },
+    {
+      "start": "1063",
+      "end": "1071",
+      "complete": true,
+      "straight": false,
+      "corners": 7
+    },
+    {
+      "start": "1063",
+      "end": "1072",
+      "complete": true,
+      "straight": false,
+      "corners": 7
+    },
+    {
+      "start": "1064",
+      "end": "出生",
+      "complete": true,
+      "straight": false,
+      "corners": 6
+    },
+    {
+      "start": "1064",
+      "end": "1063",
+      "complete": true,
+      "straight": true,
+      "corners": 2
+    },
+    {
+      "start": "1064",
+      "end": "1065",
+      "complete": true,
+      "straight": false,
+      "corners": 7
+    },
+    {
+      "start": "1064",
+      "end": "1066",
+      "complete": true,
+      "straight": false,
+      "corners": 5
+    },
+    {
+      "start": "1064",
+      "end": "1071",
+      "complete": true,
+      "straight": false,
+      "corners": 7
+    },
+    {
+      "start": "1064",
+      "end": "1072",
+      "complete": true,
+      "straight": false,
+      "corners": 6
+    },
+    {
+      "start": "1065",
+      "end": "出生",
+      "complete": true,
+      "straight": false,
+      "corners": 6
+    },
+    {
+      "start": "1065",
+      "end": "1063",
+      "complete": true,
+      "straight": false,
+      "corners": 4
+    },
+    {
+      "start": "1065",
+      "end": "1064",
+      "complete": true,
+      "straight": false,
+      "corners": 3
+    },
+    {
+      "start": "1065",
+      "end": "1066",
+      "complete": true,
+      "straight": true,
+      "corners": 2
+    },
+    {
+      "start": "1065",
+      "end": "1071",
+      "complete": true,
+      "straight": false,
+      "corners": 6
+    },
+    {
+      "start": "1065",
+      "end": "1072",
+      "complete": true,
+      "straight": false,
+      "corners": 7
+    },
+    {
+      "start": "1066",
+      "end": "出生",
+      "complete": true,
+      "straight": false,
+      "corners": 4
+    },
+    {
+      "start": "1066",
+      "end": "1063",
+      "complete": true,
+      "straight": false,
+      "corners": 5
+    },
+    {
+      "start": "1066",
+      "end": "1064",
+      "complete": true,
+      "straight": false,
+      "corners": 4
+    },
+    {
+      "start": "1066",
+      "end": "1065",
+      "complete": true,
+      "straight": true,
+      "corners": 2
+    },
+    {
+      "start": "1066",
+      "end": "1071",
+      "complete": true,
+      "straight": false,
+      "corners": 6
+    },
+    {
+      "start": "1066",
+      "end": "1072",
+      "complete": true,
+      "straight": false,
+      "corners": 7
+    },
+    {
+      "start": "1071",
+      "end": "出生",
+      "complete": true,
+      "straight": true,
+      "corners": 3
+    },
+    {
+      "start": "1071",
+      "end": "1063",
+      "complete": true,
+      "straight": false,
+      "corners": 7
+    },
+    {
+      "start": "1071",
+      "end": "1064",
+      "complete": true,
+      "straight": false,
+      "corners": 7
+    },
+    {
+      "start": "1071",
+      "end": "1065",
+      "complete": true,
+      "straight": false,
+      "corners": 8
+    },
+    {
+      "start": "1071",
+      "end": "1066",
+      "complete": true,
+      "straight": false,
+      "corners": 6
+    },
+    {
+      "start": "1071",
+      "end": "1072",
+      "complete": true,
+      "straight": true,
+      "corners": 2
+    },
+    {
+      "start": "1072",
+      "end": "出生",
+      "complete": true,
+      "straight": true,
+      "corners": 3
+    },
+    {
+      "start": "1072",
+      "end": "1063",
+      "complete": true,
+      "straight": false,
+      "corners": 8
+    },
+    {
+      "start": "1072",
+      "end": "1064",
+      "complete": true,
+      "straight": false,
+      "corners": 8
+    },
+    {
+      "start": "1072",
+      "end": "1065",
+      "complete": true,
+      "straight": false,
+      "corners": 8
+    },
+    {
+      "start": "1072",
+      "end": "1066",
+      "complete": true,
+      "straight": false,
+      "corners": 6
+    },
+    {
+      "start": "1072",
+      "end": "1071",
+      "complete": true,
+      "straight": true,
+      "corners": 2
+    },
+    {
+      "start": "出生",
+      "end": "山门后",
+      "complete": true,
+      "straight": false,
+      "corners": 6
+    },
+    {
+      "start": "山门后",
+      "end": "出生",
+      "complete": true,
+      "straight": false,
+      "corners": 4
+    },
+    {
+      "start": "1064",
+      "end": "山门后",
+      "complete": true,
+      "straight": false,
+      "corners": 3
+    },
+    {
+      "start": "山门后",
+      "end": "1064",
+      "complete": true,
+      "straight": false,
+      "corners": 3
+    },
+    {
+      "start": "出生",
+      "end": "门槛",
+      "complete": true,
+      "straight": true,
+      "corners": 4
+    },
+    {
+      "start": "门槛",
+      "end": "出生",
+      "complete": true,
+      "straight": true,
+      "corners": 3
+    },
+    {
+      "start": "1064",
+      "end": "门槛",
+      "complete": true,
+      "straight": false,
+      "corners": 3
+    },
+    {
+      "start": "门槛",
+      "end": "1064",
+      "complete": true,
+      "straight": false,
+      "corners": 3
+    },
+    {
+      "start": "出生",
+      "end": "山门前",
+      "complete": true,
+      "straight": false,
+      "corners": 3
+    },
+    {
+      "start": "山门前",
+      "end": "出生",
+      "complete": true,
+      "straight": false,
+      "corners": 3
+    },
+    {
+      "start": "1064",
+      "end": "山门前",
+      "complete": true,
+      "straight": true,
+      "corners": 2
+    },
+    {
+      "start": "山门前",
+      "end": "1064",
+      "complete": true,
+      "straight": true,
+      "corners": 2
+    },
+    {
+      "start": "出生",
+      "end": "北亭阶",
+      "complete": true,
+      "straight": true,
+      "corners": 2
+    },
+    {
+      "start": "北亭阶",
+      "end": "出生",
+      "complete": true,
+      "straight": true,
+      "corners": 2
+    },
+    {
+      "start": "1064",
+      "end": "北亭阶",
+      "complete": true,
+      "straight": true,
+      "corners": 2
+    },
+    {
+      "start": "北亭阶",
+      "end": "1064",
+      "complete": true,
+      "straight": true,
+      "corners": 2
+    },
+    {
+      "start": "出生",
+      "end": "北亭前",
+      "complete": true,
+      "straight": true,
+      "corners": 3
+    },
+    {
+      "start": "北亭前",
+      "end": "出生",
+      "complete": true,
+      "straight": true,
+      "corners": 2
+    },
+    {
+      "start": "1064",
+      "end": "北亭前",
+      "complete": true,
+      "straight": true,
+      "corners": 2
+    },
+    {
+      "start": "北亭前",
+      "end": "1064",
+      "complete": true,
+      "straight": true,
+      "corners": 2
+    },
+    {
+      "start": "出生",
+      "end": "东亭前",
+      "complete": true,
+      "straight": false,
+      "corners": 7
+    },
+    {
+      "start": "东亭前",
+      "end": "出生",
+      "complete": true,
+      "straight": false,
+      "corners": 4
+    },
+    {
+      "start": "1064",
+      "end": "东亭前",
+      "complete": true,
+      "straight": false,
+      "corners": 5
+    },
+    {
+      "start": "东亭前",
+      "end": "1064",
+      "complete": true,
+      "straight": false,
+      "corners": 5
+    },
+    {
+      "start": "出生",
+      "end": "东亭阶",
+      "complete": true,
+      "straight": false,
+      "corners": 8
+    },
+    {
+      "start": "东亭阶",
+      "end": "出生",
+      "complete": true,
+      "straight": false,
+      "corners": 5
+    },
+    {
+      "start": "1064",
+      "end": "东亭阶",
+      "complete": true,
+      "straight": false,
+      "corners": 5
+    },
+    {
+      "start": "东亭阶",
+      "end": "1064",
+      "complete": true,
+      "straight": false,
+      "corners": 6
+    },
+    {
+      "start": "出生",
+      "end": "北桥西",
+      "complete": true,
+      "straight": true,
+      "corners": 2
+    },
+    {
+      "start": "北桥西",
+      "end": "出生",
+      "complete": true,
+      "straight": true,
+      "corners": 3
+    },
+    {
+      "start": "1064",
+      "end": "北桥西",
+      "complete": true,
+      "straight": true,
+      "corners": 2
+    },
+    {
+      "start": "北桥西",
+      "end": "1064",
+      "complete": true,
+      "straight": true,
+      "corners": 2
+    },
+    {
+      "start": "出生",
+      "end": "北桥中",
+      "complete": true,
+      "straight": false,
+      "corners": 3
+    },
+    {
+      "start": "北桥中",
+      "end": "出生",
+      "complete": true,
+      "straight": false,
+      "corners": 3
+    },
+    {
+      "start": "1064",
+      "end": "北桥中",
+      "complete": true,
+      "straight": false,
+      "corners": 3
+    },
+    {
+      "start": "北桥中",
+      "end": "1064",
+      "complete": true,
+      "straight": false,
+      "corners": 3
+    },
+    {
+      "start": "出生",
+      "end": "北桥东",
+      "complete": true,
+      "straight": false,
+      "corners": 6
+    },
+    {
+      "start": "北桥东",
+      "end": "出生",
+      "complete": true,
+      "straight": false,
+      "corners": 6
+    },
+    {
+      "start": "1064",
+      "end": "北桥东",
+      "complete": true,
+      "straight": false,
+      "corners": 3
+    },
+    {
+      "start": "北桥东",
+      "end": "1064",
+      "complete": true,
+      "straight": false,
+      "corners": 3
+    },
+    {
+      "start": "出生",
+      "end": "南桥西",
+      "complete": true,
+      "straight": true,
+      "corners": 2
+    },
+    {
+      "start": "南桥西",
+      "end": "出生",
+      "complete": true,
+      "straight": true,
+      "corners": 2
+    },
+    {
+      "start": "1064",
+      "end": "南桥西",
+      "complete": true,
+      "straight": false,
+      "corners": 3
+    },
+    {
+      "start": "南桥西",
+      "end": "1064",
+      "complete": true,
+      "straight": false,
+      "corners": 5
+    },
+    {
+      "start": "出生",
+      "end": "南桥中",
+      "complete": true,
+      "straight": true,
+      "corners": 2
+    },
+    {
+      "start": "南桥中",
+      "end": "出生",
+      "complete": true,
+      "straight": true,
+      "corners": 2
+    },
+    {
+      "start": "1064",
+      "end": "南桥中",
+      "complete": true,
+      "straight": false,
+      "corners": 4
+    },
+    {
+      "start": "南桥中",
+      "end": "1064",
+      "complete": true,
+      "straight": false,
+      "corners": 4
+    },
+    {
+      "start": "出生",
+      "end": "南桥东",
+      "complete": true,
+      "straight": false,
+      "corners": 6
+    },
+    {
+      "start": "南桥东",
+      "end": "出生",
+      "complete": true,
+      "straight": false,
+      "corners": 5
+    },
+    {
+      "start": "1064",
+      "end": "南桥东",
+      "complete": true,
+      "straight": false,
+      "corners": 4
+    },
+    {
+      "start": "南桥东",
+      "end": "1064",
+      "complete": true,
+      "straight": false,
+      "corners": 6
+    },
+    {
+      "start": "出生",
+      "end": "西路",
+      "complete": true,
+      "straight": false,
+      "corners": 8
+    },
+    {
+      "start": "西路",
+      "end": "出生",
+      "complete": true,
+      "straight": false,
+      "corners": 7
+    },
+    {
+      "start": "1064",
+      "end": "西路",
+      "complete": true,
+      "straight": true,
+      "corners": 2
+    },
+    {
+      "start": "西路",
+      "end": "1064",
+      "complete": true,
+      "straight": true,
+      "corners": 2
+    },
+    {
+      "start": "出生",
+      "end": "西南交叉",
+      "complete": true,
+      "straight": false,
+      "corners": 3
+    },
+    {
+      "start": "西南交叉",
+      "end": "出生",
+      "complete": true,
+      "straight": false,
+      "corners": 3
+    },
+    {
+      "start": "1064",
+      "end": "西南交叉",
+      "complete": true,
+      "straight": true,
+      "corners": 2
+    },
+    {
+      "start": "西南交叉",
+      "end": "1064",
+      "complete": true,
+      "straight": true,
+      "corners": 3
+    },
+    {
+      "start": "出生",
+      "end": "北岔路",
+      "complete": true,
+      "straight": true,
+      "corners": 2
+    },
+    {
+      "start": "北岔路",
+      "end": "出生",
+      "complete": true,
+      "straight": true,
+      "corners": 2
+    },
+    {
+      "start": "1064",
+      "end": "北岔路",
+      "complete": true,
+      "straight": true,
+      "corners": 2
+    },
+    {
+      "start": "北岔路",
+      "end": "1064",
+      "complete": true,
+      "straight": true,
+      "corners": 3
+    },
+    {
+      "start": "出生",
+      "end": "南路",
+      "complete": true,
+      "straight": true,
+      "corners": 3
+    },
+    {
+      "start": "南路",
+      "end": "出生",
+      "complete": true,
+      "straight": true,
+      "corners": 2
+    },
+    {
+      "start": "1064",
+      "end": "南路",
+      "complete": true,
+      "straight": false,
+      "corners": 9
+    },
+    {
+      "start": "南路",
+      "end": "1064",
+      "complete": true,
+      "straight": false,
+      "corners": 10
+    },
+    {
+      "start": "出生",
+      "end": "东岔路",
+      "complete": true,
+      "straight": true,
+      "corners": 2
+    },
+    {
+      "start": "东岔路",
+      "end": "出生",
+      "complete": true,
+      "straight": true,
+      "corners": 2
+    },
+    {
+      "start": "1064",
+      "end": "东岔路",
+      "complete": true,
+      "straight": false,
+      "corners": 4
+    },
+    {
+      "start": "东岔路",
+      "end": "1064",
+      "complete": true,
+      "straight": false,
+      "corners": 5
+    },
+    {
+      "start": "出生",
+      "end": "东草坪",
+      "complete": true,
+      "straight": true,
+      "corners": 2
+    },
+    {
+      "start": "东草坪",
+      "end": "出生",
+      "complete": true,
+      "straight": true,
+      "corners": 2
+    },
+    {
+      "start": "1064",
+      "end": "东草坪",
+      "complete": true,
+      "straight": false,
+      "corners": 4
+    },
+    {
+      "start": "东草坪",
+      "end": "1064",
+      "complete": true,
+      "straight": false,
+      "corners": 9
+    },
+    {
+      "start": "出生",
+      "end": "下草坪",
+      "complete": true,
+      "straight": true,
+      "corners": 3
+    },
+    {
+      "start": "下草坪",
+      "end": "出生",
+      "complete": true,
+      "straight": true,
+      "corners": 2
+    },
+    {
+      "start": "1064",
+      "end": "下草坪",
+      "complete": true,
+      "straight": false,
+      "corners": 7
+    },
+    {
+      "start": "下草坪",
+      "end": "1064",
+      "complete": true,
+      "straight": false,
+      "corners": 7
+    },
+    {
+      "start": "出生",
+      "end": "花坛间一",
+      "complete": true,
+      "straight": true,
+      "corners": 3
+    },
+    {
+      "start": "花坛间一",
+      "end": "出生",
+      "complete": true,
+      "straight": true,
+      "corners": 3
+    },
+    {
+      "start": "1064",
+      "end": "花坛间一",
+      "complete": true,
+      "straight": false,
+      "corners": 9
+    },
+    {
+      "start": "花坛间一",
+      "end": "1064",
+      "complete": true,
+      "straight": false,
+      "corners": 9
+    },
+    {
+      "start": "出生",
+      "end": "花坛间二",
+      "complete": true,
+      "straight": false,
+      "corners": 4
+    },
+    {
+      "start": "花坛间二",
+      "end": "出生",
+      "complete": true,
+      "straight": false,
+      "corners": 4
+    },
+    {
+      "start": "1064",
+      "end": "花坛间二",
+      "complete": true,
+      "straight": false,
+      "corners": 5
+    },
+    {
+      "start": "花坛间二",
+      "end": "1064",
+      "complete": true,
+      "straight": false,
+      "corners": 8
+    },
+    {
+      "start": "出生",
+      "end": "花坛东",
+      "complete": true,
+      "straight": true,
+      "corners": 2
+    },
+    {
+      "start": "花坛东",
+      "end": "出生",
+      "complete": true,
+      "straight": true,
+      "corners": 2
+    },
+    {
+      "start": "1064",
+      "end": "花坛东",
+      "complete": true,
+      "straight": false,
+      "corners": 8
+    },
+    {
+      "start": "花坛东",
+      "end": "1064",
+      "complete": true,
+      "straight": false,
+      "corners": 9
+    },
+    {
+      "start": "出生",
+      "end": "溪外东路",
+      "complete": true,
+      "straight": false,
+      "corners": 3
+    },
+    {
+      "start": "溪外东路",
+      "end": "出生",
+      "complete": true,
+      "straight": false,
+      "corners": 4
+    },
+    {
+      "start": "1064",
+      "end": "溪外东路",
+      "complete": true,
+      "straight": false,
+      "corners": 5
+    },
+    {
+      "start": "溪外东路",
+      "end": "1064",
+      "complete": true,
+      "straight": false,
+      "corners": 5
+    },
+    {
+      "start": "出生",
+      "end": "北潭岸",
+      "complete": true,
+      "straight": false,
+      "corners": 6
+    },
+    {
+      "start": "北潭岸",
+      "end": "出生",
+      "complete": true,
+      "straight": false,
+      "corners": 6
+    },
+    {
+      "start": "1064",
+      "end": "北潭岸",
+      "complete": true,
+      "straight": true,
+      "corners": 2
+    },
+    {
+      "start": "北潭岸",
+      "end": "1064",
+      "complete": true,
+      "straight": true,
+      "corners": 2
+    },
+    {
+      "start": "出生",
+      "end": "西南草坪",
+      "complete": true,
+      "straight": true,
+      "corners": 2
+    },
+    {
+      "start": "西南草坪",
+      "end": "出生",
+      "complete": true,
+      "straight": true,
+      "corners": 3
+    },
+    {
+      "start": "1064",
+      "end": "西南草坪",
+      "complete": true,
+      "straight": true,
+      "corners": 2
+    },
+    {
+      "start": "西南草坪",
+      "end": "1064",
+      "complete": true,
+      "straight": true,
+      "corners": 3
+    },
+    {
+      "start": "出生",
+      "end": "北路",
+      "complete": true,
+      "straight": false,
+      "corners": 6
+    },
+    {
+      "start": "北路",
+      "end": "出生",
+      "complete": true,
+      "straight": false,
+      "corners": 5
+    },
+    {
+      "start": "1064",
+      "end": "北路",
+      "complete": true,
+      "straight": false,
+      "corners": 5
+    },
+    {
+      "start": "北路",
+      "end": "1064",
+      "complete": true,
+      "straight": false,
+      "corners": 5
+    },
+    {
+      "start": "出生",
+      "end": "南弯",
+      "complete": true,
+      "straight": true,
+      "corners": 2
+    },
+    {
+      "start": "南弯",
+      "end": "出生",
+      "complete": true,
+      "straight": true,
+      "corners": 2
+    },
+    {
+      "start": "1064",
+      "end": "南弯",
+      "complete": true,
+      "straight": false,
+      "corners": 8
+    },
+    {
+      "start": "南弯",
+      "end": "1064",
+      "complete": true,
+      "straight": false,
+      "corners": 9
+    },
+    {
+      "start": "山门前",
+      "end": "门槛",
+      "complete": true,
+      "straight": true,
+      "corners": 2
+    },
+    {
+      "start": "门槛",
+      "end": "山门前",
+      "complete": true,
+      "straight": true,
+      "corners": 2
+    },
+    {
+      "start": "门槛",
+      "end": "山门后",
+      "complete": true,
+      "straight": true,
+      "corners": 2
+    },
+    {
+      "start": "山门后",
+      "end": "门槛",
+      "complete": true,
+      "straight": true,
+      "corners": 2
+    },
+    {
+      "start": "北桥西",
+      "end": "北桥中",
+      "complete": true,
+      "straight": true,
+      "corners": 2
+    },
+    {
+      "start": "北桥中",
+      "end": "北桥西",
+      "complete": true,
+      "straight": true,
+      "corners": 2
+    },
+    {
+      "start": "北桥中",
+      "end": "北桥东",
+      "complete": true,
+      "straight": true,
+      "corners": 2
+    },
+    {
+      "start": "北桥东",
+      "end": "北桥中",
+      "complete": true,
+      "straight": true,
+      "corners": 2
+    },
+    {
+      "start": "南桥西",
+      "end": "南桥中",
+      "complete": true,
+      "straight": true,
+      "corners": 2
+    },
+    {
+      "start": "南桥中",
+      "end": "南桥西",
+      "complete": true,
+      "straight": true,
+      "corners": 2
+    },
+    {
+      "start": "南桥中",
+      "end": "南桥东",
+      "complete": true,
+      "straight": true,
+      "corners": 3
+    },
+    {
+      "start": "南桥东",
+      "end": "南桥中",
+      "complete": true,
+      "straight": true,
+      "corners": 3
+    },
+    {
+      "start": "北亭阶",
+      "end": "北亭前",
+      "complete": true,
+      "straight": true,
+      "corners": 2
+    },
+    {
+      "start": "北亭前",
+      "end": "北亭阶",
+      "complete": true,
+      "straight": true,
+      "corners": 2
+    },
+    {
+      "start": "东亭阶",
+      "end": "东亭前",
+      "complete": true,
+      "straight": true,
+      "corners": 2
+    },
+    {
+      "start": "东亭前",
+      "end": "东亭阶",
+      "complete": true,
+      "straight": true,
+      "corners": 2
+    }
+  ]
+}

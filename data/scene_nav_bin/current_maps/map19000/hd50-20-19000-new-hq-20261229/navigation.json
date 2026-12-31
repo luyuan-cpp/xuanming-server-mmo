@@ -1,0 +1,105 @@
+{
+  "schemaVersion": 1,
+  "planSha256": "56ac1f06bc5b6e462c60f3632232136a1154a13857d7f53ec823bd59ad373e45",
+  "navigationPlanSha256": "56ac1f06bc5b6e462c60f3632232136a1154a13857d7f53ec823bd59ad373e45",
+  "source": {
+    "worldRect": {
+      "x": 0,
+      "y": 0,
+      "width": 160,
+      "height": 160
+    },
+    "effectiveWorldRect": {
+      "x": 0,
+      "y": 0,
+      "width": 160,
+      "height": 160
+    },
+    "cellSize": 0.5,
+    "imageRect": {
+      "x": 0,
+      "y": 0,
+      "width": 16384,
+      "height": 16384
+    },
+    "referenceWidth": 16384,
+    "referenceHeight": 16384,
+    "walkmaskColumns": 320,
+    "walkmaskRows": 320,
+    "spawnWorld": {
+      "x": 75.25,
+      "y": 0,
+      "z": 87.75
+    }
+  },
+  "stats": {
+    "walkableCells": 82038,
+    "totalCells": 102400,
+    "blockedCells": 20362,
+    "walkableFraction": 0.80115234375,
+    "componentCount": 1,
+    "componentSizes": [
+      82038
+    ],
+    "insetConnected": true
+  },
+  "portalRegions": {
+    "1120": {
+      "total": 129,
+      "walkable": 129,
+      "radius": 3.2,
+      "center": [
+        148.75,
+        102.25
+      ]
+    },
+    "1122": {
+      "total": 129,
+      "walkable": 129,
+      "radius": 3.2,
+      "center": [
+        126.75,
+        39.25
+      ]
+    },
+    "1123": {
+      "total": 129,
+      "walkable": 129,
+      "radius": 3.2,
+      "center": [
+        10.75,
+        87.75
+      ]
+    }
+  },
+  "shortestFourNeighborMetersFromSpawn": {
+    "spawn": 0.0,
+    "1119": 81.0,
+    "1120": 88.0,
+    "1121": 93.0,
+    "1122": 100.0,
+    "1123": 69.5,
+    "1124": 62.5,
+    "plumCenter": 21.0,
+    "southFrom": 31.0,
+    "southTo": 13.0,
+    "templeFrom": 28.0,
+    "templeTo": 32.0,
+    "teaFrom": 36.5,
+    "teaTo": 50.0,
+    "teaCourt": 65.5,
+    "westGate": 46.5,
+    "lowerAvenue": 38.0,
+    "eastRoad": 70.5,
+    "eastLane": 72.0,
+    "westLane": 39.0,
+    "westSnow": 82.0,
+    "farSouth": 91.0,
+    "seLane": 80.5,
+    "swLane": 70.5,
+    "southThreshold": 24.5,
+    "stoneSquare": 35.5,
+    "westRamp": 32.0,
+    "southBranch": 49.0
+  }
+}

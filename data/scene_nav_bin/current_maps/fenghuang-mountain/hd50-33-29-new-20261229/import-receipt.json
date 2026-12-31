@@ -1,0 +1,22 @@
+{
+  "schemaVersion": 1,
+  "sceneId": 29,
+  "key": "fenghuang-mountain",
+  "revision": "hd50-33-29-new-20261229",
+  "navPath": "data/scene_nav_bin/current_maps/fenghuang-mountain/hd50-33-29-new-20261229/scene.bin",
+  "sourceSha256": "44bef621ec33ec68f527c370b6a5e5aa2b94601d3da18b299c2ba2da6ae89555",
+  "walkmaskPackedSha256": "bc8041b7c11de9883afe565c97a7acdc44f364f1d46f77ba940fe7178b38f384",
+  "navSha256": "b1d006d5cad43ef7726b59e637835586aebe6a185f077068adc9e962e86de436",
+  "maskSha256": "7179d213d0fcf1e7e889533e8317b2da579afeda2d1b66cf5aff0211775ab2de",
+  "navBytes": 572984,
+  "maskBytes": 65581,
+  "walkmaskRows": 512,
+  "walkmaskColumns": 512,
+  "walkableCells": 196836,
+  "spawnWorld": {
+    "x": 120.0,
+    "y": 0.0,
+    "z": 88.0
+  },
+  "plan2SceneSha256": "4001c379f9096275d4ddfe1197ced24ea26f3401433e5128944b9524bf58399e"
+}

@@ -1,0 +1,6141 @@
+{
+  "schemaVersion": 1,
+  "planSha256": "eae888a44bafcc4927e2c14d2cd543d2a45c8170250eedfb597d982a84aa927a",
+  "navigationPlanSha256": "eae888a44bafcc4927e2c14d2cd543d2a45c8170250eedfb597d982a84aa927a",
+  "source": {
+    "key": "chitao-market",
+    "sceneId": 33,
+    "name": "赤陶集",
+    "layoutPixels": {
+      "width": 2560,
+      "height": 2048
+    },
+    "worldRect": {
+      "x": 0.0,
+      "y": 0.0,
+      "width": 160.0,
+      "height": 128.0
+    },
+    "effectiveWorldRect": {
+      "x": 0.0,
+      "y": 15.5,
+      "width": 150.0,
+      "height": 112.5
+    },
+    "imageRect": {
+      "x": 0,
+      "y": 0,
+      "width": 9600,
+      "height": 7200
+    },
+    "referenceWidth": 2400,
+    "referenceHeight": 1800,
+    "walkmaskColumns": 320,
+    "walkmaskRows": 256,
+    "cellSize": 0.5,
+    "spawnWorld": {
+      "x": 16.25,
+      "y": 0.0,
+      "z": 27.421875
+    }
+  },
+  "activeCells": 67500,
+  "walkableCells": 54040,
+  "blockedActiveCells": 13460,
+  "fractionActive": 0.8005925925925926,
+  "fractionFull": 0.65966796875,
+  "walkmaskPackedSha256": "edb8d0919b29ffa2ff9bb0b0f6749c7fd830e801a5fc0420a3feb9e106bf5437",
+  "checks": {
+    "checkedCells": 81920,
+    "mismatches": 0,
+    "componentCount": 1,
+    "reachableCells": 54040,
+    "crossComponentBridges": 0,
+    "reachablePoints": 44,
+    "blockedProbes": 20,
+    "detourRoutes": 232,
+    "allComplete": true,
+    "oneCellInsetAllLandmarksConnected": true,
+    "straightStairAndLandingChecksBothWays": true,
+    "triggerChecks": {
+      "exit1010": {
+        "triggerCells": 129,
+        "blocked": 0,
+        "marginToBoundaryMeters": 7.55
+      },
+      "exit1014": {
+        "triggerCells": 129,
+        "blocked": 0,
+        "marginToBoundaryMeters": 8.05
+      },
+      "exit1016": {
+        "triggerCells": 129,
+        "blocked": 0,
+        "marginToBoundaryMeters": 5.55
+      },
+      "exit1041": {
+        "triggerCells": 129,
+        "blocked": 0,
+        "marginToBoundaryMeters": 2.55
+      }
+    },
+    "tool": "tools/navmesh_baker/build/Release",
+    "bakerSha256": "dfb462c5c9e46837c79c8ace3815df826e4b229a38273d2d11e5962449bdbf3a",
+    "querySha256": "e00d913a2dc3ea2503648e7d67b9118205b9f4ec8d289e014e6776094fa13179",
+    "cellSize": 0.125,
+    "minRegionArea": 0,
+    "maskSha256": "48e4bb2bbccd269f0ce6ab3ed97da741bc2152e265acf342f67d3fa70fdbc928",
+    "sceneBinSha256": "e4735a0d5750aae4e6beb913156db1653fc2ad8100204791d2001961b6d0c81a",
+    "sceneBinMaskSha256": "5f39e1f771427f8855e9f5885c788e84c6b4da2e46215f284c4f2d803b90bcdf",
+    "registered": false,
+    "checkedAt": "2026-12-30T01:22:39.670342+00:00"
+  },
+  "probeResults": [
+    {
+      "input": [
+        16.25,
+        0,
+        27.421875
+      ],
+      "found": true,
+      "onMesh": true,
+      "polyRef": 135266306,
+      "nearest": [
+        16.25,
+        0,
+        27.421875
+      ]
+    },
+    {
+      "input": [
+        17.75,
+        0,
+        103.25
+      ],
+      "found": true,
+      "onMesh": true,
+      "polyRef": 187695104,
+      "nearest": [
+        17.75,
+        0,
+        103.25
+      ]
+    },
+    {
+      "input": [
+        10.75,
+        0,
+        103.25
+      ],
+      "found": true,
+      "onMesh": true,
+      "polyRef": 186646534,
+      "nearest": [
+        10.75,
+        0,
+        103.25
+      ]
+    },
+    {
+      "input": [
+        24.25,
+        0,
+        109.75
+      ],
+      "found": true,
+      "onMesh": true,
+      "polyRef": 187695104,
+      "nearest": [
+        24.25,
+        0,
+        109.75
+      ]
+    },
+    {
+      "input": [
+        24.25,
+        0,
+        116.75
+      ],
+      "found": true,
+      "onMesh": true,
+      "polyRef": 198180864,
+      "nearest": [
+        24.25,
+        0,
+        116.75
+      ]
+    },
+    {
+      "input": [
+        15.75,
+        0,
+        24.25
+      ],
+      "found": true,
+      "onMesh": true,
+      "polyRef": 134217729,
+      "nearest": [
+        15.75,
+        0,
+        24.25
+      ]
+    },
+    {
+      "input": [
+        8.75,
+        0,
+        24.25
+      ],
+      "found": true,
+      "onMesh": true,
+      "polyRef": 134217742,
+      "nearest": [
+        8.75,
+        0,
+        24.25
+      ]
+    },
+    {
+      "input": [
+        27.25,
+        0,
+        21.25
+      ],
+      "found": true,
+      "onMesh": true,
+      "polyRef": 135266306,
+      "nearest": [
+        27.25,
+        0,
+        21.25
+      ]
+    },
+    {
+      "input": [
+        27.25,
+        0,
+        28.25
+      ],
+      "found": true,
+      "onMesh": true,
+      "polyRef": 135266306,
+      "nearest": [
+        27.25,
+        0,
+        28.25
+      ]
+    },
+    {
+      "input": [
+        16.5625,
+        0,
+        80.96875
+      ],
+      "found": true,
+      "onMesh": true,
+      "polyRef": 177209354,
+      "nearest": [
+        16.5625,
+        0,
+        80.96875
+      ]
+    },
+    {
+      "input": [
+        16.328125,
+        0,
+        99.25
+      ],
+      "found": true,
+      "onMesh": true,
+      "polyRef": 187695104,
+      "nearest": [
+        16.328125,
+        0,
+        99.25
+      ]
+    },
+    {
+      "input": [
+        16.25,
+        0,
+        32.21875
+      ],
+      "found": true,
+      "onMesh": true,
+      "polyRef": 145752066,
+      "nearest": [
+        16.25,
+        0,
+        32.21875
+      ]
+    },
+    {
+      "input": [
+        26.328125,
+        0,
+        125.1875
+      ],
+      "found": true,
+      "onMesh": true,
+      "polyRef": 198180864,
+      "nearest": [
+        26.328125,
+        0,
+        125.1875
+      ]
+    },
+    {
+      "input": [
+        56.40625,
+        0,
+        120.96875
+      ],
+      "found": true,
+      "onMesh": true,
+      "polyRef": 200278043,
+      "nearest": [
+        56.40625,
+        0,
+        120.96875
+      ]
+    },
+    {
+      "input": [
+        85,
+        0,
+        118.625
+      ],
+      "found": true,
+      "onMesh": true,
+      "polyRef": 202375168,
+      "nearest": [
+        85,
+        0,
+        118.625
+      ]
+    },
+    {
+      "input": [
+        122.96875,
+        0,
+        116.671875
+      ],
+      "found": true,
+      "onMesh": true,
+      "polyRef": 204472328,
+      "nearest": [
+        122.96875,
+        0,
+        116.671875
+      ]
+    },
+    {
+      "input": [
+        137.5,
+        0,
+        124.875
+      ],
+      "found": true,
+      "onMesh": true,
+      "polyRef": 205520896,
+      "nearest": [
+        137.5,
+        0,
+        124.875
+      ]
+    },
+    {
+      "input": [
+        111.328125,
+        0,
+        100.65625
+      ],
+      "found": true,
+      "onMesh": true,
+      "polyRef": 192938009,
+      "nearest": [
+        111.328125,
+        0,
+        100.65625
+      ]
+    },
+    {
+      "input": [
+        56.40625,
+        0,
+        79.40625
+      ],
+      "found": true,
+      "onMesh": true,
+      "polyRef": 168820736,
+      "nearest": [
+        56.40625,
+        0,
+        79.40625
+      ]
+    },
+    {
+      "input": [
+        66.09375,
+        0,
+        84.953125
+      ],
+      "found": true,
+      "onMesh": true,
+      "polyRef": 180355092,
+      "nearest": [
+        66.09375,
+        0,
+        84.953125
+      ]
+    },
+    {
+      "input": [
+        60.46875,
+        0,
+        90.734375
+      ],
+      "found": true,
+      "onMesh": true,
+      "polyRef": 179306515,
+      "nearest": [
+        60.46875,
+        0,
+        90.734375
+      ]
+    },
+    {
+      "input": [
+        57.265625,
+        0,
+        90.734375
+      ],
+      "found": true,
+      "onMesh": true,
+      "polyRef": 179306522,
+      "nearest": [
+        57.265625,
+        0,
+        90.734375
+      ]
+    },
+    {
+      "input": [
+        75,
+        0,
+        90.5
+      ],
+      "found": true,
+      "onMesh": true,
+      "polyRef": 180355091,
+      "nearest": [
+        75,
+        0,
+        90.5
+      ]
+    },
+    {
+      "input": [
+        75.390625,
+        0,
+        81.515625
+      ],
+      "found": true,
+      "onMesh": true,
+      "polyRef": 180355093,
+      "nearest": [
+        75.390625,
+        0,
+        81.515625
+      ]
+    },
+    {
+      "input": [
+        93.75,
+        0,
+        67.84375
+      ],
+      "found": true,
+      "onMesh": true,
+      "polyRef": 170917888,
+      "nearest": [
+        93.75,
+        0,
+        67.84375
+      ]
+    },
+    {
+      "input": [
+        106.640625,
+        0,
+        75.421875
+      ],
+      "found": true,
+      "onMesh": true,
+      "polyRef": 171966464,
+      "nearest": [
+        106.640625,
+        0,
+        75.421875
+      ]
+    },
+    {
+      "input": [
+        109.140625,
+        0,
+        76.75
+      ],
+      "found": true,
+      "onMesh": true,
+      "polyRef": 171966464,
+      "nearest": [
+        109.140625,
+        0,
+        76.75
+      ]
+    },
+    {
+      "input": [
+        112.8125,
+        0,
+        80.734375
+      ],
+      "found": true,
+      "onMesh": true,
+      "polyRef": 183500805,
+      "nearest": [
+        112.8125,
+        0,
+        80.734375
+      ]
+    },
+    {
+      "input": [
+        117.109375,
+        0,
+        80.34375
+      ],
+      "found": true,
+      "onMesh": true,
+      "polyRef": 183500803,
+      "nearest": [
+        117.109375,
+        0,
+        80.34375
+      ]
+    },
+    {
+      "input": [
+        115.234375,
+        0,
+        54.25
+      ],
+      "found": true,
+      "onMesh": true,
+      "polyRef": 162529308,
+      "nearest": [
+        115.234375,
+        0,
+        54.25
+      ]
+    },
+    {
+      "input": [
+        118.90625,
+        0,
+        58.546875
+      ],
+      "found": true,
+      "onMesh": true,
+      "polyRef": 162529303,
+      "nearest": [
+        118.90625,
+        0,
+        58.546875
+      ]
+    },
+    {
+      "input": [
+        123.046875,
+        0,
+        56.90625
+      ],
+      "found": true,
+      "onMesh": true,
+      "polyRef": 162529290,
+      "nearest": [
+        123.046875,
+        0,
+        56.90625
+      ]
+    },
+    {
+      "input": [
+        112.5,
+        0,
+        48.625
+      ],
+      "found": true,
+      "onMesh": true,
+      "polyRef": 162529308,
+      "nearest": [
+        112.5,
+        0,
+        48.625
+      ]
+    },
+    {
+      "input": [
+        146.953125,
+        0,
+        30.96875
+      ],
+      "found": true,
+      "onMesh": true,
+      "polyRef": 143654912,
+      "nearest": [
+        146.953125,
+        0,
+        30.96875
+      ]
+    },
+    {
+      "input": [
+        91.09375,
+        0,
+        23.9375
+      ],
+      "found": true,
+      "onMesh": true,
+      "polyRef": 139460611,
+      "nearest": [
+        91.09375,
+        0,
+        23.9375
+      ]
+    },
+    {
+      "input": [
+        80.78125,
+        0,
+        57.84375
+      ],
+      "found": true,
+      "onMesh": true,
+      "polyRef": 160432128,
+      "nearest": [
+        80.78125,
+        0,
+        57.84375
+      ]
+    },
+    {
+      "input": [
+        44.0625,
+        0,
+        41.28125
+      ],
+      "found": true,
+      "onMesh": true,
+      "polyRef": 146800657,
+      "nearest": [
+        44.0625,
+        0,
+        41.28125
+      ]
+    },
+    {
+      "input": [
+        31.25,
+        0,
+        41.984375
+      ],
+      "found": true,
+      "onMesh": true,
+      "polyRef": 145752065,
+      "nearest": [
+        31.25,
+        0,
+        41.984375
+      ]
+    },
+    {
+      "input": [
+        49.375,
+        0,
+        55.421875
+      ],
+      "found": true,
+      "onMesh": true,
+      "polyRef": 158334984,
+      "nearest": [
+        49.375,
+        0,
+        55.421875
+      ]
+    },
+    {
+      "input": [
+        5.078125,
+        0,
+        70.34375
+      ],
+      "found": true,
+      "onMesh": true,
+      "polyRef": 165675008,
+      "nearest": [
+        5.078125,
+        0,
+        70.34375
+      ]
+    },
+    {
+      "input": [
+        51.25,
+        0,
+        61.984375
+      ],
+      "found": true,
+      "onMesh": true,
+      "polyRef": 158334981,
+      "nearest": [
+        51.25,
+        0,
+        61.984375
+      ]
+    },
+    {
+      "input": [
+        97.109375,
+        0,
+        78.78125
+      ],
+      "found": true,
+      "onMesh": true,
+      "polyRef": 171966464,
+      "nearest": [
+        97.109375,
+        0,
+        78.78125
+      ]
+    },
+    {
+      "input": [
+        100,
+        0,
+        61.359375
+      ],
+      "found": true,
+      "onMesh": true,
+      "polyRef": 161480704,
+      "nearest": [
+        100,
+        0,
+        61.359375
+      ]
+    },
+    {
+      "input": [
+        15.703125,
+        0,
+        50.265625
+      ],
+      "found": true,
+      "onMesh": true,
+      "polyRef": 155189248,
+      "nearest": [
+        15.703125,
+        0,
+        50.265625
+      ]
+    },
+    {
+      "input": [
+        48.984375,
+        0,
+        95.578125
+      ],
+      "found": true,
+      "onMesh": false,
+      "polyRef": 189792256,
+      "nearest": [
+        48.984375,
+        0,
+        110.01
+      ]
+    },
+    {
+      "input": [
+        54.765625,
+        0,
+        97.6875
+      ],
+      "found": false,
+      "onMesh": false,
+      "polyRef": 0,
+      "nearest": null
+    },
+    {
+      "input": [
+        61.09375,
+        0,
+        98.625
+      ],
+      "found": false,
+      "onMesh": false,
+      "polyRef": 0,
+      "nearest": null
+    },
+    {
+      "input": [
+        41.40625,
+        0,
+        90.890625
+      ],
+      "found": false,
+      "onMesh": false,
+      "polyRef": 0,
+      "nearest": null
+    },
+    {
+      "input": [
+        75.625,
+        0,
+        96.046875
+      ],
+      "found": false,
+      "onMesh": false,
+      "polyRef": 0,
+      "nearest": null
+    },
+    {
+      "input": [
+        7.109375,
+        0,
+        110.734375
+      ],
+      "found": true,
+      "onMesh": false,
+      "polyRef": 186646530,
+      "nearest": [
+        7.109375,
+        0,
+        109.51
+      ]
+    },
+    {
+      "input": [
+        40.15625,
+        0,
+        85.1875
+      ],
+      "found": true,
+      "onMesh": false,
+      "polyRef": 178257923,
+      "nearest": [
+        40.01,
+        0,
+        83.51
+      ]
+    },
+    {
+      "input": [
+        42.03125,
+        0,
+        45.96875
+      ],
+      "found": false,
+      "onMesh": false,
+      "polyRef": 0,
+      "nearest": null
+    },
+    {
+      "input": [
+        58.515625,
+        0,
+        39.953125
+      ],
+      "found": false,
+      "onMesh": false,
+      "polyRef": 0,
+      "nearest": null
+    },
+    {
+      "input": [
+        72.5,
+        0,
+        42.84375
+      ],
+      "found": false,
+      "onMesh": false,
+      "polyRef": 0,
+      "nearest": null
+    },
+    {
+      "input": [
+        95.3125,
+        0,
+        33.15625
+      ],
+      "found": true,
+      "onMesh": false,
+      "polyRef": 139460611,
+      "nearest": [
+        94.69581730769231,
+        0,
+        30.072836538461537
+      ]
+    },
+    {
+      "input": [
+        130.078125,
+        0,
+        86.203125
+      ],
+      "found": false,
+      "onMesh": false,
+      "polyRef": 0,
+      "nearest": null
+    },
+    {
+      "input": [
+        118.28125,
+        0,
+        83.625
+      ],
+      "found": true,
+      "onMesh": false,
+      "polyRef": 183500816,
+      "nearest": [
+        117.01,
+        0,
+        81.51
+      ]
+    },
+    {
+      "input": [
+        137.96875,
+        0,
+        93.78125
+      ],
+      "found": true,
+      "onMesh": false,
+      "polyRef": 184549385,
+      "nearest": [
+        138.51,
+        0,
+        92.01
+      ]
+    },
+    {
+      "input": [
+        133.984375,
+        0,
+        62.140625
+      ],
+      "found": false,
+      "onMesh": false,
+      "polyRef": 0,
+      "nearest": null
+    },
+    {
+      "input": [
+        123.4375,
+        0,
+        60.734375
+      ],
+      "found": true,
+      "onMesh": false,
+      "polyRef": 162529292,
+      "nearest": [
+        123.4375,
+        0,
+        58.51
+      ]
+    },
+    {
+      "input": [
+        148.125,
+        0,
+        46.359375
+      ],
+      "found": false,
+      "onMesh": false,
+      "polyRef": 0,
+      "nearest": null
+    },
+    {
+      "input": [
+        110,
+        0,
+        121.4375
+      ],
+      "found": false,
+      "onMesh": false,
+      "polyRef": 0,
+      "nearest": null
+    },
+    {
+      "input": [
+        54.609375,
+        0,
+        116.671875
+      ],
+      "found": true,
+      "onMesh": false,
+      "polyRef": 200278033,
+      "nearest": [
+        55.51,
+        0,
+        115.51
+      ]
+    },
+    {
+      "input": [
+        70,
+        0,
+        73.15625
+      ],
+      "found": true,
+      "onMesh": false,
+      "polyRef": 169869321,
+      "nearest": [
+        70,
+        0,
+        71.50999999999999
+      ]
+    }
+  ],
+  "routes": [
+    {
+      "start": "spawn",
+      "end": "land1009",
+      "complete": true,
+      "direct": true,
+      "cornersXZ": [
+        [
+          16.25,
+          27.421875
+        ],
+        [
+          17.75,
+          103.25
+        ]
+      ]
+    },
+    {
+      "start": "land1009",
+      "end": "spawn",
+      "complete": true,
+      "direct": true,
+      "cornersXZ": [
+        [
+          17.75,
+          103.25
+        ],
+        [
+          16.25,
+          27.421875
+        ]
+      ]
+    },
+    {
+      "start": "spawn",
+      "end": "exit1010",
+      "complete": true,
+      "direct": true,
+      "cornersXZ": [
+        [
+          16.25,
+          27.421875
+        ],
+        [
+          16.01,
+          95.51
+        ],
+        [
+          10.75,
+          103.25
+        ]
+      ]
+    },
+    {
+      "start": "exit1010",
+      "end": "spawn",
+      "complete": true,
+      "direct": true,
+      "cornersXZ": [
+        [
+          10.75,
+          103.25
+        ],
+        [
+          16.25,
+          27.421875
+        ]
+      ]
+    },
+    {
+      "start": "spawn",
+      "end": "land1013",
+      "complete": true,
+      "direct": true,
+      "cornersXZ": [
+        [
+          16.25,
+          27.421875
+        ],
+        [
+          24.25,
+          109.75
+        ]
+      ]
+    },
+    {
+      "start": "land1013",
+      "end": "spawn",
+      "complete": true,
+      "direct": true,
+      "cornersXZ": [
+        [
+          24.25,
+          109.75
+        ],
+        [
+          16.25,
+          27.421875
+        ]
+      ]
+    },
+    {
+      "start": "spawn",
+      "end": "exit1014",
+      "complete": true,
+      "direct": true,
+      "cornersXZ": [
+        [
+          16.25,
+          27.421875
+        ],
+        [
+          24.25,
+          116.75
+        ]
+      ]
+    },
+    {
+      "start": "exit1014",
+      "end": "spawn",
+      "complete": true,
+      "direct": true,
+      "cornersXZ": [
+        [
+          24.25,
+          116.75
+        ],
+        [
+          16.25,
+          27.421875
+        ]
+      ]
+    },
+    {
+      "start": "spawn",
+      "end": "land1015",
+      "complete": true,
+      "direct": true,
+      "cornersXZ": [
+        [
+          16.25,
+          27.421875
+        ],
+        [
+          15.75,
+          24.25
+        ]
+      ]
+    },
+    {
+      "start": "land1015",
+      "end": "spawn",
+      "complete": true,
+      "direct": true,
+      "cornersXZ": [
+        [
+          15.75,
+          24.25
+        ],
+        [
+          16.25,
+          27.421875
+        ]
+      ]
+    },
+    {
+      "start": "spawn",
+      "end": "exit1016",
+      "complete": true,
+      "direct": true,
+      "cornersXZ": [
+        [
+          16.25,
+          27.421875
+        ],
+        [
+          8.75,
+          24.25
+        ]
+      ]
+    },
+    {
+      "start": "exit1016",
+      "end": "spawn",
+      "complete": true,
+      "direct": true,
+      "cornersXZ": [
+        [
+          8.75,
+          24.25
+        ],
+        [
+          16.25,
+          27.421875
+        ]
+      ]
+    },
+    {
+      "start": "spawn",
+      "end": "exit1041",
+      "complete": true,
+      "direct": true,
+      "cornersXZ": [
+        [
+          16.25,
+          27.421875
+        ],
+        [
+          27.25,
+          21.25
+        ]
+      ]
+    },
+    {
+      "start": "exit1041",
+      "end": "spawn",
+      "complete": true,
+      "direct": true,
+      "cornersXZ": [
+        [
+          27.25,
+          21.25
+        ],
+        [
+          16.25,
+          27.421875
+        ]
+      ]
+    },
+    {
+      "start": "spawn",
+      "end": "land1042",
+      "complete": true,
+      "direct": true,
+      "cornersXZ": [
+        [
+          16.25,
+          27.421875
+        ],
+        [
+          27.25,
+          28.25
+        ]
+      ]
+    },
+    {
+      "start": "land1042",
+      "end": "spawn",
+      "complete": true,
+      "direct": true,
+      "cornersXZ": [
+        [
+          27.25,
+          28.25
+        ],
+        [
+          16.25,
+          27.421875
+        ]
+      ]
+    },
+    {
+      "start": "spawn",
+      "end": "westFork",
+      "complete": true,
+      "direct": true,
+      "cornersXZ": [
+        [
+          16.25,
+          27.421875
+        ],
+        [
+          16.5625,
+          80.96875
+        ]
+      ]
+    },
+    {
+      "start": "westFork",
+      "end": "spawn",
+      "complete": true,
+      "direct": true,
+      "cornersXZ": [
+        [
+          16.5625,
+          80.96875
+        ],
+        [
+          16.25,
+          27.421875
+        ]
+      ]
+    },
+    {
+      "start": "spawn",
+      "end": "northWestFork",
+      "complete": true,
+      "direct": true,
+      "cornersXZ": [
+        [
+          16.25,
+          27.421875
+        ],
+        [
+          16.328125,
+          99.25
+        ]
+      ]
+    },
+    {
+      "start": "northWestFork",
+      "end": "spawn",
+      "complete": true,
+      "direct": true,
+      "cornersXZ": [
+        [
+          16.328125,
+          99.25
+        ],
+        [
+          16.25,
+          27.421875
+        ]
+      ]
+    },
+    {
+      "start": "spawn",
+      "end": "southWestFork",
+      "complete": true,
+      "direct": true,
+      "cornersXZ": [
+        [
+          16.25,
+          27.421875
+        ],
+        [
+          16.25,
+          32.21875
+        ]
+      ]
+    },
+    {
+      "start": "southWestFork",
+      "end": "spawn",
+      "complete": true,
+      "direct": true,
+      "cornersXZ": [
+        [
+          16.25,
+          32.21875
+        ],
+        [
+          16.25,
+          27.421875
+        ]
+      ]
+    },
+    {
+      "start": "spawn",
+      "end": "northwest",
+      "complete": true,
+      "direct": true,
+      "cornersXZ": [
+        [
+          16.25,
+          27.421875
+        ],
+        [
+          26.328125,
+          125.1875
+        ]
+      ]
+    },
+    {
+      "start": "northwest",
+      "end": "spawn",
+      "complete": true,
+      "direct": true,
+      "cornersXZ": [
+        [
+          26.328125,
+          125.1875
+        ],
+        [
+          16.25,
+          27.421875
+        ]
+      ]
+    },
+    {
+      "start": "spawn",
+      "end": "orchard",
+      "complete": true,
+      "direct": false,
+      "cornersXZ": [
+        [
+          16.25,
+          27.421875
+        ],
+        [
+          31.51,
+          94.01
+        ],
+        [
+          32.010000000000005,
+          95.51
+        ],
+        [
+          33.01,
+          98.01
+        ],
+        [
+          34.01,
+          100.51
+        ],
+        [
+          41.01,
+          108.51
+        ],
+        [
+          52.01,
+          118.51
+        ],
+        [
+          56.40625,
+          120.96875
+        ]
+      ]
+    },
+    {
+      "start": "orchard",
+      "end": "spawn",
+      "complete": true,
+      "direct": false,
+      "cornersXZ": [
+        [
+          56.40625,
+          120.96875
+        ],
+        [
+          52.01,
+          118.51
+        ],
+        [
+          41.01,
+          108.51
+        ],
+        [
+          34.01,
+          100.51
+        ],
+        [
+          33.01,
+          98.01
+        ],
+        [
+          31.51,
+          94.01
+        ],
+        [
+          16.25,
+          27.421875
+        ]
+      ]
+    },
+    {
+      "start": "spawn",
+      "end": "ridge",
+      "complete": true,
+      "direct": false,
+      "cornersXZ": [
+        [
+          16.25,
+          27.421875
+        ],
+        [
+          32.51,
+          35.51
+        ],
+        [
+          53.01,
+          45.51
+        ],
+        [
+          54.01,
+          46.135
+        ],
+        [
+          91.51,
+          87.51
+        ],
+        [
+          91.51,
+          88.01
+        ],
+        [
+          85,
+          118.625
+        ]
+      ]
+    },
+    {
+      "start": "ridge",
+      "end": "spawn",
+      "complete": true,
+      "direct": false,
+      "cornersXZ": [
+        [
+          85,
+          118.625
+        ],
+        [
+          91.51,
+          88.01
+        ],
+        [
+          91.51,
+          87.51
+        ],
+        [
+          54.01,
+          46.135
+        ],
+        [
+          53.01,
+          45.51
+        ],
+        [
+          32.51,
+          35.51
+        ],
+        [
+          16.25,
+          27.421875
+        ]
+      ]
+    },
+    {
+      "start": "spawn",
+      "end": "northMeadow",
+      "complete": true,
+      "direct": false,
+      "cornersXZ": [
+        [
+          16.25,
+          27.421875
+        ],
+        [
+          32.51,
+          35.51
+        ],
+        [
+          53.01,
+          45.51
+        ],
+        [
+          54.01,
+          46.135
+        ],
+        [
+          118.51,
+          109.51
+        ],
+        [
+          119.01,
+          110.01
+        ],
+        [
+          122.96875,
+          116.671875
+        ]
+      ]
+    },
+    {
+      "start": "northMeadow",
+      "end": "spawn",
+      "complete": true,
+      "direct": false,
+      "cornersXZ": [
+        [
+          122.96875,
+          116.671875
+        ],
+        [
+          119.01,
+          110.01
+        ],
+        [
+          118.51,
+          109.51
+        ],
+        [
+          54.01,
+          46.135
+        ],
+        [
+          53.01,
+          45.51
+        ],
+        [
+          32.51,
+          35.51
+        ],
+        [
+          16.25,
+          27.421875
+        ]
+      ]
+    },
+    {
+      "start": "spawn",
+      "end": "northeast",
+      "complete": true,
+      "direct": false,
+      "cornersXZ": [
+        [
+          16.25,
+          27.421875
+        ],
+        [
+          32.51,
+          35.51
+        ],
+        [
+          53.01,
+          45.51
+        ],
+        [
+          54.01,
+          46.135
+        ],
+        [
+          128.01,
+          111.51
+        ],
+        [
+          137.5,
+          124.875
+        ]
+      ]
+    },
+    {
+      "start": "northeast",
+      "end": "spawn",
+      "complete": true,
+      "direct": false,
+      "cornersXZ": [
+        [
+          137.5,
+          124.875
+        ],
+        [
+          128.01,
+          111.51
+        ],
+        [
+          112.01,
+          95.51
+        ],
+        [
+          54.01,
+          46.135
+        ],
+        [
+          53.01,
+          45.51
+        ],
+        [
+          32.51,
+          35.51
+        ],
+        [
+          16.25,
+          27.421875
+        ]
+      ]
+    },
+    {
+      "start": "spawn",
+      "end": "bend",
+      "complete": true,
+      "direct": false,
+      "cornersXZ": [
+        [
+          16.25,
+          27.421875
+        ],
+        [
+          32.51,
+          35.51
+        ],
+        [
+          53.01,
+          45.51
+        ],
+        [
+          54.01,
+          46.135
+        ],
+        [
+          111.328125,
+          100.65625
+        ]
+      ]
+    },
+    {
+      "start": "bend",
+      "end": "spawn",
+      "complete": true,
+      "direct": false,
+      "cornersXZ": [
+        [
+          111.328125,
+          100.65625
+        ],
+        [
+          54.01,
+          46.135
+        ],
+        [
+          53.01,
+          45.51
+        ],
+        [
+          32.51,
+          35.51
+        ],
+        [
+          16.25,
+          27.421875
+        ]
+      ]
+    },
+    {
+      "start": "spawn",
+      "end": "brickPath",
+      "complete": true,
+      "direct": false,
+      "cornersXZ": [
+        [
+          16.25,
+          27.421875
+        ],
+        [
+          30.01,
+          51.51
+        ],
+        [
+          31.01,
+          52.51
+        ],
+        [
+          46.01,
+          63.01
+        ],
+        [
+          46.51,
+          63.51
+        ],
+        [
+          56.40625,
+          79.40625
+        ]
+      ]
+    },
+    {
+      "start": "brickPath",
+      "end": "spawn",
+      "complete": true,
+      "direct": false,
+      "cornersXZ": [
+        [
+          56.40625,
+          79.40625
+        ],
+        [
+          33.51,
+          67.00999999999999
+        ],
+        [
+          33.01,
+          66.50999999999999
+        ],
+        [
+          30.51,
+          62.51
+        ],
+        [
+          30.01,
+          61.51
+        ],
+        [
+          16.25,
+          27.421875
+        ]
+      ]
+    },
+    {
+      "start": "spawn",
+      "end": "kilnLower",
+      "complete": true,
+      "direct": false,
+      "cornersXZ": [
+        [
+          16.25,
+          27.421875
+        ],
+        [
+          30.01,
+          61.51
+        ],
+        [
+          30.51,
+          62.51
+        ],
+        [
+          33.01,
+          66.50999999999999
+        ],
+        [
+          33.51,
+          67.00999999999999
+        ],
+        [
+          48.01,
+          79.51
+        ],
+        [
+          66.09375,
+          84.953125
+        ]
+      ]
+    },
+    {
+      "start": "kilnLower",
+      "end": "spawn",
+      "complete": true,
+      "direct": false,
+      "cornersXZ": [
+        [
+          66.09375,
+          84.953125
+        ],
+        [
+          33.51,
+          67.00999999999999
+        ],
+        [
+          33.01,
+          66.50999999999999
+        ],
+        [
+          30.51,
+          62.51
+        ],
+        [
+          30.01,
+          61.51
+        ],
+        [
+          16.25,
+          27.421875
+        ]
+      ]
+    },
+    {
+      "start": "spawn",
+      "end": "kilnTop",
+      "complete": true,
+      "direct": false,
+      "cornersXZ": [
+        [
+          16.25,
+          27.421875
+        ],
+        [
+          30.01,
+          61.51
+        ],
+        [
+          30.51,
+          62.51
+        ],
+        [
+          33.01,
+          66.50999999999999
+        ],
+        [
+          33.51,
+          67.00999999999999
+        ],
+        [
+          60.46875,
+          90.734375
+        ]
+      ]
+    },
+    {
+      "start": "kilnTop",
+      "end": "spawn",
+      "complete": true,
+      "direct": false,
+      "cornersXZ": [
+        [
+          60.46875,
+          90.734375
+        ],
+        [
+          33.51,
+          67.00999999999999
+        ],
+        [
+          33.01,
+          66.50999999999999
+        ],
+        [
+          30.51,
+          62.51
+        ],
+        [
+          30.01,
+          61.51
+        ],
+        [
+          16.25,
+          27.421875
+        ]
+      ]
+    },
+    {
+      "start": "spawn",
+      "end": "kilnApron",
+      "complete": true,
+      "direct": false,
+      "cornersXZ": [
+        [
+          16.25,
+          27.421875
+        ],
+        [
+          30.01,
+          61.51
+        ],
+        [
+          30.51,
+          62.51
+        ],
+        [
+          33.01,
+          66.50999999999999
+        ],
+        [
+          33.51,
+          67.00999999999999
+        ],
+        [
+          50.01,
+          82.51
+        ],
+        [
+          57.265625,
+          90.734375
+        ]
+      ]
+    },
+    {
+      "start": "kilnApron",
+      "end": "spawn",
+      "complete": true,
+      "direct": false,
+      "cornersXZ": [
+        [
+          57.265625,
+          90.734375
+        ],
+        [
+          50.01,
+          82.51
+        ],
+        [
+          33.51,
+          67.00999999999999
+        ],
+        [
+          33.01,
+          66.50999999999999
+        ],
+        [
+          30.51,
+          62.51
+        ],
+        [
+          30.01,
+          61.51
+        ],
+        [
+          16.25,
+          27.421875
+        ]
+      ]
+    },
+    {
+      "start": "spawn",
+      "end": "kilnYard",
+      "complete": true,
+      "direct": false,
+      "cornersXZ": [
+        [
+          16.25,
+          27.421875
+        ],
+        [
+          30.01,
+          61.51
+        ],
+        [
+          30.51,
+          62.51
+        ],
+        [
+          33.01,
+          66.50999999999999
+        ],
+        [
+          33.51,
+          67.00999999999999
+        ],
+        [
+          48.01,
+          79.51
+        ],
+        [
+          75,
+          90.5
+        ]
+      ]
+    },
+    {
+      "start": "kilnYard",
+      "end": "spawn",
+      "complete": true,
+      "direct": false,
+      "cornersXZ": [
+        [
+          75,
+          90.5
+        ],
+        [
+          33.51,
+          67.00999999999999
+        ],
+        [
+          33.01,
+          66.50999999999999
+        ],
+        [
+          30.51,
+          62.51
+        ],
+        [
+          30.01,
+          61.51
+        ],
+        [
+          16.25,
+          27.421875
+        ]
+      ]
+    },
+    {
+      "start": "spawn",
+      "end": "clayYard",
+      "complete": true,
+      "direct": false,
+      "cornersXZ": [
+        [
+          16.25,
+          27.421875
+        ],
+        [
+          32.51,
+          35.51
+        ],
+        [
+          53.01,
+          45.51
+        ],
+        [
+          54.01,
+          46.135
+        ],
+        [
+          72.51,
+          72.00999999999999
+        ],
+        [
+          73.51,
+          73.50999999999999
+        ],
+        [
+          74.01,
+          74.50999999999999
+        ],
+        [
+          75.390625,
+          81.515625
+        ]
+      ]
+    },
+    {
+      "start": "clayYard",
+      "end": "spawn",
+      "complete": true,
+      "direct": false,
+      "cornersXZ": [
+        [
+          75.390625,
+          81.515625
+        ],
+        [
+          65.01,
+          74.00999999999999
+        ],
+        [
+          64.51,
+          73.50999999999999
+        ],
+        [
+          54.01,
+          46.135
+        ],
+        [
+          53.01,
+          45.51
+        ],
+        [
+          32.51,
+          35.51
+        ],
+        [
+          16.25,
+          27.421875
+        ]
+      ]
+    },
+    {
+      "start": "spawn",
+      "end": "mainFork",
+      "complete": true,
+      "direct": false,
+      "cornersXZ": [
+        [
+          16.25,
+          27.421875
+        ],
+        [
+          32.51,
+          35.51
+        ],
+        [
+          54.01,
+          44.01
+        ],
+        [
+          64.01,
+          47.51
+        ],
+        [
+          69.01,
+          52.51
+        ],
+        [
+          93.75,
+          67.84375
+        ]
+      ]
+    },
+    {
+      "start": "mainFork",
+      "end": "spawn",
+      "complete": true,
+      "direct": false,
+      "cornersXZ": [
+        [
+          93.75,
+          67.84375
+        ],
+        [
+          53.01,
+          45.51
+        ],
+        [
+          32.51,
+          35.51
+        ],
+        [
+          16.25,
+          27.421875
+        ]
+      ]
+    },
+    {
+      "start": "spawn",
+      "end": "eastPath",
+      "complete": true,
+      "direct": false,
+      "cornersXZ": [
+        [
+          16.25,
+          27.421875
+        ],
+        [
+          32.51,
+          35.51
+        ],
+        [
+          54.01,
+          44.01
+        ],
+        [
+          64.01,
+          47.51
+        ],
+        [
+          80.01,
+          63.51
+        ],
+        [
+          106.640625,
+          75.421875
+        ]
+      ]
+    },
+    {
+      "start": "eastPath",
+      "end": "spawn",
+      "complete": true,
+      "direct": false,
+      "cornersXZ": [
+        [
+          106.640625,
+          75.421875
+        ],
+        [
+          53.01,
+          45.51
+        ],
+        [
+          32.51,
+          35.51
+        ],
+        [
+          16.25,
+          27.421875
+        ]
+      ]
+    },
+    {
+      "start": "spawn",
+      "end": "jadeBase",
+      "complete": true,
+      "direct": false,
+      "cornersXZ": [
+        [
+          16.25,
+          27.421875
+        ],
+        [
+          32.51,
+          35.51
+        ],
+        [
+          54.01,
+          44.01
+        ],
+        [
+          64.01,
+          47.51
+        ],
+        [
+          80.01,
+          63.51
+        ],
+        [
+          109.140625,
+          76.75
+        ]
+      ]
+    },
+    {
+      "start": "jadeBase",
+      "end": "spawn",
+      "complete": true,
+      "direct": false,
+      "cornersXZ": [
+        [
+          109.140625,
+          76.75
+        ],
+        [
+          53.01,
+          45.51
+        ],
+        [
+          32.51,
+          35.51
+        ],
+        [
+          16.25,
+          27.421875
+        ]
+      ]
+    },
+    {
+      "start": "spawn",
+      "end": "jadeStep",
+      "complete": true,
+      "direct": false,
+      "cornersXZ": [
+        [
+          16.25,
+          27.421875
+        ],
+        [
+          32.51,
+          35.51
+        ],
+        [
+          54.01,
+          44.01
+        ],
+        [
+          64.01,
+          47.51
+        ],
+        [
+          80.01,
+          63.51
+        ],
+        [
+          112.8125,
+          80.734375
+        ]
+      ]
+    },
+    {
+      "start": "jadeStep",
+      "end": "spawn",
+      "complete": true,
+      "direct": false,
+      "cornersXZ": [
+        [
+          112.8125,
+          80.734375
+        ],
+        [
+          53.01,
+          45.51
+        ],
+        [
+          32.51,
+          35.51
+        ],
+        [
+          16.25,
+          27.421875
+        ]
+      ]
+    },
+    {
+      "start": "spawn",
+      "end": "jadeDeck",
+      "complete": true,
+      "direct": false,
+      "cornersXZ": [
+        [
+          16.25,
+          27.421875
+        ],
+        [
+          32.51,
+          35.51
+        ],
+        [
+          54.01,
+          44.01
+        ],
+        [
+          64.01,
+          47.51
+        ],
+        [
+          80.01,
+          63.51
+        ],
+        [
+          112.01,
+          79.51
+        ],
+        [
+          117.109375,
+          80.34375
+        ]
+      ]
+    },
+    {
+      "start": "jadeDeck",
+      "end": "spawn",
+      "complete": true,
+      "direct": false,
+      "cornersXZ": [
+        [
+          117.109375,
+          80.34375
+        ],
+        [
+          112.01,
+          79.51
+        ],
+        [
+          53.01,
+          45.51
+        ],
+        [
+          32.51,
+          35.51
+        ],
+        [
+          16.25,
+          27.421875
+        ]
+      ]
+    },
+    {
+      "start": "spawn",
+      "end": "southShopBase",
+      "complete": true,
+      "direct": false,
+      "cornersXZ": [
+        [
+          16.25,
+          27.421875
+        ],
+        [
+          32.51,
+          35.51
+        ],
+        [
+          54.01,
+          44.01
+        ],
+        [
+          64.01,
+          47.51
+        ],
+        [
+          69.01,
+          52.51
+        ],
+        [
+          115.234375,
+          54.25
+        ]
+      ]
+    },
+    {
+      "start": "southShopBase",
+      "end": "spawn",
+      "complete": true,
+      "direct": false,
+      "cornersXZ": [
+        [
+          115.234375,
+          54.25
+        ],
+        [
+          69.01,
+          52.51
+        ],
+        [
+          32.51,
+          35.51
+        ],
+        [
+          16.25,
+          27.421875
+        ]
+      ]
+    },
+    {
+      "start": "spawn",
+      "end": "southShopStep",
+      "complete": true,
+      "direct": false,
+      "cornersXZ": [
+        [
+          16.25,
+          27.421875
+        ],
+        [
+          32.51,
+          35.51
+        ],
+        [
+          54.01,
+          44.01
+        ],
+        [
+          64.01,
+          47.51
+        ],
+        [
+          69.01,
+          52.51
+        ],
+        [
+          118.90625,
+          58.546875
+        ]
+      ]
+    },
+    {
+      "start": "southShopStep",
+      "end": "spawn",
+      "complete": true,
+      "direct": false,
+      "cornersXZ": [
+        [
+          118.90625,
+          58.546875
+        ],
+        [
+          69.01,
+          52.51
+        ],
+        [
+          32.51,
+          35.51
+        ],
+        [
+          16.25,
+          27.421875
+        ]
+      ]
+    },
+    {
+      "start": "spawn",
+      "end": "southShopDeck",
+      "complete": true,
+      "direct": false,
+      "cornersXZ": [
+        [
+          16.25,
+          27.421875
+        ],
+        [
+          32.51,
+          35.51
+        ],
+        [
+          54.01,
+          44.01
+        ],
+        [
+          64.01,
+          47.51
+        ],
+        [
+          69.01,
+          52.51
+        ],
+        [
+          123.046875,
+          56.90625
+        ]
+      ]
+    },
+    {
+      "start": "southShopDeck",
+      "end": "spawn",
+      "complete": true,
+      "direct": false,
+      "cornersXZ": [
+        [
+          123.046875,
+          56.90625
+        ],
+        [
+          69.01,
+          52.51
+        ],
+        [
+          32.51,
+          35.51
+        ],
+        [
+          16.25,
+          27.421875
+        ]
+      ]
+    },
+    {
+      "start": "spawn",
+      "end": "southBend",
+      "complete": true,
+      "direct": false,
+      "cornersXZ": [
+        [
+          16.25,
+          27.421875
+        ],
+        [
+          32.51,
+          35.51
+        ],
+        [
+          54.01,
+          44.01
+        ],
+        [
+          64.01,
+          47.51
+        ],
+        [
+          69.01,
+          52.51
+        ],
+        [
+          71.51,
+          52.51
+        ],
+        [
+          112.5,
+          48.625
+        ]
+      ]
+    },
+    {
+      "start": "southBend",
+      "end": "spawn",
+      "complete": true,
+      "direct": false,
+      "cornersXZ": [
+        [
+          112.5,
+          48.625
+        ],
+        [
+          71.51,
+          52.51
+        ],
+        [
+          69.01,
+          52.51
+        ],
+        [
+          32.51,
+          35.51
+        ],
+        [
+          16.25,
+          27.421875
+        ]
+      ]
+    },
+    {
+      "start": "spawn",
+      "end": "southeast",
+      "complete": true,
+      "direct": false,
+      "cornersXZ": [
+        [
+          16.25,
+          27.421875
+        ],
+        [
+          102.01,
+          29.009999999999998
+        ],
+        [
+          146.953125,
+          30.96875
+        ]
+      ]
+    },
+    {
+      "start": "southeast",
+      "end": "spawn",
+      "complete": true,
+      "direct": false,
+      "cornersXZ": [
+        [
+          146.953125,
+          30.96875
+        ],
+        [
+          144.01,
+          31.509999999999998
+        ],
+        [
+          102.01,
+          29.009999999999998
+        ],
+        [
+          16.25,
+          27.421875
+        ]
+      ]
+    },
+    {
+      "start": "spawn",
+      "end": "southMeadow",
+      "complete": true,
+      "direct": true,
+      "cornersXZ": [
+        [
+          16.25,
+          27.421875
+        ],
+        [
+          91.09375,
+          23.9375
+        ]
+      ]
+    },
+    {
+      "start": "southMeadow",
+      "end": "spawn",
+      "complete": true,
+      "direct": true,
+      "cornersXZ": [
+        [
+          91.09375,
+          23.9375
+        ],
+        [
+          16.25,
+          27.421875
+        ]
+      ]
+    },
+    {
+      "start": "spawn",
+      "end": "fruitGrove",
+      "complete": true,
+      "direct": false,
+      "cornersXZ": [
+        [
+          16.25,
+          27.421875
+        ],
+        [
+          32.51,
+          35.51
+        ],
+        [
+          54.01,
+          44.01
+        ],
+        [
+          64.01,
+          47.51
+        ],
+        [
+          69.01,
+          52.51
+        ],
+        [
+          80.78125,
+          57.84375
+        ]
+      ]
+    },
+    {
+      "start": "fruitGrove",
+      "end": "spawn",
+      "complete": true,
+      "direct": false,
+      "cornersXZ": [
+        [
+          80.78125,
+          57.84375
+        ],
+        [
+          69.01,
+          52.51
+        ],
+        [
+          32.51,
+          35.51
+        ],
+        [
+          16.25,
+          27.421875
+        ]
+      ]
+    },
+    {
+      "start": "spawn",
+      "end": "stall",
+      "complete": true,
+      "direct": true,
+      "cornersXZ": [
+        [
+          16.25,
+          27.421875
+        ],
+        [
+          44.0625,
+          41.28125
+        ]
+      ]
+    },
+    {
+      "start": "stall",
+      "end": "spawn",
+      "complete": true,
+      "direct": true,
+      "cornersXZ": [
+        [
+          44.0625,
+          41.28125
+        ],
+        [
+          16.25,
+          27.421875
+        ]
+      ]
+    },
+    {
+      "start": "spawn",
+      "end": "stallWest",
+      "complete": true,
+      "direct": true,
+      "cornersXZ": [
+        [
+          16.25,
+          27.421875
+        ],
+        [
+          31.25,
+          41.984375
+        ]
+      ]
+    },
+    {
+      "start": "stallWest",
+      "end": "spawn",
+      "complete": true,
+      "direct": true,
+      "cornersXZ": [
+        [
+          31.25,
+          41.984375
+        ],
+        [
+          16.25,
+          27.421875
+        ]
+      ]
+    },
+    {
+      "start": "spawn",
+      "end": "stallRear",
+      "complete": true,
+      "direct": false,
+      "cornersXZ": [
+        [
+          16.25,
+          27.421875
+        ],
+        [
+          30.01,
+          51.51
+        ],
+        [
+          31.01,
+          52.51
+        ],
+        [
+          49.375,
+          55.421875
+        ]
+      ]
+    },
+    {
+      "start": "stallRear",
+      "end": "spawn",
+      "complete": true,
+      "direct": false,
+      "cornersXZ": [
+        [
+          49.375,
+          55.421875
+        ],
+        [
+          32.01,
+          52.51
+        ],
+        [
+          31.01,
+          52.51
+        ],
+        [
+          30.01,
+          51.51
+        ],
+        [
+          16.25,
+          27.421875
+        ]
+      ]
+    },
+    {
+      "start": "spawn",
+      "end": "westMeadow",
+      "complete": true,
+      "direct": true,
+      "cornersXZ": [
+        [
+          16.25,
+          27.421875
+        ],
+        [
+          16.01,
+          47.51
+        ],
+        [
+          5.078125,
+          70.34375
+        ]
+      ]
+    },
+    {
+      "start": "westMeadow",
+      "end": "spawn",
+      "complete": true,
+      "direct": true,
+      "cornersXZ": [
+        [
+          5.078125,
+          70.34375
+        ],
+        [
+          16.25,
+          27.421875
+        ]
+      ]
+    },
+    {
+      "start": "spawn",
+      "end": "orchardLane",
+      "complete": true,
+      "direct": false,
+      "cornersXZ": [
+        [
+          16.25,
+          27.421875
+        ],
+        [
+          30.01,
+          51.51
+        ],
+        [
+          31.01,
+          52.51
+        ],
+        [
+          51.25,
+          61.984375
+        ]
+      ]
+    },
+    {
+      "start": "orchardLane",
+      "end": "spawn",
+      "complete": true,
+      "direct": false,
+      "cornersXZ": [
+        [
+          51.25,
+          61.984375
+        ],
+        [
+          32.01,
+          52.51
+        ],
+        [
+          31.01,
+          52.51
+        ],
+        [
+          30.01,
+          51.51
+        ],
+        [
+          16.25,
+          27.421875
+        ]
+      ]
+    },
+    {
+      "start": "spawn",
+      "end": "northLane",
+      "complete": true,
+      "direct": false,
+      "cornersXZ": [
+        [
+          16.25,
+          27.421875
+        ],
+        [
+          32.51,
+          35.51
+        ],
+        [
+          53.01,
+          45.51
+        ],
+        [
+          54.01,
+          46.135
+        ],
+        [
+          97.109375,
+          78.78125
+        ]
+      ]
+    },
+    {
+      "start": "northLane",
+      "end": "spawn",
+      "complete": true,
+      "direct": false,
+      "cornersXZ": [
+        [
+          97.109375,
+          78.78125
+        ],
+        [
+          80.01,
+          63.51
+        ],
+        [
+          54.01,
+          46.135
+        ],
+        [
+          53.01,
+          45.51
+        ],
+        [
+          32.51,
+          35.51
+        ],
+        [
+          16.25,
+          27.421875
+        ]
+      ]
+    },
+    {
+      "start": "spawn",
+      "end": "southLane",
+      "complete": true,
+      "direct": false,
+      "cornersXZ": [
+        [
+          16.25,
+          27.421875
+        ],
+        [
+          32.51,
+          35.51
+        ],
+        [
+          54.01,
+          44.01
+        ],
+        [
+          64.01,
+          47.51
+        ],
+        [
+          69.01,
+          52.51
+        ],
+        [
+          100,
+          61.359375
+        ]
+      ]
+    },
+    {
+      "start": "southLane",
+      "end": "spawn",
+      "complete": true,
+      "direct": false,
+      "cornersXZ": [
+        [
+          100,
+          61.359375
+        ],
+        [
+          69.01,
+          52.51
+        ],
+        [
+          32.51,
+          35.51
+        ],
+        [
+          16.25,
+          27.421875
+        ]
+      ]
+    },
+    {
+      "start": "spawn",
+      "end": "westLane",
+      "complete": true,
+      "direct": true,
+      "cornersXZ": [
+        [
+          16.25,
+          27.421875
+        ],
+        [
+          15.703125,
+          50.265625
+        ]
+      ]
+    },
+    {
+      "start": "westLane",
+      "end": "spawn",
+      "complete": true,
+      "direct": true,
+      "cornersXZ": [
+        [
+          15.703125,
+          50.265625
+        ],
+        [
+          16.01,
+          31.509999999999998
+        ],
+        [
+          16.25,
+          27.421875
+        ]
+      ]
+    },
+    {
+      "start": "mainFork",
+      "end": "land1009",
+      "complete": true,
+      "direct": false,
+      "cornersXZ": [
+        [
+          93.75,
+          67.84375
+        ],
+        [
+          64.01,
+          79.51
+        ],
+        [
+          34.01,
+          83.01
+        ],
+        [
+          32.51,
+          83.51
+        ],
+        [
+          31.01,
+          84.01
+        ],
+        [
+          30.01,
+          84.51
+        ],
+        [
+          17.75,
+          103.25
+        ]
+      ]
+    },
+    {
+      "start": "land1009",
+      "end": "mainFork",
+      "complete": true,
+      "direct": false,
+      "cornersXZ": [
+        [
+          17.75,
+          103.25
+        ],
+        [
+          30.01,
+          84.51
+        ],
+        [
+          31.01,
+          84.01
+        ],
+        [
+          32.51,
+          83.51
+        ],
+        [
+          34.01,
+          83.01
+        ],
+        [
+          48.01,
+          79.51
+        ],
+        [
+          66.51,
+          71.00999999999999
+        ],
+        [
+          93.75,
+          67.84375
+        ]
+      ]
+    },
+    {
+      "start": "mainFork",
+      "end": "exit1010",
+      "complete": true,
+      "direct": false,
+      "cornersXZ": [
+        [
+          93.75,
+          67.84375
+        ],
+        [
+          64.01,
+          79.51
+        ],
+        [
+          34.01,
+          83.01
+        ],
+        [
+          32.51,
+          83.51
+        ],
+        [
+          31.01,
+          84.01
+        ],
+        [
+          30.01,
+          84.51
+        ],
+        [
+          10.75,
+          103.25
+        ]
+      ]
+    },
+    {
+      "start": "exit1010",
+      "end": "mainFork",
+      "complete": true,
+      "direct": false,
+      "cornersXZ": [
+        [
+          10.75,
+          103.25
+        ],
+        [
+          30.01,
+          84.51
+        ],
+        [
+          31.01,
+          84.01
+        ],
+        [
+          32.51,
+          83.51
+        ],
+        [
+          34.01,
+          83.01
+        ],
+        [
+          48.01,
+          79.51
+        ],
+        [
+          66.51,
+          71.00999999999999
+        ],
+        [
+          93.75,
+          67.84375
+        ]
+      ]
+    },
+    {
+      "start": "mainFork",
+      "end": "land1013",
+      "complete": true,
+      "direct": false,
+      "cornersXZ": [
+        [
+          93.75,
+          67.84375
+        ],
+        [
+          64.01,
+          79.51
+        ],
+        [
+          34.01,
+          83.01
+        ],
+        [
+          32.51,
+          83.51
+        ],
+        [
+          31.01,
+          84.01
+        ],
+        [
+          30.01,
+          84.51
+        ],
+        [
+          24.25,
+          109.75
+        ]
+      ]
+    },
+    {
+      "start": "land1013",
+      "end": "mainFork",
+      "complete": true,
+      "direct": false,
+      "cornersXZ": [
+        [
+          24.25,
+          109.75
+        ],
+        [
+          50.01,
+          110.51
+        ],
+        [
+          73.51,
+          110.51
+        ],
+        [
+          83.51,
+          107.01
+        ],
+        [
+          84.51,
+          106.51
+        ],
+        [
+          86.51,
+          103.01
+        ],
+        [
+          87.51,
+          101.01
+        ],
+        [
+          91.51,
+          88.01
+        ],
+        [
+          93.75,
+          67.84375
+        ]
+      ]
+    },
+    {
+      "start": "mainFork",
+      "end": "exit1014",
+      "complete": true,
+      "direct": false,
+      "cornersXZ": [
+        [
+          93.75,
+          67.84375
+        ],
+        [
+          91.51,
+          88.01
+        ],
+        [
+          87.51,
+          101.01
+        ],
+        [
+          86.51,
+          103.01
+        ],
+        [
+          84.51,
+          106.51
+        ],
+        [
+          83.51,
+          107.01
+        ],
+        [
+          73.51,
+          110.51
+        ],
+        [
+          48.01,
+          111.51
+        ],
+        [
+          24.25,
+          116.75
+        ]
+      ]
+    },
+    {
+      "start": "exit1014",
+      "end": "mainFork",
+      "complete": true,
+      "direct": false,
+      "cornersXZ": [
+        [
+          24.25,
+          116.75
+        ],
+        [
+          48.01,
+          111.51
+        ],
+        [
+          73.51,
+          110.51
+        ],
+        [
+          83.51,
+          107.01
+        ],
+        [
+          84.51,
+          106.51
+        ],
+        [
+          86.51,
+          103.01
+        ],
+        [
+          87.51,
+          101.01
+        ],
+        [
+          91.51,
+          88.01
+        ],
+        [
+          93.75,
+          67.84375
+        ]
+      ]
+    },
+    {
+      "start": "mainFork",
+      "end": "land1015",
+      "complete": true,
+      "direct": false,
+      "cornersXZ": [
+        [
+          93.75,
+          67.84375
+        ],
+        [
+          53.01,
+          45.51
+        ],
+        [
+          32.51,
+          35.51
+        ],
+        [
+          15.75,
+          24.25
+        ]
+      ]
+    },
+    {
+      "start": "land1015",
+      "end": "mainFork",
+      "complete": true,
+      "direct": false,
+      "cornersXZ": [
+        [
+          15.75,
+          24.25
+        ],
+        [
+          32.51,
+          35.51
+        ],
+        [
+          54.01,
+          44.01
+        ],
+        [
+          64.01,
+          47.51
+        ],
+        [
+          69.01,
+          52.51
+        ],
+        [
+          93.75,
+          67.84375
+        ]
+      ]
+    },
+    {
+      "start": "mainFork",
+      "end": "exit1016",
+      "complete": true,
+      "direct": false,
+      "cornersXZ": [
+        [
+          93.75,
+          67.84375
+        ],
+        [
+          53.01,
+          45.51
+        ],
+        [
+          8.75,
+          24.25
+        ]
+      ]
+    },
+    {
+      "start": "exit1016",
+      "end": "mainFork",
+      "complete": true,
+      "direct": false,
+      "cornersXZ": [
+        [
+          8.75,
+          24.25
+        ],
+        [
+          32.51,
+          35.51
+        ],
+        [
+          54.01,
+          44.01
+        ],
+        [
+          64.01,
+          47.51
+        ],
+        [
+          69.01,
+          52.51
+        ],
+        [
+          93.75,
+          67.84375
+        ]
+      ]
+    },
+    {
+      "start": "mainFork",
+      "end": "exit1041",
+      "complete": true,
+      "direct": false,
+      "cornersXZ": [
+        [
+          93.75,
+          67.84375
+        ],
+        [
+          53.01,
+          45.51
+        ],
+        [
+          32.51,
+          35.51
+        ],
+        [
+          32.01,
+          35.01
+        ],
+        [
+          27.25,
+          21.25
+        ]
+      ]
+    },
+    {
+      "start": "exit1041",
+      "end": "mainFork",
+      "complete": true,
+      "direct": false,
+      "cornersXZ": [
+        [
+          27.25,
+          21.25
+        ],
+        [
+          56.385,
+          31.009999999999998
+        ],
+        [
+          70.51,
+          36.01
+        ],
+        [
+          78.01,
+          40.01
+        ],
+        [
+          78.51,
+          40.51
+        ],
+        [
+          93.75,
+          67.84375
+        ]
+      ]
+    },
+    {
+      "start": "mainFork",
+      "end": "land1042",
+      "complete": true,
+      "direct": false,
+      "cornersXZ": [
+        [
+          93.75,
+          67.84375
+        ],
+        [
+          53.01,
+          45.51
+        ],
+        [
+          32.51,
+          35.51
+        ],
+        [
+          32.01,
+          35.01
+        ],
+        [
+          27.25,
+          28.25
+        ]
+      ]
+    },
+    {
+      "start": "land1042",
+      "end": "mainFork",
+      "complete": true,
+      "direct": false,
+      "cornersXZ": [
+        [
+          27.25,
+          28.25
+        ],
+        [
+          32.010000000000005,
+          35.01
+        ],
+        [
+          32.51,
+          35.51
+        ],
+        [
+          54.01,
+          44.01
+        ],
+        [
+          64.01,
+          47.51
+        ],
+        [
+          69.01,
+          52.51
+        ],
+        [
+          93.75,
+          67.84375
+        ]
+      ]
+    },
+    {
+      "start": "mainFork",
+      "end": "westFork",
+      "complete": true,
+      "direct": false,
+      "cornersXZ": [
+        [
+          93.75,
+          67.84375
+        ],
+        [
+          64.01,
+          79.51
+        ],
+        [
+          16.5625,
+          80.96875
+        ]
+      ]
+    },
+    {
+      "start": "westFork",
+      "end": "mainFork",
+      "complete": true,
+      "direct": false,
+      "cornersXZ": [
+        [
+          16.5625,
+          80.96875
+        ],
+        [
+          48.01,
+          79.51
+        ],
+        [
+          66.51,
+          71.00999999999999
+        ],
+        [
+          93.75,
+          67.84375
+        ]
+      ]
+    },
+    {
+      "start": "mainFork",
+      "end": "northWestFork",
+      "complete": true,
+      "direct": false,
+      "cornersXZ": [
+        [
+          93.75,
+          67.84375
+        ],
+        [
+          64.01,
+          79.51
+        ],
+        [
+          34.01,
+          83.01
+        ],
+        [
+          32.51,
+          83.51
+        ],
+        [
+          31.01,
+          84.01
+        ],
+        [
+          30.01,
+          84.51
+        ],
+        [
+          16.328125,
+          99.25
+        ]
+      ]
+    },
+    {
+      "start": "northWestFork",
+      "end": "mainFork",
+      "complete": true,
+      "direct": false,
+      "cornersXZ": [
+        [
+          16.328125,
+          99.25
+        ],
+        [
+          30.01,
+          84.51
+        ],
+        [
+          31.01,
+          84.01
+        ],
+        [
+          32.51,
+          83.51
+        ],
+        [
+          34.01,
+          83.01
+        ],
+        [
+          48.01,
+          79.51
+        ],
+        [
+          66.51,
+          71.00999999999999
+        ],
+        [
+          93.75,
+          67.84375
+        ]
+      ]
+    },
+    {
+      "start": "mainFork",
+      "end": "southWestFork",
+      "complete": true,
+      "direct": false,
+      "cornersXZ": [
+        [
+          93.75,
+          67.84375
+        ],
+        [
+          53.01,
+          45.51
+        ],
+        [
+          50.51,
+          44.51
+        ],
+        [
+          46.51,
+          43.01
+        ],
+        [
+          16.25,
+          32.21875
+        ]
+      ]
+    },
+    {
+      "start": "southWestFork",
+      "end": "mainFork",
+      "complete": true,
+      "direct": false,
+      "cornersXZ": [
+        [
+          16.25,
+          32.21875
+        ],
+        [
+          64.01,
+          47.51
+        ],
+        [
+          69.01,
+          52.51
+        ],
+        [
+          93.75,
+          67.84375
+        ]
+      ]
+    },
+    {
+      "start": "mainFork",
+      "end": "northwest",
+      "complete": true,
+      "direct": false,
+      "cornersXZ": [
+        [
+          93.75,
+          67.84375
+        ],
+        [
+          91.51,
+          88.01
+        ],
+        [
+          87.51,
+          101.01
+        ],
+        [
+          86.51,
+          103.01
+        ],
+        [
+          84.51,
+          106.51
+        ],
+        [
+          83.51,
+          107.01
+        ],
+        [
+          73.51,
+          110.51
+        ],
+        [
+          64.00999999999999,
+          111.51
+        ],
+        [
+          52.51,
+          115.01
+        ],
+        [
+          26.328125,
+          125.1875
+        ]
+      ]
+    },
+    {
+      "start": "northwest",
+      "end": "mainFork",
+      "complete": true,
+      "direct": false,
+      "cornersXZ": [
+        [
+          26.328125,
+          125.1875
+        ],
+        [
+          48.01,
+          111.51
+        ],
+        [
+          73.51,
+          110.51
+        ],
+        [
+          83.51,
+          107.01
+        ],
+        [
+          84.51,
+          106.51
+        ],
+        [
+          86.51,
+          103.01
+        ],
+        [
+          87.51,
+          101.01
+        ],
+        [
+          91.51,
+          88.01
+        ],
+        [
+          93.75,
+          67.84375
+        ]
+      ]
+    },
+    {
+      "start": "mainFork",
+      "end": "orchard",
+      "complete": true,
+      "direct": false,
+      "cornersXZ": [
+        [
+          93.75,
+          67.84375
+        ],
+        [
+          91.51,
+          88.01
+        ],
+        [
+          87.51,
+          101.01
+        ],
+        [
+          86.51,
+          103.01
+        ],
+        [
+          84.51,
+          106.51
+        ],
+        [
+          56.40625,
+          120.96875
+        ]
+      ]
+    },
+    {
+      "start": "orchard",
+      "end": "mainFork",
+      "complete": true,
+      "direct": false,
+      "cornersXZ": [
+        [
+          56.40625,
+          120.96875
+        ],
+        [
+          84.51,
+          106.51
+        ],
+        [
+          86.51,
+          103.01
+        ],
+        [
+          87.51,
+          101.01
+        ],
+        [
+          91.51,
+          88.01
+        ],
+        [
+          93.75,
+          67.84375
+        ]
+      ]
+    },
+    {
+      "start": "mainFork",
+      "end": "ridge",
+      "complete": true,
+      "direct": false,
+      "cornersXZ": [
+        [
+          93.75,
+          67.84375
+        ],
+        [
+          91.51,
+          88.01
+        ],
+        [
+          85,
+          118.625
+        ]
+      ]
+    },
+    {
+      "start": "ridge",
+      "end": "mainFork",
+      "complete": true,
+      "direct": false,
+      "cornersXZ": [
+        [
+          85,
+          118.625
+        ],
+        [
+          91.51,
+          88.01
+        ],
+        [
+          93.75,
+          67.84375
+        ]
+      ]
+    },
+    {
+      "start": "mainFork",
+      "end": "northMeadow",
+      "complete": true,
+      "direct": false,
+      "cornersXZ": [
+        [
+          93.75,
+          67.84375
+        ],
+        [
+          119.01,
+          110.01
+        ],
+        [
+          122.96875,
+          116.671875
+        ]
+      ]
+    },
+    {
+      "start": "northMeadow",
+      "end": "mainFork",
+      "complete": true,
+      "direct": false,
+      "cornersXZ": [
+        [
+          122.96875,
+          116.671875
+        ],
+        [
+          119.01,
+          110.01
+        ],
+        [
+          93.75,
+          67.84375
+        ]
+      ]
+    },
+    {
+      "start": "mainFork",
+      "end": "northeast",
+      "complete": true,
+      "direct": true,
+      "cornersXZ": [
+        [
+          93.75,
+          67.84375
+        ],
+        [
+          128.01,
+          111.51
+        ],
+        [
+          137.5,
+          124.875
+        ]
+      ]
+    },
+    {
+      "start": "northeast",
+      "end": "mainFork",
+      "complete": true,
+      "direct": true,
+      "cornersXZ": [
+        [
+          137.5,
+          124.875
+        ],
+        [
+          128.01,
+          111.51
+        ],
+        [
+          93.75,
+          67.84375
+        ]
+      ]
+    },
+    {
+      "start": "mainFork",
+      "end": "bend",
+      "complete": true,
+      "direct": true,
+      "cornersXZ": [
+        [
+          93.75,
+          67.84375
+        ],
+        [
+          111.328125,
+          100.65625
+        ]
+      ]
+    },
+    {
+      "start": "bend",
+      "end": "mainFork",
+      "complete": true,
+      "direct": true,
+      "cornersXZ": [
+        [
+          111.328125,
+          100.65625
+        ],
+        [
+          93.75,
+          67.84375
+        ]
+      ]
+    },
+    {
+      "start": "mainFork",
+      "end": "brickPath",
+      "complete": true,
+      "direct": false,
+      "cornersXZ": [
+        [
+          93.75,
+          67.84375
+        ],
+        [
+          64.01,
+          79.51
+        ],
+        [
+          56.40625,
+          79.40625
+        ]
+      ]
+    },
+    {
+      "start": "brickPath",
+      "end": "mainFork",
+      "complete": true,
+      "direct": false,
+      "cornersXZ": [
+        [
+          56.40625,
+          79.40625
+        ],
+        [
+          66.51,
+          71.00999999999999
+        ],
+        [
+          93.75,
+          67.84375
+        ]
+      ]
+    },
+    {
+      "start": "mainFork",
+      "end": "kilnLower",
+      "complete": true,
+      "direct": true,
+      "cornersXZ": [
+        [
+          93.75,
+          67.84375
+        ],
+        [
+          66.09375,
+          84.953125
+        ]
+      ]
+    },
+    {
+      "start": "kilnLower",
+      "end": "mainFork",
+      "complete": true,
+      "direct": true,
+      "cornersXZ": [
+        [
+          66.09375,
+          84.953125
+        ],
+        [
+          93.75,
+          67.84375
+        ]
+      ]
+    },
+    {
+      "start": "mainFork",
+      "end": "kilnTop",
+      "complete": true,
+      "direct": true,
+      "cornersXZ": [
+        [
+          93.75,
+          67.84375
+        ],
+        [
+          60.46875,
+          90.734375
+        ]
+      ]
+    },
+    {
+      "start": "kilnTop",
+      "end": "mainFork",
+      "complete": true,
+      "direct": true,
+      "cornersXZ": [
+        [
+          60.46875,
+          90.734375
+        ],
+        [
+          93.75,
+          67.84375
+        ]
+      ]
+    },
+    {
+      "start": "mainFork",
+      "end": "kilnApron",
+      "complete": true,
+      "direct": true,
+      "cornersXZ": [
+        [
+          93.75,
+          67.84375
+        ],
+        [
+          57.265625,
+          90.734375
+        ]
+      ]
+    },
+    {
+      "start": "kilnApron",
+      "end": "mainFork",
+      "complete": true,
+      "direct": true,
+      "cornersXZ": [
+        [
+          57.265625,
+          90.734375
+        ],
+        [
+          93.75,
+          67.84375
+        ]
+      ]
+    },
+    {
+      "start": "mainFork",
+      "end": "kilnYard",
+      "complete": true,
+      "direct": true,
+      "cornersXZ": [
+        [
+          93.75,
+          67.84375
+        ],
+        [
+          75,
+          90.5
+        ]
+      ]
+    },
+    {
+      "start": "kilnYard",
+      "end": "mainFork",
+      "complete": true,
+      "direct": true,
+      "cornersXZ": [
+        [
+          75,
+          90.5
+        ],
+        [
+          93.75,
+          67.84375
+        ]
+      ]
+    },
+    {
+      "start": "mainFork",
+      "end": "clayYard",
+      "complete": true,
+      "direct": true,
+      "cornersXZ": [
+        [
+          93.75,
+          67.84375
+        ],
+        [
+          80.01,
+          79.51
+        ],
+        [
+          75.390625,
+          81.515625
+        ]
+      ]
+    },
+    {
+      "start": "clayYard",
+      "end": "mainFork",
+      "complete": true,
+      "direct": true,
+      "cornersXZ": [
+        [
+          75.390625,
+          81.515625
+        ],
+        [
+          80.01,
+          79.51
+        ],
+        [
+          93.75,
+          67.84375
+        ]
+      ]
+    },
+    {
+      "start": "mainFork",
+      "end": "eastPath",
+      "complete": true,
+      "direct": true,
+      "cornersXZ": [
+        [
+          93.75,
+          67.84375
+        ],
+        [
+          106.640625,
+          75.421875
+        ]
+      ]
+    },
+    {
+      "start": "eastPath",
+      "end": "mainFork",
+      "complete": true,
+      "direct": true,
+      "cornersXZ": [
+        [
+          106.640625,
+          75.421875
+        ],
+        [
+          93.75,
+          67.84375
+        ]
+      ]
+    },
+    {
+      "start": "mainFork",
+      "end": "jadeBase",
+      "complete": true,
+      "direct": true,
+      "cornersXZ": [
+        [
+          93.75,
+          67.84375
+        ],
+        [
+          109.140625,
+          76.75
+        ]
+      ]
+    },
+    {
+      "start": "jadeBase",
+      "end": "mainFork",
+      "complete": true,
+      "direct": true,
+      "cornersXZ": [
+        [
+          109.140625,
+          76.75
+        ],
+        [
+          93.75,
+          67.84375
+        ]
+      ]
+    },
+    {
+      "start": "mainFork",
+      "end": "jadeStep",
+      "complete": true,
+      "direct": true,
+      "cornersXZ": [
+        [
+          93.75,
+          67.84375
+        ],
+        [
+          112.8125,
+          80.734375
+        ]
+      ]
+    },
+    {
+      "start": "jadeStep",
+      "end": "mainFork",
+      "complete": true,
+      "direct": true,
+      "cornersXZ": [
+        [
+          112.8125,
+          80.734375
+        ],
+        [
+          93.75,
+          67.84375
+        ]
+      ]
+    },
+    {
+      "start": "mainFork",
+      "end": "jadeDeck",
+      "complete": true,
+      "direct": true,
+      "cornersXZ": [
+        [
+          93.75,
+          67.84375
+        ],
+        [
+          112.01,
+          79.51
+        ],
+        [
+          117.109375,
+          80.34375
+        ]
+      ]
+    },
+    {
+      "start": "jadeDeck",
+      "end": "mainFork",
+      "complete": true,
+      "direct": true,
+      "cornersXZ": [
+        [
+          117.109375,
+          80.34375
+        ],
+        [
+          93.75,
+          67.84375
+        ]
+      ]
+    },
+    {
+      "start": "mainFork",
+      "end": "southShopBase",
+      "complete": true,
+      "direct": true,
+      "cornersXZ": [
+        [
+          93.75,
+          67.84375
+        ],
+        [
+          115.234375,
+          54.25
+        ]
+      ]
+    },
+    {
+      "start": "southShopBase",
+      "end": "mainFork",
+      "complete": true,
+      "direct": true,
+      "cornersXZ": [
+        [
+          115.234375,
+          54.25
+        ],
+        [
+          93.75,
+          67.84375
+        ]
+      ]
+    },
+    {
+      "start": "mainFork",
+      "end": "southShopStep",
+      "complete": true,
+      "direct": true,
+      "cornersXZ": [
+        [
+          93.75,
+          67.84375
+        ],
+        [
+          118.90625,
+          58.546875
+        ]
+      ]
+    },
+    {
+      "start": "southShopStep",
+      "end": "mainFork",
+      "complete": true,
+      "direct": true,
+      "cornersXZ": [
+        [
+          118.90625,
+          58.546875
+        ],
+        [
+          93.75,
+          67.84375
+        ]
+      ]
+    },
+    {
+      "start": "mainFork",
+      "end": "southShopDeck",
+      "complete": true,
+      "direct": true,
+      "cornersXZ": [
+        [
+          93.75,
+          67.84375
+        ],
+        [
+          123.046875,
+          56.90625
+        ]
+      ]
+    },
+    {
+      "start": "southShopDeck",
+      "end": "mainFork",
+      "complete": true,
+      "direct": true,
+      "cornersXZ": [
+        [
+          123.046875,
+          56.90625
+        ],
+        [
+          93.75,
+          67.84375
+        ]
+      ]
+    },
+    {
+      "start": "mainFork",
+      "end": "southBend",
+      "complete": true,
+      "direct": true,
+      "cornersXZ": [
+        [
+          93.75,
+          67.84375
+        ],
+        [
+          112.5,
+          48.625
+        ]
+      ]
+    },
+    {
+      "start": "southBend",
+      "end": "mainFork",
+      "complete": true,
+      "direct": true,
+      "cornersXZ": [
+        [
+          112.5,
+          48.625
+        ],
+        [
+          93.75,
+          67.84375
+        ]
+      ]
+    },
+    {
+      "start": "mainFork",
+      "end": "southeast",
+      "complete": true,
+      "direct": true,
+      "cornersXZ": [
+        [
+          93.75,
+          67.84375
+        ],
+        [
+          146.953125,
+          30.96875
+        ]
+      ]
+    },
+    {
+      "start": "southeast",
+      "end": "mainFork",
+      "complete": true,
+      "direct": true,
+      "cornersXZ": [
+        [
+          146.953125,
+          30.96875
+        ],
+        [
+          128.01,
+          47.51
+        ],
+        [
+          93.75,
+          67.84375
+        ]
+      ]
+    },
+    {
+      "start": "mainFork",
+      "end": "southMeadow",
+      "complete": true,
+      "direct": false,
+      "cornersXZ": [
+        [
+          93.75,
+          67.84375
+        ],
+        [
+          85.51,
+          33.51
+        ],
+        [
+          85.51,
+          32.51
+        ],
+        [
+          91.09375,
+          23.9375
+        ]
+      ]
+    },
+    {
+      "start": "southMeadow",
+      "end": "mainFork",
+      "complete": true,
+      "direct": false,
+      "cornersXZ": [
+        [
+          91.09375,
+          23.9375
+        ],
+        [
+          85.51,
+          32.51
+        ],
+        [
+          85.51,
+          33.51
+        ],
+        [
+          93.75,
+          67.84375
+        ]
+      ]
+    },
+    {
+      "start": "mainFork",
+      "end": "fruitGrove",
+      "complete": true,
+      "direct": true,
+      "cornersXZ": [
+        [
+          93.75,
+          67.84375
+        ],
+        [
+          80.78125,
+          57.84375
+        ]
+      ]
+    },
+    {
+      "start": "fruitGrove",
+      "end": "mainFork",
+      "complete": true,
+      "direct": true,
+      "cornersXZ": [
+        [
+          80.78125,
+          57.84375
+        ],
+        [
+          93.75,
+          67.84375
+        ]
+      ]
+    },
+    {
+      "start": "mainFork",
+      "end": "stall",
+      "complete": true,
+      "direct": false,
+      "cornersXZ": [
+        [
+          93.75,
+          67.84375
+        ],
+        [
+          53.01,
+          45.51
+        ],
+        [
+          44.0625,
+          41.28125
+        ]
+      ]
+    },
+    {
+      "start": "stall",
+      "end": "mainFork",
+      "complete": true,
+      "direct": false,
+      "cornersXZ": [
+        [
+          44.0625,
+          41.28125
+        ],
+        [
+          64.01,
+          47.51
+        ],
+        [
+          69.01,
+          52.51
+        ],
+        [
+          93.75,
+          67.84375
+        ]
+      ]
+    },
+    {
+      "start": "mainFork",
+      "end": "stallWest",
+      "complete": true,
+      "direct": false,
+      "cornersXZ": [
+        [
+          93.75,
+          67.84375
+        ],
+        [
+          53.01,
+          45.51
+        ],
+        [
+          50.51,
+          44.51
+        ],
+        [
+          46.51,
+          43.01
+        ],
+        [
+          45.01,
+          42.51
+        ],
+        [
+          31.25,
+          41.984375
+        ]
+      ]
+    },
+    {
+      "start": "stallWest",
+      "end": "mainFork",
+      "complete": true,
+      "direct": false,
+      "cornersXZ": [
+        [
+          31.25,
+          41.984375
+        ],
+        [
+          45.01,
+          42.51
+        ],
+        [
+          64.01,
+          47.51
+        ],
+        [
+          69.01,
+          52.51
+        ],
+        [
+          93.75,
+          67.84375
+        ]
+      ]
+    },
+    {
+      "start": "mainFork",
+      "end": "stallRear",
+      "complete": true,
+      "direct": true,
+      "cornersXZ": [
+        [
+          93.75,
+          67.84375
+        ],
+        [
+          80.01,
+          63.51
+        ],
+        [
+          49.375,
+          55.421875
+        ]
+      ]
+    },
+    {
+      "start": "stallRear",
+      "end": "mainFork",
+      "complete": true,
+      "direct": true,
+      "cornersXZ": [
+        [
+          49.375,
+          55.421875
+        ],
+        [
+          80.01,
+          63.51
+        ],
+        [
+          93.75,
+          67.84375
+        ]
+      ]
+    },
+    {
+      "start": "mainFork",
+      "end": "westMeadow",
+      "complete": true,
+      "direct": true,
+      "cornersXZ": [
+        [
+          93.75,
+          67.84375
+        ],
+        [
+          5.078125,
+          70.34375
+        ]
+      ]
+    },
+    {
+      "start": "westMeadow",
+      "end": "mainFork",
+      "complete": true,
+      "direct": true,
+      "cornersXZ": [
+        [
+          5.078125,
+          70.34375
+        ],
+        [
+          93.75,
+          67.84375
+        ]
+      ]
+    },
+    {
+      "start": "mainFork",
+      "end": "orchardLane",
+      "complete": true,
+      "direct": true,
+      "cornersXZ": [
+        [
+          93.75,
+          67.84375
+        ],
+        [
+          64.01,
+          63.51
+        ],
+        [
+          51.25,
+          61.984375
+        ]
+      ]
+    },
+    {
+      "start": "orchardLane",
+      "end": "mainFork",
+      "complete": true,
+      "direct": true,
+      "cornersXZ": [
+        [
+          51.25,
+          61.984375
+        ],
+        [
+          80.01,
+          63.51
+        ],
+        [
+          93.75,
+          67.84375
+        ]
+      ]
+    },
+    {
+      "start": "mainFork",
+      "end": "northLane",
+      "complete": true,
+      "direct": true,
+      "cornersXZ": [
+        [
+          93.75,
+          67.84375
+        ],
+        [
+          97.109375,
+          78.78125
+        ]
+      ]
+    },
+    {
+      "start": "northLane",
+      "end": "mainFork",
+      "complete": true,
+      "direct": true,
+      "cornersXZ": [
+        [
+          97.109375,
+          78.78125
+        ],
+        [
+          93.75,
+          67.84375
+        ]
+      ]
+    },
+    {
+      "start": "mainFork",
+      "end": "southLane",
+      "complete": true,
+      "direct": true,
+      "cornersXZ": [
+        [
+          93.75,
+          67.84375
+        ],
+        [
+          100,
+          61.359375
+        ]
+      ]
+    },
+    {
+      "start": "southLane",
+      "end": "mainFork",
+      "complete": true,
+      "direct": true,
+      "cornersXZ": [
+        [
+          100,
+          61.359375
+        ],
+        [
+          93.75,
+          67.84375
+        ]
+      ]
+    },
+    {
+      "start": "mainFork",
+      "end": "westLane",
+      "complete": true,
+      "direct": true,
+      "cornersXZ": [
+        [
+          93.75,
+          67.84375
+        ],
+        [
+          80.01,
+          63.51
+        ],
+        [
+          15.703125,
+          50.265625
+        ]
+      ]
+    },
+    {
+      "start": "westLane",
+      "end": "mainFork",
+      "complete": true,
+      "direct": true,
+      "cornersXZ": [
+        [
+          15.703125,
+          50.265625
+        ],
+        [
+          80.01,
+          63.51
+        ],
+        [
+          93.75,
+          67.84375
+        ]
+      ]
+    },
+    {
+      "start": "kilnLower",
+      "end": "kilnTop",
+      "complete": true,
+      "direct": true,
+      "cornersXZ": [
+        [
+          66.09375,
+          84.953125
+        ],
+        [
+          60.46875,
+          90.734375
+        ]
+      ]
+    },
+    {
+      "start": "kilnTop",
+      "end": "kilnLower",
+      "complete": true,
+      "direct": true,
+      "cornersXZ": [
+        [
+          60.46875,
+          90.734375
+        ],
+        [
+          66.09375,
+          84.953125
+        ]
+      ]
+    },
+    {
+      "start": "jadeBase",
+      "end": "jadeStep",
+      "complete": true,
+      "direct": true,
+      "cornersXZ": [
+        [
+          109.140625,
+          76.75
+        ],
+        [
+          112.8125,
+          80.734375
+        ]
+      ]
+    },
+    {
+      "start": "jadeStep",
+      "end": "jadeBase",
+      "complete": true,
+      "direct": true,
+      "cornersXZ": [
+        [
+          112.8125,
+          80.734375
+        ],
+        [
+          109.140625,
+          76.75
+        ]
+      ]
+    },
+    {
+      "start": "southShopBase",
+      "end": "southShopStep",
+      "complete": true,
+      "direct": true,
+      "cornersXZ": [
+        [
+          115.234375,
+          54.25
+        ],
+        [
+          118.90625,
+          58.546875
+        ]
+      ]
+    },
+    {
+      "start": "southShopStep",
+      "end": "southShopBase",
+      "complete": true,
+      "direct": true,
+      "cornersXZ": [
+        [
+          118.90625,
+          58.546875
+        ],
+        [
+          115.234375,
+          54.25
+        ]
+      ]
+    },
+    {
+      "start": "exit1010",
+      "end": "land1009",
+      "complete": true,
+      "direct": true,
+      "cornersXZ": [
+        [
+          10.75,
+          103.25
+        ],
+        [
+          17.75,
+          103.25
+        ]
+      ]
+    },
+    {
+      "start": "land1009",
+      "end": "exit1010",
+      "complete": true,
+      "direct": true,
+      "cornersXZ": [
+        [
+          17.75,
+          103.25
+        ],
+        [
+          10.75,
+          103.25
+        ]
+      ]
+    },
+    {
+      "start": "exit1014",
+      "end": "land1013",
+      "complete": true,
+      "direct": true,
+      "cornersXZ": [
+        [
+          24.25,
+          116.75
+        ],
+        [
+          24.25,
+          109.75
+        ]
+      ]
+    },
+    {
+      "start": "land1013",
+      "end": "exit1014",
+      "complete": true,
+      "direct": true,
+      "cornersXZ": [
+        [
+          24.25,
+          109.75
+        ],
+        [
+          24.25,
+          116.75
+        ]
+      ]
+    },
+    {
+      "start": "exit1016",
+      "end": "land1015",
+      "complete": true,
+      "direct": true,
+      "cornersXZ": [
+        [
+          8.75,
+          24.25
+        ],
+        [
+          15.75,
+          24.25
+        ]
+      ]
+    },
+    {
+      "start": "land1015",
+      "end": "exit1016",
+      "complete": true,
+      "direct": true,
+      "cornersXZ": [
+        [
+          15.75,
+          24.25
+        ],
+        [
+          8.75,
+          24.25
+        ]
+      ]
+    },
+    {
+      "start": "exit1041",
+      "end": "land1042",
+      "complete": true,
+      "direct": true,
+      "cornersXZ": [
+        [
+          27.25,
+          21.25
+        ],
+        [
+          27.25,
+          28.25
+        ]
+      ]
+    },
+    {
+      "start": "land1042",
+      "end": "exit1041",
+      "complete": true,
+      "direct": true,
+      "cornersXZ": [
+        [
+          27.25,
+          28.25
+        ],
+        [
+          27.25,
+          21.25
+        ]
+      ]
+    },
+    {
+      "start": "land1009",
+      "end": "land1013",
+      "complete": true,
+      "direct": true,
+      "cornersXZ": [
+        [
+          17.75,
+          103.25
+        ],
+        [
+          24.25,
+          109.75
+        ]
+      ]
+    },
+    {
+      "start": "land1013",
+      "end": "land1009",
+      "complete": true,
+      "direct": true,
+      "cornersXZ": [
+        [
+          24.25,
+          109.75
+        ],
+        [
+          17.75,
+          103.25
+        ]
+      ]
+    },
+    {
+      "start": "land1009",
+      "end": "exit1014",
+      "complete": true,
+      "direct": true,
+      "cornersXZ": [
+        [
+          17.75,
+          103.25
+        ],
+        [
+          24.25,
+          116.75
+        ]
+      ]
+    },
+    {
+      "start": "exit1014",
+      "end": "land1009",
+      "complete": true,
+      "direct": true,
+      "cornersXZ": [
+        [
+          24.25,
+          116.75
+        ],
+        [
+          17.75,
+          103.25
+        ]
+      ]
+    },
+    {
+      "start": "land1009",
+      "end": "land1015",
+      "complete": true,
+      "direct": true,
+      "cornersXZ": [
+        [
+          17.75,
+          103.25
+        ],
+        [
+          16.01,
+          31.509999999999998
+        ],
+        [
+          15.75,
+          24.25
+        ]
+      ]
+    },
+    {
+      "start": "land1015",
+      "end": "land1009",
+      "complete": true,
+      "direct": true,
+      "cornersXZ": [
+        [
+          15.75,
+          24.25
+        ],
+        [
+          16.01,
+          31.509999999999998
+        ],
+        [
+          17.75,
+          103.25
+        ]
+      ]
+    },
+    {
+      "start": "land1009",
+      "end": "exit1016",
+      "complete": true,
+      "direct": true,
+      "cornersXZ": [
+        [
+          17.75,
+          103.25
+        ],
+        [
+          16.01,
+          95.51
+        ],
+        [
+          8.75,
+          24.25
+        ]
+      ]
+    },
+    {
+      "start": "exit1016",
+      "end": "land1009",
+      "complete": true,
+      "direct": true,
+      "cornersXZ": [
+        [
+          8.75,
+          24.25
+        ],
+        [
+          16.01,
+          95.51
+        ],
+        [
+          17.75,
+          103.25
+        ]
+      ]
+    },
+    {
+      "start": "land1009",
+      "end": "exit1041",
+      "complete": true,
+      "direct": true,
+      "cornersXZ": [
+        [
+          17.75,
+          103.25
+        ],
+        [
+          27.25,
+          21.25
+        ]
+      ]
+    },
+    {
+      "start": "exit1041",
+      "end": "land1009",
+      "complete": true,
+      "direct": true,
+      "cornersXZ": [
+        [
+          27.25,
+          21.25
+        ],
+        [
+          17.75,
+          103.25
+        ]
+      ]
+    },
+    {
+      "start": "land1009",
+      "end": "land1042",
+      "complete": true,
+      "direct": true,
+      "cornersXZ": [
+        [
+          17.75,
+          103.25
+        ],
+        [
+          27.25,
+          28.25
+        ]
+      ]
+    },
+    {
+      "start": "land1042",
+      "end": "land1009",
+      "complete": true,
+      "direct": true,
+      "cornersXZ": [
+        [
+          27.25,
+          28.25
+        ],
+        [
+          17.75,
+          103.25
+        ]
+      ]
+    },
+    {
+      "start": "exit1010",
+      "end": "land1013",
+      "complete": true,
+      "direct": true,
+      "cornersXZ": [
+        [
+          10.75,
+          103.25
+        ],
+        [
+          24.25,
+          109.75
+        ]
+      ]
+    },
+    {
+      "start": "land1013",
+      "end": "exit1010",
+      "complete": true,
+      "direct": true,
+      "cornersXZ": [
+        [
+          24.25,
+          109.75
+        ],
+        [
+          10.75,
+          103.25
+        ]
+      ]
+    },
+    {
+      "start": "exit1010",
+      "end": "exit1014",
+      "complete": true,
+      "direct": true,
+      "cornersXZ": [
+        [
+          10.75,
+          103.25
+        ],
+        [
+          24.25,
+          116.75
+        ]
+      ]
+    },
+    {
+      "start": "exit1014",
+      "end": "exit1010",
+      "complete": true,
+      "direct": true,
+      "cornersXZ": [
+        [
+          24.25,
+          116.75
+        ],
+        [
+          10.75,
+          103.25
+        ]
+      ]
+    },
+    {
+      "start": "exit1010",
+      "end": "land1015",
+      "complete": true,
+      "direct": true,
+      "cornersXZ": [
+        [
+          10.75,
+          103.25
+        ],
+        [
+          15.75,
+          24.25
+        ]
+      ]
+    },
+    {
+      "start": "land1015",
+      "end": "exit1010",
+      "complete": true,
+      "direct": true,
+      "cornersXZ": [
+        [
+          15.75,
+          24.25
+        ],
+        [
+          10.75,
+          103.25
+        ]
+      ]
+    },
+    {
+      "start": "exit1010",
+      "end": "exit1016",
+      "complete": true,
+      "direct": true,
+      "cornersXZ": [
+        [
+          10.75,
+          103.25
+        ],
+        [
+          8.75,
+          24.25
+        ]
+      ]
+    },
+    {
+      "start": "exit1016",
+      "end": "exit1010",
+      "complete": true,
+      "direct": true,
+      "cornersXZ": [
+        [
+          8.75,
+          24.25
+        ],
+        [
+          10.75,
+          103.25
+        ]
+      ]
+    },
+    {
+      "start": "exit1010",
+      "end": "exit1041",
+      "complete": true,
+      "direct": true,
+      "cornersXZ": [
+        [
+          10.75,
+          103.25
+        ],
+        [
+          16.01,
+          47.51
+        ],
+        [
+          27.25,
+          21.25
+        ]
+      ]
+    },
+    {
+      "start": "exit1041",
+      "end": "exit1010",
+      "complete": true,
+      "direct": true,
+      "cornersXZ": [
+        [
+          27.25,
+          21.25
+        ],
+        [
+          16.01,
+          95.51
+        ],
+        [
+          10.75,
+          103.25
+        ]
+      ]
+    },
+    {
+      "start": "exit1010",
+      "end": "land1042",
+      "complete": true,
+      "direct": true,
+      "cornersXZ": [
+        [
+          10.75,
+          103.25
+        ],
+        [
+          16.01,
+          63.51
+        ],
+        [
+          27.25,
+          28.25
+        ]
+      ]
+    },
+    {
+      "start": "land1042",
+      "end": "exit1010",
+      "complete": true,
+      "direct": true,
+      "cornersXZ": [
+        [
+          27.25,
+          28.25
+        ],
+        [
+          16.01,
+          95.51
+        ],
+        [
+          10.75,
+          103.25
+        ]
+      ]
+    },
+    {
+      "start": "land1013",
+      "end": "land1015",
+      "complete": true,
+      "direct": true,
+      "cornersXZ": [
+        [
+          24.25,
+          109.75
+        ],
+        [
+          15.75,
+          24.25
+        ]
+      ]
+    },
+    {
+      "start": "land1015",
+      "end": "land1013",
+      "complete": true,
+      "direct": true,
+      "cornersXZ": [
+        [
+          15.75,
+          24.25
+        ],
+        [
+          24.25,
+          109.75
+        ]
+      ]
+    },
+    {
+      "start": "land1013",
+      "end": "exit1016",
+      "complete": true,
+      "direct": true,
+      "cornersXZ": [
+        [
+          24.25,
+          109.75
+        ],
+        [
+          16.01,
+          47.51
+        ],
+        [
+          8.75,
+          24.25
+        ]
+      ]
+    },
+    {
+      "start": "exit1016",
+      "end": "land1013",
+      "complete": true,
+      "direct": true,
+      "cornersXZ": [
+        [
+          8.75,
+          24.25
+        ],
+        [
+          16.01,
+          79.51
+        ],
+        [
+          24.25,
+          109.75
+        ]
+      ]
+    },
+    {
+      "start": "land1013",
+      "end": "exit1041",
+      "complete": true,
+      "direct": true,
+      "cornersXZ": [
+        [
+          24.25,
+          109.75
+        ],
+        [
+          27.25,
+          21.25
+        ]
+      ]
+    },
+    {
+      "start": "exit1041",
+      "end": "land1013",
+      "complete": true,
+      "direct": true,
+      "cornersXZ": [
+        [
+          27.25,
+          21.25
+        ],
+        [
+          24.25,
+          109.75
+        ]
+      ]
+    },
+    {
+      "start": "land1013",
+      "end": "land1042",
+      "complete": true,
+      "direct": true,
+      "cornersXZ": [
+        [
+          24.25,
+          109.75
+        ],
+        [
+          27.25,
+          28.25
+        ]
+      ]
+    },
+    {
+      "start": "land1042",
+      "end": "land1013",
+      "complete": true,
+      "direct": true,
+      "cornersXZ": [
+        [
+          27.25,
+          28.25
+        ],
+        [
+          24.25,
+          109.75
+        ]
+      ]
+    },
+    {
+      "start": "exit1014",
+      "end": "land1015",
+      "complete": true,
+      "direct": true,
+      "cornersXZ": [
+        [
+          24.25,
+          116.75
+        ],
+        [
+          15.75,
+          24.25
+        ]
+      ]
+    },
+    {
+      "start": "land1015",
+      "end": "exit1014",
+      "complete": true,
+      "direct": true,
+      "cornersXZ": [
+        [
+          15.75,
+          24.25
+        ],
+        [
+          24.25,
+          116.75
+        ]
+      ]
+    },
+    {
+      "start": "exit1014",
+      "end": "exit1016",
+      "complete": true,
+      "direct": true,
+      "cornersXZ": [
+        [
+          24.25,
+          116.75
+        ],
+        [
+          16.01,
+          47.51
+        ],
+        [
+          8.75,
+          24.25
+        ]
+      ]
+    },
+    {
+      "start": "exit1016",
+      "end": "exit1014",
+      "complete": true,
+      "direct": true,
+      "cornersXZ": [
+        [
+          8.75,
+          24.25
+        ],
+        [
+          16.01,
+          95.51
+        ],
+        [
+          24.25,
+          116.75
+        ]
+      ]
+    },
+    {
+      "start": "exit1014",
+      "end": "exit1041",
+      "complete": true,
+      "direct": true,
+      "cornersXZ": [
+        [
+          24.25,
+          116.75
+        ],
+        [
+          27.25,
+          21.25
+        ]
+      ]
+    },
+    {
+      "start": "exit1041",
+      "end": "exit1014",
+      "complete": true,
+      "direct": true,
+      "cornersXZ": [
+        [
+          27.25,
+          21.25
+        ],
+        [
+          24.25,
+          116.75
+        ]
+      ]
+    },
+    {
+      "start": "exit1014",
+      "end": "land1042",
+      "complete": true,
+      "direct": true,
+      "cornersXZ": [
+        [
+          24.25,
+          116.75
+        ],
+        [
+          27.25,
+          28.25
+        ]
+      ]
+    },
+    {
+      "start": "land1042",
+      "end": "exit1014",
+      "complete": true,
+      "direct": true,
+      "cornersXZ": [
+        [
+          27.25,
+          28.25
+        ],
+        [
+          24.25,
+          116.75
+        ]
+      ]
+    },
+    {
+      "start": "land1015",
+      "end": "exit1041",
+      "complete": true,
+      "direct": true,
+      "cornersXZ": [
+        [
+          15.75,
+          24.25
+        ],
+        [
+          27.25,
+          21.25
+        ]
+      ]
+    },
+    {
+      "start": "exit1041",
+      "end": "land1015",
+      "complete": true,
+      "direct": true,
+      "cornersXZ": [
+        [
+          27.25,
+          21.25
+        ],
+        [
+          15.75,
+          24.25
+        ]
+      ]
+    },
+    {
+      "start": "land1015",
+      "end": "land1042",
+      "complete": true,
+      "direct": true,
+      "cornersXZ": [
+        [
+          15.75,
+          24.25
+        ],
+        [
+          27.25,
+          28.25
+        ]
+      ]
+    },
+    {
+      "start": "land1042",
+      "end": "land1015",
+      "complete": true,
+      "direct": true,
+      "cornersXZ": [
+        [
+          27.25,
+          28.25
+        ],
+        [
+          15.75,
+          24.25
+        ]
+      ]
+    },
+    {
+      "start": "exit1016",
+      "end": "exit1041",
+      "complete": true,
+      "direct": true,
+      "cornersXZ": [
+        [
+          8.75,
+          24.25
+        ],
+        [
+          27.25,
+          21.25
+        ]
+      ]
+    },
+    {
+      "start": "exit1041",
+      "end": "exit1016",
+      "complete": true,
+      "direct": true,
+      "cornersXZ": [
+        [
+          27.25,
+          21.25
+        ],
+        [
+          8.75,
+          24.25
+        ]
+      ]
+    },
+    {
+      "start": "exit1016",
+      "end": "land1042",
+      "complete": true,
+      "direct": true,
+      "cornersXZ": [
+        [
+          8.75,
+          24.25
+        ],
+        [
+          27.25,
+          28.25
+        ]
+      ]
+    },
+    {
+      "start": "land1042",
+      "end": "exit1016",
+      "complete": true,
+      "direct": true,
+      "cornersXZ": [
+        [
+          27.25,
+          28.25
+        ],
+        [
+          8.75,
+          24.25
+        ]
+      ]
+    }
+  ]
+}

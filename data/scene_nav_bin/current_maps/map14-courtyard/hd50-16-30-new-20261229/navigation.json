@@ -1,0 +1,1148 @@
+{
+  "schemaVersion": 1,
+  "planSha256": "c2a39be0c3d214b8afe30d96527931ea16382303d7d3b0cc89b1741b186b4abc",
+  "navigationPlanSha256": "c2a39be0c3d214b8afe30d96527931ea16382303d7d3b0cc89b1741b186b4abc",
+  "source": {
+    "worldRect": {
+      "x": 0.0,
+      "y": 0.0,
+      "width": 192.0,
+      "height": 144.0
+    },
+    "effectiveWorldRect": {
+      "x": 0.0,
+      "y": 0.0,
+      "width": 192.0,
+      "height": 144.0
+    },
+    "cellSize": 0.5,
+    "imageRect": {
+      "x": 0,
+      "y": 0,
+      "width": 16384,
+      "height": 12288
+    },
+    "referenceWidth": 16384,
+    "referenceHeight": 12288,
+    "walkmaskColumns": 384,
+    "walkmaskRows": 288,
+    "spawnWorld": {
+      "x": 116.0,
+      "y": 0.0,
+      "z": 52.0
+    }
+  },
+  "stats": {
+    "walkableCells": 84154,
+    "totalCells": 110592,
+    "blockedCells": 26438,
+    "walkableFraction": 0.7609411168981481,
+    "componentCount": 1,
+    "componentSizes": [
+      84154
+    ],
+    "spawnComponent": 0,
+    "landmarks": {
+      "spawn": {
+        "world": {
+          "x": 116,
+          "y": 0,
+          "z": 52
+        },
+        "pixel": [
+          9898.667,
+          7850.667
+        ],
+        "component": 0
+      },
+      "1109": {
+        "world": {
+          "x": 123.25,
+          "y": 0,
+          "z": 135.75
+        },
+        "pixel": [
+          10517.333,
+          704.0
+        ],
+        "component": 0
+      },
+      "1110": {
+        "world": {
+          "x": 116.25,
+          "y": 0,
+          "z": 135.75
+        },
+        "pixel": [
+          9920.0,
+          704.0
+        ],
+        "component": 0
+      },
+      "1111": {
+        "world": {
+          "x": 12.25,
+          "y": 0,
+          "z": 51.75
+        },
+        "pixel": [
+          1045.333,
+          7872.0
+        ],
+        "component": 0
+      },
+      "1112": {
+        "world": {
+          "x": 5.25,
+          "y": 0,
+          "z": 51.75
+        },
+        "pixel": [
+          448.0,
+          7872.0
+        ],
+        "component": 0
+      },
+      "1139": {
+        "world": {
+          "x": 116.25,
+          "y": 0,
+          "z": 5.25
+        },
+        "pixel": [
+          9920.0,
+          11840.0
+        ],
+        "component": 0
+      },
+      "1140": {
+        "world": {
+          "x": 123.25,
+          "y": 0,
+          "z": 5.25
+        },
+        "pixel": [
+          10517.333,
+          11840.0
+        ],
+        "component": 0
+      },
+      "山门": {
+        "world": {
+          "x": 54.857142857142854,
+          "y": 0,
+          "z": 113.57142857142857
+        },
+        "pixel": [
+          4681.143,
+          2596.571
+        ],
+        "component": 0
+      },
+      "井前": {
+        "world": {
+          "x": 52.39285714285714,
+          "y": 0,
+          "z": 87.21428571428572
+        },
+        "pixel": [
+          4470.857,
+          4845.714
+        ],
+        "component": 0
+      },
+      "井亭": {
+        "world": {
+          "x": 48.21428571428571,
+          "y": 0,
+          "z": 91.07142857142858
+        },
+        "pixel": [
+          4114.286,
+          4516.571
+        ],
+        "component": 0
+      },
+      "山口": {
+        "world": {
+          "x": 70.5,
+          "y": 0,
+          "z": 97.92857142857143
+        },
+        "pixel": [
+          6016.0,
+          3931.429
+        ],
+        "component": 0
+      },
+      "中段": {
+        "world": {
+          "x": 76.5,
+          "y": 0,
+          "z": 73.82142857142857
+        },
+        "pixel": [
+          6528.0,
+          5988.571
+        ],
+        "component": 0
+      },
+      "栈道入口": {
+        "world": {
+          "x": 90.64285714285714,
+          "y": 0,
+          "z": 66.53571428571429
+        },
+        "pixel": [
+          7734.857,
+          6610.286
+        ],
+        "component": 0
+      },
+      "木栈一": {
+        "world": {
+          "x": 99.10714285714285,
+          "y": 0,
+          "z": 70.39285714285715
+        },
+        "pixel": [
+          8457.143,
+          6281.143
+        ],
+        "component": 0
+      },
+      "木栈二": {
+        "world": {
+          "x": 113.67857142857142,
+          "y": 0,
+          "z": 69.53571428571429
+        },
+        "pixel": [
+          9700.571,
+          6354.286
+        ],
+        "component": 0
+      },
+      "木栈三": {
+        "world": {
+          "x": 121.07142857142857,
+          "y": 0,
+          "z": 73.28571428571429
+        },
+        "pixel": [
+          10331.429,
+          6034.286
+        ],
+        "component": 0
+      },
+      "木栈四": {
+        "world": {
+          "x": 116.67857142857142,
+          "y": 0,
+          "z": 77.67857142857143
+        },
+        "pixel": [
+          9956.571,
+          5659.429
+        ],
+        "component": 0
+      },
+      "木栈五": {
+        "world": {
+          "x": 124.71428571428571,
+          "y": 0,
+          "z": 81.32142857142858
+        },
+        "pixel": [
+          10642.286,
+          5348.571
+        ],
+        "component": 0
+      },
+      "木栈六": {
+        "world": {
+          "x": 135.53571428571428,
+          "y": 0,
+          "z": 79.17857142857143
+        },
+        "pixel": [
+          11565.714,
+          5531.429
+        ],
+        "component": 0
+      },
+      "阶中": {
+        "world": {
+          "x": 144.0,
+          "y": 0,
+          "z": 85.39285714285714
+        },
+        "pixel": [
+          12288.0,
+          5001.143
+        ],
+        "component": 0
+      },
+      "阶顶": {
+        "world": {
+          "x": 151.7142857142857,
+          "y": 0,
+          "z": 92.89285714285714
+        },
+        "pixel": [
+          12946.286,
+          4361.143
+        ],
+        "component": 0
+      },
+      "殿前": {
+        "world": {
+          "x": 160.28571428571428,
+          "y": 0,
+          "z": 96.64285714285714
+        },
+        "pixel": [
+          13677.714,
+          4041.143
+        ],
+        "component": 0
+      },
+      "钟前": {
+        "world": {
+          "x": 144.10714285714286,
+          "y": 0,
+          "z": 96.10714285714286
+        },
+        "pixel": [
+          12297.143,
+          4086.857
+        ],
+        "component": 0
+      },
+      "塔院阶下": {
+        "world": {
+          "x": 74.78571428571428,
+          "y": 0,
+          "z": 35.78571428571429
+        },
+        "pixel": [
+          6381.714,
+          9234.286
+        ],
+        "component": 0
+      },
+      "塔院阶上": {
+        "world": {
+          "x": 68.25,
+          "y": 0,
+          "z": 43.17857142857143
+        },
+        "pixel": [
+          5824.0,
+          8603.429
+        ],
+        "component": 0
+      },
+      "塔前": {
+        "world": {
+          "x": 61.607142857142854,
+          "y": 0,
+          "z": 43.821428571428584
+        },
+        "pixel": [
+          5257.143,
+          8548.571
+        ],
+        "component": 0
+      },
+      "经架前": {
+        "world": {
+          "x": 45.21428571428571,
+          "y": 0,
+          "z": 48.10714285714286
+        },
+        "pixel": [
+          3858.286,
+          8182.857
+        ],
+        "component": 0
+      },
+      "东路": {
+        "world": {
+          "x": 174.32142857142856,
+          "y": 0,
+          "z": 55.60714285714286
+        },
+        "pixel": [
+          14875.429,
+          7542.857
+        ],
+        "component": 0
+      },
+      "南路": {
+        "world": {
+          "x": 106.39285714285714,
+          "y": 0,
+          "z": 23.464285714285722
+        },
+        "pixel": [
+          9078.857,
+          10285.714
+        ],
+        "component": 0
+      },
+      "西路": {
+        "world": {
+          "x": 7.285714285714286,
+          "y": 0,
+          "z": 82.28571428571429
+        },
+        "pixel": [
+          621.714,
+          5266.286
+        ],
+        "component": 0
+      },
+      "北路": {
+        "world": {
+          "x": 127.17857142857142,
+          "y": 0,
+          "z": 131.78571428571428
+        },
+        "pixel": [
+          10852.571,
+          1042.286
+        ],
+        "component": 0
+      }
+    },
+    "routes": [
+      {
+        "start": "spawn",
+        "end": "1109",
+        "meters": 116.418,
+        "lineOfSight": false
+      },
+      {
+        "start": "spawn",
+        "end": "1110",
+        "meters": 112.01,
+        "lineOfSight": false
+      },
+      {
+        "start": "spawn",
+        "end": "1111",
+        "meters": 126.613,
+        "lineOfSight": false
+      },
+      {
+        "start": "spawn",
+        "end": "1112",
+        "meters": 130.276,
+        "lineOfSight": false
+      },
+      {
+        "start": "spawn",
+        "end": "1139",
+        "meters": 50.551,
+        "lineOfSight": false
+      },
+      {
+        "start": "spawn",
+        "end": "1140",
+        "meters": 54.946,
+        "lineOfSight": false
+      },
+      {
+        "start": "spawn",
+        "end": "山门",
+        "meters": 88.494,
+        "lineOfSight": false
+      },
+      {
+        "start": "spawn",
+        "end": "井前",
+        "meters": 72.716,
+        "lineOfSight": false
+      },
+      {
+        "start": "spawn",
+        "end": "井亭",
+        "meters": 78.277,
+        "lineOfSight": false
+      },
+      {
+        "start": "spawn",
+        "end": "山口",
+        "meters": 66.839,
+        "lineOfSight": false
+      },
+      {
+        "start": "spawn",
+        "end": "中段",
+        "meters": 45.143,
+        "lineOfSight": false
+      },
+      {
+        "start": "spawn",
+        "end": "栈道入口",
+        "meters": 29.4,
+        "lineOfSight": false
+      },
+      {
+        "start": "spawn",
+        "end": "木栈一",
+        "meters": 35.848,
+        "lineOfSight": false
+      },
+      {
+        "start": "spawn",
+        "end": "木栈二",
+        "meters": 50.478,
+        "lineOfSight": false
+      },
+      {
+        "start": "spawn",
+        "end": "木栈三",
+        "meters": 58.005,
+        "lineOfSight": false
+      },
+      {
+        "start": "spawn",
+        "end": "木栈四",
+        "meters": 59.306,
+        "lineOfSight": false
+      },
+      {
+        "start": "spawn",
+        "end": "木栈五",
+        "meters": 66.118,
+        "lineOfSight": false
+      },
+      {
+        "start": "spawn",
+        "end": "木栈六",
+        "meters": 76.411,
+        "lineOfSight": false
+      },
+      {
+        "start": "spawn",
+        "end": "阶中",
+        "meters": 85.889,
+        "lineOfSight": false
+      },
+      {
+        "start": "spawn",
+        "end": "阶顶",
+        "meters": 96.389,
+        "lineOfSight": false
+      },
+      {
+        "start": "spawn",
+        "end": "殿前",
+        "meters": 105.607,
+        "lineOfSight": false
+      },
+      {
+        "start": "spawn",
+        "end": "钟前",
+        "meters": 98.172,
+        "lineOfSight": false
+      },
+      {
+        "start": "spawn",
+        "end": "塔院阶下",
+        "meters": 45.791,
+        "lineOfSight": false
+      },
+      {
+        "start": "spawn",
+        "end": "塔院阶上",
+        "meters": 54.887,
+        "lineOfSight": false
+      },
+      {
+        "start": "spawn",
+        "end": "塔前",
+        "meters": 60.895,
+        "lineOfSight": false
+      },
+      {
+        "start": "spawn",
+        "end": "经架前",
+        "meters": 78.031,
+        "lineOfSight": false
+      },
+      {
+        "start": "spawn",
+        "end": "东路",
+        "meters": 58.457,
+        "lineOfSight": false
+      },
+      {
+        "start": "spawn",
+        "end": "南路",
+        "meters": 30.11,
+        "lineOfSight": true
+      },
+      {
+        "start": "spawn",
+        "end": "西路",
+        "meters": 122.707,
+        "lineOfSight": false
+      },
+      {
+        "start": "spawn",
+        "end": "北路",
+        "meters": 116.49,
+        "lineOfSight": false
+      },
+      {
+        "start": "1109",
+        "end": "1110",
+        "meters": 7.0,
+        "lineOfSight": true
+      },
+      {
+        "start": "1109",
+        "end": "1111",
+        "meters": 154.526,
+        "lineOfSight": false
+      },
+      {
+        "start": "1109",
+        "end": "1112",
+        "meters": 156.377,
+        "lineOfSight": false
+      },
+      {
+        "start": "1109",
+        "end": "1139",
+        "meters": 154.547,
+        "lineOfSight": false
+      },
+      {
+        "start": "1109",
+        "end": "1140",
+        "meters": 160.123,
+        "lineOfSight": false
+      },
+      {
+        "start": "1110",
+        "end": "1109",
+        "meters": 7.0,
+        "lineOfSight": true
+      },
+      {
+        "start": "1110",
+        "end": "1111",
+        "meters": 149.342,
+        "lineOfSight": false
+      },
+      {
+        "start": "1110",
+        "end": "1112",
+        "meters": 151.193,
+        "lineOfSight": false
+      },
+      {
+        "start": "1110",
+        "end": "1139",
+        "meters": 150.752,
+        "lineOfSight": false
+      },
+      {
+        "start": "1110",
+        "end": "1140",
+        "meters": 156.328,
+        "lineOfSight": false
+      },
+      {
+        "start": "1111",
+        "end": "1109",
+        "meters": 153.914,
+        "lineOfSight": false
+      },
+      {
+        "start": "1111",
+        "end": "1110",
+        "meters": 147.075,
+        "lineOfSight": false
+      },
+      {
+        "start": "1111",
+        "end": "1112",
+        "meters": 7.0,
+        "lineOfSight": true
+      },
+      {
+        "start": "1111",
+        "end": "1139",
+        "meters": 122.174,
+        "lineOfSight": false
+      },
+      {
+        "start": "1111",
+        "end": "1140",
+        "meters": 129.047,
+        "lineOfSight": false
+      },
+      {
+        "start": "1112",
+        "end": "1109",
+        "meters": 155.469,
+        "lineOfSight": false
+      },
+      {
+        "start": "1112",
+        "end": "1110",
+        "meters": 148.63,
+        "lineOfSight": false
+      },
+      {
+        "start": "1112",
+        "end": "1111",
+        "meters": 7.0,
+        "lineOfSight": true
+      },
+      {
+        "start": "1112",
+        "end": "1139",
+        "meters": 125.367,
+        "lineOfSight": false
+      },
+      {
+        "start": "1112",
+        "end": "1140",
+        "meters": 132.24,
+        "lineOfSight": false
+      },
+      {
+        "start": "1139",
+        "end": "1109",
+        "meters": 154.51,
+        "lineOfSight": false
+      },
+      {
+        "start": "1139",
+        "end": "1110",
+        "meters": 150.103,
+        "lineOfSight": false
+      },
+      {
+        "start": "1139",
+        "end": "1111",
+        "meters": 121.704,
+        "lineOfSight": false
+      },
+      {
+        "start": "1139",
+        "end": "1112",
+        "meters": 125.694,
+        "lineOfSight": false
+      },
+      {
+        "start": "1139",
+        "end": "1140",
+        "meters": 7.0,
+        "lineOfSight": true
+      },
+      {
+        "start": "1140",
+        "end": "1109",
+        "meters": 160.123,
+        "lineOfSight": false
+      },
+      {
+        "start": "1140",
+        "end": "1110",
+        "meters": 155.715,
+        "lineOfSight": false
+      },
+      {
+        "start": "1140",
+        "end": "1111",
+        "meters": 128.577,
+        "lineOfSight": false
+      },
+      {
+        "start": "1140",
+        "end": "1112",
+        "meters": 132.631,
+        "lineOfSight": false
+      },
+      {
+        "start": "1140",
+        "end": "1139",
+        "meters": 7.0,
+        "lineOfSight": true
+      },
+      {
+        "start": "栈道入口",
+        "end": "木栈一",
+        "meters": 9.302,
+        "lineOfSight": true
+      },
+      {
+        "start": "木栈一",
+        "end": "木栈二",
+        "meters": 14.688,
+        "lineOfSight": false
+      },
+      {
+        "start": "木栈二",
+        "end": "木栈三",
+        "meters": 8.29,
+        "lineOfSight": true
+      },
+      {
+        "start": "木栈三",
+        "end": "木栈四",
+        "meters": 6.212,
+        "lineOfSight": true
+      },
+      {
+        "start": "木栈四",
+        "end": "木栈五",
+        "meters": 8.823,
+        "lineOfSight": true
+      },
+      {
+        "start": "木栈五",
+        "end": "木栈六",
+        "meters": 11.032,
+        "lineOfSight": true
+      },
+      {
+        "start": "木栈六",
+        "end": "阶中",
+        "meters": 10.501,
+        "lineOfSight": true
+      },
+      {
+        "start": "阶中",
+        "end": "阶顶",
+        "meters": 10.759,
+        "lineOfSight": true
+      },
+      {
+        "start": "阶顶",
+        "end": "殿前",
+        "meters": 9.356,
+        "lineOfSight": true
+      },
+      {
+        "start": "殿前",
+        "end": "钟前",
+        "meters": 16.194,
+        "lineOfSight": false
+      },
+      {
+        "start": "塔院阶下",
+        "end": "塔院阶上",
+        "meters": 9.868,
+        "lineOfSight": true
+      },
+      {
+        "start": "塔院阶上",
+        "end": "塔前",
+        "meters": 6.674,
+        "lineOfSight": true
+      },
+      {
+        "start": "塔前",
+        "end": "经架前",
+        "meters": 17.145,
+        "lineOfSight": false
+      },
+      {
+        "start": "中段",
+        "end": "山门",
+        "meters": 45.26,
+        "lineOfSight": true
+      },
+      {
+        "start": "井前",
+        "end": "山门",
+        "meters": 29.358,
+        "lineOfSight": false
+      },
+      {
+        "start": "1109",
+        "end": "spawn",
+        "meters": 116.418,
+        "lineOfSight": false
+      },
+      {
+        "start": "1110",
+        "end": "spawn",
+        "meters": 112.623,
+        "lineOfSight": false
+      },
+      {
+        "start": "1111",
+        "end": "spawn",
+        "meters": 127.083,
+        "lineOfSight": false
+      },
+      {
+        "start": "1112",
+        "end": "spawn",
+        "meters": 130.276,
+        "lineOfSight": false
+      },
+      {
+        "start": "1139",
+        "end": "spawn",
+        "meters": 50.551,
+        "lineOfSight": false
+      },
+      {
+        "start": "1140",
+        "end": "spawn",
+        "meters": 54.524,
+        "lineOfSight": false
+      },
+      {
+        "start": "山门",
+        "end": "spawn",
+        "meters": 88.484,
+        "lineOfSight": false
+      },
+      {
+        "start": "井前",
+        "end": "spawn",
+        "meters": 72.716,
+        "lineOfSight": false
+      },
+      {
+        "start": "井亭",
+        "end": "spawn",
+        "meters": 79.694,
+        "lineOfSight": false
+      },
+      {
+        "start": "山口",
+        "end": "spawn",
+        "meters": 66.646,
+        "lineOfSight": false
+      },
+      {
+        "start": "中段",
+        "end": "spawn",
+        "meters": 45.143,
+        "lineOfSight": false
+      },
+      {
+        "start": "栈道入口",
+        "end": "spawn",
+        "meters": 29.4,
+        "lineOfSight": false
+      },
+      {
+        "start": "木栈一",
+        "end": "spawn",
+        "meters": 35.848,
+        "lineOfSight": false
+      },
+      {
+        "start": "木栈二",
+        "end": "spawn",
+        "meters": 50.478,
+        "lineOfSight": false
+      },
+      {
+        "start": "木栈三",
+        "end": "spawn",
+        "meters": 58.005,
+        "lineOfSight": false
+      },
+      {
+        "start": "木栈四",
+        "end": "spawn",
+        "meters": 59.306,
+        "lineOfSight": false
+      },
+      {
+        "start": "木栈五",
+        "end": "spawn",
+        "meters": 66.118,
+        "lineOfSight": false
+      },
+      {
+        "start": "木栈六",
+        "end": "spawn",
+        "meters": 76.398,
+        "lineOfSight": false
+      },
+      {
+        "start": "阶中",
+        "end": "spawn",
+        "meters": 85.889,
+        "lineOfSight": false
+      },
+      {
+        "start": "阶顶",
+        "end": "spawn",
+        "meters": 96.389,
+        "lineOfSight": false
+      },
+      {
+        "start": "殿前",
+        "end": "spawn",
+        "meters": 105.607,
+        "lineOfSight": false
+      },
+      {
+        "start": "钟前",
+        "end": "spawn",
+        "meters": 98.172,
+        "lineOfSight": false
+      },
+      {
+        "start": "塔院阶下",
+        "end": "spawn",
+        "meters": 45.791,
+        "lineOfSight": false
+      },
+      {
+        "start": "塔院阶上",
+        "end": "spawn",
+        "meters": 54.887,
+        "lineOfSight": false
+      },
+      {
+        "start": "塔前",
+        "end": "spawn",
+        "meters": 60.895,
+        "lineOfSight": false
+      },
+      {
+        "start": "经架前",
+        "end": "spawn",
+        "meters": 78.031,
+        "lineOfSight": false
+      },
+      {
+        "start": "东路",
+        "end": "spawn",
+        "meters": 58.457,
+        "lineOfSight": false
+      },
+      {
+        "start": "南路",
+        "end": "spawn",
+        "meters": 30.11,
+        "lineOfSight": true
+      },
+      {
+        "start": "西路",
+        "end": "spawn",
+        "meters": 122.428,
+        "lineOfSight": false
+      },
+      {
+        "start": "北路",
+        "end": "spawn",
+        "meters": 116.49,
+        "lineOfSight": false
+      },
+      {
+        "start": "木栈一",
+        "end": "栈道入口",
+        "meters": 9.302,
+        "lineOfSight": true
+      },
+      {
+        "start": "木栈二",
+        "end": "木栈一",
+        "meters": 14.688,
+        "lineOfSight": false
+      },
+      {
+        "start": "木栈三",
+        "end": "木栈二",
+        "meters": 8.29,
+        "lineOfSight": true
+      },
+      {
+        "start": "木栈四",
+        "end": "木栈三",
+        "meters": 6.212,
+        "lineOfSight": true
+      },
+      {
+        "start": "木栈五",
+        "end": "木栈四",
+        "meters": 8.823,
+        "lineOfSight": true
+      },
+      {
+        "start": "木栈六",
+        "end": "木栈五",
+        "meters": 11.032,
+        "lineOfSight": true
+      },
+      {
+        "start": "阶中",
+        "end": "木栈六",
+        "meters": 10.501,
+        "lineOfSight": true
+      },
+      {
+        "start": "阶顶",
+        "end": "阶中",
+        "meters": 10.759,
+        "lineOfSight": true
+      },
+      {
+        "start": "殿前",
+        "end": "阶顶",
+        "meters": 9.356,
+        "lineOfSight": true
+      },
+      {
+        "start": "钟前",
+        "end": "殿前",
+        "meters": 16.194,
+        "lineOfSight": false
+      },
+      {
+        "start": "塔院阶上",
+        "end": "塔院阶下",
+        "meters": 9.868,
+        "lineOfSight": true
+      },
+      {
+        "start": "塔前",
+        "end": "塔院阶上",
+        "meters": 6.674,
+        "lineOfSight": true
+      },
+      {
+        "start": "经架前",
+        "end": "塔前",
+        "meters": 17.145,
+        "lineOfSight": false
+      },
+      {
+        "start": "山门",
+        "end": "中段",
+        "meters": 45.26,
+        "lineOfSight": true
+      },
+      {
+        "start": "山门",
+        "end": "井前",
+        "meters": 29.358,
+        "lineOfSight": false
+      }
+    ],
+    "separatedRoutes": [],
+    "maskSha256": "07097631f1b90dc0386709f3b607223d26c3f69b1dce669f9a811659e16362f9",
+    "maskBytes": 13824,
+    "engineAccepted": false,
+    "serverNavigationPublished": false
+  },
+  "navigationPlanPath": "Docs/VerificationEvidence/hd50-16-30-new-20261229/navigation-plan.json"
+}

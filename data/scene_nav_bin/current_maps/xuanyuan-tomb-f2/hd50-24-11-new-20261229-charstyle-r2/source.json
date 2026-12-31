@@ -1,0 +1,57 @@
+{
+  "schemaVersion": 2,
+  "key": "xuanyuan-tomb-f2",
+  "name": "轩辕坟二层",
+  "sceneId": 11,
+  "revision": "hd50-24-11-new-20261229-charstyle-r2",
+  "appearance": "normal",
+  "resourceRoot": "World/QdaoMaps20261102/xuanyuan-tomb-f2/hd50-24-11-new-20261229-charstyle-r2/normal/16c7138b62bc60d415e473a429e0fc19fba591c321355c368c9a0a6359baf2c5/",
+  "hasAlpha": false,
+  "clientOnly": false,
+  "authoritativeServerRegistered": true,
+  "artStatus": "formal_tiles_overview",
+  "layoutPixels": {
+    "width": 3072,
+    "height": 2048
+  },
+  "layoutSha256": "16c7138b62bc60d415e473a429e0fc19fba591c321355c368c9a0a6359baf2c5",
+  "layoutDerivation": "Full worldRect at 3072 x 2048 as in the scene 11 template. Top-left aligned effectiveWorldRect sampled at layout pixel centres from the matching 4K overview using Lanczos4, black RGB outside. Reference size is independent.",
+  "worldRect": {
+    "x": 0.0,
+    "y": 0.0,
+    "width": 180.0,
+    "height": 120.0
+  },
+  "effectiveWorldRect": {
+    "x": 0.0,
+    "y": 11.484375,
+    "width": 177.03125,
+    "height": 108.515625
+  },
+  "cellSize": 0.5,
+  "walkmaskColumns": 360,
+  "walkmaskRows": 240,
+  "referenceWidth": 4532,
+  "referenceHeight": 2778,
+  "spawnWorld": {
+    "x": 93.75,
+    "y": 0.0,
+    "z": 77.75
+  },
+  "imageRect": {
+    "x": 0,
+    "y": 0,
+    "width": 16384,
+    "height": 9984
+  },
+  "navigationPlanPath": "Docs/VerificationEvidence/hd50-24-11-new-20261229-charstyle-r2/navigation-plan.json",
+  "navigationPlanSha256": "e4d902ff7e1137e54f7b2c6b7b6fafb1db636bbf503526a158e804af2607134a",
+  "navigationSha256": "e16160cc840f83a7e3759112331fe97b8995a1bb9e3a89a0a51a7f633a631458",
+  "walkmaskSha256": "acc0efa6ad35d01a03c955a1ce1486388010276eda9ca4277a354a1810694f76",
+  "walkmaskPackedSha256": "e69302b6d330a26fb127627f9e9fc03556fbcf5e0e94ebcd5da857e7b2c56dd5",
+  "maskEncoding": "base64-msb-first-row-major-top-to-bottom",
+  "walkableCellCount": 49731,
+  "navigationStatus": "offline_bake_verified",
+  "runtimeEngineAcceptance": false,
+  "sceneBinSha256": "7f63f8a766a82e4ffd81cc0fda7d286af4faf244f8d46861b7b7cc9f781ecfa4"
+}

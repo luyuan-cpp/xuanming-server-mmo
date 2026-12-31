@@ -1,0 +1,59 @@
+{
+  "schemaVersion": 2,
+  "key": "map23007",
+  "sceneId": 23007,
+  "revision": "hd50-21-23007-new-v2-20261229",
+  "name": "听涛渔寨",
+  "appearance": "normal",
+  "resourceRoot": "World/QdaoMaps20261102/map23007/hd50-21-23007-new-v2-20261229/normal/07adb0dc679e80634d845b2e3b1a5323d730c2e6b70b3b491884d6975b557402/",
+  "hasAlpha": true,
+  "clientOnly": false,
+  "authoritativeServerRegistered": true,
+  "artStatus": "formal_tiles_overview",
+  "layoutPixels": {
+    "width": 2048,
+    "height": 2560
+  },
+  "layoutSha256": "07adb0dc679e80634d845b2e3b1a5323d730c2e6b70b3b491884d6975b557402",
+  "layoutDerivation": "NW 2000x2500 at 8 px/m. Transparent east and south padding for 256x320 m full world. RGB terrain contains no padding.",
+  "referenceWidth": 13056,
+  "referenceHeight": 16384,
+  "imageRect": {
+    "x": 0,
+    "y": 0,
+    "width": 13056,
+    "height": 16384
+  },
+  "worldRect": {
+    "x": 0.0,
+    "y": 0.0,
+    "width": 256.0,
+    "height": 320.0
+  },
+  "effectiveWorldRect": {
+    "x": 0.0,
+    "y": 7.5,
+    "width": 250.0,
+    "height": 312.5
+  },
+  "cellSize": 0.5,
+  "walkmaskColumns": 512,
+  "walkmaskRows": 640,
+  "spawnWorld": {
+    "x": 108.75,
+    "y": 0.0,
+    "z": 75.625
+  },
+  "sourceMasterPath": "designs/hd50-21-23007-new-v2-20261229/plates/terrain_plate_16k.png",
+  "sourceMasterSha256": "121a15f5cd901f2adab701f7bf03159a5f0b5cd7c1a81cdabc477be21ae593ae",
+  "navigationPlanPath": "Docs/VerificationEvidence/hd50-21-23007-new-v2-20261229/navigation-plan.json",
+  "navigationPlanSha256": "eece5e4973c1bde21d91920447a52676ee24273ccfd1b0acbb67e4dd5be01f76",
+  "navigationSha256": "e4728271cc6eb0e6a072b3992d7c7980d00f6ea46f710223af40453c9ad2d2dd",
+  "walkmaskSha256": "3917a061084614e67acffab186d9fb0fffa98f1bf6b0e0bedc19261bc478a650",
+  "walkmaskPackedSha256": "7776a58fa393eb56de6a3ea5a39002b0b3f235819f199cbef048d259c78f2648",
+  "maskEncoding": "base64-msb-first-row-major-top-to-bottom",
+  "walkableCellCount": 241289,
+  "navigationStatus": "offline_bake_verified",
+  "runtimeEngineAcceptance": false,
+  "sceneBinSha256": "f44af0669bccebbe28400e03ebae3d24f40e83a7786d2d8e757b92fb25963951"
+}

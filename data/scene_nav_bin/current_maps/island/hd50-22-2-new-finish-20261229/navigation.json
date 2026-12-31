@@ -1,0 +1,2824 @@
+{
+  "schemaVersion": 1,
+  "planSha256": "28f27b0ab0016ad4d7fc7ace52f1da0b8887b0a0a2d59b82d6b1dd5dbc197a46",
+  "navigationPlanSha256": "28f27b0ab0016ad4d7fc7ace52f1da0b8887b0a0a2d59b82d6b1dd5dbc197a46",
+  "source": {
+    "worldRect": {
+      "x": 0,
+      "y": 0,
+      "width": 420,
+      "height": 420
+    },
+    "effectiveWorldRect": {
+      "x": 0,
+      "y": 0,
+      "width": 420,
+      "height": 420
+    },
+    "cellSize": 1,
+    "imageRect": {
+      "x": 0,
+      "y": 0,
+      "width": 16384,
+      "height": 16384
+    },
+    "referenceWidth": 16384,
+    "referenceHeight": 16384,
+    "walkmaskColumns": 420,
+    "walkmaskRows": 420,
+    "spawnWorld": {
+      "x": 205,
+      "y": 0,
+      "z": 70
+    }
+  },
+  "stats": {
+    "walkableCells": 140040,
+    "totalCells": 176400,
+    "blockedCells": 36360,
+    "walkableFraction": 0.7938775510204081,
+    "componentCount": 1,
+    "componentSizes": [
+      140040
+    ],
+    "spawnComponent": 0,
+    "landmarks": {
+      "出生": {
+        "world": {
+          "x": 205,
+          "y": 0,
+          "z": 70
+        },
+        "pixel": [
+          7996.9524,
+          13653.3333
+        ],
+        "component": 0
+      },
+      "到达1025": {
+        "world": {
+          "x": 206.17,
+          "y": 0,
+          "z": 64.17
+        },
+        "pixel": [
+          8042.5935,
+          13880.7589
+        ],
+        "component": 0
+      },
+      "出发1026": {
+        "world": {
+          "x": 199.17,
+          "y": 0,
+          "z": 64.17
+        },
+        "pixel": [
+          7769.5269,
+          13880.7589
+        ],
+        "component": 0
+      },
+      "到达1031": {
+        "world": {
+          "x": 385.17,
+          "y": 0,
+          "z": 144.17
+        },
+        "pixel": [
+          15025.2983,
+          10759.997
+        ],
+        "component": 0
+      },
+      "出发1032": {
+        "world": {
+          "x": 392.17,
+          "y": 0,
+          "z": 144.17
+        },
+        "pixel": [
+          15298.365,
+          10759.997
+        ],
+        "component": 0
+      },
+      "到达1137": {
+        "world": {
+          "x": 162.17,
+          "y": 0,
+          "z": 349.17
+        },
+        "pixel": [
+          6326.1745,
+          2763.0446
+        ],
+        "component": 0
+      },
+      "出发1138": {
+        "world": {
+          "x": 167.17,
+          "y": 0,
+          "z": 354.17
+        },
+        "pixel": [
+          6521.2221,
+          2567.997
+        ],
+        "component": 0
+      },
+      "北道": {
+        "world": {
+          "x": 220.1172,
+          "y": 0,
+          "z": 413.9844
+        },
+        "pixel": [
+          8586.6672,
+          234.6657
+        ],
+        "component": 0
+      },
+      "北弯": {
+        "world": {
+          "x": 109.375,
+          "y": 0,
+          "z": 314.1797
+        },
+        "pixel": [
+          4266.6667,
+          4127.9995
+        ],
+        "component": 0
+      },
+      "中轴": {
+        "world": {
+          "x": 211.6406,
+          "y": 0,
+          "z": 157.7734
+        },
+        "pixel": [
+          8255.999,
+          10229.3348
+        ],
+        "component": 0
+      },
+      "西口": {
+        "world": {
+          "x": 6.2891,
+          "y": 0,
+          "z": 112.1094
+        },
+        "pixel": [
+          245.3348,
+          12010.6657
+        ],
+        "component": 0
+      },
+      "岩洞北": {
+        "world": {
+          "x": 62.8906,
+          "y": 0,
+          "z": 187.8516
+        },
+        "pixel": [
+          2453.3324,
+          9055.9985
+        ],
+        "component": 0
+      },
+      "岩洞南": {
+        "world": {
+          "x": 63.4375,
+          "y": 0,
+          "z": 165.9766
+        },
+        "pixel": [
+          2474.6667,
+          9909.3319
+        ],
+        "component": 0
+      },
+      "西岔": {
+        "world": {
+          "x": 92.6953,
+          "y": 0,
+          "z": 142.4609
+        },
+        "pixel": [
+          3615.9995,
+          10826.6681
+        ],
+        "component": 0
+      },
+      "栈桥头": {
+        "world": {
+          "x": 41.5625,
+          "y": 0,
+          "z": 103.9062
+        },
+        "pixel": [
+          1621.3333,
+          12330.6686
+        ],
+        "component": 0
+      },
+      "栈桥尾": {
+        "world": {
+          "x": 33.3594,
+          "y": 0,
+          "z": 93.7891
+        },
+        "pixel": [
+          1301.3343,
+          12725.3319
+        ],
+        "component": 0
+      },
+      "东阶下": {
+        "world": {
+          "x": 352.7344,
+          "y": 0,
+          "z": 159.9609
+        },
+        "pixel": [
+          13760.001,
+          10144.0015
+        ],
+        "component": 0
+      },
+      "东阶上": {
+        "world": {
+          "x": 399.2188,
+          "y": 0,
+          "z": 201.7969
+        },
+        "pixel": [
+          15573.3353,
+          8511.999
+        ],
+        "component": 0
+      },
+      "东口": {
+        "world": {
+          "x": 415.0781,
+          "y": 0,
+          "z": 211.9141
+        },
+        "pixel": [
+          16191.999,
+          8117.3319
+        ],
+        "component": 0
+      },
+      "亭前": {
+        "world": {
+          "x": 314.4531,
+          "y": 0,
+          "z": 205.8984
+        },
+        "pixel": [
+          12266.6657,
+          8352.0015
+        ],
+        "component": 0
+      },
+      "亭内": {
+        "world": {
+          "x": 314.4531,
+          "y": 0,
+          "z": 225.8594
+        },
+        "pixel": [
+          12266.6657,
+          7573.3324
+        ],
+        "component": 0
+      },
+      "海棠前": {
+        "world": {
+          "x": 339.6094,
+          "y": 0,
+          "z": 55.2344
+        },
+        "pixel": [
+          13248.001,
+          14229.3324
+        ],
+        "component": 0
+      },
+      "海滩": {
+        "world": {
+          "x": 148.2031,
+          "y": 0,
+          "z": 51.6797
+        },
+        "pixel": [
+          5781.3324,
+          14367.9995
+        ],
+        "component": 0
+      },
+      "南路": {
+        "world": {
+          "x": 222.3047,
+          "y": 0,
+          "z": 12.8516
+        },
+        "pixel": [
+          8672.0005,
+          15882.6652
+        ],
+        "component": 0
+      },
+      "南口": {
+        "world": {
+          "x": 204.2578,
+          "y": 0,
+          "z": 5.1953
+        },
+        "pixel": [
+          7967.9995,
+          16181.3338
+        ],
+        "component": 0
+      },
+      "西草甸": {
+        "world": {
+          "x": 80.6641,
+          "y": 0,
+          "z": 251.2891
+        },
+        "pixel": [
+          3146.6681,
+          6581.3319
+        ],
+        "component": 0
+      },
+      "东草甸": {
+        "world": {
+          "x": 259.7656,
+          "y": 0,
+          "z": 334.9609
+        },
+        "pixel": [
+          10133.3324,
+          3317.3348
+        ],
+        "component": 0
+      },
+      "南草甸": {
+        "world": {
+          "x": 287.1094,
+          "y": 0,
+          "z": 108.0078
+        },
+        "pixel": [
+          11200.001,
+          12170.6672
+        ],
+        "component": 0
+      },
+      "东路": {
+        "world": {
+          "x": 305.4297,
+          "y": 0,
+          "z": 152.3047
+        },
+        "pixel": [
+          11914.6672,
+          10442.6662
+        ],
+        "component": 0
+      }
+    },
+    "blockedLandmarks": [
+      "北松",
+      "古松根",
+      "西石柱",
+      "东石柱",
+      "栈台外",
+      "西南浪",
+      "东海",
+      "北岩",
+      "观潮亭栏",
+      "三峰",
+      "阶西",
+      "阶东",
+      "海棠",
+      "风铃架",
+      "滩石",
+      "南礁",
+      "滩岸",
+      "灌木"
+    ],
+    "connectedRoutes": [
+      {
+        "start": "出生",
+        "end": "到达1025",
+        "meters": 5.946,
+        "lineOfSight": true
+      },
+      {
+        "start": "出生",
+        "end": "出发1026",
+        "meters": 8.245,
+        "lineOfSight": true
+      },
+      {
+        "start": "出生",
+        "end": "到达1031",
+        "meters": 194.93,
+        "lineOfSight": true
+      },
+      {
+        "start": "出生",
+        "end": "出发1032",
+        "meters": 201.331,
+        "lineOfSight": true
+      },
+      {
+        "start": "出生",
+        "end": "到达1137",
+        "meters": 296.375,
+        "lineOfSight": false
+      },
+      {
+        "start": "出生",
+        "end": "出发1138",
+        "meters": 297.436,
+        "lineOfSight": false
+      },
+      {
+        "start": "出生",
+        "end": "北道",
+        "meters": 344.316,
+        "lineOfSight": true
+      },
+      {
+        "start": "出生",
+        "end": "北弯",
+        "meters": 262.368,
+        "lineOfSight": true
+      },
+      {
+        "start": "出生",
+        "end": "中轴",
+        "meters": 88.024,
+        "lineOfSight": true
+      },
+      {
+        "start": "出生",
+        "end": "西口",
+        "meters": 203.409,
+        "lineOfSight": false
+      },
+      {
+        "start": "出生",
+        "end": "岩洞北",
+        "meters": 191.899,
+        "lineOfSight": false
+      },
+      {
+        "start": "出生",
+        "end": "岩洞南",
+        "meters": 174.739,
+        "lineOfSight": false
+      },
+      {
+        "start": "出生",
+        "end": "西岔",
+        "meters": 137.533,
+        "lineOfSight": false
+      },
+      {
+        "start": "出生",
+        "end": "栈桥头",
+        "meters": 167.258,
+        "lineOfSight": false
+      },
+      {
+        "start": "出生",
+        "end": "栈桥尾",
+        "meters": 174.349,
+        "lineOfSight": false
+      },
+      {
+        "start": "出生",
+        "end": "东阶下",
+        "meters": 173.452,
+        "lineOfSight": true
+      },
+      {
+        "start": "出生",
+        "end": "东阶上",
+        "meters": 241.091,
+        "lineOfSight": false
+      },
+      {
+        "start": "出生",
+        "end": "东口",
+        "meters": 257.356,
+        "lineOfSight": false
+      },
+      {
+        "start": "出生",
+        "end": "亭前",
+        "meters": 282.957,
+        "lineOfSight": false
+      },
+      {
+        "start": "出生",
+        "end": "亭内",
+        "meters": 294.88,
+        "lineOfSight": false
+      },
+      {
+        "start": "出生",
+        "end": "海棠前",
+        "meters": 141.504,
+        "lineOfSight": false
+      },
+      {
+        "start": "出生",
+        "end": "海滩",
+        "meters": 59.814,
+        "lineOfSight": true
+      },
+      {
+        "start": "出生",
+        "end": "南路",
+        "meters": 59.711,
+        "lineOfSight": true
+      },
+      {
+        "start": "出生",
+        "end": "南口",
+        "meters": 64.809,
+        "lineOfSight": true
+      },
+      {
+        "start": "出生",
+        "end": "西草甸",
+        "meters": 221.572,
+        "lineOfSight": false
+      },
+      {
+        "start": "出生",
+        "end": "东草甸",
+        "meters": 274.319,
+        "lineOfSight": false
+      },
+      {
+        "start": "出生",
+        "end": "南草甸",
+        "meters": 90.48,
+        "lineOfSight": true
+      },
+      {
+        "start": "出生",
+        "end": "东路",
+        "meters": 129.847,
+        "lineOfSight": true
+      },
+      {
+        "start": "到达1025",
+        "end": "出生",
+        "meters": 5.946,
+        "lineOfSight": true
+      },
+      {
+        "start": "到达1025",
+        "end": "出发1026",
+        "meters": 7.0,
+        "lineOfSight": true
+      },
+      {
+        "start": "到达1025",
+        "end": "到达1031",
+        "meters": 196.377,
+        "lineOfSight": false
+      },
+      {
+        "start": "到达1025",
+        "end": "出发1032",
+        "meters": 202.778,
+        "lineOfSight": false
+      },
+      {
+        "start": "到达1025",
+        "end": "到达1137",
+        "meters": 302.181,
+        "lineOfSight": false
+      },
+      {
+        "start": "到达1025",
+        "end": "出发1138",
+        "meters": 303.242,
+        "lineOfSight": false
+      },
+      {
+        "start": "到达1025",
+        "end": "北道",
+        "meters": 350.092,
+        "lineOfSight": true
+      },
+      {
+        "start": "到达1025",
+        "end": "北弯",
+        "meters": 268.142,
+        "lineOfSight": true
+      },
+      {
+        "start": "到达1025",
+        "end": "中轴",
+        "meters": 93.763,
+        "lineOfSight": true
+      },
+      {
+        "start": "到达1025",
+        "end": "西口",
+        "meters": 205.892,
+        "lineOfSight": false
+      },
+      {
+        "start": "到达1025",
+        "end": "岩洞北",
+        "meters": 195.226,
+        "lineOfSight": false
+      },
+      {
+        "start": "到达1025",
+        "end": "岩洞南",
+        "meters": 178.066,
+        "lineOfSight": false
+      },
+      {
+        "start": "到达1025",
+        "end": "西岔",
+        "meters": 140.86,
+        "lineOfSight": false
+      },
+      {
+        "start": "到达1025",
+        "end": "栈桥头",
+        "meters": 169.741,
+        "lineOfSight": false
+      },
+      {
+        "start": "到达1025",
+        "end": "栈桥尾",
+        "meters": 176.832,
+        "lineOfSight": false
+      },
+      {
+        "start": "到达1025",
+        "end": "东阶下",
+        "meters": 175.976,
+        "lineOfSight": true
+      },
+      {
+        "start": "到达1025",
+        "end": "东阶上",
+        "meters": 243.858,
+        "lineOfSight": false
+      },
+      {
+        "start": "到达1025",
+        "end": "东口",
+        "meters": 260.123,
+        "lineOfSight": true
+      },
+      {
+        "start": "到达1025",
+        "end": "亭前",
+        "meters": 285.481,
+        "lineOfSight": false
+      },
+      {
+        "start": "到达1025",
+        "end": "亭内",
+        "meters": 292.355,
+        "lineOfSight": false
+      },
+      {
+        "start": "到达1025",
+        "end": "海棠前",
+        "meters": 138.072,
+        "lineOfSight": false
+      },
+      {
+        "start": "到达1025",
+        "end": "海滩",
+        "meters": 59.311,
+        "lineOfSight": false
+      },
+      {
+        "start": "到达1025",
+        "end": "南路",
+        "meters": 53.795,
+        "lineOfSight": true
+      },
+      {
+        "start": "到达1025",
+        "end": "南口",
+        "meters": 59.006,
+        "lineOfSight": true
+      },
+      {
+        "start": "到达1025",
+        "end": "西草甸",
+        "meters": 227.322,
+        "lineOfSight": false
+      },
+      {
+        "start": "到达1025",
+        "end": "东草甸",
+        "meters": 280.083,
+        "lineOfSight": false
+      },
+      {
+        "start": "到达1025",
+        "end": "南草甸",
+        "meters": 92.08,
+        "lineOfSight": false
+      },
+      {
+        "start": "到达1025",
+        "end": "东路",
+        "meters": 132.741,
+        "lineOfSight": true
+      },
+      {
+        "start": "出发1026",
+        "end": "出生",
+        "meters": 8.245,
+        "lineOfSight": true
+      },
+      {
+        "start": "出发1026",
+        "end": "到达1025",
+        "meters": 7.0,
+        "lineOfSight": true
+      },
+      {
+        "start": "出发1026",
+        "end": "到达1031",
+        "meters": 202.574,
+        "lineOfSight": false
+      },
+      {
+        "start": "出发1026",
+        "end": "出发1032",
+        "meters": 208.976,
+        "lineOfSight": false
+      },
+      {
+        "start": "出发1026",
+        "end": "到达1137",
+        "meters": 288.929,
+        "lineOfSight": false
+      },
+      {
+        "start": "出发1026",
+        "end": "出发1138",
+        "meters": 303.471,
+        "lineOfSight": false
+      },
+      {
+        "start": "出发1026",
+        "end": "北道",
+        "meters": 350.441,
+        "lineOfSight": true
+      },
+      {
+        "start": "出发1026",
+        "end": "北弯",
+        "meters": 265.646,
+        "lineOfSight": true
+      },
+      {
+        "start": "出发1026",
+        "end": "中轴",
+        "meters": 94.43,
+        "lineOfSight": true
+      },
+      {
+        "start": "出发1026",
+        "end": "西口",
+        "meters": 199.134,
+        "lineOfSight": false
+      },
+      {
+        "start": "出发1026",
+        "end": "岩洞北",
+        "meters": 188.912,
+        "lineOfSight": false
+      },
+      {
+        "start": "出发1026",
+        "end": "岩洞南",
+        "meters": 171.752,
+        "lineOfSight": false
+      },
+      {
+        "start": "出发1026",
+        "end": "西岔",
+        "meters": 134.546,
+        "lineOfSight": false
+      },
+      {
+        "start": "出发1026",
+        "end": "栈桥头",
+        "meters": 162.982,
+        "lineOfSight": false
+      },
+      {
+        "start": "出发1026",
+        "end": "栈桥尾",
+        "meters": 170.074,
+        "lineOfSight": false
+      },
+      {
+        "start": "出发1026",
+        "end": "东阶下",
+        "meters": 181.58,
+        "lineOfSight": true
+      },
+      {
+        "start": "出发1026",
+        "end": "东阶上",
+        "meters": 249.278,
+        "lineOfSight": false
+      },
+      {
+        "start": "出发1026",
+        "end": "东口",
+        "meters": 265.544,
+        "lineOfSight": false
+      },
+      {
+        "start": "出发1026",
+        "end": "亭前",
+        "meters": 291.085,
+        "lineOfSight": false
+      },
+      {
+        "start": "出发1026",
+        "end": "亭内",
+        "meters": 303.047,
+        "lineOfSight": false
+      },
+      {
+        "start": "出发1026",
+        "end": "海棠前",
+        "meters": 144.655,
+        "lineOfSight": false
+      },
+      {
+        "start": "出发1026",
+        "end": "海滩",
+        "meters": 52.475,
+        "lineOfSight": true
+      },
+      {
+        "start": "出发1026",
+        "end": "南路",
+        "meters": 56.292,
+        "lineOfSight": true
+      },
+      {
+        "start": "出发1026",
+        "end": "南口",
+        "meters": 59.194,
+        "lineOfSight": true
+      },
+      {
+        "start": "出发1026",
+        "end": "西草甸",
+        "meters": 224.476,
+        "lineOfSight": false
+      },
+      {
+        "start": "出发1026",
+        "end": "东草甸",
+        "meters": 280.565,
+        "lineOfSight": false
+      },
+      {
+        "start": "出发1026",
+        "end": "南草甸",
+        "meters": 98.26,
+        "lineOfSight": true
+      },
+      {
+        "start": "出发1026",
+        "end": "东路",
+        "meters": 138.054,
+        "lineOfSight": true
+      },
+      {
+        "start": "到达1031",
+        "end": "出生",
+        "meters": 194.93,
+        "lineOfSight": true
+      },
+      {
+        "start": "到达1031",
+        "end": "到达1025",
+        "meters": 196.377,
+        "lineOfSight": false
+      },
+      {
+        "start": "到达1031",
+        "end": "出发1026",
+        "meters": 202.574,
+        "lineOfSight": false
+      },
+      {
+        "start": "到达1031",
+        "end": "出发1032",
+        "meters": 7.0,
+        "lineOfSight": true
+      },
+      {
+        "start": "到达1031",
+        "end": "到达1137",
+        "meters": 339.617,
+        "lineOfSight": false
+      },
+      {
+        "start": "到达1031",
+        "end": "出发1138",
+        "meters": 340.678,
+        "lineOfSight": false
+      },
+      {
+        "start": "到达1031",
+        "end": "北道",
+        "meters": 387.353,
+        "lineOfSight": false
+      },
+      {
+        "start": "到达1031",
+        "end": "北弯",
+        "meters": 332.591,
+        "lineOfSight": false
+      },
+      {
+        "start": "到达1031",
+        "end": "中轴",
+        "meters": 174.062,
+        "lineOfSight": true
+      },
+      {
+        "start": "到达1031",
+        "end": "西口",
+        "meters": 381.437,
+        "lineOfSight": true
+      },
+      {
+        "start": "到达1031",
+        "end": "岩洞北",
+        "meters": 337.483,
+        "lineOfSight": false
+      },
+      {
+        "start": "到达1031",
+        "end": "岩洞南",
+        "meters": 323.309,
+        "lineOfSight": false
+      },
+      {
+        "start": "到达1031",
+        "end": "西岔",
+        "meters": 292.48,
+        "lineOfSight": true
+      },
+      {
+        "start": "到达1031",
+        "end": "栈桥头",
+        "meters": 347.412,
+        "lineOfSight": true
+      },
+      {
+        "start": "到达1031",
+        "end": "栈桥尾",
+        "meters": 359.695,
+        "lineOfSight": false
+      },
+      {
+        "start": "到达1031",
+        "end": "东阶下",
+        "meters": 36.075,
+        "lineOfSight": true
+      },
+      {
+        "start": "到达1031",
+        "end": "东阶上",
+        "meters": 74.397,
+        "lineOfSight": false
+      },
+      {
+        "start": "到达1031",
+        "end": "东口",
+        "meters": 92.022,
+        "lineOfSight": false
+      },
+      {
+        "start": "到达1031",
+        "end": "亭前",
+        "meters": 130.227,
+        "lineOfSight": false
+      },
+      {
+        "start": "到达1031",
+        "end": "亭内",
+        "meters": 137.101,
+        "lineOfSight": false
+      },
+      {
+        "start": "到达1031",
+        "end": "海棠前",
+        "meters": 99.927,
+        "lineOfSight": true
+      },
+      {
+        "start": "到达1031",
+        "end": "海滩",
+        "meters": 254.722,
+        "lineOfSight": true
+      },
+      {
+        "start": "到达1031",
+        "end": "南路",
+        "meters": 209.232,
+        "lineOfSight": true
+      },
+      {
+        "start": "到达1031",
+        "end": "南口",
+        "meters": 228.3,
+        "lineOfSight": false
+      },
+      {
+        "start": "到达1031",
+        "end": "西草甸",
+        "meters": 323.015,
+        "lineOfSight": false
+      },
+      {
+        "start": "到达1031",
+        "end": "东草甸",
+        "meters": 317.339,
+        "lineOfSight": false
+      },
+      {
+        "start": "到达1031",
+        "end": "南草甸",
+        "meters": 104.801,
+        "lineOfSight": true
+      },
+      {
+        "start": "到达1031",
+        "end": "东路",
+        "meters": 80.154,
+        "lineOfSight": true
+      },
+      {
+        "start": "出发1032",
+        "end": "出生",
+        "meters": 201.331,
+        "lineOfSight": true
+      },
+      {
+        "start": "出发1032",
+        "end": "到达1025",
+        "meters": 202.778,
+        "lineOfSight": false
+      },
+      {
+        "start": "出发1032",
+        "end": "出发1026",
+        "meters": 208.976,
+        "lineOfSight": false
+      },
+      {
+        "start": "出发1032",
+        "end": "到达1031",
+        "meters": 7.0,
+        "lineOfSight": true
+      },
+      {
+        "start": "出发1032",
+        "end": "到达1137",
+        "meters": 346.392,
+        "lineOfSight": false
+      },
+      {
+        "start": "出发1032",
+        "end": "出发1138",
+        "meters": 347.453,
+        "lineOfSight": false
+      },
+      {
+        "start": "出发1032",
+        "end": "北道",
+        "meters": 394.127,
+        "lineOfSight": false
+      },
+      {
+        "start": "出发1032",
+        "end": "北弯",
+        "meters": 339.365,
+        "lineOfSight": false
+      },
+      {
+        "start": "出发1032",
+        "end": "中轴",
+        "meters": 181.041,
+        "lineOfSight": true
+      },
+      {
+        "start": "出发1032",
+        "end": "西口",
+        "meters": 388.429,
+        "lineOfSight": true
+      },
+      {
+        "start": "出发1032",
+        "end": "岩洞北",
+        "meters": 344.479,
+        "lineOfSight": false
+      },
+      {
+        "start": "出发1032",
+        "end": "岩洞南",
+        "meters": 330.305,
+        "lineOfSight": false
+      },
+      {
+        "start": "出发1032",
+        "end": "西岔",
+        "meters": 299.48,
+        "lineOfSight": true
+      },
+      {
+        "start": "出发1032",
+        "end": "栈桥头",
+        "meters": 354.399,
+        "lineOfSight": true
+      },
+      {
+        "start": "出发1032",
+        "end": "栈桥尾",
+        "meters": 366.682,
+        "lineOfSight": false
+      },
+      {
+        "start": "出发1032",
+        "end": "东阶下",
+        "meters": 42.48,
+        "lineOfSight": true
+      },
+      {
+        "start": "出发1032",
+        "end": "东阶上",
+        "meters": 80.57,
+        "lineOfSight": false
+      },
+      {
+        "start": "出发1032",
+        "end": "东口",
+        "meters": 98.195,
+        "lineOfSight": false
+      },
+      {
+        "start": "出发1032",
+        "end": "亭前",
+        "meters": 136.4,
+        "lineOfSight": false
+      },
+      {
+        "start": "出发1032",
+        "end": "亭内",
+        "meters": 143.274,
+        "lineOfSight": false
+      },
+      {
+        "start": "出发1032",
+        "end": "海棠前",
+        "meters": 103.306,
+        "lineOfSight": true
+      },
+      {
+        "start": "出发1032",
+        "end": "海滩",
+        "meters": 261.124,
+        "lineOfSight": true
+      },
+      {
+        "start": "出发1032",
+        "end": "南路",
+        "meters": 214.706,
+        "lineOfSight": true
+      },
+      {
+        "start": "出发1032",
+        "end": "南口",
+        "meters": 233.775,
+        "lineOfSight": false
+      },
+      {
+        "start": "出发1032",
+        "end": "西草甸",
+        "meters": 329.789,
+        "lineOfSight": false
+      },
+      {
+        "start": "出发1032",
+        "end": "东草甸",
+        "meters": 324.113,
+        "lineOfSight": false
+      },
+      {
+        "start": "出发1032",
+        "end": "南草甸",
+        "meters": 111.202,
+        "lineOfSight": true
+      },
+      {
+        "start": "出发1032",
+        "end": "东路",
+        "meters": 87.121,
+        "lineOfSight": true
+      },
+      {
+        "start": "到达1137",
+        "end": "出生",
+        "meters": 287.594,
+        "lineOfSight": false
+      },
+      {
+        "start": "到达1137",
+        "end": "到达1025",
+        "meters": 293.367,
+        "lineOfSight": false
+      },
+      {
+        "start": "到达1137",
+        "end": "出发1026",
+        "meters": 291.031,
+        "lineOfSight": false
+      },
+      {
+        "start": "到达1137",
+        "end": "到达1031",
+        "meters": 340.164,
+        "lineOfSight": false
+      },
+      {
+        "start": "到达1137",
+        "end": "出发1032",
+        "meters": 346.938,
+        "lineOfSight": false
+      },
+      {
+        "start": "到达1137",
+        "end": "出发1138",
+        "meters": 7.071,
+        "lineOfSight": true
+      },
+      {
+        "start": "到达1137",
+        "end": "北道",
+        "meters": 86.941,
+        "lineOfSight": true
+      },
+      {
+        "start": "到达1137",
+        "end": "北弯",
+        "meters": 63.337,
+        "lineOfSight": true
+      },
+      {
+        "start": "到达1137",
+        "end": "中轴",
+        "meters": 204.347,
+        "lineOfSight": false
+      },
+      {
+        "start": "到达1137",
+        "end": "西口",
+        "meters": 291.019,
+        "lineOfSight": false
+      },
+      {
+        "start": "到达1137",
+        "end": "岩洞北",
+        "meters": 189.603,
+        "lineOfSight": true
+      },
+      {
+        "start": "到达1137",
+        "end": "岩洞南",
+        "meters": 208.118,
+        "lineOfSight": true
+      },
+      {
+        "start": "到达1137",
+        "end": "西岔",
+        "meters": 235.752,
+        "lineOfSight": false
+      },
+      {
+        "start": "到达1137",
+        "end": "栈桥头",
+        "meters": 273.598,
+        "lineOfSight": false
+      },
+      {
+        "start": "到达1137",
+        "end": "栈桥尾",
+        "meters": 287.316,
+        "lineOfSight": false
+      },
+      {
+        "start": "到达1137",
+        "end": "东阶下",
+        "meters": 305.447,
+        "lineOfSight": false
+      },
+      {
+        "start": "到达1137",
+        "end": "东阶上",
+        "meters": 367.769,
+        "lineOfSight": false
+      },
+      {
+        "start": "到达1137",
+        "end": "东口",
+        "meters": 386.403,
+        "lineOfSight": false
+      },
+      {
+        "start": "到达1137",
+        "end": "亭前",
+        "meters": 413.368,
+        "lineOfSight": false
+      },
+      {
+        "start": "到达1137",
+        "end": "亭内",
+        "meters": 420.243,
+        "lineOfSight": false
+      },
+      {
+        "start": "到达1137",
+        "end": "海棠前",
+        "meters": 357.156,
+        "lineOfSight": false
+      },
+      {
+        "start": "到达1137",
+        "end": "海滩",
+        "meters": 302.072,
+        "lineOfSight": false
+      },
+      {
+        "start": "到达1137",
+        "end": "南路",
+        "meters": 347.025,
+        "lineOfSight": false
+      },
+      {
+        "start": "到达1137",
+        "end": "南口",
+        "meters": 349.344,
+        "lineOfSight": false
+      },
+      {
+        "start": "到达1137",
+        "end": "西草甸",
+        "meters": 127.472,
+        "lineOfSight": false
+      },
+      {
+        "start": "到达1137",
+        "end": "东草甸",
+        "meters": 98.625,
+        "lineOfSight": true
+      },
+      {
+        "start": "到达1137",
+        "end": "南草甸",
+        "meters": 282.133,
+        "lineOfSight": false
+      },
+      {
+        "start": "到达1137",
+        "end": "东路",
+        "meters": 263.939,
+        "lineOfSight": false
+      },
+      {
+        "start": "出发1138",
+        "end": "出生",
+        "meters": 297.436,
+        "lineOfSight": false
+      },
+      {
+        "start": "出发1138",
+        "end": "到达1025",
+        "meters": 303.242,
+        "lineOfSight": false
+      },
+      {
+        "start": "出发1138",
+        "end": "出发1026",
+        "meters": 303.471,
+        "lineOfSight": false
+      },
+      {
+        "start": "出发1138",
+        "end": "到达1031",
+        "meters": 340.678,
+        "lineOfSight": false
+      },
+      {
+        "start": "出发1138",
+        "end": "出发1032",
+        "meters": 347.453,
+        "lineOfSight": false
+      },
+      {
+        "start": "出发1138",
+        "end": "到达1137",
+        "meters": 7.071,
+        "lineOfSight": true
+      },
+      {
+        "start": "出发1138",
+        "end": "北道",
+        "meters": 79.882,
+        "lineOfSight": true
+      },
+      {
+        "start": "出发1138",
+        "end": "北弯",
+        "meters": 70.281,
+        "lineOfSight": true
+      },
+      {
+        "start": "出发1138",
+        "end": "中轴",
+        "meters": 209.615,
+        "lineOfSight": false
+      },
+      {
+        "start": "出发1138",
+        "end": "西口",
+        "meters": 297.915,
+        "lineOfSight": false
+      },
+      {
+        "start": "出发1138",
+        "end": "岩洞北",
+        "meters": 196.499,
+        "lineOfSight": true
+      },
+      {
+        "start": "出发1138",
+        "end": "岩洞南",
+        "meters": 214.945,
+        "lineOfSight": true
+      },
+      {
+        "start": "出发1138",
+        "end": "西岔",
+        "meters": 242.21,
+        "lineOfSight": false
+      },
+      {
+        "start": "出发1138",
+        "end": "栈桥头",
+        "meters": 280.426,
+        "lineOfSight": false
+      },
+      {
+        "start": "出发1138",
+        "end": "栈桥尾",
+        "meters": 294.144,
+        "lineOfSight": false
+      },
+      {
+        "start": "出发1138",
+        "end": "东阶下",
+        "meters": 305.962,
+        "lineOfSight": false
+      },
+      {
+        "start": "出发1138",
+        "end": "东阶上",
+        "meters": 368.284,
+        "lineOfSight": false
+      },
+      {
+        "start": "出发1138",
+        "end": "东口",
+        "meters": 386.917,
+        "lineOfSight": false
+      },
+      {
+        "start": "出发1138",
+        "end": "亭前",
+        "meters": 413.883,
+        "lineOfSight": false
+      },
+      {
+        "start": "出发1138",
+        "end": "亭内",
+        "meters": 420.757,
+        "lineOfSight": false
+      },
+      {
+        "start": "出发1138",
+        "end": "海棠前",
+        "meters": 358.217,
+        "lineOfSight": false
+      },
+      {
+        "start": "出发1138",
+        "end": "海滩",
+        "meters": 307.669,
+        "lineOfSight": false
+      },
+      {
+        "start": "出发1138",
+        "end": "南路",
+        "meters": 354.8,
+        "lineOfSight": false
+      },
+      {
+        "start": "出发1138",
+        "end": "南口",
+        "meters": 362.242,
+        "lineOfSight": false
+      },
+      {
+        "start": "出发1138",
+        "end": "西草甸",
+        "meters": 134.503,
+        "lineOfSight": false
+      },
+      {
+        "start": "出发1138",
+        "end": "东草甸",
+        "meters": 94.567,
+        "lineOfSight": true
+      },
+      {
+        "start": "出发1138",
+        "end": "南草甸",
+        "meters": 283.194,
+        "lineOfSight": false
+      },
+      {
+        "start": "出发1138",
+        "end": "东路",
+        "meters": 265.0,
+        "lineOfSight": false
+      },
+      {
+        "start": "中轴",
+        "end": "出生",
+        "meters": 88.024,
+        "lineOfSight": true
+      },
+      {
+        "start": "中轴",
+        "end": "到达1025",
+        "meters": 93.763,
+        "lineOfSight": true
+      },
+      {
+        "start": "中轴",
+        "end": "出发1026",
+        "meters": 94.43,
+        "lineOfSight": true
+      },
+      {
+        "start": "中轴",
+        "end": "到达1031",
+        "meters": 174.062,
+        "lineOfSight": true
+      },
+      {
+        "start": "中轴",
+        "end": "出发1032",
+        "meters": 181.041,
+        "lineOfSight": true
+      },
+      {
+        "start": "中轴",
+        "end": "到达1137",
+        "meters": 208.554,
+        "lineOfSight": false
+      },
+      {
+        "start": "中轴",
+        "end": "出发1138",
+        "meters": 209.615,
+        "lineOfSight": false
+      },
+      {
+        "start": "中轴",
+        "end": "北道",
+        "meters": 256.354,
+        "lineOfSight": false
+      },
+      {
+        "start": "中轴",
+        "end": "北弯",
+        "meters": 187.396,
+        "lineOfSight": true
+      },
+      {
+        "start": "中轴",
+        "end": "西口",
+        "meters": 210.472,
+        "lineOfSight": true
+      },
+      {
+        "start": "中轴",
+        "end": "岩洞北",
+        "meters": 163.848,
+        "lineOfSight": false
+      },
+      {
+        "start": "中轴",
+        "end": "岩洞南",
+        "meters": 149.675,
+        "lineOfSight": false
+      },
+      {
+        "start": "中轴",
+        "end": "西岔",
+        "meters": 119.927,
+        "lineOfSight": true
+      },
+      {
+        "start": "中轴",
+        "end": "栈桥头",
+        "meters": 178.405,
+        "lineOfSight": true
+      },
+      {
+        "start": "中轴",
+        "end": "栈桥尾",
+        "meters": 190.797,
+        "lineOfSight": true
+      },
+      {
+        "start": "中轴",
+        "end": "东阶下",
+        "meters": 141.111,
+        "lineOfSight": true
+      },
+      {
+        "start": "中轴",
+        "end": "东阶上",
+        "meters": 203.433,
+        "lineOfSight": false
+      },
+      {
+        "start": "中轴",
+        "end": "东口",
+        "meters": 222.067,
+        "lineOfSight": false
+      },
+      {
+        "start": "中轴",
+        "end": "亭前",
+        "meters": 249.034,
+        "lineOfSight": false
+      },
+      {
+        "start": "中轴",
+        "end": "亭内",
+        "meters": 255.908,
+        "lineOfSight": false
+      },
+      {
+        "start": "中轴",
+        "end": "海棠前",
+        "meters": 163.985,
+        "lineOfSight": true
+      },
+      {
+        "start": "中轴",
+        "end": "海滩",
+        "meters": 124.336,
+        "lineOfSight": false
+      },
+      {
+        "start": "中轴",
+        "end": "南路",
+        "meters": 145.314,
+        "lineOfSight": true
+      },
+      {
+        "start": "中轴",
+        "end": "南口",
+        "meters": 152.757,
+        "lineOfSight": true
+      },
+      {
+        "start": "中轴",
+        "end": "西草甸",
+        "meters": 161.326,
+        "lineOfSight": true
+      },
+      {
+        "start": "中轴",
+        "end": "东草甸",
+        "meters": 186.34,
+        "lineOfSight": false
+      },
+      {
+        "start": "中轴",
+        "end": "南草甸",
+        "meters": 90.404,
+        "lineOfSight": true
+      },
+      {
+        "start": "中轴",
+        "end": "东路",
+        "meters": 93.948,
+        "lineOfSight": true
+      },
+      {
+        "start": "岩洞北",
+        "end": "岩洞南",
+        "meters": 21.882,
+        "lineOfSight": true
+      },
+      {
+        "start": "亭前",
+        "end": "亭内",
+        "meters": 19.961,
+        "lineOfSight": true
+      },
+      {
+        "start": "栈桥头",
+        "end": "栈桥尾",
+        "meters": 13.025,
+        "lineOfSight": true
+      },
+      {
+        "start": "东阶下",
+        "end": "东阶上",
+        "meters": 62.538,
+        "lineOfSight": true
+      },
+      {
+        "start": "北道",
+        "end": "出生",
+        "meters": 344.316,
+        "lineOfSight": true
+      },
+      {
+        "start": "北弯",
+        "end": "出生",
+        "meters": 262.368,
+        "lineOfSight": true
+      },
+      {
+        "start": "西口",
+        "end": "出生",
+        "meters": 203.409,
+        "lineOfSight": false
+      },
+      {
+        "start": "岩洞北",
+        "end": "出生",
+        "meters": 191.899,
+        "lineOfSight": false
+      },
+      {
+        "start": "岩洞南",
+        "end": "出生",
+        "meters": 174.739,
+        "lineOfSight": false
+      },
+      {
+        "start": "西岔",
+        "end": "出生",
+        "meters": 137.533,
+        "lineOfSight": false
+      },
+      {
+        "start": "栈桥头",
+        "end": "出生",
+        "meters": 167.258,
+        "lineOfSight": false
+      },
+      {
+        "start": "栈桥尾",
+        "end": "出生",
+        "meters": 174.265,
+        "lineOfSight": false
+      },
+      {
+        "start": "东阶下",
+        "end": "出生",
+        "meters": 173.213,
+        "lineOfSight": true
+      },
+      {
+        "start": "东阶上",
+        "end": "出生",
+        "meters": 235.302,
+        "lineOfSight": false
+      },
+      {
+        "start": "东口",
+        "end": "出生",
+        "meters": 254.074,
+        "lineOfSight": false
+      },
+      {
+        "start": "亭前",
+        "end": "出生",
+        "meters": 283.426,
+        "lineOfSight": false
+      },
+      {
+        "start": "亭内",
+        "end": "出生",
+        "meters": 290.3,
+        "lineOfSight": false
+      },
+      {
+        "start": "海棠前",
+        "end": "出生",
+        "meters": 138.871,
+        "lineOfSight": false
+      },
+      {
+        "start": "海滩",
+        "end": "出生",
+        "meters": 59.814,
+        "lineOfSight": true
+      },
+      {
+        "start": "南路",
+        "end": "出生",
+        "meters": 59.711,
+        "lineOfSight": true
+      },
+      {
+        "start": "南口",
+        "end": "出生",
+        "meters": 64.809,
+        "lineOfSight": true
+      },
+      {
+        "start": "西草甸",
+        "end": "出生",
+        "meters": 221.572,
+        "lineOfSight": false
+      },
+      {
+        "start": "东草甸",
+        "end": "出生",
+        "meters": 273.916,
+        "lineOfSight": false
+      },
+      {
+        "start": "南草甸",
+        "end": "出生",
+        "meters": 90.48,
+        "lineOfSight": true
+      },
+      {
+        "start": "东路",
+        "end": "出生",
+        "meters": 129.847,
+        "lineOfSight": true
+      },
+      {
+        "start": "北道",
+        "end": "到达1025",
+        "meters": 350.092,
+        "lineOfSight": true
+      },
+      {
+        "start": "北弯",
+        "end": "到达1025",
+        "meters": 268.287,
+        "lineOfSight": true
+      },
+      {
+        "start": "西口",
+        "end": "到达1025",
+        "meters": 205.892,
+        "lineOfSight": false
+      },
+      {
+        "start": "岩洞北",
+        "end": "到达1025",
+        "meters": 195.226,
+        "lineOfSight": false
+      },
+      {
+        "start": "岩洞南",
+        "end": "到达1025",
+        "meters": 178.066,
+        "lineOfSight": false
+      },
+      {
+        "start": "西岔",
+        "end": "到达1025",
+        "meters": 140.86,
+        "lineOfSight": false
+      },
+      {
+        "start": "栈桥头",
+        "end": "到达1025",
+        "meters": 169.741,
+        "lineOfSight": false
+      },
+      {
+        "start": "栈桥尾",
+        "end": "到达1025",
+        "meters": 176.748,
+        "lineOfSight": false
+      },
+      {
+        "start": "东阶下",
+        "end": "到达1025",
+        "meters": 175.096,
+        "lineOfSight": true
+      },
+      {
+        "start": "东阶上",
+        "end": "到达1025",
+        "meters": 237.186,
+        "lineOfSight": false
+      },
+      {
+        "start": "东口",
+        "end": "到达1025",
+        "meters": 255.958,
+        "lineOfSight": true
+      },
+      {
+        "start": "亭前",
+        "end": "到达1025",
+        "meters": 285.309,
+        "lineOfSight": false
+      },
+      {
+        "start": "亭内",
+        "end": "到达1025",
+        "meters": 292.184,
+        "lineOfSight": false
+      },
+      {
+        "start": "海棠前",
+        "end": "到达1025",
+        "meters": 136.357,
+        "lineOfSight": false
+      },
+      {
+        "start": "海滩",
+        "end": "到达1025",
+        "meters": 59.311,
+        "lineOfSight": false
+      },
+      {
+        "start": "南路",
+        "end": "到达1025",
+        "meters": 53.795,
+        "lineOfSight": true
+      },
+      {
+        "start": "南口",
+        "end": "到达1025",
+        "meters": 59.006,
+        "lineOfSight": true
+      },
+      {
+        "start": "西草甸",
+        "end": "到达1025",
+        "meters": 225.493,
+        "lineOfSight": false
+      },
+      {
+        "start": "东草甸",
+        "end": "到达1025",
+        "meters": 279.68,
+        "lineOfSight": false
+      },
+      {
+        "start": "南草甸",
+        "end": "到达1025",
+        "meters": 92.08,
+        "lineOfSight": false
+      },
+      {
+        "start": "东路",
+        "end": "到达1025",
+        "meters": 132.741,
+        "lineOfSight": true
+      },
+      {
+        "start": "北道",
+        "end": "出发1026",
+        "meters": 350.441,
+        "lineOfSight": true
+      },
+      {
+        "start": "北弯",
+        "end": "出发1026",
+        "meters": 266.339,
+        "lineOfSight": true
+      },
+      {
+        "start": "西口",
+        "end": "出发1026",
+        "meters": 199.134,
+        "lineOfSight": false
+      },
+      {
+        "start": "岩洞北",
+        "end": "出发1026",
+        "meters": 188.912,
+        "lineOfSight": false
+      },
+      {
+        "start": "岩洞南",
+        "end": "出发1026",
+        "meters": 171.752,
+        "lineOfSight": false
+      },
+      {
+        "start": "西岔",
+        "end": "出发1026",
+        "meters": 134.546,
+        "lineOfSight": false
+      },
+      {
+        "start": "栈桥头",
+        "end": "出发1026",
+        "meters": 162.982,
+        "lineOfSight": false
+      },
+      {
+        "start": "栈桥尾",
+        "end": "出发1026",
+        "meters": 169.99,
+        "lineOfSight": false
+      },
+      {
+        "start": "东阶下",
+        "end": "出发1026",
+        "meters": 181.104,
+        "lineOfSight": true
+      },
+      {
+        "start": "东阶上",
+        "end": "出发1026",
+        "meters": 243.194,
+        "lineOfSight": false
+      },
+      {
+        "start": "东口",
+        "end": "出发1026",
+        "meters": 261.966,
+        "lineOfSight": false
+      },
+      {
+        "start": "亭前",
+        "end": "出发1026",
+        "meters": 291.317,
+        "lineOfSight": false
+      },
+      {
+        "start": "亭内",
+        "end": "出发1026",
+        "meters": 298.192,
+        "lineOfSight": false
+      },
+      {
+        "start": "海棠前",
+        "end": "出发1026",
+        "meters": 143.223,
+        "lineOfSight": false
+      },
+      {
+        "start": "海滩",
+        "end": "出发1026",
+        "meters": 52.475,
+        "lineOfSight": true
+      },
+      {
+        "start": "南路",
+        "end": "出发1026",
+        "meters": 56.292,
+        "lineOfSight": true
+      },
+      {
+        "start": "南口",
+        "end": "出发1026",
+        "meters": 59.194,
+        "lineOfSight": true
+      },
+      {
+        "start": "西草甸",
+        "end": "出发1026",
+        "meters": 222.014,
+        "lineOfSight": false
+      },
+      {
+        "start": "东草甸",
+        "end": "出发1026",
+        "meters": 280.161,
+        "lineOfSight": false
+      },
+      {
+        "start": "南草甸",
+        "end": "出发1026",
+        "meters": 98.26,
+        "lineOfSight": true
+      },
+      {
+        "start": "东路",
+        "end": "出发1026",
+        "meters": 138.054,
+        "lineOfSight": true
+      },
+      {
+        "start": "北道",
+        "end": "到达1031",
+        "meters": 387.353,
+        "lineOfSight": false
+      },
+      {
+        "start": "北弯",
+        "end": "到达1031",
+        "meters": 331.081,
+        "lineOfSight": false
+      },
+      {
+        "start": "西口",
+        "end": "到达1031",
+        "meters": 382.974,
+        "lineOfSight": true
+      },
+      {
+        "start": "岩洞北",
+        "end": "到达1031",
+        "meters": 337.483,
+        "lineOfSight": false
+      },
+      {
+        "start": "岩洞南",
+        "end": "到达1031",
+        "meters": 323.309,
+        "lineOfSight": false
+      },
+      {
+        "start": "西岔",
+        "end": "到达1031",
+        "meters": 292.48,
+        "lineOfSight": true
+      },
+      {
+        "start": "栈桥头",
+        "end": "到达1031",
+        "meters": 350.54,
+        "lineOfSight": true
+      },
+      {
+        "start": "栈桥尾",
+        "end": "到达1031",
+        "meters": 357.677,
+        "lineOfSight": false
+      },
+      {
+        "start": "东阶下",
+        "end": "到达1031",
+        "meters": 36.075,
+        "lineOfSight": true
+      },
+      {
+        "start": "东阶上",
+        "end": "到达1031",
+        "meters": 74.397,
+        "lineOfSight": false
+      },
+      {
+        "start": "东口",
+        "end": "到达1031",
+        "meters": 92.022,
+        "lineOfSight": false
+      },
+      {
+        "start": "亭前",
+        "end": "到达1031",
+        "meters": 130.227,
+        "lineOfSight": false
+      },
+      {
+        "start": "亭内",
+        "end": "到达1031",
+        "meters": 138.156,
+        "lineOfSight": false
+      },
+      {
+        "start": "海棠前",
+        "end": "到达1031",
+        "meters": 99.927,
+        "lineOfSight": true
+      },
+      {
+        "start": "海滩",
+        "end": "到达1031",
+        "meters": 254.722,
+        "lineOfSight": true
+      },
+      {
+        "start": "南路",
+        "end": "到达1031",
+        "meters": 209.232,
+        "lineOfSight": true
+      },
+      {
+        "start": "南口",
+        "end": "到达1031",
+        "meters": 228.3,
+        "lineOfSight": false
+      },
+      {
+        "start": "西草甸",
+        "end": "到达1031",
+        "meters": 323.358,
+        "lineOfSight": false
+      },
+      {
+        "start": "东草甸",
+        "end": "到达1031",
+        "meters": 316.935,
+        "lineOfSight": false
+      },
+      {
+        "start": "南草甸",
+        "end": "到达1031",
+        "meters": 104.801,
+        "lineOfSight": true
+      },
+      {
+        "start": "东路",
+        "end": "到达1031",
+        "meters": 80.154,
+        "lineOfSight": true
+      },
+      {
+        "start": "北道",
+        "end": "出发1032",
+        "meters": 394.127,
+        "lineOfSight": false
+      },
+      {
+        "start": "北弯",
+        "end": "出发1032",
+        "meters": 337.856,
+        "lineOfSight": false
+      },
+      {
+        "start": "西口",
+        "end": "出发1032",
+        "meters": 389.376,
+        "lineOfSight": true
+      },
+      {
+        "start": "岩洞北",
+        "end": "出发1032",
+        "meters": 344.479,
+        "lineOfSight": false
+      },
+      {
+        "start": "岩洞南",
+        "end": "出发1032",
+        "meters": 330.305,
+        "lineOfSight": false
+      },
+      {
+        "start": "西岔",
+        "end": "出发1032",
+        "meters": 299.48,
+        "lineOfSight": true
+      },
+      {
+        "start": "栈桥头",
+        "end": "出发1032",
+        "meters": 356.941,
+        "lineOfSight": true
+      },
+      {
+        "start": "栈桥尾",
+        "end": "出发1032",
+        "meters": 364.078,
+        "lineOfSight": false
+      },
+      {
+        "start": "东阶下",
+        "end": "出发1032",
+        "meters": 42.48,
+        "lineOfSight": true
+      },
+      {
+        "start": "东阶上",
+        "end": "出发1032",
+        "meters": 80.57,
+        "lineOfSight": false
+      },
+      {
+        "start": "东口",
+        "end": "出发1032",
+        "meters": 98.195,
+        "lineOfSight": false
+      },
+      {
+        "start": "亭前",
+        "end": "出发1032",
+        "meters": 136.4,
+        "lineOfSight": false
+      },
+      {
+        "start": "亭内",
+        "end": "出发1032",
+        "meters": 144.329,
+        "lineOfSight": false
+      },
+      {
+        "start": "海棠前",
+        "end": "出发1032",
+        "meters": 103.306,
+        "lineOfSight": true
+      },
+      {
+        "start": "海滩",
+        "end": "出发1032",
+        "meters": 261.124,
+        "lineOfSight": true
+      },
+      {
+        "start": "南路",
+        "end": "出发1032",
+        "meters": 214.706,
+        "lineOfSight": true
+      },
+      {
+        "start": "南口",
+        "end": "出发1032",
+        "meters": 233.775,
+        "lineOfSight": false
+      },
+      {
+        "start": "西草甸",
+        "end": "出发1032",
+        "meters": 330.133,
+        "lineOfSight": false
+      },
+      {
+        "start": "东草甸",
+        "end": "出发1032",
+        "meters": 323.71,
+        "lineOfSight": false
+      },
+      {
+        "start": "南草甸",
+        "end": "出发1032",
+        "meters": 111.202,
+        "lineOfSight": true
+      },
+      {
+        "start": "东路",
+        "end": "出发1032",
+        "meters": 87.121,
+        "lineOfSight": true
+      },
+      {
+        "start": "北道",
+        "end": "到达1137",
+        "meters": 86.941,
+        "lineOfSight": true
+      },
+      {
+        "start": "北弯",
+        "end": "到达1137",
+        "meters": 63.337,
+        "lineOfSight": true
+      },
+      {
+        "start": "西口",
+        "end": "到达1137",
+        "meters": 290.068,
+        "lineOfSight": false
+      },
+      {
+        "start": "岩洞北",
+        "end": "到达1137",
+        "meters": 189.737,
+        "lineOfSight": true
+      },
+      {
+        "start": "岩洞南",
+        "end": "到达1137",
+        "meters": 208.106,
+        "lineOfSight": true
+      },
+      {
+        "start": "西岔",
+        "end": "到达1137",
+        "meters": 233.888,
+        "lineOfSight": false
+      },
+      {
+        "start": "栈桥头",
+        "end": "到达1137",
+        "meters": 273.562,
+        "lineOfSight": false
+      },
+      {
+        "start": "栈桥尾",
+        "end": "到达1137",
+        "meters": 287.591,
+        "lineOfSight": false
+      },
+      {
+        "start": "东阶下",
+        "end": "到达1137",
+        "meters": 304.903,
+        "lineOfSight": false
+      },
+      {
+        "start": "东阶上",
+        "end": "到达1137",
+        "meters": 364.743,
+        "lineOfSight": false
+      },
+      {
+        "start": "东口",
+        "end": "到达1137",
+        "meters": 383.488,
+        "lineOfSight": false
+      },
+      {
+        "start": "亭前",
+        "end": "到达1137",
+        "meters": 412.822,
+        "lineOfSight": false
+      },
+      {
+        "start": "亭内",
+        "end": "到达1137",
+        "meters": 420.751,
+        "lineOfSight": false
+      },
+      {
+        "start": "海棠前",
+        "end": "到达1137",
+        "meters": 357.156,
+        "lineOfSight": false
+      },
+      {
+        "start": "海滩",
+        "end": "到达1137",
+        "meters": 302.072,
+        "lineOfSight": false
+      },
+      {
+        "start": "南路",
+        "end": "到达1137",
+        "meters": 353.739,
+        "lineOfSight": false
+      },
+      {
+        "start": "南口",
+        "end": "到达1137",
+        "meters": 361.181,
+        "lineOfSight": false
+      },
+      {
+        "start": "西草甸",
+        "end": "到达1137",
+        "meters": 129.97,
+        "lineOfSight": false
+      },
+      {
+        "start": "东草甸",
+        "end": "到达1137",
+        "meters": 98.625,
+        "lineOfSight": true
+      },
+      {
+        "start": "南草甸",
+        "end": "到达1137",
+        "meters": 282.133,
+        "lineOfSight": false
+      },
+      {
+        "start": "东路",
+        "end": "到达1137",
+        "meters": 264.749,
+        "lineOfSight": false
+      },
+      {
+        "start": "北道",
+        "end": "出发1138",
+        "meters": 79.882,
+        "lineOfSight": true
+      },
+      {
+        "start": "北弯",
+        "end": "出发1138",
+        "meters": 70.685,
+        "lineOfSight": true
+      },
+      {
+        "start": "西口",
+        "end": "出发1138",
+        "meters": 296.873,
+        "lineOfSight": false
+      },
+      {
+        "start": "岩洞北",
+        "end": "出发1138",
+        "meters": 196.565,
+        "lineOfSight": true
+      },
+      {
+        "start": "岩洞南",
+        "end": "出发1138",
+        "meters": 214.889,
+        "lineOfSight": true
+      },
+      {
+        "start": "西岔",
+        "end": "出发1138",
+        "meters": 240.66,
+        "lineOfSight": false
+      },
+      {
+        "start": "栈桥头",
+        "end": "出发1138",
+        "meters": 280.334,
+        "lineOfSight": false
+      },
+      {
+        "start": "栈桥尾",
+        "end": "出发1138",
+        "meters": 294.362,
+        "lineOfSight": false
+      },
+      {
+        "start": "东阶下",
+        "end": "出发1138",
+        "meters": 305.964,
+        "lineOfSight": false
+      },
+      {
+        "start": "东阶上",
+        "end": "出发1138",
+        "meters": 365.804,
+        "lineOfSight": false
+      },
+      {
+        "start": "东口",
+        "end": "出发1138",
+        "meters": 384.549,
+        "lineOfSight": false
+      },
+      {
+        "start": "亭前",
+        "end": "出发1138",
+        "meters": 413.883,
+        "lineOfSight": false
+      },
+      {
+        "start": "亭内",
+        "end": "出发1138",
+        "meters": 421.812,
+        "lineOfSight": false
+      },
+      {
+        "start": "海棠前",
+        "end": "出发1138",
+        "meters": 358.217,
+        "lineOfSight": false
+      },
+      {
+        "start": "海滩",
+        "end": "出发1138",
+        "meters": 307.766,
+        "lineOfSight": false
+      },
+      {
+        "start": "南路",
+        "end": "出发1138",
+        "meters": 354.8,
+        "lineOfSight": false
+      },
+      {
+        "start": "南口",
+        "end": "出发1138",
+        "meters": 362.242,
+        "lineOfSight": false
+      },
+      {
+        "start": "西草甸",
+        "end": "出发1138",
+        "meters": 136.798,
+        "lineOfSight": false
+      },
+      {
+        "start": "东草甸",
+        "end": "出发1138",
+        "meters": 94.567,
+        "lineOfSight": true
+      },
+      {
+        "start": "南草甸",
+        "end": "出发1138",
+        "meters": 283.194,
+        "lineOfSight": false
+      },
+      {
+        "start": "东路",
+        "end": "出发1138",
+        "meters": 265.81,
+        "lineOfSight": false
+      },
+      {
+        "start": "北道",
+        "end": "中轴",
+        "meters": 256.354,
+        "lineOfSight": false
+      },
+      {
+        "start": "北弯",
+        "end": "中轴",
+        "meters": 186.958,
+        "lineOfSight": true
+      },
+      {
+        "start": "西口",
+        "end": "中轴",
+        "meters": 211.524,
+        "lineOfSight": true
+      },
+      {
+        "start": "岩洞北",
+        "end": "中轴",
+        "meters": 163.848,
+        "lineOfSight": false
+      },
+      {
+        "start": "岩洞南",
+        "end": "中轴",
+        "meters": 149.675,
+        "lineOfSight": false
+      },
+      {
+        "start": "西岔",
+        "end": "中轴",
+        "meters": 119.927,
+        "lineOfSight": true
+      },
+      {
+        "start": "栈桥头",
+        "end": "中轴",
+        "meters": 178.514,
+        "lineOfSight": true
+      },
+      {
+        "start": "栈桥尾",
+        "end": "中轴",
+        "meters": 190.536,
+        "lineOfSight": true
+      },
+      {
+        "start": "东阶下",
+        "end": "中轴",
+        "meters": 141.113,
+        "lineOfSight": true
+      },
+      {
+        "start": "东阶上",
+        "end": "中轴",
+        "meters": 200.955,
+        "lineOfSight": false
+      },
+      {
+        "start": "东口",
+        "end": "中轴",
+        "meters": 219.701,
+        "lineOfSight": false
+      },
+      {
+        "start": "亭前",
+        "end": "中轴",
+        "meters": 249.034,
+        "lineOfSight": false
+      },
+      {
+        "start": "亭内",
+        "end": "中轴",
+        "meters": 255.908,
+        "lineOfSight": false
+      },
+      {
+        "start": "海棠前",
+        "end": "中轴",
+        "meters": 164.266,
+        "lineOfSight": true
+      },
+      {
+        "start": "海滩",
+        "end": "中轴",
+        "meters": 124.336,
+        "lineOfSight": false
+      },
+      {
+        "start": "南路",
+        "end": "中轴",
+        "meters": 145.314,
+        "lineOfSight": true
+      },
+      {
+        "start": "南口",
+        "end": "中轴",
+        "meters": 152.757,
+        "lineOfSight": true
+      },
+      {
+        "start": "西草甸",
+        "end": "中轴",
+        "meters": 160.995,
+        "lineOfSight": true
+      },
+      {
+        "start": "东草甸",
+        "end": "中轴",
+        "meters": 185.937,
+        "lineOfSight": false
+      },
+      {
+        "start": "南草甸",
+        "end": "中轴",
+        "meters": 90.4,
+        "lineOfSight": true
+      },
+      {
+        "start": "东路",
+        "end": "中轴",
+        "meters": 93.948,
+        "lineOfSight": true
+      },
+      {
+        "start": "岩洞南",
+        "end": "岩洞北",
+        "meters": 21.882,
+        "lineOfSight": true
+      },
+      {
+        "start": "亭内",
+        "end": "亭前",
+        "meters": 19.961,
+        "lineOfSight": true
+      },
+      {
+        "start": "栈桥尾",
+        "end": "栈桥头",
+        "meters": 13.025,
+        "lineOfSight": true
+      },
+      {
+        "start": "东阶上",
+        "end": "东阶下",
+        "meters": 62.538,
+        "lineOfSight": true
+      }
+    ],
+    "separatedRoutes": [],
+    "maskSha256": "f765bc71e224639464b25da94764e646b6b4731e10aed19fd996f70c1ddd82c4",
+    "maskBytes": 22050,
+    "engineAccepted": false,
+    "serverNavigationPublished": false
+  },
+  "navigationPlanPath": "Docs/VerificationEvidence/hd50-22-2-new-finish-20261229/navigation-plan.json"
+}

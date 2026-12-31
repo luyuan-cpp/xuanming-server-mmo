@@ -1,0 +1,813 @@
+{
+  "grid": [
+    400,
+    240
+  ],
+  "cellSize": 0.5,
+  "effectiveCells": 76712,
+  "offMap": 19288,
+  "walkable": 60044,
+  "blockedInside": 16668,
+  "walkableFractionEffective": 0.7827197830847846,
+  "walkableFractionWholeGrid": 0.6254583333333333,
+  "connectedComponents": 1,
+  "maskEncoding": "base64-msb-first-row-major-top-to-bottom",
+  "portalRadii": {
+    "1144": {
+      "radius": 3.2,
+      "walkableCells": 129,
+      "totalCells": 129
+    },
+    "1155": {
+      "radius": 3.2,
+      "walkableCells": 129,
+      "totalCells": 129
+    }
+  },
+  "routes": [
+    {
+      "start": "spawn",
+      "end": "1143",
+      "complete": true,
+      "distanceMeters": 54.5191,
+      "direct": false
+    },
+    {
+      "start": "spawn",
+      "end": "1144",
+      "complete": true,
+      "distanceMeters": 52.9949,
+      "direct": false
+    },
+    {
+      "start": "spawn",
+      "end": "1155",
+      "complete": true,
+      "distanceMeters": 93.5996,
+      "direct": false
+    },
+    {
+      "start": "spawn",
+      "end": "1156",
+      "complete": true,
+      "distanceMeters": 86.6592,
+      "direct": false
+    },
+    {
+      "start": "spawn",
+      "end": "north0",
+      "complete": true,
+      "distanceMeters": 35.9028,
+      "direct": false
+    },
+    {
+      "start": "spawn",
+      "end": "north1",
+      "complete": true,
+      "distanceMeters": 48.4104,
+      "direct": false
+    },
+    {
+      "start": "spawn",
+      "end": "middle0",
+      "complete": true,
+      "distanceMeters": 7.0195,
+      "direct": true
+    },
+    {
+      "start": "spawn",
+      "end": "middle1",
+      "complete": true,
+      "distanceMeters": 16.8618,
+      "direct": true
+    },
+    {
+      "start": "spawn",
+      "end": "middle2",
+      "complete": true,
+      "distanceMeters": 26.9237,
+      "direct": false
+    },
+    {
+      "start": "spawn",
+      "end": "south0",
+      "complete": true,
+      "distanceMeters": 15.7236,
+      "direct": true
+    },
+    {
+      "start": "spawn",
+      "end": "south1",
+      "complete": true,
+      "distanceMeters": 19.5122,
+      "direct": false
+    },
+    {
+      "start": "spawn",
+      "end": "south2",
+      "complete": true,
+      "distanceMeters": 29.2891,
+      "direct": false
+    },
+    {
+      "start": "spawn",
+      "end": "altarWest0",
+      "complete": true,
+      "distanceMeters": 41.4714,
+      "direct": true
+    },
+    {
+      "start": "spawn",
+      "end": "altarWest1",
+      "complete": true,
+      "distanceMeters": 45.736,
+      "direct": false
+    },
+    {
+      "start": "spawn",
+      "end": "altarEast0",
+      "complete": true,
+      "distanceMeters": 12.6611,
+      "direct": true
+    },
+    {
+      "start": "spawn",
+      "end": "altarEast1",
+      "complete": true,
+      "distanceMeters": 22.3835,
+      "direct": false
+    },
+    {
+      "start": "spawn",
+      "end": "stairs0",
+      "complete": true,
+      "distanceMeters": 59.3829,
+      "direct": false
+    },
+    {
+      "start": "spawn",
+      "end": "stairs1",
+      "complete": true,
+      "distanceMeters": 66.4209,
+      "direct": false
+    },
+    {
+      "start": "spawn",
+      "end": "stairs2",
+      "complete": true,
+      "distanceMeters": 72.2106,
+      "direct": false
+    },
+    {
+      "start": "spawn",
+      "end": "stairs3",
+      "complete": true,
+      "distanceMeters": 77.8556,
+      "direct": false
+    },
+    {
+      "start": "spawn",
+      "end": "stairs4",
+      "complete": true,
+      "distanceMeters": 71.7133,
+      "direct": false
+    },
+    {
+      "start": "spawn",
+      "end": "stairs5",
+      "complete": true,
+      "distanceMeters": 69.3048,
+      "direct": false
+    },
+    {
+      "start": "spawn",
+      "end": "west-road",
+      "complete": true,
+      "distanceMeters": 38.6853,
+      "direct": false
+    },
+    {
+      "start": "spawn",
+      "end": "south-court",
+      "complete": true,
+      "distanceMeters": 45.2666,
+      "direct": false
+    },
+    {
+      "start": "spawn",
+      "end": "north-court",
+      "complete": true,
+      "distanceMeters": 67.9011,
+      "direct": false
+    },
+    {
+      "start": "spawn",
+      "end": "east-road",
+      "complete": true,
+      "distanceMeters": 65.4969,
+      "direct": false
+    },
+    {
+      "start": "spawn",
+      "end": "chasm-east",
+      "complete": true,
+      "distanceMeters": 33.0614,
+      "direct": false
+    },
+    {
+      "start": "spawn",
+      "end": "second-bridge",
+      "complete": true,
+      "distanceMeters": 16.8618,
+      "direct": true
+    },
+    {
+      "start": "spawn",
+      "end": "platform",
+      "complete": true,
+      "distanceMeters": 36.1579,
+      "direct": false
+    },
+    {
+      "start": "spawn",
+      "end": "altar-rear",
+      "complete": true,
+      "distanceMeters": 34.7711,
+      "direct": false
+    },
+    {
+      "start": "spawn",
+      "end": "retaining-wall",
+      "complete": true,
+      "distanceMeters": 20.4898,
+      "direct": true
+    },
+    {
+      "start": "spawn",
+      "end": "fossil-road",
+      "complete": true,
+      "distanceMeters": 22.9408,
+      "direct": true
+    },
+    {
+      "start": "spawn",
+      "end": "lantern-road",
+      "complete": true,
+      "distanceMeters": 66.5974,
+      "direct": false
+    },
+    {
+      "start": "spawn",
+      "end": "far-east",
+      "complete": true,
+      "distanceMeters": 94.8801,
+      "direct": false
+    },
+    {
+      "start": "spawn",
+      "end": "west-gap",
+      "complete": true,
+      "distanceMeters": 66.9516,
+      "direct": false
+    },
+    {
+      "start": "spawn",
+      "end": "exit-west",
+      "complete": true,
+      "distanceMeters": 74.8313,
+      "direct": false
+    },
+    {
+      "start": "spawn",
+      "end": "east-steps",
+      "complete": true,
+      "distanceMeters": 61.9852,
+      "direct": false
+    },
+    {
+      "start": "spawn",
+      "end": "bend",
+      "complete": true,
+      "distanceMeters": 18.3368,
+      "direct": true
+    },
+    {
+      "start": "1143",
+      "end": "1144",
+      "complete": true,
+      "distanceMeters": 7.1589,
+      "direct": true
+    },
+    {
+      "start": "1143",
+      "end": "1155",
+      "complete": true,
+      "distanceMeters": 76.7327,
+      "direct": false
+    },
+    {
+      "start": "1143",
+      "end": "1156",
+      "complete": true,
+      "distanceMeters": 75.2054,
+      "direct": false
+    },
+    {
+      "start": "1144",
+      "end": "1155",
+      "complete": true,
+      "distanceMeters": 83.7463,
+      "direct": false
+    },
+    {
+      "start": "1144",
+      "end": "1156",
+      "complete": true,
+      "distanceMeters": 82.2189,
+      "direct": false
+    },
+    {
+      "start": "1155",
+      "end": "1156",
+      "complete": true,
+      "distanceMeters": 7.0,
+      "direct": true
+    },
+    {
+      "start": "north0",
+      "end": "north1",
+      "complete": true,
+      "distanceMeters": 15.983,
+      "direct": true
+    },
+    {
+      "start": "middle0",
+      "end": "middle1",
+      "complete": true,
+      "distanceMeters": 9.8646,
+      "direct": true
+    },
+    {
+      "start": "middle1",
+      "end": "middle2",
+      "complete": true,
+      "distanceMeters": 10.603,
+      "direct": true
+    },
+    {
+      "start": "south0",
+      "end": "south1",
+      "complete": true,
+      "distanceMeters": 9.0383,
+      "direct": true
+    },
+    {
+      "start": "south1",
+      "end": "south2",
+      "complete": true,
+      "distanceMeters": 10.4272,
+      "direct": true
+    },
+    {
+      "start": "altarWest0",
+      "end": "altarWest1",
+      "complete": true,
+      "distanceMeters": 15.1684,
+      "direct": true
+    },
+    {
+      "start": "altarEast0",
+      "end": "altarEast1",
+      "complete": true,
+      "distanceMeters": 12.3396,
+      "direct": true
+    },
+    {
+      "start": "stairs0",
+      "end": "stairs1",
+      "complete": true,
+      "distanceMeters": 7.117,
+      "direct": true
+    },
+    {
+      "start": "stairs1",
+      "end": "stairs2",
+      "complete": true,
+      "distanceMeters": 6.5047,
+      "direct": true
+    },
+    {
+      "start": "stairs2",
+      "end": "stairs3",
+      "complete": true,
+      "distanceMeters": 7.9575,
+      "direct": true
+    },
+    {
+      "start": "stairs3",
+      "end": "stairs4",
+      "complete": true,
+      "distanceMeters": 8.9766,
+      "direct": true
+    },
+    {
+      "start": "stairs4",
+      "end": "stairs5",
+      "complete": true,
+      "distanceMeters": 7.4091,
+      "direct": true
+    },
+    {
+      "start": "1143",
+      "end": "spawn",
+      "complete": true,
+      "distanceMeters": 54.5191,
+      "direct": false
+    },
+    {
+      "start": "1144",
+      "end": "spawn",
+      "complete": true,
+      "distanceMeters": 52.9949,
+      "direct": false
+    },
+    {
+      "start": "1155",
+      "end": "spawn",
+      "complete": true,
+      "distanceMeters": 93.5996,
+      "direct": false
+    },
+    {
+      "start": "1156",
+      "end": "spawn",
+      "complete": true,
+      "distanceMeters": 86.6592,
+      "direct": false
+    },
+    {
+      "start": "north0",
+      "end": "spawn",
+      "complete": true,
+      "distanceMeters": 35.9028,
+      "direct": false
+    },
+    {
+      "start": "north1",
+      "end": "spawn",
+      "complete": true,
+      "distanceMeters": 48.4104,
+      "direct": false
+    },
+    {
+      "start": "middle0",
+      "end": "spawn",
+      "complete": true,
+      "distanceMeters": 7.0195,
+      "direct": true
+    },
+    {
+      "start": "middle1",
+      "end": "spawn",
+      "complete": true,
+      "distanceMeters": 16.8618,
+      "direct": true
+    },
+    {
+      "start": "middle2",
+      "end": "spawn",
+      "complete": true,
+      "distanceMeters": 26.9237,
+      "direct": false
+    },
+    {
+      "start": "south0",
+      "end": "spawn",
+      "complete": true,
+      "distanceMeters": 15.7236,
+      "direct": true
+    },
+    {
+      "start": "south1",
+      "end": "spawn",
+      "complete": true,
+      "distanceMeters": 19.5122,
+      "direct": false
+    },
+    {
+      "start": "south2",
+      "end": "spawn",
+      "complete": true,
+      "distanceMeters": 29.2891,
+      "direct": false
+    },
+    {
+      "start": "altarWest0",
+      "end": "spawn",
+      "complete": true,
+      "distanceMeters": 41.4714,
+      "direct": true
+    },
+    {
+      "start": "altarWest1",
+      "end": "spawn",
+      "complete": true,
+      "distanceMeters": 45.736,
+      "direct": false
+    },
+    {
+      "start": "altarEast0",
+      "end": "spawn",
+      "complete": true,
+      "distanceMeters": 12.6611,
+      "direct": true
+    },
+    {
+      "start": "altarEast1",
+      "end": "spawn",
+      "complete": true,
+      "distanceMeters": 22.3835,
+      "direct": false
+    },
+    {
+      "start": "stairs0",
+      "end": "spawn",
+      "complete": true,
+      "distanceMeters": 59.3829,
+      "direct": false
+    },
+    {
+      "start": "stairs1",
+      "end": "spawn",
+      "complete": true,
+      "distanceMeters": 66.9237,
+      "direct": false
+    },
+    {
+      "start": "stairs2",
+      "end": "spawn",
+      "complete": true,
+      "distanceMeters": 72.2106,
+      "direct": false
+    },
+    {
+      "start": "stairs3",
+      "end": "spawn",
+      "complete": true,
+      "distanceMeters": 77.8556,
+      "direct": false
+    },
+    {
+      "start": "stairs4",
+      "end": "spawn",
+      "complete": true,
+      "distanceMeters": 71.7133,
+      "direct": false
+    },
+    {
+      "start": "stairs5",
+      "end": "spawn",
+      "complete": true,
+      "distanceMeters": 68.0409,
+      "direct": false
+    },
+    {
+      "start": "west-road",
+      "end": "spawn",
+      "complete": true,
+      "distanceMeters": 38.3598,
+      "direct": false
+    },
+    {
+      "start": "south-court",
+      "end": "spawn",
+      "complete": true,
+      "distanceMeters": 44.7898,
+      "direct": false
+    },
+    {
+      "start": "north-court",
+      "end": "spawn",
+      "complete": true,
+      "distanceMeters": 67.4968,
+      "direct": false
+    },
+    {
+      "start": "east-road",
+      "end": "spawn",
+      "complete": true,
+      "distanceMeters": 65.4969,
+      "direct": false
+    },
+    {
+      "start": "chasm-east",
+      "end": "spawn",
+      "complete": true,
+      "distanceMeters": 33.0614,
+      "direct": false
+    },
+    {
+      "start": "second-bridge",
+      "end": "spawn",
+      "complete": true,
+      "distanceMeters": 16.8618,
+      "direct": true
+    },
+    {
+      "start": "platform",
+      "end": "spawn",
+      "complete": true,
+      "distanceMeters": 36.1579,
+      "direct": false
+    },
+    {
+      "start": "altar-rear",
+      "end": "spawn",
+      "complete": true,
+      "distanceMeters": 34.7711,
+      "direct": false
+    },
+    {
+      "start": "retaining-wall",
+      "end": "spawn",
+      "complete": true,
+      "distanceMeters": 20.4898,
+      "direct": true
+    },
+    {
+      "start": "fossil-road",
+      "end": "spawn",
+      "complete": true,
+      "distanceMeters": 22.9408,
+      "direct": true
+    },
+    {
+      "start": "lantern-road",
+      "end": "spawn",
+      "complete": true,
+      "distanceMeters": 66.5974,
+      "direct": false
+    },
+    {
+      "start": "far-east",
+      "end": "spawn",
+      "complete": true,
+      "distanceMeters": 94.8801,
+      "direct": false
+    },
+    {
+      "start": "west-gap",
+      "end": "spawn",
+      "complete": true,
+      "distanceMeters": 66.9516,
+      "direct": false
+    },
+    {
+      "start": "exit-west",
+      "end": "spawn",
+      "complete": true,
+      "distanceMeters": 75.2347,
+      "direct": false
+    },
+    {
+      "start": "east-steps",
+      "end": "spawn",
+      "complete": true,
+      "distanceMeters": 61.1402,
+      "direct": false
+    },
+    {
+      "start": "bend",
+      "end": "spawn",
+      "complete": true,
+      "distanceMeters": 18.3368,
+      "direct": true
+    },
+    {
+      "start": "1144",
+      "end": "1143",
+      "complete": true,
+      "distanceMeters": 7.1589,
+      "direct": true
+    },
+    {
+      "start": "1155",
+      "end": "1143",
+      "complete": true,
+      "distanceMeters": 81.1535,
+      "direct": false
+    },
+    {
+      "start": "1156",
+      "end": "1143",
+      "complete": true,
+      "distanceMeters": 74.6254,
+      "direct": false
+    },
+    {
+      "start": "1155",
+      "end": "1144",
+      "complete": true,
+      "distanceMeters": 88.2734,
+      "direct": false
+    },
+    {
+      "start": "1156",
+      "end": "1144",
+      "complete": true,
+      "distanceMeters": 81.639,
+      "direct": false
+    },
+    {
+      "start": "1156",
+      "end": "1155",
+      "complete": true,
+      "distanceMeters": 7.0,
+      "direct": true
+    },
+    {
+      "start": "north1",
+      "end": "north0",
+      "complete": true,
+      "distanceMeters": 15.983,
+      "direct": true
+    },
+    {
+      "start": "middle1",
+      "end": "middle0",
+      "complete": true,
+      "distanceMeters": 9.8646,
+      "direct": true
+    },
+    {
+      "start": "middle2",
+      "end": "middle1",
+      "complete": true,
+      "distanceMeters": 10.603,
+      "direct": true
+    },
+    {
+      "start": "south1",
+      "end": "south0",
+      "complete": true,
+      "distanceMeters": 9.0383,
+      "direct": true
+    },
+    {
+      "start": "south2",
+      "end": "south1",
+      "complete": true,
+      "distanceMeters": 10.4272,
+      "direct": true
+    },
+    {
+      "start": "altarWest1",
+      "end": "altarWest0",
+      "complete": true,
+      "distanceMeters": 15.1684,
+      "direct": true
+    },
+    {
+      "start": "altarEast1",
+      "end": "altarEast0",
+      "complete": true,
+      "distanceMeters": 12.3396,
+      "direct": true
+    },
+    {
+      "start": "stairs1",
+      "end": "stairs0",
+      "complete": true,
+      "distanceMeters": 7.117,
+      "direct": true
+    },
+    {
+      "start": "stairs2",
+      "end": "stairs1",
+      "complete": true,
+      "distanceMeters": 6.5047,
+      "direct": true
+    },
+    {
+      "start": "stairs3",
+      "end": "stairs2",
+      "complete": true,
+      "distanceMeters": 7.9575,
+      "direct": true
+    },
+    {
+      "start": "stairs4",
+      "end": "stairs3",
+      "complete": true,
+      "distanceMeters": 8.9766,
+      "direct": true
+    },
+    {
+      "start": "stairs5",
+      "end": "stairs4",
+      "complete": true,
+      "distanceMeters": 7.4091,
+      "direct": true
+    }
+  ]
+}

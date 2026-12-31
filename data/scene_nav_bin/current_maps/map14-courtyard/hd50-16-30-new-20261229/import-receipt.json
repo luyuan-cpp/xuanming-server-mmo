@@ -1,0 +1,22 @@
+{
+  "schemaVersion": 1,
+  "sceneId": 30,
+  "key": "map14-courtyard",
+  "revision": "hd50-16-30-new-20261229",
+  "navPath": "data/scene_nav_bin/current_maps/map14-courtyard/hd50-16-30-new-20261229/scene.bin",
+  "sourceSha256": "a9241667e500171b3bf03b1071d63cdc2f366a861c74bdaf961f2f902f7c5af0",
+  "walkmaskPackedSha256": "07097631f1b90dc0386709f3b607223d26c3f69b1dce669f9a811659e16362f9",
+  "navSha256": "617bfb0f0f2897b55c2f48d5a335b9aef094bc87eda4ba962ace8d08432c0ccb",
+  "maskSha256": "3ec8ee1bdd505bb0149eaf8e497c3e5de81529dd599ef301e6849933f4ae5d92",
+  "navBytes": 390416,
+  "maskBytes": 27693,
+  "walkmaskRows": 288,
+  "walkmaskColumns": 384,
+  "walkableCells": 84154,
+  "spawnWorld": {
+    "x": 116.0,
+    "y": 0.0,
+    "z": 52.0
+  },
+  "plan2SceneSha256": "2d36a2d21680e9af928cb604a9a00c5560a6d7cb8493a9e21ef83e9f1acf17b5"
+}

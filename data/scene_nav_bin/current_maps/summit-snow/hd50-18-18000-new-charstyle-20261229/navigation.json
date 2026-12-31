@@ -1,0 +1,7850 @@
+{
+  "schemaVersion": 1,
+  "planSha256": "0eafea1f97a55d7295cbe828ae875264c3082a82d4c4a49ace8b13034e6c303f",
+  "navigationPlanSha256": "0eafea1f97a55d7295cbe828ae875264c3082a82d4c4a49ace8b13034e6c303f",
+  "source": {
+    "referenceWidth": 13056,
+    "referenceHeight": 16384,
+    "worldRect": {
+      "x": 0.0,
+      "y": 0.0,
+      "width": 320.0,
+      "height": 360.0
+    },
+    "effectiveWorldRect": {
+      "x": 0.0,
+      "y": 6.484375,
+      "width": 282.8125,
+      "height": 353.515625
+    },
+    "spawnWorld": {
+      "x": 148.4375,
+      "y": 0.0,
+      "z": 249.84375
+    },
+    "cellSize": 1.0,
+    "imageRect": {
+      "x": 0,
+      "y": 0,
+      "width": 13056,
+      "height": 16384
+    },
+    "walkmaskColumns": 320,
+    "walkmaskRows": 360
+  },
+  "stats": {
+    "walkableCells": 78683,
+    "totalCells": 115200,
+    "blockedCells": 36517,
+    "walkableFraction": 0.6830121527777778,
+    "effectiveCells": 100182,
+    "effectiveBlockedCells": 21499,
+    "paddedCells": 15018,
+    "effectiveWalkableFraction": 0.7854005709608513,
+    "componentCount": 1,
+    "componentSizes": [
+      78683
+    ],
+    "spawnComponent": 0,
+    "landmarks": {
+      "spawn": {
+        "world": {
+          "x": 148.4375,
+          "y": 0,
+          "z": 249.84375
+        },
+        "pixel": [
+          6852.5967,
+          5105.2906
+        ],
+        "component": 0
+      },
+      "landing1117": {
+        "world": {
+          "x": 188.5,
+          "y": 0,
+          "z": 32.5
+        },
+        "pixel": [
+          8702.0765,
+          15178.2824
+        ],
+        "component": 0
+      },
+      "exit1118": {
+        "world": {
+          "x": 181.5,
+          "y": 0,
+          "z": 32.5
+        },
+        "pixel": [
+          8378.9224,
+          15178.2824
+        ],
+        "component": 0
+      },
+      "exit1119": {
+        "world": {
+          "x": 6.5,
+          "y": 0,
+          "z": 351.5
+        },
+        "pixel": [
+          300.0716,
+          393.9402
+        ],
+        "component": 0
+      },
+      "landing1120": {
+        "world": {
+          "x": 13.5,
+          "y": 0,
+          "z": 351.5
+        },
+        "pixel": [
+          623.2256,
+          393.9402
+        ],
+        "component": 0
+      },
+      "exit1127": {
+        "world": {
+          "x": 150.5,
+          "y": 0,
+          "z": 341.5
+        },
+        "pixel": [
+          6947.8117,
+          857.3992
+        ],
+        "component": 0
+      },
+      "landing1128": {
+        "world": {
+          "x": 157.5,
+          "y": 0,
+          "z": 341.5
+        },
+        "pixel": [
+          7270.9657,
+          857.3992
+        ],
+        "component": 0
+      },
+      "courtyard": {
+        "world": {
+          "x": 121.70511881510417,
+          "y": 0,
+          "z": 267.22048431016594
+        },
+        "pixel": [
+          5618.5,
+          4299.9502
+        ],
+        "component": 0
+      },
+      "logsFront": {
+        "world": {
+          "x": 156.68843587239584,
+          "y": 0,
+          "z": 276.93849682313277
+        },
+        "pixel": [
+          7233.5,
+          3849.5602
+        ],
+        "component": 0
+      },
+      "stairsHead": {
+        "world": {
+          "x": 127.044677734375,
+          "y": 0,
+          "z": 261.35300505705396
+        },
+        "pixel": [
+          5865.0,
+          4571.8838
+        ],
+        "component": 0
+      },
+      "stairsFoot": {
+        "world": {
+          "x": 140.11739095052084,
+          "y": 0,
+          "z": 248.88461164419087
+        },
+        "pixel": [
+          6468.5,
+          5149.7427
+        ],
+        "component": 0
+      },
+      "westBridge": {
+        "world": {
+          "x": 175.28483072916666,
+          "y": 0,
+          "z": 232.56568497147305
+        },
+        "pixel": [
+          8092.0,
+          5906.0581
+        ],
+        "component": 0
+      },
+      "arch": {
+        "world": {
+          "x": 194.06534830729166,
+          "y": 0,
+          "z": 236.04950077800828
+        },
+        "pixel": [
+          8959.0,
+          5744.5975
+        ],
+        "component": 0
+      },
+      "eastBridge": {
+        "world": {
+          "x": 214.68709309895834,
+          "y": 0,
+          "z": 227.61499935165975
+        },
+        "pixel": [
+          9911.0,
+          6135.5021
+        ],
+        "component": 0
+      },
+      "plumPath": {
+        "world": {
+          "x": 243.0419921875,
+          "y": 0,
+          "z": 246.31758947095437
+        },
+        "pixel": [
+          11220.0,
+          5268.7137
+        ],
+        "component": 0
+      },
+      "northBend": {
+        "world": {
+          "x": 275.4475911458333,
+          "y": 0,
+          "z": 296.9245980290456
+        },
+        "pixel": [
+          12716.0,
+          2923.2863
+        ],
+        "component": 0
+      },
+      "upperPass": {
+        "world": {
+          "x": 152.08536783854166,
+          "y": 0,
+          "z": 337.0801591675311
+        },
+        "pixel": [
+          7021.0,
+          1062.2407
+        ],
+        "component": 0
+      },
+      "poolLanding": {
+        "world": {
+          "x": 44.7418212890625,
+          "y": 0,
+          "z": 223.03103118516597
+        },
+        "pixel": [
+          2065.5,
+          6347.9502
+        ],
+        "component": 0
+      },
+      "westFork": {
+        "world": {
+          "x": 39.954630533854164,
+          "y": 0,
+          "z": 177.19134952022821
+        },
+        "pixel": [
+          1844.5,
+          8472.4315
+        ],
+        "component": 0
+      },
+      "westSteps": {
+        "world": {
+          "x": 29.091389973958332,
+          "y": 0,
+          "z": 192.77684128630705
+        },
+        "pixel": [
+          1343.0,
+          7750.1079
+        ],
+        "component": 0
+      },
+      "hairpin": {
+        "world": {
+          "x": 100.71512858072917,
+          "y": 0,
+          "z": 197.54416817946057
+        },
+        "pixel": [
+          4649.5,
+          7529.1618
+        ],
+        "component": 0
+      },
+      "highBend": {
+        "world": {
+          "x": 63.338216145833336,
+          "y": 0,
+          "z": 218.63042174533194
+        },
+        "pixel": [
+          2924.0,
+          6551.9004
+        ],
+        "component": 0
+      },
+      "ridgePath": {
+        "world": {
+          "x": 115.62906901041667,
+          "y": 0,
+          "z": 228.34843425829877
+        },
+        "pixel": [
+          5338.0,
+          6101.5104
+        ],
+        "component": 0
+      },
+      "pavilion": {
+        "world": {
+          "x": 153.19010416666666,
+          "y": 0,
+          "z": 216.9801932053942
+        },
+        "pixel": [
+          7072.0,
+          6628.3817
+        ],
+        "component": 0
+      },
+      "pavilionFoot": {
+        "world": {
+          "x": 127.78116861979167,
+          "y": 0,
+          "z": 194.61042855290455
+        },
+        "pixel": [
+          5899.0,
+          7665.1286
+        ],
+        "component": 0
+      },
+      "southCross": {
+        "world": {
+          "x": 135.69844563802084,
+          "y": 0,
+          "z": 133.55197257520746
+        },
+        "pixel": [
+          6264.5,
+          10494.9378
+        ],
+        "component": 0
+      },
+      "southTurn": {
+        "world": {
+          "x": 156.50431315104166,
+          "y": 0,
+          "z": 89.36251945020746
+        },
+        "pixel": [
+          7225.0,
+          12542.9378
+        ],
+        "component": 0
+      },
+      "eastFork": {
+        "world": {
+          "x": 243.0419921875,
+          "y": 0,
+          "z": 99.63060814315355
+        },
+        "pixel": [
+          11220.0,
+          12067.0539
+        ],
+        "component": 0
+      },
+      "iceFoot": {
+        "world": {
+          "x": 198.48429361979166,
+          "y": 0,
+          "z": 188.19287311981327
+        },
+        "pixel": [
+          9163.0,
+          7962.556
+        ],
+        "component": 0
+      },
+      "iceTurn": {
+        "world": {
+          "x": 215.60770670572916,
+          "y": 0,
+          "z": 197.9108856327801
+        },
+        "pixel": [
+          9953.5,
+          7512.166
+        ],
+        "component": 0
+      },
+      "snowfield": {
+        "world": {
+          "x": 68.30952962239583,
+          "y": 0,
+          "z": 84.04511637707469
+        },
+        "pixel": [
+          3153.5,
+          12789.3776
+        ],
+        "component": 0
+      },
+      "openNorth": {
+        "world": {
+          "x": 91.1407470703125,
+          "y": 0,
+          "z": 333.0462671810166
+        },
+        "pixel": [
+          4207.5,
+          1249.195
+        ],
+        "component": 0
+      },
+      "openWest": {
+        "world": {
+          "x": 9.574381510416666,
+          "y": 0,
+          "z": 170.40707663381744
+        },
+        "pixel": [
+          442.0,
+          8786.8548
+        ],
+        "component": 0
+      },
+      "iceHead": {
+        "world": {
+          "x": 197.1954345703125,
+          "y": 0,
+          "z": 207.2621806924274
+        },
+        "pixel": [
+          9103.5,
+          7078.7718
+        ],
+        "component": 0
+      },
+      "iceLanding": {
+        "world": {
+          "x": 200.69376627604166,
+          "y": 0,
+          "z": 168.2067719139004
+        },
+        "pixel": [
+          9265.0,
+          8888.8299
+        ],
+        "component": 0
+      }
+    },
+    "blockedLandmarks": {
+      "house": {
+        "world": {
+          "x": 120.23213704427083,
+          "y": 0,
+          "z": 284.63956334284234
+        },
+        "pixel": [
+          5550.5,
+          3492.6473
+        ],
+        "component": -1
+      },
+      "logs": {
+        "world": {
+          "x": 164.0533447265625,
+          "y": 0,
+          "z": 283.1726935295643
+        },
+        "pixel": [
+          7573.5,
+          3560.6307
+        ],
+        "component": -1
+      },
+      "pool": {
+        "world": {
+          "x": 42.5323486328125,
+          "y": 0,
+          "z": 233.48247860477179
+        },
+        "pixel": [
+          1963.5,
+          5863.5685
+        ],
+        "component": -1
+      },
+      "leftLion": {
+        "world": {
+          "x": 26.881917317708332,
+          "y": 0,
+          "z": 237.69972931794604
+        },
+        "pixel": [
+          1241.0,
+          5668.1162
+        ],
+        "component": -1
+      },
+      "rightLion": {
+        "world": {
+          "x": 62.4176025390625,
+          "y": 0,
+          "z": 240.08339276452284
+        },
+        "pixel": [
+          2881.5,
+          5557.6432
+        ],
+        "component": -1
+      },
+      "waterfall": {
+        "world": {
+          "x": 36.640421549479164,
+          "y": 0,
+          "z": 267.5872017634855
+        },
+        "pixel": [
+          1691.5,
+          4282.9544
+        ],
+        "component": -1
+      },
+      "ridge": {
+        "world": {
+          "x": 88.37890625,
+          "y": 0,
+          "z": 215.14660593879668
+        },
+        "pixel": [
+          4080.0,
+          6713.361
+        ],
+        "component": -1
+      },
+      "wall": {
+        "world": {
+          "x": 160.186767578125,
+          "y": 0,
+          "z": 261.35300505705396
+        },
+        "pixel": [
+          7395.0,
+          4571.8838
+        ],
+        "component": -1
+      },
+      "tallRock": {
+        "world": {
+          "x": 126.4923095703125,
+          "y": 0,
+          "z": 213.49637739885893
+        },
+        "pixel": [
+          5839.5,
+          6789.8423
+        ],
+        "component": -1
+      },
+      "pavilionCliff": {
+        "world": {
+          "x": 157.79317220052084,
+          "y": 0,
+          "z": 201.02798398599586
+        },
+        "pixel": [
+          7284.5,
+          7367.7012
+        ],
+        "component": -1
+      },
+      "iceNorth": {
+        "world": {
+          "x": 217.26481119791666,
+          "y": 0,
+          "z": 255.48552580394193
+        },
+        "pixel": [
+          10030.0,
+          4843.8174
+        ],
+        "component": -1
+      },
+      "iceSouth": {
+        "world": {
+          "x": 200.69376627604166,
+          "y": 0,
+          "z": 214.22981230549792
+        },
+        "pixel": [
+          9265.0,
+          6755.8506
+        ],
+        "component": -1
+      },
+      "iceCenter": {
+        "world": {
+          "x": 209.89990234375,
+          "y": 0,
+          "z": 199.56111417271785
+        },
+        "pixel": [
+          9690.0,
+          7435.6846
+        ],
+        "component": -1
+      },
+      "plum": {
+        "world": {
+          "x": 228.680419921875,
+          "y": 0,
+          "z": 236.7829356846473
+        },
+        "pixel": [
+          10557.0,
+          5710.6058
+        ],
+        "component": -1
+      },
+      "pine": {
+        "world": {
+          "x": 89.483642578125,
+          "y": 0,
+          "z": 146.5704421680498
+        },
+        "pixel": [
+          4131.0,
+          9891.5851
+        ],
+        "component": -1
+      },
+      "lowCliff": {
+        "world": {
+          "x": 228.31217447916666,
+          "y": 0,
+          "z": 146.9371596213693
+        },
+        "pixel": [
+          10540.0,
+          9874.5892
+        ],
+        "component": -1
+      },
+      "westSpur": {
+        "world": {
+          "x": 27.434285481770832,
+          "y": 0,
+          "z": 141.43639782157678
+        },
+        "pixel": [
+          1266.5,
+          10129.527
+        ],
+        "component": -1
+      },
+      "southRock": {
+        "world": {
+          "x": 137.90791829427084,
+          "y": 0,
+          "z": 64.24237389782155
+        },
+        "pixel": [
+          6366.5,
+          13707.1535
+        ],
+        "component": -1
+      },
+      "southPine": {
+        "world": {
+          "x": 242.85786946614584,
+          "y": 0,
+          "z": 60.39184063796682
+        },
+        "pixel": [
+          11211.5,
+          13885.61
+        ],
+        "component": -1
+      }
+    },
+    "connectedRoutes": [
+      {
+        "start": "spawn",
+        "end": "landing1117",
+        "meters": 259.509,
+        "lineOfSight": false
+      },
+      {
+        "start": "spawn",
+        "end": "exit1118",
+        "meters": 259.989,
+        "lineOfSight": false
+      },
+      {
+        "start": "spawn",
+        "end": "exit1119",
+        "meters": 396.688,
+        "lineOfSight": false
+      },
+      {
+        "start": "spawn",
+        "end": "landing1120",
+        "meters": 390.024,
+        "lineOfSight": false
+      },
+      {
+        "start": "spawn",
+        "end": "exit1127",
+        "meters": 251.155,
+        "lineOfSight": false
+      },
+      {
+        "start": "spawn",
+        "end": "landing1128",
+        "meters": 245.832,
+        "lineOfSight": false
+      },
+      {
+        "start": "spawn",
+        "end": "courtyard",
+        "meters": 31.907,
+        "lineOfSight": true
+      },
+      {
+        "start": "spawn",
+        "end": "logsFront",
+        "meters": 43.222,
+        "lineOfSight": false
+      },
+      {
+        "start": "spawn",
+        "end": "stairsHead",
+        "meters": 24.292,
+        "lineOfSight": true
+      },
+      {
+        "start": "spawn",
+        "end": "stairsFoot",
+        "meters": 8.375,
+        "lineOfSight": true
+      },
+      {
+        "start": "spawn",
+        "end": "westBridge",
+        "meters": 31.927,
+        "lineOfSight": true
+      },
+      {
+        "start": "spawn",
+        "end": "arch",
+        "meters": 48.299,
+        "lineOfSight": false
+      },
+      {
+        "start": "spawn",
+        "end": "eastBridge",
+        "meters": 70.251,
+        "lineOfSight": false
+      },
+      {
+        "start": "spawn",
+        "end": "plumPath",
+        "meters": 104.486,
+        "lineOfSight": false
+      },
+      {
+        "start": "spawn",
+        "end": "northBend",
+        "meters": 162.16,
+        "lineOfSight": false
+      },
+      {
+        "start": "spawn",
+        "end": "upperPass",
+        "meters": 247.69,
+        "lineOfSight": false
+      },
+      {
+        "start": "spawn",
+        "end": "poolLanding",
+        "meters": 108.901,
+        "lineOfSight": false
+      },
+      {
+        "start": "spawn",
+        "end": "westFork",
+        "meters": 147.314,
+        "lineOfSight": false
+      },
+      {
+        "start": "spawn",
+        "end": "westSteps",
+        "meters": 133.898,
+        "lineOfSight": false
+      },
+      {
+        "start": "spawn",
+        "end": "hairpin",
+        "meters": 122.907,
+        "lineOfSight": false
+      },
+      {
+        "start": "spawn",
+        "end": "highBend",
+        "meters": 90.926,
+        "lineOfSight": false
+      },
+      {
+        "start": "spawn",
+        "end": "ridgePath",
+        "meters": 40.702,
+        "lineOfSight": true
+      },
+      {
+        "start": "spawn",
+        "end": "pavilion",
+        "meters": 183.344,
+        "lineOfSight": false
+      },
+      {
+        "start": "spawn",
+        "end": "pavilionFoot",
+        "meters": 149.96,
+        "lineOfSight": false
+      },
+      {
+        "start": "spawn",
+        "end": "southCross",
+        "meters": 186.943,
+        "lineOfSight": false
+      },
+      {
+        "start": "spawn",
+        "end": "southTurn",
+        "meters": 211.233,
+        "lineOfSight": false
+      },
+      {
+        "start": "spawn",
+        "end": "eastFork",
+        "meters": 219.259,
+        "lineOfSight": false
+      },
+      {
+        "start": "spawn",
+        "end": "iceFoot",
+        "meters": 102.611,
+        "lineOfSight": false
+      },
+      {
+        "start": "spawn",
+        "end": "iceTurn",
+        "meters": 86.525,
+        "lineOfSight": false
+      },
+      {
+        "start": "spawn",
+        "end": "snowfield",
+        "meters": 247.353,
+        "lineOfSight": false
+      },
+      {
+        "start": "spawn",
+        "end": "openNorth",
+        "meters": 304.13,
+        "lineOfSight": false
+      },
+      {
+        "start": "spawn",
+        "end": "openWest",
+        "meters": 166.419,
+        "lineOfSight": false
+      },
+      {
+        "start": "spawn",
+        "end": "iceHead",
+        "meters": 65.876,
+        "lineOfSight": false
+      },
+      {
+        "start": "spawn",
+        "end": "iceLanding",
+        "meters": 123.102,
+        "lineOfSight": false
+      },
+      {
+        "start": "landing1117",
+        "end": "spawn",
+        "meters": 264.223,
+        "lineOfSight": false
+      },
+      {
+        "start": "landing1117",
+        "end": "exit1118",
+        "meters": 7.0,
+        "lineOfSight": true
+      },
+      {
+        "start": "landing1117",
+        "end": "exit1119",
+        "meters": 530.737,
+        "lineOfSight": false
+      },
+      {
+        "start": "landing1117",
+        "end": "landing1120",
+        "meters": 524.073,
+        "lineOfSight": false
+      },
+      {
+        "start": "landing1117",
+        "end": "exit1127",
+        "meters": 392.856,
+        "lineOfSight": false
+      },
+      {
+        "start": "landing1117",
+        "end": "landing1128",
+        "meters": 387.533,
+        "lineOfSight": false
+      },
+      {
+        "start": "landing1117",
+        "end": "courtyard",
+        "meters": 294.947,
+        "lineOfSight": false
+      },
+      {
+        "start": "landing1117",
+        "end": "logsFront",
+        "meters": 306.927,
+        "lineOfSight": false
+      },
+      {
+        "start": "landing1117",
+        "end": "stairsHead",
+        "meters": 287.068,
+        "lineOfSight": false
+      },
+      {
+        "start": "landing1117",
+        "end": "stairsFoot",
+        "meters": 269.047,
+        "lineOfSight": false
+      },
+      {
+        "start": "landing1117",
+        "end": "westBridge",
+        "meters": 229.92,
+        "lineOfSight": false
+      },
+      {
+        "start": "landing1117",
+        "end": "arch",
+        "meters": 249.397,
+        "lineOfSight": false
+      },
+      {
+        "start": "landing1117",
+        "end": "eastBridge",
+        "meters": 258.065,
+        "lineOfSight": false
+      },
+      {
+        "start": "landing1117",
+        "end": "plumPath",
+        "meters": 251.21,
+        "lineOfSight": false
+      },
+      {
+        "start": "landing1117",
+        "end": "northBend",
+        "meters": 286.065,
+        "lineOfSight": false
+      },
+      {
+        "start": "landing1117",
+        "end": "upperPass",
+        "meters": 402.906,
+        "lineOfSight": false
+      },
+      {
+        "start": "landing1117",
+        "end": "poolLanding",
+        "meters": 250.039,
+        "lineOfSight": false
+      },
+      {
+        "start": "landing1117",
+        "end": "westFork",
+        "meters": 207.368,
+        "lineOfSight": true
+      },
+      {
+        "start": "landing1117",
+        "end": "westSteps",
+        "meters": 226.053,
+        "lineOfSight": true
+      },
+      {
+        "start": "landing1117",
+        "end": "hairpin",
+        "meters": 187.369,
+        "lineOfSight": false
+      },
+      {
+        "start": "landing1117",
+        "end": "highBend",
+        "meters": 234.538,
+        "lineOfSight": false
+      },
+      {
+        "start": "landing1117",
+        "end": "ridgePath",
+        "meters": 269.509,
+        "lineOfSight": false
+      },
+      {
+        "start": "landing1117",
+        "end": "pavilion",
+        "meters": 204.486,
+        "lineOfSight": false
+      },
+      {
+        "start": "landing1117",
+        "end": "pavilionFoot",
+        "meters": 173.719,
+        "lineOfSight": false
+      },
+      {
+        "start": "landing1117",
+        "end": "southCross",
+        "meters": 114.015,
+        "lineOfSight": true
+      },
+      {
+        "start": "landing1117",
+        "end": "southTurn",
+        "meters": 65.246,
+        "lineOfSight": true
+      },
+      {
+        "start": "landing1117",
+        "end": "eastFork",
+        "meters": 86.582,
+        "lineOfSight": true
+      },
+      {
+        "start": "landing1117",
+        "end": "iceFoot",
+        "meters": 157.726,
+        "lineOfSight": false
+      },
+      {
+        "start": "landing1117",
+        "end": "iceTurn",
+        "meters": 176.646,
+        "lineOfSight": false
+      },
+      {
+        "start": "landing1117",
+        "end": "snowfield",
+        "meters": 131.505,
+        "lineOfSight": true
+      },
+      {
+        "start": "landing1117",
+        "end": "openNorth",
+        "meters": 438.178,
+        "lineOfSight": false
+      },
+      {
+        "start": "landing1117",
+        "end": "openWest",
+        "meters": 226.329,
+        "lineOfSight": false
+      },
+      {
+        "start": "landing1117",
+        "end": "iceHead",
+        "meters": 193.639,
+        "lineOfSight": false
+      },
+      {
+        "start": "landing1117",
+        "end": "iceLanding",
+        "meters": 138.528,
+        "lineOfSight": false
+      },
+      {
+        "start": "exit1118",
+        "end": "spawn",
+        "meters": 263.037,
+        "lineOfSight": false
+      },
+      {
+        "start": "exit1118",
+        "end": "landing1117",
+        "meters": 7.0,
+        "lineOfSight": true
+      },
+      {
+        "start": "exit1118",
+        "end": "exit1119",
+        "meters": 534.735,
+        "lineOfSight": false
+      },
+      {
+        "start": "exit1118",
+        "end": "landing1120",
+        "meters": 528.071,
+        "lineOfSight": false
+      },
+      {
+        "start": "exit1118",
+        "end": "exit1127",
+        "meters": 394.121,
+        "lineOfSight": false
+      },
+      {
+        "start": "exit1118",
+        "end": "landing1128",
+        "meters": 388.798,
+        "lineOfSight": false
+      },
+      {
+        "start": "exit1118",
+        "end": "courtyard",
+        "meters": 293.761,
+        "lineOfSight": false
+      },
+      {
+        "start": "exit1118",
+        "end": "logsFront",
+        "meters": 305.741,
+        "lineOfSight": false
+      },
+      {
+        "start": "exit1118",
+        "end": "stairsHead",
+        "meters": 285.882,
+        "lineOfSight": false
+      },
+      {
+        "start": "exit1118",
+        "end": "stairsFoot",
+        "meters": 267.861,
+        "lineOfSight": false
+      },
+      {
+        "start": "exit1118",
+        "end": "westBridge",
+        "meters": 230.259,
+        "lineOfSight": false
+      },
+      {
+        "start": "exit1118",
+        "end": "arch",
+        "meters": 249.876,
+        "lineOfSight": false
+      },
+      {
+        "start": "exit1118",
+        "end": "eastBridge",
+        "meters": 258.544,
+        "lineOfSight": false
+      },
+      {
+        "start": "exit1118",
+        "end": "plumPath",
+        "meters": 251.69,
+        "lineOfSight": false
+      },
+      {
+        "start": "exit1118",
+        "end": "northBend",
+        "meters": 290.063,
+        "lineOfSight": false
+      },
+      {
+        "start": "exit1118",
+        "end": "upperPass",
+        "meters": 401.721,
+        "lineOfSight": false
+      },
+      {
+        "start": "exit1118",
+        "end": "poolLanding",
+        "meters": 246.2,
+        "lineOfSight": false
+      },
+      {
+        "start": "exit1118",
+        "end": "westFork",
+        "meters": 202.413,
+        "lineOfSight": false
+      },
+      {
+        "start": "exit1118",
+        "end": "westSteps",
+        "meters": 221.172,
+        "lineOfSight": true
+      },
+      {
+        "start": "exit1118",
+        "end": "hairpin",
+        "meters": 184.295,
+        "lineOfSight": false
+      },
+      {
+        "start": "exit1118",
+        "end": "highBend",
+        "meters": 230.666,
+        "lineOfSight": false
+      },
+      {
+        "start": "exit1118",
+        "end": "ridgePath",
+        "meters": 266.435,
+        "lineOfSight": false
+      },
+      {
+        "start": "exit1118",
+        "end": "pavilion",
+        "meters": 201.755,
+        "lineOfSight": false
+      },
+      {
+        "start": "exit1118",
+        "end": "pavilionFoot",
+        "meters": 170.988,
+        "lineOfSight": false
+      },
+      {
+        "start": "exit1118",
+        "end": "southCross",
+        "meters": 110.947,
+        "lineOfSight": true
+      },
+      {
+        "start": "exit1118",
+        "end": "southTurn",
+        "meters": 62.114,
+        "lineOfSight": true
+      },
+      {
+        "start": "exit1118",
+        "end": "eastFork",
+        "meters": 91.071,
+        "lineOfSight": true
+      },
+      {
+        "start": "exit1118",
+        "end": "iceFoot",
+        "meters": 158.205,
+        "lineOfSight": false
+      },
+      {
+        "start": "exit1118",
+        "end": "iceTurn",
+        "meters": 177.125,
+        "lineOfSight": false
+      },
+      {
+        "start": "exit1118",
+        "end": "snowfield",
+        "meters": 124.702,
+        "lineOfSight": true
+      },
+      {
+        "start": "exit1118",
+        "end": "openNorth",
+        "meters": 442.177,
+        "lineOfSight": false
+      },
+      {
+        "start": "exit1118",
+        "end": "openWest",
+        "meters": 221.21,
+        "lineOfSight": false
+      },
+      {
+        "start": "exit1118",
+        "end": "iceHead",
+        "meters": 194.119,
+        "lineOfSight": false
+      },
+      {
+        "start": "exit1118",
+        "end": "iceLanding",
+        "meters": 139.008,
+        "lineOfSight": false
+      },
+      {
+        "start": "exit1119",
+        "end": "spawn",
+        "meters": 397.401,
+        "lineOfSight": false
+      },
+      {
+        "start": "exit1119",
+        "end": "landing1117",
+        "meters": 532.086,
+        "lineOfSight": false
+      },
+      {
+        "start": "exit1119",
+        "end": "exit1118",
+        "meters": 536.084,
+        "lineOfSight": false
+      },
+      {
+        "start": "exit1119",
+        "end": "landing1120",
+        "meters": 7.0,
+        "lineOfSight": true
+      },
+      {
+        "start": "exit1119",
+        "end": "exit1127",
+        "meters": 147.569,
+        "lineOfSight": false
+      },
+      {
+        "start": "exit1119",
+        "end": "landing1128",
+        "meters": 154.247,
+        "lineOfSight": false
+      },
+      {
+        "start": "exit1119",
+        "end": "courtyard",
+        "meters": 429.089,
+        "lineOfSight": false
+      },
+      {
+        "start": "exit1119",
+        "end": "logsFront",
+        "meters": 438.137,
+        "lineOfSight": false
+      },
+      {
+        "start": "exit1119",
+        "end": "stairsHead",
+        "meters": 421.601,
+        "lineOfSight": false
+      },
+      {
+        "start": "exit1119",
+        "end": "stairsFoot",
+        "meters": 404.946,
+        "lineOfSight": false
+      },
+      {
+        "start": "exit1119",
+        "end": "westBridge",
+        "meters": 368.39,
+        "lineOfSight": false
+      },
+      {
+        "start": "exit1119",
+        "end": "arch",
+        "meters": 349.428,
+        "lineOfSight": false
+      },
+      {
+        "start": "exit1119",
+        "end": "eastBridge",
+        "meters": 327.416,
+        "lineOfSight": false
+      },
+      {
+        "start": "exit1119",
+        "end": "plumPath",
+        "meters": 297.716,
+        "lineOfSight": false
+      },
+      {
+        "start": "exit1119",
+        "end": "northBend",
+        "meters": 287.528,
+        "lineOfSight": false
+      },
+      {
+        "start": "exit1119",
+        "end": "upperPass",
+        "meters": 151.056,
+        "lineOfSight": false
+      },
+      {
+        "start": "exit1119",
+        "end": "poolLanding",
+        "meters": 504.961,
+        "lineOfSight": false
+      },
+      {
+        "start": "exit1119",
+        "end": "westFork",
+        "meters": 542.354,
+        "lineOfSight": false
+      },
+      {
+        "start": "exit1119",
+        "end": "westSteps",
+        "meters": 528.939,
+        "lineOfSight": false
+      },
+      {
+        "start": "exit1119",
+        "end": "hairpin",
+        "meters": 510.218,
+        "lineOfSight": false
+      },
+      {
+        "start": "exit1119",
+        "end": "highBend",
+        "meters": 489.786,
+        "lineOfSight": false
+      },
+      {
+        "start": "exit1119",
+        "end": "ridgePath",
+        "meters": 428.014,
+        "lineOfSight": false
+      },
+      {
+        "start": "exit1119",
+        "end": "pavilion",
+        "meters": 525.111,
+        "lineOfSight": false
+      },
+      {
+        "start": "exit1119",
+        "end": "pavilionFoot",
+        "meters": 494.345,
+        "lineOfSight": false
+      },
+      {
+        "start": "exit1119",
+        "end": "southCross",
+        "meters": 485.69,
+        "lineOfSight": false
+      },
+      {
+        "start": "exit1119",
+        "end": "southTurn",
+        "meters": 499.23,
+        "lineOfSight": false
+      },
+      {
+        "start": "exit1119",
+        "end": "eastFork",
+        "meters": 446.959,
+        "lineOfSight": false
+      },
+      {
+        "start": "exit1119",
+        "end": "iceFoot",
+        "meters": 428.0,
+        "lineOfSight": false
+      },
+      {
+        "start": "exit1119",
+        "end": "iceTurn",
+        "meters": 428.793,
+        "lineOfSight": false
+      },
+      {
+        "start": "exit1119",
+        "end": "snowfield",
+        "meters": 578.223,
+        "lineOfSight": false
+      },
+      {
+        "start": "exit1119",
+        "end": "openNorth",
+        "meters": 86.629,
+        "lineOfSight": true
+      },
+      {
+        "start": "exit1119",
+        "end": "openWest",
+        "meters": 561.459,
+        "lineOfSight": false
+      },
+      {
+        "start": "exit1119",
+        "end": "iceHead",
+        "meters": 404.735,
+        "lineOfSight": false
+      },
+      {
+        "start": "exit1119",
+        "end": "iceLanding",
+        "meters": 412.123,
+        "lineOfSight": false
+      },
+      {
+        "start": "landing1120",
+        "end": "spawn",
+        "meters": 391.794,
+        "lineOfSight": false
+      },
+      {
+        "start": "landing1120",
+        "end": "landing1117",
+        "meters": 526.479,
+        "lineOfSight": false
+      },
+      {
+        "start": "landing1120",
+        "end": "exit1118",
+        "meters": 530.477,
+        "lineOfSight": false
+      },
+      {
+        "start": "landing1120",
+        "end": "exit1119",
+        "meters": 7.0,
+        "lineOfSight": true
+      },
+      {
+        "start": "landing1120",
+        "end": "exit1127",
+        "meters": 140.905,
+        "lineOfSight": false
+      },
+      {
+        "start": "landing1120",
+        "end": "landing1128",
+        "meters": 147.583,
+        "lineOfSight": false
+      },
+      {
+        "start": "landing1120",
+        "end": "courtyard",
+        "meters": 423.481,
+        "lineOfSight": false
+      },
+      {
+        "start": "landing1120",
+        "end": "logsFront",
+        "meters": 432.53,
+        "lineOfSight": false
+      },
+      {
+        "start": "landing1120",
+        "end": "stairsHead",
+        "meters": 415.993,
+        "lineOfSight": false
+      },
+      {
+        "start": "landing1120",
+        "end": "stairsFoot",
+        "meters": 399.338,
+        "lineOfSight": false
+      },
+      {
+        "start": "landing1120",
+        "end": "westBridge",
+        "meters": 362.782,
+        "lineOfSight": false
+      },
+      {
+        "start": "landing1120",
+        "end": "arch",
+        "meters": 343.821,
+        "lineOfSight": false
+      },
+      {
+        "start": "landing1120",
+        "end": "eastBridge",
+        "meters": 321.808,
+        "lineOfSight": false
+      },
+      {
+        "start": "landing1120",
+        "end": "plumPath",
+        "meters": 292.108,
+        "lineOfSight": false
+      },
+      {
+        "start": "landing1120",
+        "end": "northBend",
+        "meters": 281.92,
+        "lineOfSight": false
+      },
+      {
+        "start": "landing1120",
+        "end": "upperPass",
+        "meters": 144.392,
+        "lineOfSight": false
+      },
+      {
+        "start": "landing1120",
+        "end": "poolLanding",
+        "meters": 500.351,
+        "lineOfSight": false
+      },
+      {
+        "start": "landing1120",
+        "end": "westFork",
+        "meters": 537.744,
+        "lineOfSight": false
+      },
+      {
+        "start": "landing1120",
+        "end": "westSteps",
+        "meters": 524.329,
+        "lineOfSight": false
+      },
+      {
+        "start": "landing1120",
+        "end": "hairpin",
+        "meters": 504.611,
+        "lineOfSight": false
+      },
+      {
+        "start": "landing1120",
+        "end": "highBend",
+        "meters": 485.177,
+        "lineOfSight": false
+      },
+      {
+        "start": "landing1120",
+        "end": "ridgePath",
+        "meters": 422.406,
+        "lineOfSight": false
+      },
+      {
+        "start": "landing1120",
+        "end": "pavilion",
+        "meters": 519.504,
+        "lineOfSight": false
+      },
+      {
+        "start": "landing1120",
+        "end": "pavilionFoot",
+        "meters": 488.737,
+        "lineOfSight": false
+      },
+      {
+        "start": "landing1120",
+        "end": "southCross",
+        "meters": 480.082,
+        "lineOfSight": false
+      },
+      {
+        "start": "landing1120",
+        "end": "southTurn",
+        "meters": 493.623,
+        "lineOfSight": false
+      },
+      {
+        "start": "landing1120",
+        "end": "eastFork",
+        "meters": 441.352,
+        "lineOfSight": false
+      },
+      {
+        "start": "landing1120",
+        "end": "iceFoot",
+        "meters": 422.392,
+        "lineOfSight": false
+      },
+      {
+        "start": "landing1120",
+        "end": "iceTurn",
+        "meters": 423.186,
+        "lineOfSight": false
+      },
+      {
+        "start": "landing1120",
+        "end": "snowfield",
+        "meters": 573.614,
+        "lineOfSight": false
+      },
+      {
+        "start": "landing1120",
+        "end": "openNorth",
+        "meters": 79.812,
+        "lineOfSight": false
+      },
+      {
+        "start": "landing1120",
+        "end": "openWest",
+        "meters": 556.85,
+        "lineOfSight": false
+      },
+      {
+        "start": "landing1120",
+        "end": "iceHead",
+        "meters": 399.127,
+        "lineOfSight": false
+      },
+      {
+        "start": "landing1120",
+        "end": "iceLanding",
+        "meters": 406.515,
+        "lineOfSight": false
+      },
+      {
+        "start": "exit1127",
+        "end": "spawn",
+        "meters": 257.312,
+        "lineOfSight": false
+      },
+      {
+        "start": "exit1127",
+        "end": "landing1117",
+        "meters": 391.997,
+        "lineOfSight": false
+      },
+      {
+        "start": "exit1127",
+        "end": "exit1118",
+        "meters": 395.995,
+        "lineOfSight": false
+      },
+      {
+        "start": "exit1127",
+        "end": "exit1119",
+        "meters": 146.899,
+        "lineOfSight": false
+      },
+      {
+        "start": "exit1127",
+        "end": "landing1120",
+        "meters": 140.235,
+        "lineOfSight": false
+      },
+      {
+        "start": "exit1127",
+        "end": "landing1128",
+        "meters": 7.0,
+        "lineOfSight": true
+      },
+      {
+        "start": "exit1127",
+        "end": "courtyard",
+        "meters": 289.0,
+        "lineOfSight": false
+      },
+      {
+        "start": "exit1127",
+        "end": "logsFront",
+        "meters": 298.048,
+        "lineOfSight": false
+      },
+      {
+        "start": "exit1127",
+        "end": "stairsHead",
+        "meters": 281.512,
+        "lineOfSight": false
+      },
+      {
+        "start": "exit1127",
+        "end": "stairsFoot",
+        "meters": 264.857,
+        "lineOfSight": false
+      },
+      {
+        "start": "exit1127",
+        "end": "westBridge",
+        "meters": 228.301,
+        "lineOfSight": false
+      },
+      {
+        "start": "exit1127",
+        "end": "arch",
+        "meters": 209.339,
+        "lineOfSight": false
+      },
+      {
+        "start": "exit1127",
+        "end": "eastBridge",
+        "meters": 187.327,
+        "lineOfSight": false
+      },
+      {
+        "start": "exit1127",
+        "end": "plumPath",
+        "meters": 153.027,
+        "lineOfSight": false
+      },
+      {
+        "start": "exit1127",
+        "end": "northBend",
+        "meters": 134.357,
+        "lineOfSight": false
+      },
+      {
+        "start": "exit1127",
+        "end": "upperPass",
+        "meters": 4.696,
+        "lineOfSight": true
+      },
+      {
+        "start": "exit1127",
+        "end": "poolLanding",
+        "meters": 359.829,
+        "lineOfSight": false
+      },
+      {
+        "start": "exit1127",
+        "end": "westFork",
+        "meters": 397.222,
+        "lineOfSight": false
+      },
+      {
+        "start": "exit1127",
+        "end": "westSteps",
+        "meters": 383.807,
+        "lineOfSight": false
+      },
+      {
+        "start": "exit1127",
+        "end": "hairpin",
+        "meters": 370.129,
+        "lineOfSight": false
+      },
+      {
+        "start": "exit1127",
+        "end": "highBend",
+        "meters": 341.095,
+        "lineOfSight": false
+      },
+      {
+        "start": "exit1127",
+        "end": "ridgePath",
+        "meters": 287.925,
+        "lineOfSight": false
+      },
+      {
+        "start": "exit1127",
+        "end": "pavilion",
+        "meters": 385.022,
+        "lineOfSight": false
+      },
+      {
+        "start": "exit1127",
+        "end": "pavilionFoot",
+        "meters": 354.256,
+        "lineOfSight": false
+      },
+      {
+        "start": "exit1127",
+        "end": "southCross",
+        "meters": 345.601,
+        "lineOfSight": false
+      },
+      {
+        "start": "exit1127",
+        "end": "southTurn",
+        "meters": 359.141,
+        "lineOfSight": false
+      },
+      {
+        "start": "exit1127",
+        "end": "eastFork",
+        "meters": 301.898,
+        "lineOfSight": false
+      },
+      {
+        "start": "exit1127",
+        "end": "iceFoot",
+        "meters": 287.911,
+        "lineOfSight": false
+      },
+      {
+        "start": "exit1127",
+        "end": "iceTurn",
+        "meters": 288.704,
+        "lineOfSight": false
+      },
+      {
+        "start": "exit1127",
+        "end": "snowfield",
+        "meters": 429.532,
+        "lineOfSight": false
+      },
+      {
+        "start": "exit1127",
+        "end": "openNorth",
+        "meters": 59.958,
+        "lineOfSight": true
+      },
+      {
+        "start": "exit1127",
+        "end": "openWest",
+        "meters": 416.328,
+        "lineOfSight": false
+      },
+      {
+        "start": "exit1127",
+        "end": "iceHead",
+        "meters": 264.646,
+        "lineOfSight": false
+      },
+      {
+        "start": "exit1127",
+        "end": "iceLanding",
+        "meters": 272.034,
+        "lineOfSight": false
+      },
+      {
+        "start": "landing1128",
+        "end": "spawn",
+        "meters": 245.832,
+        "lineOfSight": false
+      },
+      {
+        "start": "landing1128",
+        "end": "landing1117",
+        "meters": 387.29,
+        "lineOfSight": false
+      },
+      {
+        "start": "landing1128",
+        "end": "exit1118",
+        "meters": 391.289,
+        "lineOfSight": false
+      },
+      {
+        "start": "landing1128",
+        "end": "exit1119",
+        "meters": 156.488,
+        "lineOfSight": false
+      },
+      {
+        "start": "landing1128",
+        "end": "landing1120",
+        "meters": 149.824,
+        "lineOfSight": false
+      },
+      {
+        "start": "landing1128",
+        "end": "exit1127",
+        "meters": 7.0,
+        "lineOfSight": true
+      },
+      {
+        "start": "landing1128",
+        "end": "courtyard",
+        "meters": 277.52,
+        "lineOfSight": false
+      },
+      {
+        "start": "landing1128",
+        "end": "logsFront",
+        "meters": 286.568,
+        "lineOfSight": false
+      },
+      {
+        "start": "landing1128",
+        "end": "stairsHead",
+        "meters": 270.031,
+        "lineOfSight": false
+      },
+      {
+        "start": "landing1128",
+        "end": "stairsFoot",
+        "meters": 253.376,
+        "lineOfSight": false
+      },
+      {
+        "start": "landing1128",
+        "end": "westBridge",
+        "meters": 223.594,
+        "lineOfSight": false
+      },
+      {
+        "start": "landing1128",
+        "end": "arch",
+        "meters": 204.633,
+        "lineOfSight": false
+      },
+      {
+        "start": "landing1128",
+        "end": "eastBridge",
+        "meters": 177.229,
+        "lineOfSight": false
+      },
+      {
+        "start": "landing1128",
+        "end": "plumPath",
+        "meters": 147.529,
+        "lineOfSight": false
+      },
+      {
+        "start": "landing1128",
+        "end": "northBend",
+        "meters": 127.513,
+        "lineOfSight": false
+      },
+      {
+        "start": "landing1128",
+        "end": "upperPass",
+        "meters": 6.99,
+        "lineOfSight": true
+      },
+      {
+        "start": "landing1128",
+        "end": "poolLanding",
+        "meters": 348.349,
+        "lineOfSight": false
+      },
+      {
+        "start": "landing1128",
+        "end": "westFork",
+        "meters": 385.742,
+        "lineOfSight": false
+      },
+      {
+        "start": "landing1128",
+        "end": "westSteps",
+        "meters": 372.327,
+        "lineOfSight": false
+      },
+      {
+        "start": "landing1128",
+        "end": "hairpin",
+        "meters": 358.649,
+        "lineOfSight": false
+      },
+      {
+        "start": "landing1128",
+        "end": "highBend",
+        "meters": 329.615,
+        "lineOfSight": false
+      },
+      {
+        "start": "landing1128",
+        "end": "ridgePath",
+        "meters": 276.444,
+        "lineOfSight": false
+      },
+      {
+        "start": "landing1128",
+        "end": "pavilion",
+        "meters": 373.542,
+        "lineOfSight": false
+      },
+      {
+        "start": "landing1128",
+        "end": "pavilionFoot",
+        "meters": 342.775,
+        "lineOfSight": false
+      },
+      {
+        "start": "landing1128",
+        "end": "southCross",
+        "meters": 334.12,
+        "lineOfSight": false
+      },
+      {
+        "start": "landing1128",
+        "end": "southTurn",
+        "meters": 354.434,
+        "lineOfSight": false
+      },
+      {
+        "start": "landing1128",
+        "end": "eastFork",
+        "meters": 296.772,
+        "lineOfSight": false
+      },
+      {
+        "start": "landing1128",
+        "end": "iceFoot",
+        "meters": 283.204,
+        "lineOfSight": false
+      },
+      {
+        "start": "landing1128",
+        "end": "iceTurn",
+        "meters": 283.998,
+        "lineOfSight": false
+      },
+      {
+        "start": "landing1128",
+        "end": "snowfield",
+        "meters": 418.051,
+        "lineOfSight": false
+      },
+      {
+        "start": "landing1128",
+        "end": "openNorth",
+        "meters": 66.896,
+        "lineOfSight": true
+      },
+      {
+        "start": "landing1128",
+        "end": "openWest",
+        "meters": 404.847,
+        "lineOfSight": false
+      },
+      {
+        "start": "landing1128",
+        "end": "iceHead",
+        "meters": 259.939,
+        "lineOfSight": false
+      },
+      {
+        "start": "landing1128",
+        "end": "iceLanding",
+        "meters": 267.327,
+        "lineOfSight": false
+      },
+      {
+        "start": "courtyard",
+        "end": "spawn",
+        "meters": 31.907,
+        "lineOfSight": true
+      },
+      {
+        "start": "courtyard",
+        "end": "landing1117",
+        "meters": 290.764,
+        "lineOfSight": false
+      },
+      {
+        "start": "courtyard",
+        "end": "exit1118",
+        "meters": 291.244,
+        "lineOfSight": false
+      },
+      {
+        "start": "courtyard",
+        "end": "exit1119",
+        "meters": 428.376,
+        "lineOfSight": false
+      },
+      {
+        "start": "courtyard",
+        "end": "landing1120",
+        "meters": 421.712,
+        "lineOfSight": false
+      },
+      {
+        "start": "courtyard",
+        "end": "exit1127",
+        "meters": 282.711,
+        "lineOfSight": false
+      },
+      {
+        "start": "courtyard",
+        "end": "landing1128",
+        "meters": 277.388,
+        "lineOfSight": false
+      },
+      {
+        "start": "courtyard",
+        "end": "logsFront",
+        "meters": 36.349,
+        "lineOfSight": false
+      },
+      {
+        "start": "courtyard",
+        "end": "stairsHead",
+        "meters": 7.933,
+        "lineOfSight": true
+      },
+      {
+        "start": "courtyard",
+        "end": "stairsFoot",
+        "meters": 25.985,
+        "lineOfSight": true
+      },
+      {
+        "start": "courtyard",
+        "end": "westBridge",
+        "meters": 63.832,
+        "lineOfSight": true
+      },
+      {
+        "start": "courtyard",
+        "end": "arch",
+        "meters": 79.855,
+        "lineOfSight": false
+      },
+      {
+        "start": "courtyard",
+        "end": "eastBridge",
+        "meters": 101.808,
+        "lineOfSight": false
+      },
+      {
+        "start": "courtyard",
+        "end": "plumPath",
+        "meters": 136.043,
+        "lineOfSight": false
+      },
+      {
+        "start": "courtyard",
+        "end": "northBend",
+        "meters": 193.716,
+        "lineOfSight": false
+      },
+      {
+        "start": "courtyard",
+        "end": "upperPass",
+        "meters": 279.246,
+        "lineOfSight": false
+      },
+      {
+        "start": "courtyard",
+        "end": "poolLanding",
+        "meters": 119.391,
+        "lineOfSight": false
+      },
+      {
+        "start": "courtyard",
+        "end": "westFork",
+        "meters": 157.804,
+        "lineOfSight": false
+      },
+      {
+        "start": "courtyard",
+        "end": "westSteps",
+        "meters": 144.389,
+        "lineOfSight": false
+      },
+      {
+        "start": "courtyard",
+        "end": "hairpin",
+        "meters": 135.945,
+        "lineOfSight": false
+      },
+      {
+        "start": "courtyard",
+        "end": "highBend",
+        "meters": 101.416,
+        "lineOfSight": false
+      },
+      {
+        "start": "courtyard",
+        "end": "ridgePath",
+        "meters": 53.741,
+        "lineOfSight": false
+      },
+      {
+        "start": "courtyard",
+        "end": "pavilion",
+        "meters": 196.382,
+        "lineOfSight": false
+      },
+      {
+        "start": "courtyard",
+        "end": "pavilionFoot",
+        "meters": 162.999,
+        "lineOfSight": false
+      },
+      {
+        "start": "courtyard",
+        "end": "southCross",
+        "meters": 218.198,
+        "lineOfSight": false
+      },
+      {
+        "start": "courtyard",
+        "end": "southTurn",
+        "meters": 242.488,
+        "lineOfSight": false
+      },
+      {
+        "start": "courtyard",
+        "end": "eastFork",
+        "meters": 250.513,
+        "lineOfSight": false
+      },
+      {
+        "start": "courtyard",
+        "end": "iceFoot",
+        "meters": 133.866,
+        "lineOfSight": false
+      },
+      {
+        "start": "courtyard",
+        "end": "iceTurn",
+        "meters": 117.78,
+        "lineOfSight": false
+      },
+      {
+        "start": "courtyard",
+        "end": "snowfield",
+        "meters": 260.392,
+        "lineOfSight": false
+      },
+      {
+        "start": "courtyard",
+        "end": "openNorth",
+        "meters": 335.817,
+        "lineOfSight": false
+      },
+      {
+        "start": "courtyard",
+        "end": "openWest",
+        "meters": 176.909,
+        "lineOfSight": false
+      },
+      {
+        "start": "courtyard",
+        "end": "iceHead",
+        "meters": 97.131,
+        "lineOfSight": false
+      },
+      {
+        "start": "courtyard",
+        "end": "iceLanding",
+        "meters": 154.357,
+        "lineOfSight": false
+      },
+      {
+        "start": "logsFront",
+        "end": "spawn",
+        "meters": 43.222,
+        "lineOfSight": false
+      },
+      {
+        "start": "logsFront",
+        "end": "landing1117",
+        "meters": 302.213,
+        "lineOfSight": false
+      },
+      {
+        "start": "logsFront",
+        "end": "exit1118",
+        "meters": 302.693,
+        "lineOfSight": false
+      },
+      {
+        "start": "logsFront",
+        "end": "exit1119",
+        "meters": 437.424,
+        "lineOfSight": false
+      },
+      {
+        "start": "logsFront",
+        "end": "landing1120",
+        "meters": 430.76,
+        "lineOfSight": false
+      },
+      {
+        "start": "logsFront",
+        "end": "exit1127",
+        "meters": 291.891,
+        "lineOfSight": false
+      },
+      {
+        "start": "logsFront",
+        "end": "landing1128",
+        "meters": 286.568,
+        "lineOfSight": false
+      },
+      {
+        "start": "logsFront",
+        "end": "courtyard",
+        "meters": 36.349,
+        "lineOfSight": false
+      },
+      {
+        "start": "logsFront",
+        "end": "stairsHead",
+        "meters": 34.753,
+        "lineOfSight": false
+      },
+      {
+        "start": "logsFront",
+        "end": "stairsFoot",
+        "meters": 42.017,
+        "lineOfSight": false
+      },
+      {
+        "start": "logsFront",
+        "end": "westBridge",
+        "meters": 73.537,
+        "lineOfSight": false
+      },
+      {
+        "start": "logsFront",
+        "end": "arch",
+        "meters": 89.035,
+        "lineOfSight": false
+      },
+      {
+        "start": "logsFront",
+        "end": "eastBridge",
+        "meters": 110.987,
+        "lineOfSight": false
+      },
+      {
+        "start": "logsFront",
+        "end": "plumPath",
+        "meters": 145.222,
+        "lineOfSight": false
+      },
+      {
+        "start": "logsFront",
+        "end": "northBend",
+        "meters": 202.895,
+        "lineOfSight": false
+      },
+      {
+        "start": "logsFront",
+        "end": "upperPass",
+        "meters": 288.425,
+        "lineOfSight": false
+      },
+      {
+        "start": "logsFront",
+        "end": "poolLanding",
+        "meters": 140.251,
+        "lineOfSight": false
+      },
+      {
+        "start": "logsFront",
+        "end": "westFork",
+        "meters": 178.664,
+        "lineOfSight": false
+      },
+      {
+        "start": "logsFront",
+        "end": "westSteps",
+        "meters": 165.249,
+        "lineOfSight": false
+      },
+      {
+        "start": "logsFront",
+        "end": "hairpin",
+        "meters": 156.805,
+        "lineOfSight": false
+      },
+      {
+        "start": "logsFront",
+        "end": "highBend",
+        "meters": 122.276,
+        "lineOfSight": false
+      },
+      {
+        "start": "logsFront",
+        "end": "ridgePath",
+        "meters": 74.601,
+        "lineOfSight": false
+      },
+      {
+        "start": "logsFront",
+        "end": "pavilion",
+        "meters": 217.242,
+        "lineOfSight": false
+      },
+      {
+        "start": "logsFront",
+        "end": "pavilionFoot",
+        "meters": 183.859,
+        "lineOfSight": false
+      },
+      {
+        "start": "logsFront",
+        "end": "southCross",
+        "meters": 229.647,
+        "lineOfSight": false
+      },
+      {
+        "start": "logsFront",
+        "end": "southTurn",
+        "meters": 253.937,
+        "lineOfSight": false
+      },
+      {
+        "start": "logsFront",
+        "end": "eastFork",
+        "meters": 261.963,
+        "lineOfSight": false
+      },
+      {
+        "start": "logsFront",
+        "end": "iceFoot",
+        "meters": 145.315,
+        "lineOfSight": false
+      },
+      {
+        "start": "logsFront",
+        "end": "iceTurn",
+        "meters": 129.229,
+        "lineOfSight": false
+      },
+      {
+        "start": "logsFront",
+        "end": "snowfield",
+        "meters": 281.252,
+        "lineOfSight": false
+      },
+      {
+        "start": "logsFront",
+        "end": "openNorth",
+        "meters": 344.865,
+        "lineOfSight": false
+      },
+      {
+        "start": "logsFront",
+        "end": "openWest",
+        "meters": 197.769,
+        "lineOfSight": false
+      },
+      {
+        "start": "logsFront",
+        "end": "iceHead",
+        "meters": 108.58,
+        "lineOfSight": false
+      },
+      {
+        "start": "logsFront",
+        "end": "iceLanding",
+        "meters": 165.806,
+        "lineOfSight": false
+      },
+      {
+        "start": "stairsHead",
+        "end": "spawn",
+        "meters": 24.292,
+        "lineOfSight": true
+      },
+      {
+        "start": "stairsHead",
+        "end": "landing1117",
+        "meters": 282.886,
+        "lineOfSight": false
+      },
+      {
+        "start": "stairsHead",
+        "end": "exit1118",
+        "meters": 283.365,
+        "lineOfSight": false
+      },
+      {
+        "start": "stairsHead",
+        "end": "exit1119",
+        "meters": 420.888,
+        "lineOfSight": false
+      },
+      {
+        "start": "stairsHead",
+        "end": "landing1120",
+        "meters": 414.223,
+        "lineOfSight": false
+      },
+      {
+        "start": "stairsHead",
+        "end": "exit1127",
+        "meters": 275.354,
+        "lineOfSight": false
+      },
+      {
+        "start": "stairsHead",
+        "end": "landing1128",
+        "meters": 270.031,
+        "lineOfSight": false
+      },
+      {
+        "start": "stairsHead",
+        "end": "courtyard",
+        "meters": 7.933,
+        "lineOfSight": true
+      },
+      {
+        "start": "stairsHead",
+        "end": "logsFront",
+        "meters": 34.753,
+        "lineOfSight": false
+      },
+      {
+        "start": "stairsHead",
+        "end": "stairsFoot",
+        "meters": 18.065,
+        "lineOfSight": true
+      },
+      {
+        "start": "stairsHead",
+        "end": "westBridge",
+        "meters": 56.177,
+        "lineOfSight": true
+      },
+      {
+        "start": "stairsHead",
+        "end": "arch",
+        "meters": 72.498,
+        "lineOfSight": false
+      },
+      {
+        "start": "stairsHead",
+        "end": "eastBridge",
+        "meters": 94.451,
+        "lineOfSight": false
+      },
+      {
+        "start": "stairsHead",
+        "end": "plumPath",
+        "meters": 128.686,
+        "lineOfSight": false
+      },
+      {
+        "start": "stairsHead",
+        "end": "northBend",
+        "meters": 186.359,
+        "lineOfSight": false
+      },
+      {
+        "start": "stairsHead",
+        "end": "upperPass",
+        "meters": 271.889,
+        "lineOfSight": false
+      },
+      {
+        "start": "stairsHead",
+        "end": "poolLanding",
+        "meters": 111.732,
+        "lineOfSight": false
+      },
+      {
+        "start": "stairsHead",
+        "end": "westFork",
+        "meters": 150.144,
+        "lineOfSight": false
+      },
+      {
+        "start": "stairsHead",
+        "end": "westSteps",
+        "meters": 136.729,
+        "lineOfSight": false
+      },
+      {
+        "start": "stairsHead",
+        "end": "hairpin",
+        "meters": 128.286,
+        "lineOfSight": false
+      },
+      {
+        "start": "stairsHead",
+        "end": "highBend",
+        "meters": 93.757,
+        "lineOfSight": false
+      },
+      {
+        "start": "stairsHead",
+        "end": "ridgePath",
+        "meters": 46.081,
+        "lineOfSight": false
+      },
+      {
+        "start": "stairsHead",
+        "end": "pavilion",
+        "meters": 188.723,
+        "lineOfSight": false
+      },
+      {
+        "start": "stairsHead",
+        "end": "pavilionFoot",
+        "meters": 155.339,
+        "lineOfSight": false
+      },
+      {
+        "start": "stairsHead",
+        "end": "southCross",
+        "meters": 210.319,
+        "lineOfSight": false
+      },
+      {
+        "start": "stairsHead",
+        "end": "southTurn",
+        "meters": 234.609,
+        "lineOfSight": false
+      },
+      {
+        "start": "stairsHead",
+        "end": "eastFork",
+        "meters": 242.635,
+        "lineOfSight": false
+      },
+      {
+        "start": "stairsHead",
+        "end": "iceFoot",
+        "meters": 125.987,
+        "lineOfSight": false
+      },
+      {
+        "start": "stairsHead",
+        "end": "iceTurn",
+        "meters": 109.901,
+        "lineOfSight": false
+      },
+      {
+        "start": "stairsHead",
+        "end": "snowfield",
+        "meters": 252.732,
+        "lineOfSight": false
+      },
+      {
+        "start": "stairsHead",
+        "end": "openNorth",
+        "meters": 328.329,
+        "lineOfSight": false
+      },
+      {
+        "start": "stairsHead",
+        "end": "openWest",
+        "meters": 169.25,
+        "lineOfSight": false
+      },
+      {
+        "start": "stairsHead",
+        "end": "iceHead",
+        "meters": 89.252,
+        "lineOfSight": false
+      },
+      {
+        "start": "stairsHead",
+        "end": "iceLanding",
+        "meters": 146.479,
+        "lineOfSight": false
+      },
+      {
+        "start": "stairsFoot",
+        "end": "spawn",
+        "meters": 8.375,
+        "lineOfSight": true
+      },
+      {
+        "start": "stairsFoot",
+        "end": "landing1117",
+        "meters": 264.864,
+        "lineOfSight": false
+      },
+      {
+        "start": "stairsFoot",
+        "end": "exit1118",
+        "meters": 265.344,
+        "lineOfSight": false
+      },
+      {
+        "start": "stairsFoot",
+        "end": "exit1119",
+        "meters": 404.233,
+        "lineOfSight": false
+      },
+      {
+        "start": "stairsFoot",
+        "end": "landing1120",
+        "meters": 397.569,
+        "lineOfSight": false
+      },
+      {
+        "start": "stairsFoot",
+        "end": "exit1127",
+        "meters": 258.699,
+        "lineOfSight": false
+      },
+      {
+        "start": "stairsFoot",
+        "end": "landing1128",
+        "meters": 253.376,
+        "lineOfSight": false
+      },
+      {
+        "start": "stairsFoot",
+        "end": "courtyard",
+        "meters": 25.985,
+        "lineOfSight": true
+      },
+      {
+        "start": "stairsFoot",
+        "end": "logsFront",
+        "meters": 42.017,
+        "lineOfSight": false
+      },
+      {
+        "start": "stairsFoot",
+        "end": "stairsHead",
+        "meters": 18.065,
+        "lineOfSight": true
+      },
+      {
+        "start": "stairsFoot",
+        "end": "westBridge",
+        "meters": 38.769,
+        "lineOfSight": true
+      },
+      {
+        "start": "stairsFoot",
+        "end": "arch",
+        "meters": 55.843,
+        "lineOfSight": false
+      },
+      {
+        "start": "stairsFoot",
+        "end": "eastBridge",
+        "meters": 77.796,
+        "lineOfSight": false
+      },
+      {
+        "start": "stairsFoot",
+        "end": "plumPath",
+        "meters": 112.031,
+        "lineOfSight": false
+      },
+      {
+        "start": "stairsFoot",
+        "end": "northBend",
+        "meters": 169.704,
+        "lineOfSight": false
+      },
+      {
+        "start": "stairsFoot",
+        "end": "upperPass",
+        "meters": 255.234,
+        "lineOfSight": false
+      },
+      {
+        "start": "stairsFoot",
+        "end": "poolLanding",
+        "meters": 101.216,
+        "lineOfSight": false
+      },
+      {
+        "start": "stairsFoot",
+        "end": "westFork",
+        "meters": 139.629,
+        "lineOfSight": false
+      },
+      {
+        "start": "stairsFoot",
+        "end": "westSteps",
+        "meters": 126.214,
+        "lineOfSight": false
+      },
+      {
+        "start": "stairsFoot",
+        "end": "hairpin",
+        "meters": 116.788,
+        "lineOfSight": false
+      },
+      {
+        "start": "stairsFoot",
+        "end": "highBend",
+        "meters": 83.241,
+        "lineOfSight": false
+      },
+      {
+        "start": "stairsFoot",
+        "end": "ridgePath",
+        "meters": 34.583,
+        "lineOfSight": true
+      },
+      {
+        "start": "stairsFoot",
+        "end": "pavilion",
+        "meters": 177.225,
+        "lineOfSight": false
+      },
+      {
+        "start": "stairsFoot",
+        "end": "pavilionFoot",
+        "meters": 143.842,
+        "lineOfSight": false
+      },
+      {
+        "start": "stairsFoot",
+        "end": "southCross",
+        "meters": 192.298,
+        "lineOfSight": false
+      },
+      {
+        "start": "stairsFoot",
+        "end": "southTurn",
+        "meters": 216.588,
+        "lineOfSight": false
+      },
+      {
+        "start": "stairsFoot",
+        "end": "eastFork",
+        "meters": 224.614,
+        "lineOfSight": false
+      },
+      {
+        "start": "stairsFoot",
+        "end": "iceFoot",
+        "meters": 107.966,
+        "lineOfSight": false
+      },
+      {
+        "start": "stairsFoot",
+        "end": "iceTurn",
+        "meters": 91.88,
+        "lineOfSight": false
+      },
+      {
+        "start": "stairsFoot",
+        "end": "snowfield",
+        "meters": 241.234,
+        "lineOfSight": false
+      },
+      {
+        "start": "stairsFoot",
+        "end": "openNorth",
+        "meters": 311.674,
+        "lineOfSight": false
+      },
+      {
+        "start": "stairsFoot",
+        "end": "openWest",
+        "meters": 158.735,
+        "lineOfSight": false
+      },
+      {
+        "start": "stairsFoot",
+        "end": "iceHead",
+        "meters": 71.231,
+        "lineOfSight": false
+      },
+      {
+        "start": "stairsFoot",
+        "end": "iceLanding",
+        "meters": 128.457,
+        "lineOfSight": false
+      },
+      {
+        "start": "westBridge",
+        "end": "spawn",
+        "meters": 31.927,
+        "lineOfSight": true
+      },
+      {
+        "start": "westBridge",
+        "end": "landing1117",
+        "meters": 231.002,
+        "lineOfSight": false
+      },
+      {
+        "start": "westBridge",
+        "end": "exit1118",
+        "meters": 231.482,
+        "lineOfSight": false
+      },
+      {
+        "start": "westBridge",
+        "end": "exit1119",
+        "meters": 367.677,
+        "lineOfSight": false
+      },
+      {
+        "start": "westBridge",
+        "end": "landing1120",
+        "meters": 361.013,
+        "lineOfSight": false
+      },
+      {
+        "start": "westBridge",
+        "end": "exit1127",
+        "meters": 222.143,
+        "lineOfSight": false
+      },
+      {
+        "start": "westBridge",
+        "end": "landing1128",
+        "meters": 216.82,
+        "lineOfSight": false
+      },
+      {
+        "start": "westBridge",
+        "end": "courtyard",
+        "meters": 63.832,
+        "lineOfSight": true
+      },
+      {
+        "start": "westBridge",
+        "end": "logsFront",
+        "meters": 73.537,
+        "lineOfSight": false
+      },
+      {
+        "start": "westBridge",
+        "end": "stairsHead",
+        "meters": 56.177,
+        "lineOfSight": true
+      },
+      {
+        "start": "westBridge",
+        "end": "stairsFoot",
+        "meters": 38.769,
+        "lineOfSight": true
+      },
+      {
+        "start": "westBridge",
+        "end": "arch",
+        "meters": 19.419,
+        "lineOfSight": false
+      },
+      {
+        "start": "westBridge",
+        "end": "eastBridge",
+        "meters": 41.24,
+        "lineOfSight": false
+      },
+      {
+        "start": "westBridge",
+        "end": "plumPath",
+        "meters": 75.475,
+        "lineOfSight": false
+      },
+      {
+        "start": "westBridge",
+        "end": "northBend",
+        "meters": 133.148,
+        "lineOfSight": false
+      },
+      {
+        "start": "westBridge",
+        "end": "upperPass",
+        "meters": 218.678,
+        "lineOfSight": false
+      },
+      {
+        "start": "westBridge",
+        "end": "poolLanding",
+        "meters": 132.049,
+        "lineOfSight": false
+      },
+      {
+        "start": "westBridge",
+        "end": "westFork",
+        "meters": 169.441,
+        "lineOfSight": false
+      },
+      {
+        "start": "westBridge",
+        "end": "westSteps",
+        "meters": 156.026,
+        "lineOfSight": false
+      },
+      {
+        "start": "westBridge",
+        "end": "hairpin",
+        "meters": 142.348,
+        "lineOfSight": false
+      },
+      {
+        "start": "westBridge",
+        "end": "highBend",
+        "meters": 113.314,
+        "lineOfSight": false
+      },
+      {
+        "start": "westBridge",
+        "end": "ridgePath",
+        "meters": 60.144,
+        "lineOfSight": false
+      },
+      {
+        "start": "westBridge",
+        "end": "pavilion",
+        "meters": 193.125,
+        "lineOfSight": false
+      },
+      {
+        "start": "westBridge",
+        "end": "pavilionFoot",
+        "meters": 169.402,
+        "lineOfSight": false
+      },
+      {
+        "start": "westBridge",
+        "end": "southCross",
+        "meters": 158.436,
+        "lineOfSight": false
+      },
+      {
+        "start": "westBridge",
+        "end": "southTurn",
+        "meters": 182.726,
+        "lineOfSight": false
+      },
+      {
+        "start": "westBridge",
+        "end": "eastFork",
+        "meters": 190.751,
+        "lineOfSight": false
+      },
+      {
+        "start": "westBridge",
+        "end": "iceFoot",
+        "meters": 74.103,
+        "lineOfSight": false
+      },
+      {
+        "start": "westBridge",
+        "end": "iceTurn",
+        "meters": 58.017,
+        "lineOfSight": false
+      },
+      {
+        "start": "westBridge",
+        "end": "snowfield",
+        "meters": 244.081,
+        "lineOfSight": false
+      },
+      {
+        "start": "westBridge",
+        "end": "openNorth",
+        "meters": 275.118,
+        "lineOfSight": false
+      },
+      {
+        "start": "westBridge",
+        "end": "openWest",
+        "meters": 188.547,
+        "lineOfSight": false
+      },
+      {
+        "start": "westBridge",
+        "end": "iceHead",
+        "meters": 37.369,
+        "lineOfSight": false
+      },
+      {
+        "start": "westBridge",
+        "end": "iceLanding",
+        "meters": 94.595,
+        "lineOfSight": false
+      },
+      {
+        "start": "arch",
+        "end": "spawn",
+        "meters": 48.299,
+        "lineOfSight": false
+      },
+      {
+        "start": "arch",
+        "end": "landing1117",
+        "meters": 249.397,
+        "lineOfSight": false
+      },
+      {
+        "start": "arch",
+        "end": "exit1118",
+        "meters": 249.876,
+        "lineOfSight": false
+      },
+      {
+        "start": "arch",
+        "end": "exit1119",
+        "meters": 348.715,
+        "lineOfSight": false
+      },
+      {
+        "start": "arch",
+        "end": "landing1120",
+        "meters": 342.051,
+        "lineOfSight": false
+      },
+      {
+        "start": "arch",
+        "end": "exit1127",
+        "meters": 203.182,
+        "lineOfSight": false
+      },
+      {
+        "start": "arch",
+        "end": "landing1128",
+        "meters": 197.859,
+        "lineOfSight": false
+      },
+      {
+        "start": "arch",
+        "end": "courtyard",
+        "meters": 79.986,
+        "lineOfSight": false
+      },
+      {
+        "start": "arch",
+        "end": "logsFront",
+        "meters": 89.035,
+        "lineOfSight": false
+      },
+      {
+        "start": "arch",
+        "end": "stairsHead",
+        "meters": 72.498,
+        "lineOfSight": false
+      },
+      {
+        "start": "arch",
+        "end": "stairsFoot",
+        "meters": 55.843,
+        "lineOfSight": false
+      },
+      {
+        "start": "arch",
+        "end": "westBridge",
+        "meters": 19.419,
+        "lineOfSight": false
+      },
+      {
+        "start": "arch",
+        "end": "eastBridge",
+        "meters": 22.28,
+        "lineOfSight": true
+      },
+      {
+        "start": "arch",
+        "end": "plumPath",
+        "meters": 56.513,
+        "lineOfSight": false
+      },
+      {
+        "start": "arch",
+        "end": "northBend",
+        "meters": 114.187,
+        "lineOfSight": false
+      },
+      {
+        "start": "arch",
+        "end": "upperPass",
+        "meters": 199.717,
+        "lineOfSight": false
+      },
+      {
+        "start": "arch",
+        "end": "poolLanding",
+        "meters": 150.903,
+        "lineOfSight": false
+      },
+      {
+        "start": "arch",
+        "end": "westFork",
+        "meters": 188.303,
+        "lineOfSight": false
+      },
+      {
+        "start": "arch",
+        "end": "westSteps",
+        "meters": 174.888,
+        "lineOfSight": false
+      },
+      {
+        "start": "arch",
+        "end": "hairpin",
+        "meters": 161.209,
+        "lineOfSight": false
+      },
+      {
+        "start": "arch",
+        "end": "highBend",
+        "meters": 132.175,
+        "lineOfSight": false
+      },
+      {
+        "start": "arch",
+        "end": "ridgePath",
+        "meters": 79.005,
+        "lineOfSight": false
+      },
+      {
+        "start": "arch",
+        "end": "pavilion",
+        "meters": 221.646,
+        "lineOfSight": false
+      },
+      {
+        "start": "arch",
+        "end": "pavilionFoot",
+        "meters": 188.263,
+        "lineOfSight": false
+      },
+      {
+        "start": "arch",
+        "end": "southCross",
+        "meters": 176.831,
+        "lineOfSight": false
+      },
+      {
+        "start": "arch",
+        "end": "southTurn",
+        "meters": 201.121,
+        "lineOfSight": false
+      },
+      {
+        "start": "arch",
+        "end": "eastFork",
+        "meters": 180.758,
+        "lineOfSight": false
+      },
+      {
+        "start": "arch",
+        "end": "iceFoot",
+        "meters": 92.498,
+        "lineOfSight": false
+      },
+      {
+        "start": "arch",
+        "end": "iceTurn",
+        "meters": 76.412,
+        "lineOfSight": false
+      },
+      {
+        "start": "arch",
+        "end": "snowfield",
+        "meters": 262.476,
+        "lineOfSight": false
+      },
+      {
+        "start": "arch",
+        "end": "openNorth",
+        "meters": 256.157,
+        "lineOfSight": false
+      },
+      {
+        "start": "arch",
+        "end": "openWest",
+        "meters": 207.408,
+        "lineOfSight": false
+      },
+      {
+        "start": "arch",
+        "end": "iceHead",
+        "meters": 55.764,
+        "lineOfSight": false
+      },
+      {
+        "start": "arch",
+        "end": "iceLanding",
+        "meters": 112.99,
+        "lineOfSight": false
+      },
+      {
+        "start": "eastBridge",
+        "end": "spawn",
+        "meters": 70.251,
+        "lineOfSight": false
+      },
+      {
+        "start": "eastBridge",
+        "end": "landing1117",
+        "meters": 243.616,
+        "lineOfSight": false
+      },
+      {
+        "start": "eastBridge",
+        "end": "exit1118",
+        "meters": 247.614,
+        "lineOfSight": false
+      },
+      {
+        "start": "eastBridge",
+        "end": "exit1119",
+        "meters": 326.703,
+        "lineOfSight": false
+      },
+      {
+        "start": "eastBridge",
+        "end": "landing1120",
+        "meters": 320.038,
+        "lineOfSight": false
+      },
+      {
+        "start": "eastBridge",
+        "end": "exit1127",
+        "meters": 181.169,
+        "lineOfSight": false
+      },
+      {
+        "start": "eastBridge",
+        "end": "landing1128",
+        "meters": 175.846,
+        "lineOfSight": false
+      },
+      {
+        "start": "eastBridge",
+        "end": "courtyard",
+        "meters": 101.939,
+        "lineOfSight": false
+      },
+      {
+        "start": "eastBridge",
+        "end": "logsFront",
+        "meters": 110.987,
+        "lineOfSight": false
+      },
+      {
+        "start": "eastBridge",
+        "end": "stairsHead",
+        "meters": 94.451,
+        "lineOfSight": false
+      },
+      {
+        "start": "eastBridge",
+        "end": "stairsFoot",
+        "meters": 77.796,
+        "lineOfSight": false
+      },
+      {
+        "start": "eastBridge",
+        "end": "westBridge",
+        "meters": 41.24,
+        "lineOfSight": false
+      },
+      {
+        "start": "eastBridge",
+        "end": "arch",
+        "meters": 22.28,
+        "lineOfSight": true
+      },
+      {
+        "start": "eastBridge",
+        "end": "plumPath",
+        "meters": 34.5,
+        "lineOfSight": false
+      },
+      {
+        "start": "eastBridge",
+        "end": "northBend",
+        "meters": 92.174,
+        "lineOfSight": false
+      },
+      {
+        "start": "eastBridge",
+        "end": "upperPass",
+        "meters": 177.704,
+        "lineOfSight": false
+      },
+      {
+        "start": "eastBridge",
+        "end": "poolLanding",
+        "meters": 172.768,
+        "lineOfSight": false
+      },
+      {
+        "start": "eastBridge",
+        "end": "westFork",
+        "meters": 210.161,
+        "lineOfSight": false
+      },
+      {
+        "start": "eastBridge",
+        "end": "westSteps",
+        "meters": 196.746,
+        "lineOfSight": false
+      },
+      {
+        "start": "eastBridge",
+        "end": "hairpin",
+        "meters": 183.068,
+        "lineOfSight": false
+      },
+      {
+        "start": "eastBridge",
+        "end": "highBend",
+        "meters": 154.034,
+        "lineOfSight": false
+      },
+      {
+        "start": "eastBridge",
+        "end": "ridgePath",
+        "meters": 100.864,
+        "lineOfSight": false
+      },
+      {
+        "start": "eastBridge",
+        "end": "pavilion",
+        "meters": 243.505,
+        "lineOfSight": false
+      },
+      {
+        "start": "eastBridge",
+        "end": "pavilionFoot",
+        "meters": 210.122,
+        "lineOfSight": false
+      },
+      {
+        "start": "eastBridge",
+        "end": "southCross",
+        "meters": 198.652,
+        "lineOfSight": false
+      },
+      {
+        "start": "eastBridge",
+        "end": "southTurn",
+        "meters": 210.76,
+        "lineOfSight": false
+      },
+      {
+        "start": "eastBridge",
+        "end": "eastFork",
+        "meters": 158.489,
+        "lineOfSight": false
+      },
+      {
+        "start": "eastBridge",
+        "end": "iceFoot",
+        "meters": 114.319,
+        "lineOfSight": false
+      },
+      {
+        "start": "eastBridge",
+        "end": "iceTurn",
+        "meters": 98.233,
+        "lineOfSight": false
+      },
+      {
+        "start": "eastBridge",
+        "end": "snowfield",
+        "meters": 284.297,
+        "lineOfSight": false
+      },
+      {
+        "start": "eastBridge",
+        "end": "openNorth",
+        "meters": 234.144,
+        "lineOfSight": false
+      },
+      {
+        "start": "eastBridge",
+        "end": "openWest",
+        "meters": 229.267,
+        "lineOfSight": false
+      },
+      {
+        "start": "eastBridge",
+        "end": "iceHead",
+        "meters": 77.585,
+        "lineOfSight": false
+      },
+      {
+        "start": "eastBridge",
+        "end": "iceLanding",
+        "meters": 123.653,
+        "lineOfSight": false
+      },
+      {
+        "start": "plumPath",
+        "end": "spawn",
+        "meters": 104.486,
+        "lineOfSight": false
+      },
+      {
+        "start": "plumPath",
+        "end": "landing1117",
+        "meters": 236.762,
+        "lineOfSight": false
+      },
+      {
+        "start": "plumPath",
+        "end": "exit1118",
+        "meters": 240.76,
+        "lineOfSight": false
+      },
+      {
+        "start": "plumPath",
+        "end": "exit1119",
+        "meters": 297.003,
+        "lineOfSight": false
+      },
+      {
+        "start": "plumPath",
+        "end": "landing1120",
+        "meters": 290.339,
+        "lineOfSight": false
+      },
+      {
+        "start": "plumPath",
+        "end": "exit1127",
+        "meters": 151.469,
+        "lineOfSight": false
+      },
+      {
+        "start": "plumPath",
+        "end": "landing1128",
+        "meters": 146.146,
+        "lineOfSight": false
+      },
+      {
+        "start": "plumPath",
+        "end": "courtyard",
+        "meters": 136.174,
+        "lineOfSight": false
+      },
+      {
+        "start": "plumPath",
+        "end": "logsFront",
+        "meters": 145.222,
+        "lineOfSight": false
+      },
+      {
+        "start": "plumPath",
+        "end": "stairsHead",
+        "meters": 128.686,
+        "lineOfSight": false
+      },
+      {
+        "start": "plumPath",
+        "end": "stairsFoot",
+        "meters": 112.031,
+        "lineOfSight": false
+      },
+      {
+        "start": "plumPath",
+        "end": "westBridge",
+        "meters": 75.475,
+        "lineOfSight": false
+      },
+      {
+        "start": "plumPath",
+        "end": "arch",
+        "meters": 56.513,
+        "lineOfSight": false
+      },
+      {
+        "start": "plumPath",
+        "end": "eastBridge",
+        "meters": 34.5,
+        "lineOfSight": false
+      },
+      {
+        "start": "plumPath",
+        "end": "northBend",
+        "meters": 60.093,
+        "lineOfSight": true
+      },
+      {
+        "start": "plumPath",
+        "end": "upperPass",
+        "meters": 148.004,
+        "lineOfSight": false
+      },
+      {
+        "start": "plumPath",
+        "end": "poolLanding",
+        "meters": 207.003,
+        "lineOfSight": false
+      },
+      {
+        "start": "plumPath",
+        "end": "westFork",
+        "meters": 244.397,
+        "lineOfSight": false
+      },
+      {
+        "start": "plumPath",
+        "end": "westSteps",
+        "meters": 230.981,
+        "lineOfSight": false
+      },
+      {
+        "start": "plumPath",
+        "end": "hairpin",
+        "meters": 217.303,
+        "lineOfSight": false
+      },
+      {
+        "start": "plumPath",
+        "end": "highBend",
+        "meters": 188.269,
+        "lineOfSight": false
+      },
+      {
+        "start": "plumPath",
+        "end": "ridgePath",
+        "meters": 135.099,
+        "lineOfSight": false
+      },
+      {
+        "start": "plumPath",
+        "end": "pavilion",
+        "meters": 229.787,
+        "lineOfSight": false
+      },
+      {
+        "start": "plumPath",
+        "end": "pavilionFoot",
+        "meters": 199.02,
+        "lineOfSight": false
+      },
+      {
+        "start": "plumPath",
+        "end": "southCross",
+        "meters": 190.365,
+        "lineOfSight": false
+      },
+      {
+        "start": "plumPath",
+        "end": "southTurn",
+        "meters": 203.905,
+        "lineOfSight": false
+      },
+      {
+        "start": "plumPath",
+        "end": "eastFork",
+        "meters": 151.635,
+        "lineOfSight": false
+      },
+      {
+        "start": "plumPath",
+        "end": "iceFoot",
+        "meters": 132.675,
+        "lineOfSight": false
+      },
+      {
+        "start": "plumPath",
+        "end": "iceTurn",
+        "meters": 132.793,
+        "lineOfSight": false
+      },
+      {
+        "start": "plumPath",
+        "end": "snowfield",
+        "meters": 274.296,
+        "lineOfSight": false
+      },
+      {
+        "start": "plumPath",
+        "end": "openNorth",
+        "meters": 204.444,
+        "lineOfSight": false
+      },
+      {
+        "start": "plumPath",
+        "end": "openWest",
+        "meters": 263.502,
+        "lineOfSight": false
+      },
+      {
+        "start": "plumPath",
+        "end": "iceHead",
+        "meters": 112.145,
+        "lineOfSight": false
+      },
+      {
+        "start": "plumPath",
+        "end": "iceLanding",
+        "meters": 116.798,
+        "lineOfSight": false
+      },
+      {
+        "start": "northBend",
+        "end": "spawn",
+        "meters": 162.16,
+        "lineOfSight": false
+      },
+      {
+        "start": "northBend",
+        "end": "landing1117",
+        "meters": 286.065,
+        "lineOfSight": false
+      },
+      {
+        "start": "northBend",
+        "end": "exit1118",
+        "meters": 290.063,
+        "lineOfSight": false
+      },
+      {
+        "start": "northBend",
+        "end": "exit1119",
+        "meters": 285.149,
+        "lineOfSight": false
+      },
+      {
+        "start": "northBend",
+        "end": "landing1120",
+        "meters": 278.485,
+        "lineOfSight": false
+      },
+      {
+        "start": "northBend",
+        "end": "exit1127",
+        "meters": 132.676,
+        "lineOfSight": false
+      },
+      {
+        "start": "northBend",
+        "end": "landing1128",
+        "meters": 126.091,
+        "lineOfSight": false
+      },
+      {
+        "start": "northBend",
+        "end": "courtyard",
+        "meters": 193.847,
+        "lineOfSight": false
+      },
+      {
+        "start": "northBend",
+        "end": "logsFront",
+        "meters": 202.895,
+        "lineOfSight": false
+      },
+      {
+        "start": "northBend",
+        "end": "stairsHead",
+        "meters": 186.359,
+        "lineOfSight": false
+      },
+      {
+        "start": "northBend",
+        "end": "stairsFoot",
+        "meters": 169.704,
+        "lineOfSight": false
+      },
+      {
+        "start": "northBend",
+        "end": "westBridge",
+        "meters": 133.148,
+        "lineOfSight": false
+      },
+      {
+        "start": "northBend",
+        "end": "arch",
+        "meters": 114.187,
+        "lineOfSight": false
+      },
+      {
+        "start": "northBend",
+        "end": "eastBridge",
+        "meters": 92.174,
+        "lineOfSight": false
+      },
+      {
+        "start": "northBend",
+        "end": "plumPath",
+        "meters": 60.093,
+        "lineOfSight": true
+      },
+      {
+        "start": "northBend",
+        "end": "upperPass",
+        "meters": 132.13,
+        "lineOfSight": false
+      },
+      {
+        "start": "northBend",
+        "end": "poolLanding",
+        "meters": 264.677,
+        "lineOfSight": false
+      },
+      {
+        "start": "northBend",
+        "end": "westFork",
+        "meters": 302.07,
+        "lineOfSight": false
+      },
+      {
+        "start": "northBend",
+        "end": "westSteps",
+        "meters": 288.655,
+        "lineOfSight": false
+      },
+      {
+        "start": "northBend",
+        "end": "hairpin",
+        "meters": 270.189,
+        "lineOfSight": false
+      },
+      {
+        "start": "northBend",
+        "end": "highBend",
+        "meters": 245.942,
+        "lineOfSight": false
+      },
+      {
+        "start": "northBend",
+        "end": "ridgePath",
+        "meters": 192.772,
+        "lineOfSight": false
+      },
+      {
+        "start": "northBend",
+        "end": "pavilion",
+        "meters": 279.526,
+        "lineOfSight": false
+      },
+      {
+        "start": "northBend",
+        "end": "pavilionFoot",
+        "meters": 248.76,
+        "lineOfSight": false
+      },
+      {
+        "start": "northBend",
+        "end": "southCross",
+        "meters": 240.105,
+        "lineOfSight": false
+      },
+      {
+        "start": "northBend",
+        "end": "southTurn",
+        "meters": 253.645,
+        "lineOfSight": false
+      },
+      {
+        "start": "northBend",
+        "end": "eastFork",
+        "meters": 200.938,
+        "lineOfSight": false
+      },
+      {
+        "start": "northBend",
+        "end": "iceFoot",
+        "meters": 182.415,
+        "lineOfSight": false
+      },
+      {
+        "start": "northBend",
+        "end": "iceTurn",
+        "meters": 192.651,
+        "lineOfSight": false
+      },
+      {
+        "start": "northBend",
+        "end": "snowfield",
+        "meters": 324.036,
+        "lineOfSight": false
+      },
+      {
+        "start": "northBend",
+        "end": "openNorth",
+        "meters": 192.59,
+        "lineOfSight": false
+      },
+      {
+        "start": "northBend",
+        "end": "openWest",
+        "meters": 321.175,
+        "lineOfSight": false
+      },
+      {
+        "start": "northBend",
+        "end": "iceHead",
+        "meters": 169.493,
+        "lineOfSight": false
+      },
+      {
+        "start": "northBend",
+        "end": "iceLanding",
+        "meters": 166.538,
+        "lineOfSight": false
+      },
+      {
+        "start": "upperPass",
+        "end": "spawn",
+        "meters": 252.77,
+        "lineOfSight": false
+      },
+      {
+        "start": "upperPass",
+        "end": "landing1117",
+        "meters": 387.455,
+        "lineOfSight": false
+      },
+      {
+        "start": "upperPass",
+        "end": "exit1118",
+        "meters": 391.453,
+        "lineOfSight": false
+      },
+      {
+        "start": "upperPass",
+        "end": "exit1119",
+        "meters": 149.096,
+        "lineOfSight": false
+      },
+      {
+        "start": "upperPass",
+        "end": "landing1120",
+        "meters": 142.432,
+        "lineOfSight": false
+      },
+      {
+        "start": "upperPass",
+        "end": "exit1127",
+        "meters": 4.696,
+        "lineOfSight": true
+      },
+      {
+        "start": "upperPass",
+        "end": "landing1128",
+        "meters": 6.99,
+        "lineOfSight": true
+      },
+      {
+        "start": "upperPass",
+        "end": "courtyard",
+        "meters": 284.458,
+        "lineOfSight": false
+      },
+      {
+        "start": "upperPass",
+        "end": "logsFront",
+        "meters": 293.506,
+        "lineOfSight": false
+      },
+      {
+        "start": "upperPass",
+        "end": "stairsHead",
+        "meters": 276.97,
+        "lineOfSight": false
+      },
+      {
+        "start": "upperPass",
+        "end": "stairsFoot",
+        "meters": 260.315,
+        "lineOfSight": false
+      },
+      {
+        "start": "upperPass",
+        "end": "westBridge",
+        "meters": 223.759,
+        "lineOfSight": false
+      },
+      {
+        "start": "upperPass",
+        "end": "arch",
+        "meters": 204.797,
+        "lineOfSight": false
+      },
+      {
+        "start": "upperPass",
+        "end": "eastBridge",
+        "meters": 182.785,
+        "lineOfSight": false
+      },
+      {
+        "start": "upperPass",
+        "end": "plumPath",
+        "meters": 149.175,
+        "lineOfSight": false
+      },
+      {
+        "start": "upperPass",
+        "end": "northBend",
+        "meters": 132.031,
+        "lineOfSight": false
+      },
+      {
+        "start": "upperPass",
+        "end": "poolLanding",
+        "meters": 355.287,
+        "lineOfSight": false
+      },
+      {
+        "start": "upperPass",
+        "end": "westFork",
+        "meters": 392.68,
+        "lineOfSight": false
+      },
+      {
+        "start": "upperPass",
+        "end": "westSteps",
+        "meters": 379.265,
+        "lineOfSight": false
+      },
+      {
+        "start": "upperPass",
+        "end": "hairpin",
+        "meters": 365.587,
+        "lineOfSight": false
+      },
+      {
+        "start": "upperPass",
+        "end": "highBend",
+        "meters": 336.553,
+        "lineOfSight": false
+      },
+      {
+        "start": "upperPass",
+        "end": "ridgePath",
+        "meters": 283.383,
+        "lineOfSight": false
+      },
+      {
+        "start": "upperPass",
+        "end": "pavilion",
+        "meters": 380.48,
+        "lineOfSight": false
+      },
+      {
+        "start": "upperPass",
+        "end": "pavilionFoot",
+        "meters": 349.714,
+        "lineOfSight": false
+      },
+      {
+        "start": "upperPass",
+        "end": "southCross",
+        "meters": 341.059,
+        "lineOfSight": false
+      },
+      {
+        "start": "upperPass",
+        "end": "southTurn",
+        "meters": 354.599,
+        "lineOfSight": false
+      },
+      {
+        "start": "upperPass",
+        "end": "eastFork",
+        "meters": 302.328,
+        "lineOfSight": false
+      },
+      {
+        "start": "upperPass",
+        "end": "iceFoot",
+        "meters": 283.369,
+        "lineOfSight": false
+      },
+      {
+        "start": "upperPass",
+        "end": "iceTurn",
+        "meters": 284.162,
+        "lineOfSight": false
+      },
+      {
+        "start": "upperPass",
+        "end": "snowfield",
+        "meters": 424.99,
+        "lineOfSight": false
+      },
+      {
+        "start": "upperPass",
+        "end": "openNorth",
+        "meters": 61.078,
+        "lineOfSight": true
+      },
+      {
+        "start": "upperPass",
+        "end": "openWest",
+        "meters": 411.786,
+        "lineOfSight": false
+      },
+      {
+        "start": "upperPass",
+        "end": "iceHead",
+        "meters": 260.104,
+        "lineOfSight": false
+      },
+      {
+        "start": "upperPass",
+        "end": "iceLanding",
+        "meters": 267.492,
+        "lineOfSight": false
+      },
+      {
+        "start": "poolLanding",
+        "end": "spawn",
+        "meters": 108.128,
+        "lineOfSight": false
+      },
+      {
+        "start": "poolLanding",
+        "end": "landing1117",
+        "meters": 249.096,
+        "lineOfSight": false
+      },
+      {
+        "start": "poolLanding",
+        "end": "exit1118",
+        "meters": 246.022,
+        "lineOfSight": false
+      },
+      {
+        "start": "poolLanding",
+        "end": "exit1119",
+        "meters": 499.205,
+        "lineOfSight": false
+      },
+      {
+        "start": "poolLanding",
+        "end": "landing1120",
+        "meters": 492.541,
+        "lineOfSight": false
+      },
+      {
+        "start": "poolLanding",
+        "end": "exit1127",
+        "meters": 352.804,
+        "lineOfSight": false
+      },
+      {
+        "start": "poolLanding",
+        "end": "landing1128",
+        "meters": 347.481,
+        "lineOfSight": false
+      },
+      {
+        "start": "poolLanding",
+        "end": "courtyard",
+        "meters": 124.777,
+        "lineOfSight": false
+      },
+      {
+        "start": "poolLanding",
+        "end": "logsFront",
+        "meters": 139.478,
+        "lineOfSight": false
+      },
+      {
+        "start": "poolLanding",
+        "end": "stairsHead",
+        "meters": 117.118,
+        "lineOfSight": false
+      },
+      {
+        "start": "poolLanding",
+        "end": "stairsFoot",
+        "meters": 100.444,
+        "lineOfSight": false
+      },
+      {
+        "start": "poolLanding",
+        "end": "westBridge",
+        "meters": 131.18,
+        "lineOfSight": false
+      },
+      {
+        "start": "poolLanding",
+        "end": "arch",
+        "meters": 150.041,
+        "lineOfSight": false
+      },
+      {
+        "start": "poolLanding",
+        "end": "eastBridge",
+        "meters": 171.9,
+        "lineOfSight": false
+      },
+      {
+        "start": "poolLanding",
+        "end": "plumPath",
+        "meters": 206.135,
+        "lineOfSight": false
+      },
+      {
+        "start": "poolLanding",
+        "end": "northBend",
+        "meters": 263.788,
+        "lineOfSight": false
+      },
+      {
+        "start": "poolLanding",
+        "end": "upperPass",
+        "meters": 349.338,
+        "lineOfSight": false
+      },
+      {
+        "start": "poolLanding",
+        "end": "westFork",
+        "meters": 53.406,
+        "lineOfSight": false
+      },
+      {
+        "start": "poolLanding",
+        "end": "westSteps",
+        "meters": 38.815,
+        "lineOfSight": false
+      },
+      {
+        "start": "poolLanding",
+        "end": "hairpin",
+        "meters": 61.8,
+        "lineOfSight": false
+      },
+      {
+        "start": "poolLanding",
+        "end": "highBend",
+        "meters": 19.11,
+        "lineOfSight": true
+      },
+      {
+        "start": "poolLanding",
+        "end": "ridgePath",
+        "meters": 71.086,
+        "lineOfSight": true
+      },
+      {
+        "start": "poolLanding",
+        "end": "pavilion",
+        "meters": 122.346,
+        "lineOfSight": false
+      },
+      {
+        "start": "poolLanding",
+        "end": "pavilionFoot",
+        "meters": 88.962,
+        "lineOfSight": false
+      },
+      {
+        "start": "poolLanding",
+        "end": "southCross",
+        "meters": 135.094,
+        "lineOfSight": false
+      },
+      {
+        "start": "poolLanding",
+        "end": "southTurn",
+        "meters": 183.933,
+        "lineOfSight": false
+      },
+      {
+        "start": "poolLanding",
+        "end": "eastFork",
+        "meters": 234.812,
+        "lineOfSight": false
+      },
+      {
+        "start": "poolLanding",
+        "end": "iceFoot",
+        "meters": 172.142,
+        "lineOfSight": false
+      },
+      {
+        "start": "poolLanding",
+        "end": "iceTurn",
+        "meters": 181.62,
+        "lineOfSight": false
+      },
+      {
+        "start": "poolLanding",
+        "end": "snowfield",
+        "meters": 150.753,
+        "lineOfSight": false
+      },
+      {
+        "start": "poolLanding",
+        "end": "openNorth",
+        "meters": 405.778,
+        "lineOfSight": false
+      },
+      {
+        "start": "poolLanding",
+        "end": "openWest",
+        "meters": 72.511,
+        "lineOfSight": false
+      },
+      {
+        "start": "poolLanding",
+        "end": "iceHead",
+        "meters": 160.971,
+        "lineOfSight": false
+      },
+      {
+        "start": "poolLanding",
+        "end": "iceLanding",
+        "meters": 166.6,
+        "lineOfSight": false
+      },
+      {
+        "start": "westFork",
+        "end": "spawn",
+        "meters": 147.737,
+        "lineOfSight": false
+      },
+      {
+        "start": "westFork",
+        "end": "landing1117",
+        "meters": 207.368,
+        "lineOfSight": true
+      },
+      {
+        "start": "westFork",
+        "end": "exit1118",
+        "meters": 202.413,
+        "lineOfSight": false
+      },
+      {
+        "start": "westFork",
+        "end": "exit1119",
+        "meters": 544.626,
+        "lineOfSight": false
+      },
+      {
+        "start": "westFork",
+        "end": "landing1120",
+        "meters": 537.962,
+        "lineOfSight": false
+      },
+      {
+        "start": "westFork",
+        "end": "exit1127",
+        "meters": 391.071,
+        "lineOfSight": false
+      },
+      {
+        "start": "westFork",
+        "end": "landing1128",
+        "meters": 385.748,
+        "lineOfSight": false
+      },
+      {
+        "start": "westFork",
+        "end": "courtyard",
+        "meters": 163.044,
+        "lineOfSight": false
+      },
+      {
+        "start": "westFork",
+        "end": "logsFront",
+        "meters": 179.087,
+        "lineOfSight": false
+      },
+      {
+        "start": "westFork",
+        "end": "stairsHead",
+        "meters": 155.385,
+        "lineOfSight": false
+      },
+      {
+        "start": "westFork",
+        "end": "stairsFoot",
+        "meters": 140.052,
+        "lineOfSight": false
+      },
+      {
+        "start": "westFork",
+        "end": "westBridge",
+        "meters": 169.447,
+        "lineOfSight": false
+      },
+      {
+        "start": "westFork",
+        "end": "arch",
+        "meters": 188.309,
+        "lineOfSight": false
+      },
+      {
+        "start": "westFork",
+        "end": "eastBridge",
+        "meters": 210.167,
+        "lineOfSight": false
+      },
+      {
+        "start": "westFork",
+        "end": "plumPath",
+        "meters": 244.402,
+        "lineOfSight": false
+      },
+      {
+        "start": "westFork",
+        "end": "northBend",
+        "meters": 303.391,
+        "lineOfSight": false
+      },
+      {
+        "start": "westFork",
+        "end": "upperPass",
+        "meters": 387.605,
+        "lineOfSight": false
+      },
+      {
+        "start": "westFork",
+        "end": "poolLanding",
+        "meters": 53.406,
+        "lineOfSight": false
+      },
+      {
+        "start": "westFork",
+        "end": "westSteps",
+        "meters": 18.998,
+        "lineOfSight": true
+      },
+      {
+        "start": "westFork",
+        "end": "hairpin",
+        "meters": 64.079,
+        "lineOfSight": true
+      },
+      {
+        "start": "westFork",
+        "end": "highBend",
+        "meters": 57.343,
+        "lineOfSight": false
+      },
+      {
+        "start": "westFork",
+        "end": "ridgePath",
+        "meters": 109.312,
+        "lineOfSight": false
+      },
+      {
+        "start": "westFork",
+        "end": "pavilion",
+        "meters": 123.095,
+        "lineOfSight": false
+      },
+      {
+        "start": "westFork",
+        "end": "pavilionFoot",
+        "meters": 89.711,
+        "lineOfSight": false
+      },
+      {
+        "start": "westFork",
+        "end": "southCross",
+        "meters": 106.606,
+        "lineOfSight": false
+      },
+      {
+        "start": "westFork",
+        "end": "southTurn",
+        "meters": 147.128,
+        "lineOfSight": false
+      },
+      {
+        "start": "westFork",
+        "end": "eastFork",
+        "meters": 217.437,
+        "lineOfSight": false
+      },
+      {
+        "start": "westFork",
+        "end": "iceFoot",
+        "meters": 167.959,
+        "lineOfSight": false
+      },
+      {
+        "start": "westFork",
+        "end": "iceTurn",
+        "meters": 189.713,
+        "lineOfSight": false
+      },
+      {
+        "start": "westFork",
+        "end": "snowfield",
+        "meters": 97.402,
+        "lineOfSight": false
+      },
+      {
+        "start": "westFork",
+        "end": "openNorth",
+        "meters": 444.045,
+        "lineOfSight": false
+      },
+      {
+        "start": "westFork",
+        "end": "openWest",
+        "meters": 31.129,
+        "lineOfSight": true
+      },
+      {
+        "start": "westFork",
+        "end": "iceHead",
+        "meters": 206.707,
+        "lineOfSight": false
+      },
+      {
+        "start": "westFork",
+        "end": "iceLanding",
+        "meters": 161.463,
+        "lineOfSight": false
+      },
+      {
+        "start": "westSteps",
+        "end": "spawn",
+        "meters": 134.322,
+        "lineOfSight": false
+      },
+      {
+        "start": "westSteps",
+        "end": "landing1117",
+        "meters": 226.053,
+        "lineOfSight": true
+      },
+      {
+        "start": "westSteps",
+        "end": "exit1118",
+        "meters": 221.172,
+        "lineOfSight": true
+      },
+      {
+        "start": "westSteps",
+        "end": "exit1119",
+        "meters": 530.152,
+        "lineOfSight": false
+      },
+      {
+        "start": "westSteps",
+        "end": "landing1120",
+        "meters": 523.488,
+        "lineOfSight": false
+      },
+      {
+        "start": "westSteps",
+        "end": "exit1127",
+        "meters": 377.656,
+        "lineOfSight": false
+      },
+      {
+        "start": "westSteps",
+        "end": "landing1128",
+        "meters": 372.333,
+        "lineOfSight": false
+      },
+      {
+        "start": "westSteps",
+        "end": "courtyard",
+        "meters": 149.629,
+        "lineOfSight": false
+      },
+      {
+        "start": "westSteps",
+        "end": "logsFront",
+        "meters": 165.672,
+        "lineOfSight": false
+      },
+      {
+        "start": "westSteps",
+        "end": "stairsHead",
+        "meters": 141.97,
+        "lineOfSight": false
+      },
+      {
+        "start": "westSteps",
+        "end": "stairsFoot",
+        "meters": 126.637,
+        "lineOfSight": false
+      },
+      {
+        "start": "westSteps",
+        "end": "westBridge",
+        "meters": 156.032,
+        "lineOfSight": false
+      },
+      {
+        "start": "westSteps",
+        "end": "arch",
+        "meters": 174.893,
+        "lineOfSight": false
+      },
+      {
+        "start": "westSteps",
+        "end": "eastBridge",
+        "meters": 196.752,
+        "lineOfSight": false
+      },
+      {
+        "start": "westSteps",
+        "end": "plumPath",
+        "meters": 230.987,
+        "lineOfSight": false
+      },
+      {
+        "start": "westSteps",
+        "end": "northBend",
+        "meters": 289.976,
+        "lineOfSight": false
+      },
+      {
+        "start": "westSteps",
+        "end": "upperPass",
+        "meters": 374.19,
+        "lineOfSight": false
+      },
+      {
+        "start": "westSteps",
+        "end": "poolLanding",
+        "meters": 38.815,
+        "lineOfSight": false
+      },
+      {
+        "start": "westSteps",
+        "end": "westFork",
+        "meters": 18.998,
+        "lineOfSight": true
+      },
+      {
+        "start": "westSteps",
+        "end": "hairpin",
+        "meters": 77.849,
+        "lineOfSight": false
+      },
+      {
+        "start": "westSteps",
+        "end": "highBend",
+        "meters": 43.661,
+        "lineOfSight": true
+      },
+      {
+        "start": "westSteps",
+        "end": "ridgePath",
+        "meters": 95.897,
+        "lineOfSight": false
+      },
+      {
+        "start": "westSteps",
+        "end": "pavilion",
+        "meters": 137.239,
+        "lineOfSight": false
+      },
+      {
+        "start": "westSteps",
+        "end": "pavilionFoot",
+        "meters": 103.856,
+        "lineOfSight": false
+      },
+      {
+        "start": "westSteps",
+        "end": "southCross",
+        "meters": 127.179,
+        "lineOfSight": false
+      },
+      {
+        "start": "westSteps",
+        "end": "southTurn",
+        "meters": 165.734,
+        "lineOfSight": false
+      },
+      {
+        "start": "westSteps",
+        "end": "eastFork",
+        "meters": 234.297,
+        "lineOfSight": false
+      },
+      {
+        "start": "westSteps",
+        "end": "iceFoot",
+        "meters": 184.504,
+        "lineOfSight": false
+      },
+      {
+        "start": "westSteps",
+        "end": "iceTurn",
+        "meters": 206.472,
+        "lineOfSight": false
+      },
+      {
+        "start": "westSteps",
+        "end": "snowfield",
+        "meters": 115.832,
+        "lineOfSight": false
+      },
+      {
+        "start": "westSteps",
+        "end": "openNorth",
+        "meters": 430.63,
+        "lineOfSight": false
+      },
+      {
+        "start": "westSteps",
+        "end": "openWest",
+        "meters": 35.657,
+        "lineOfSight": false
+      },
+      {
+        "start": "westSteps",
+        "end": "iceHead",
+        "meters": 185.823,
+        "lineOfSight": false
+      },
+      {
+        "start": "westSteps",
+        "end": "iceLanding",
+        "meters": 178.008,
+        "lineOfSight": false
+      },
+      {
+        "start": "hairpin",
+        "end": "spawn",
+        "meters": 120.687,
+        "lineOfSight": false
+      },
+      {
+        "start": "hairpin",
+        "end": "landing1117",
+        "meters": 187.369,
+        "lineOfSight": false
+      },
+      {
+        "start": "hairpin",
+        "end": "exit1118",
+        "meters": 184.295,
+        "lineOfSight": false
+      },
+      {
+        "start": "hairpin",
+        "end": "exit1119",
+        "meters": 509.505,
+        "lineOfSight": false
+      },
+      {
+        "start": "hairpin",
+        "end": "landing1120",
+        "meters": 502.841,
+        "lineOfSight": false
+      },
+      {
+        "start": "hairpin",
+        "end": "exit1127",
+        "meters": 363.972,
+        "lineOfSight": false
+      },
+      {
+        "start": "hairpin",
+        "end": "landing1128",
+        "meters": 358.649,
+        "lineOfSight": false
+      },
+      {
+        "start": "hairpin",
+        "end": "courtyard",
+        "meters": 135.945,
+        "lineOfSight": false
+      },
+      {
+        "start": "hairpin",
+        "end": "logsFront",
+        "meters": 152.037,
+        "lineOfSight": false
+      },
+      {
+        "start": "hairpin",
+        "end": "stairsHead",
+        "meters": 128.286,
+        "lineOfSight": false
+      },
+      {
+        "start": "hairpin",
+        "end": "stairsFoot",
+        "meters": 113.003,
+        "lineOfSight": false
+      },
+      {
+        "start": "hairpin",
+        "end": "westBridge",
+        "meters": 142.348,
+        "lineOfSight": false
+      },
+      {
+        "start": "hairpin",
+        "end": "arch",
+        "meters": 161.209,
+        "lineOfSight": false
+      },
+      {
+        "start": "hairpin",
+        "end": "eastBridge",
+        "meters": 183.068,
+        "lineOfSight": false
+      },
+      {
+        "start": "hairpin",
+        "end": "plumPath",
+        "meters": 217.303,
+        "lineOfSight": false
+      },
+      {
+        "start": "hairpin",
+        "end": "northBend",
+        "meters": 270.189,
+        "lineOfSight": false
+      },
+      {
+        "start": "hairpin",
+        "end": "upperPass",
+        "meters": 360.506,
+        "lineOfSight": false
+      },
+      {
+        "start": "hairpin",
+        "end": "poolLanding",
+        "meters": 61.8,
+        "lineOfSight": false
+      },
+      {
+        "start": "hairpin",
+        "end": "westFork",
+        "meters": 64.079,
+        "lineOfSight": true
+      },
+      {
+        "start": "hairpin",
+        "end": "westSteps",
+        "meters": 77.849,
+        "lineOfSight": false
+      },
+      {
+        "start": "hairpin",
+        "end": "highBend",
+        "meters": 43.026,
+        "lineOfSight": false
+      },
+      {
+        "start": "hairpin",
+        "end": "ridgePath",
+        "meters": 82.213,
+        "lineOfSight": false
+      },
+      {
+        "start": "hairpin",
+        "end": "pavilion",
+        "meters": 61.169,
+        "lineOfSight": false
+      },
+      {
+        "start": "hairpin",
+        "end": "pavilionFoot",
+        "meters": 27.786,
+        "lineOfSight": false
+      },
+      {
+        "start": "hairpin",
+        "end": "southCross",
+        "meters": 73.366,
+        "lineOfSight": false
+      },
+      {
+        "start": "hairpin",
+        "end": "southTurn",
+        "meters": 122.205,
+        "lineOfSight": false
+      },
+      {
+        "start": "hairpin",
+        "end": "eastFork",
+        "meters": 173.012,
+        "lineOfSight": false
+      },
+      {
+        "start": "hairpin",
+        "end": "iceFoot",
+        "meters": 110.511,
+        "lineOfSight": false
+      },
+      {
+        "start": "hairpin",
+        "end": "iceTurn",
+        "meters": 129.431,
+        "lineOfSight": false
+      },
+      {
+        "start": "hairpin",
+        "end": "snowfield",
+        "meters": 125.151,
+        "lineOfSight": false
+      },
+      {
+        "start": "hairpin",
+        "end": "openNorth",
+        "meters": 423.82,
+        "lineOfSight": false
+      },
+      {
+        "start": "hairpin",
+        "end": "openWest",
+        "meters": 95.095,
+        "lineOfSight": true
+      },
+      {
+        "start": "hairpin",
+        "end": "iceHead",
+        "meters": 146.425,
+        "lineOfSight": false
+      },
+      {
+        "start": "hairpin",
+        "end": "iceLanding",
+        "meters": 104.97,
+        "lineOfSight": false
+      },
+      {
+        "start": "highBend",
+        "end": "spawn",
+        "meters": 91.084,
+        "lineOfSight": false
+      },
+      {
+        "start": "highBend",
+        "end": "landing1117",
+        "meters": 230.322,
+        "lineOfSight": false
+      },
+      {
+        "start": "highBend",
+        "end": "exit1118",
+        "meters": 227.248,
+        "lineOfSight": false
+      },
+      {
+        "start": "highBend",
+        "end": "exit1119",
+        "meters": 480.486,
+        "lineOfSight": false
+      },
+      {
+        "start": "highBend",
+        "end": "landing1120",
+        "meters": 473.822,
+        "lineOfSight": false
+      },
+      {
+        "start": "highBend",
+        "end": "exit1127",
+        "meters": 334.953,
+        "lineOfSight": false
+      },
+      {
+        "start": "highBend",
+        "end": "landing1128",
+        "meters": 329.63,
+        "lineOfSight": false
+      },
+      {
+        "start": "highBend",
+        "end": "courtyard",
+        "meters": 106.926,
+        "lineOfSight": false
+      },
+      {
+        "start": "highBend",
+        "end": "logsFront",
+        "meters": 122.434,
+        "lineOfSight": false
+      },
+      {
+        "start": "highBend",
+        "end": "stairsHead",
+        "meters": 99.267,
+        "lineOfSight": false
+      },
+      {
+        "start": "highBend",
+        "end": "stairsFoot",
+        "meters": 83.4,
+        "lineOfSight": false
+      },
+      {
+        "start": "highBend",
+        "end": "westBridge",
+        "meters": 113.329,
+        "lineOfSight": false
+      },
+      {
+        "start": "highBend",
+        "end": "arch",
+        "meters": 132.19,
+        "lineOfSight": false
+      },
+      {
+        "start": "highBend",
+        "end": "eastBridge",
+        "meters": 154.049,
+        "lineOfSight": false
+      },
+      {
+        "start": "highBend",
+        "end": "plumPath",
+        "meters": 188.284,
+        "lineOfSight": false
+      },
+      {
+        "start": "highBend",
+        "end": "northBend",
+        "meters": 246.739,
+        "lineOfSight": false
+      },
+      {
+        "start": "highBend",
+        "end": "upperPass",
+        "meters": 331.487,
+        "lineOfSight": false
+      },
+      {
+        "start": "highBend",
+        "end": "poolLanding",
+        "meters": 19.11,
+        "lineOfSight": true
+      },
+      {
+        "start": "highBend",
+        "end": "westFork",
+        "meters": 57.343,
+        "lineOfSight": false
+      },
+      {
+        "start": "highBend",
+        "end": "westSteps",
+        "meters": 43.661,
+        "lineOfSight": true
+      },
+      {
+        "start": "highBend",
+        "end": "hairpin",
+        "meters": 43.026,
+        "lineOfSight": false
+      },
+      {
+        "start": "highBend",
+        "end": "ridgePath",
+        "meters": 53.186,
+        "lineOfSight": true
+      },
+      {
+        "start": "highBend",
+        "end": "pavilion",
+        "meters": 103.52,
+        "lineOfSight": false
+      },
+      {
+        "start": "highBend",
+        "end": "pavilionFoot",
+        "meters": 70.137,
+        "lineOfSight": false
+      },
+      {
+        "start": "highBend",
+        "end": "southCross",
+        "meters": 116.32,
+        "lineOfSight": false
+      },
+      {
+        "start": "highBend",
+        "end": "southTurn",
+        "meters": 165.159,
+        "lineOfSight": false
+      },
+      {
+        "start": "highBend",
+        "end": "eastFork",
+        "meters": 216.038,
+        "lineOfSight": false
+      },
+      {
+        "start": "highBend",
+        "end": "iceFoot",
+        "meters": 153.368,
+        "lineOfSight": false
+      },
+      {
+        "start": "highBend",
+        "end": "iceTurn",
+        "meters": 163.769,
+        "lineOfSight": false
+      },
+      {
+        "start": "highBend",
+        "end": "snowfield",
+        "meters": 154.69,
+        "lineOfSight": false
+      },
+      {
+        "start": "highBend",
+        "end": "openNorth",
+        "meters": 393.31,
+        "lineOfSight": false
+      },
+      {
+        "start": "highBend",
+        "end": "openWest",
+        "meters": 76.448,
+        "lineOfSight": false
+      },
+      {
+        "start": "highBend",
+        "end": "iceHead",
+        "meters": 143.12,
+        "lineOfSight": false
+      },
+      {
+        "start": "highBend",
+        "end": "iceLanding",
+        "meters": 147.826,
+        "lineOfSight": false
+      },
+      {
+        "start": "ridgePath",
+        "end": "spawn",
+        "meters": 40.702,
+        "lineOfSight": true
+      },
+      {
+        "start": "ridgePath",
+        "end": "landing1117",
+        "meters": 269.509,
+        "lineOfSight": false
+      },
+      {
+        "start": "ridgePath",
+        "end": "exit1118",
+        "meters": 266.435,
+        "lineOfSight": false
+      },
+      {
+        "start": "ridgePath",
+        "end": "exit1119",
+        "meters": 427.288,
+        "lineOfSight": false
+      },
+      {
+        "start": "ridgePath",
+        "end": "landing1120",
+        "meters": 420.623,
+        "lineOfSight": false
+      },
+      {
+        "start": "ridgePath",
+        "end": "exit1127",
+        "meters": 281.767,
+        "lineOfSight": false
+      },
+      {
+        "start": "ridgePath",
+        "end": "landing1128",
+        "meters": 276.444,
+        "lineOfSight": false
+      },
+      {
+        "start": "ridgePath",
+        "end": "courtyard",
+        "meters": 50.218,
+        "lineOfSight": false
+      },
+      {
+        "start": "ridgePath",
+        "end": "logsFront",
+        "meters": 74.601,
+        "lineOfSight": false
+      },
+      {
+        "start": "ridgePath",
+        "end": "stairsHead",
+        "meters": 42.559,
+        "lineOfSight": false
+      },
+      {
+        "start": "ridgePath",
+        "end": "stairsFoot",
+        "meters": 34.583,
+        "lineOfSight": true
+      },
+      {
+        "start": "ridgePath",
+        "end": "westBridge",
+        "meters": 60.144,
+        "lineOfSight": false
+      },
+      {
+        "start": "ridgePath",
+        "end": "arch",
+        "meters": 79.005,
+        "lineOfSight": false
+      },
+      {
+        "start": "ridgePath",
+        "end": "eastBridge",
+        "meters": 100.864,
+        "lineOfSight": false
+      },
+      {
+        "start": "ridgePath",
+        "end": "plumPath",
+        "meters": 135.099,
+        "lineOfSight": false
+      },
+      {
+        "start": "ridgePath",
+        "end": "northBend",
+        "meters": 192.772,
+        "lineOfSight": false
+      },
+      {
+        "start": "ridgePath",
+        "end": "upperPass",
+        "meters": 278.302,
+        "lineOfSight": false
+      },
+      {
+        "start": "ridgePath",
+        "end": "poolLanding",
+        "meters": 71.086,
+        "lineOfSight": true
+      },
+      {
+        "start": "ridgePath",
+        "end": "westFork",
+        "meters": 109.312,
+        "lineOfSight": false
+      },
+      {
+        "start": "ridgePath",
+        "end": "westSteps",
+        "meters": 95.897,
+        "lineOfSight": false
+      },
+      {
+        "start": "ridgePath",
+        "end": "hairpin",
+        "meters": 82.213,
+        "lineOfSight": false
+      },
+      {
+        "start": "ridgePath",
+        "end": "highBend",
+        "meters": 53.186,
+        "lineOfSight": true
+      },
+      {
+        "start": "ridgePath",
+        "end": "pavilion",
+        "meters": 142.65,
+        "lineOfSight": false
+      },
+      {
+        "start": "ridgePath",
+        "end": "pavilionFoot",
+        "meters": 109.266,
+        "lineOfSight": false
+      },
+      {
+        "start": "ridgePath",
+        "end": "southCross",
+        "meters": 155.507,
+        "lineOfSight": false
+      },
+      {
+        "start": "ridgePath",
+        "end": "southTurn",
+        "meters": 204.346,
+        "lineOfSight": false
+      },
+      {
+        "start": "ridgePath",
+        "end": "eastFork",
+        "meters": 255.225,
+        "lineOfSight": false
+      },
+      {
+        "start": "ridgePath",
+        "end": "iceFoot",
+        "meters": 126.669,
+        "lineOfSight": false
+      },
+      {
+        "start": "ridgePath",
+        "end": "iceTurn",
+        "meters": 110.583,
+        "lineOfSight": false
+      },
+      {
+        "start": "ridgePath",
+        "end": "snowfield",
+        "meters": 206.659,
+        "lineOfSight": false
+      },
+      {
+        "start": "ridgePath",
+        "end": "openNorth",
+        "meters": 334.729,
+        "lineOfSight": false
+      },
+      {
+        "start": "ridgePath",
+        "end": "openWest",
+        "meters": 128.417,
+        "lineOfSight": false
+      },
+      {
+        "start": "ridgePath",
+        "end": "iceHead",
+        "meters": 89.935,
+        "lineOfSight": false
+      },
+      {
+        "start": "ridgePath",
+        "end": "iceLanding",
+        "meters": 147.161,
+        "lineOfSight": false
+      },
+      {
+        "start": "pavilion",
+        "end": "spawn",
+        "meters": 181.59,
+        "lineOfSight": false
+      },
+      {
+        "start": "pavilion",
+        "end": "landing1117",
+        "meters": 204.486,
+        "lineOfSight": false
+      },
+      {
+        "start": "pavilion",
+        "end": "exit1118",
+        "meters": 201.755,
+        "lineOfSight": false
+      },
+      {
+        "start": "pavilion",
+        "end": "exit1119",
+        "meters": 524.355,
+        "lineOfSight": false
+      },
+      {
+        "start": "pavilion",
+        "end": "landing1120",
+        "meters": 517.691,
+        "lineOfSight": false
+      },
+      {
+        "start": "pavilion",
+        "end": "exit1127",
+        "meters": 378.822,
+        "lineOfSight": false
+      },
+      {
+        "start": "pavilion",
+        "end": "landing1128",
+        "meters": 373.499,
+        "lineOfSight": false
+      },
+      {
+        "start": "pavilion",
+        "end": "courtyard",
+        "meters": 196.848,
+        "lineOfSight": false
+      },
+      {
+        "start": "pavilion",
+        "end": "logsFront",
+        "meters": 212.94,
+        "lineOfSight": false
+      },
+      {
+        "start": "pavilion",
+        "end": "stairsHead",
+        "meters": 189.189,
+        "lineOfSight": false
+      },
+      {
+        "start": "pavilion",
+        "end": "stairsFoot",
+        "meters": 173.906,
+        "lineOfSight": false
+      },
+      {
+        "start": "pavilion",
+        "end": "westBridge",
+        "meters": 193.125,
+        "lineOfSight": false
+      },
+      {
+        "start": "pavilion",
+        "end": "arch",
+        "meters": 211.52,
+        "lineOfSight": false
+      },
+      {
+        "start": "pavilion",
+        "end": "eastBridge",
+        "meters": 233.341,
+        "lineOfSight": false
+      },
+      {
+        "start": "pavilion",
+        "end": "plumPath",
+        "meters": 229.787,
+        "lineOfSight": false
+      },
+      {
+        "start": "pavilion",
+        "end": "northBend",
+        "meters": 279.526,
+        "lineOfSight": false
+      },
+      {
+        "start": "pavilion",
+        "end": "upperPass",
+        "meters": 375.357,
+        "lineOfSight": false
+      },
+      {
+        "start": "pavilion",
+        "end": "poolLanding",
+        "meters": 122.812,
+        "lineOfSight": false
+      },
+      {
+        "start": "pavilion",
+        "end": "westFork",
+        "meters": 123.095,
+        "lineOfSight": false
+      },
+      {
+        "start": "pavilion",
+        "end": "westSteps",
+        "meters": 137.239,
+        "lineOfSight": false
+      },
+      {
+        "start": "pavilion",
+        "end": "hairpin",
+        "meters": 61.169,
+        "lineOfSight": false
+      },
+      {
+        "start": "pavilion",
+        "end": "highBend",
+        "meters": 103.986,
+        "lineOfSight": false
+      },
+      {
+        "start": "pavilion",
+        "end": "ridgePath",
+        "meters": 143.115,
+        "lineOfSight": false
+      },
+      {
+        "start": "pavilion",
+        "end": "pavilionFoot",
+        "meters": 35.128,
+        "lineOfSight": false
+      },
+      {
+        "start": "pavilion",
+        "end": "southCross",
+        "meters": 92.376,
+        "lineOfSight": false
+      },
+      {
+        "start": "pavilion",
+        "end": "southTurn",
+        "meters": 139.885,
+        "lineOfSight": false
+      },
+      {
+        "start": "pavilion",
+        "end": "eastFork",
+        "meters": 183.425,
+        "lineOfSight": false
+      },
+      {
+        "start": "pavilion",
+        "end": "iceFoot",
+        "meters": 119.849,
+        "lineOfSight": false
+      },
+      {
+        "start": "pavilion",
+        "end": "iceTurn",
+        "meters": 138.769,
+        "lineOfSight": false
+      },
+      {
+        "start": "pavilion",
+        "end": "snowfield",
+        "meters": 158.538,
+        "lineOfSight": false
+      },
+      {
+        "start": "pavilion",
+        "end": "openNorth",
+        "meters": 431.797,
+        "lineOfSight": false
+      },
+      {
+        "start": "pavilion",
+        "end": "openWest",
+        "meters": 154.22,
+        "lineOfSight": false
+      },
+      {
+        "start": "pavilion",
+        "end": "iceHead",
+        "meters": 155.762,
+        "lineOfSight": false
+      },
+      {
+        "start": "pavilion",
+        "end": "iceLanding",
+        "meters": 114.307,
+        "lineOfSight": false
+      },
+      {
+        "start": "pavilionFoot",
+        "end": "spawn",
+        "meters": 147.741,
+        "lineOfSight": false
+      },
+      {
+        "start": "pavilionFoot",
+        "end": "landing1117",
+        "meters": 173.719,
+        "lineOfSight": false
+      },
+      {
+        "start": "pavilionFoot",
+        "end": "exit1118",
+        "meters": 170.988,
+        "lineOfSight": false
+      },
+      {
+        "start": "pavilionFoot",
+        "end": "exit1119",
+        "meters": 493.589,
+        "lineOfSight": false
+      },
+      {
+        "start": "pavilionFoot",
+        "end": "landing1120",
+        "meters": 486.925,
+        "lineOfSight": false
+      },
+      {
+        "start": "pavilionFoot",
+        "end": "exit1127",
+        "meters": 355.736,
+        "lineOfSight": false
+      },
+      {
+        "start": "pavilionFoot",
+        "end": "landing1128",
+        "meters": 350.413,
+        "lineOfSight": false
+      },
+      {
+        "start": "pavilionFoot",
+        "end": "courtyard",
+        "meters": 162.999,
+        "lineOfSight": false
+      },
+      {
+        "start": "pavilionFoot",
+        "end": "logsFront",
+        "meters": 179.091,
+        "lineOfSight": false
+      },
+      {
+        "start": "pavilionFoot",
+        "end": "stairsHead",
+        "meters": 155.339,
+        "lineOfSight": false
+      },
+      {
+        "start": "pavilionFoot",
+        "end": "stairsFoot",
+        "meters": 140.057,
+        "lineOfSight": false
+      },
+      {
+        "start": "pavilionFoot",
+        "end": "westBridge",
+        "meters": 169.402,
+        "lineOfSight": false
+      },
+      {
+        "start": "pavilionFoot",
+        "end": "arch",
+        "meters": 188.263,
+        "lineOfSight": false
+      },
+      {
+        "start": "pavilionFoot",
+        "end": "eastBridge",
+        "meters": 210.122,
+        "lineOfSight": false
+      },
+      {
+        "start": "pavilionFoot",
+        "end": "plumPath",
+        "meters": 199.02,
+        "lineOfSight": false
+      },
+      {
+        "start": "pavilionFoot",
+        "end": "northBend",
+        "meters": 248.76,
+        "lineOfSight": false
+      },
+      {
+        "start": "pavilionFoot",
+        "end": "upperPass",
+        "meters": 352.27,
+        "lineOfSight": false
+      },
+      {
+        "start": "pavilionFoot",
+        "end": "poolLanding",
+        "meters": 88.962,
+        "lineOfSight": false
+      },
+      {
+        "start": "pavilionFoot",
+        "end": "westFork",
+        "meters": 89.711,
+        "lineOfSight": false
+      },
+      {
+        "start": "pavilionFoot",
+        "end": "westSteps",
+        "meters": 103.856,
+        "lineOfSight": false
+      },
+      {
+        "start": "pavilionFoot",
+        "end": "hairpin",
+        "meters": 27.786,
+        "lineOfSight": false
+      },
+      {
+        "start": "pavilionFoot",
+        "end": "highBend",
+        "meters": 70.137,
+        "lineOfSight": false
+      },
+      {
+        "start": "pavilionFoot",
+        "end": "ridgePath",
+        "meters": 109.266,
+        "lineOfSight": false
+      },
+      {
+        "start": "pavilionFoot",
+        "end": "pavilion",
+        "meters": 35.128,
+        "lineOfSight": false
+      },
+      {
+        "start": "pavilionFoot",
+        "end": "southCross",
+        "meters": 61.57,
+        "lineOfSight": true
+      },
+      {
+        "start": "pavilionFoot",
+        "end": "southTurn",
+        "meters": 109.118,
+        "lineOfSight": false
+      },
+      {
+        "start": "pavilionFoot",
+        "end": "eastFork",
+        "meters": 152.659,
+        "lineOfSight": false
+      },
+      {
+        "start": "pavilionFoot",
+        "end": "iceFoot",
+        "meters": 89.082,
+        "lineOfSight": false
+      },
+      {
+        "start": "pavilionFoot",
+        "end": "iceTurn",
+        "meters": 108.002,
+        "lineOfSight": false
+      },
+      {
+        "start": "pavilionFoot",
+        "end": "snowfield",
+        "meters": 125.545,
+        "lineOfSight": true
+      },
+      {
+        "start": "pavilionFoot",
+        "end": "openNorth",
+        "meters": 408.71,
+        "lineOfSight": false
+      },
+      {
+        "start": "pavilionFoot",
+        "end": "openWest",
+        "meters": 120.837,
+        "lineOfSight": false
+      },
+      {
+        "start": "pavilionFoot",
+        "end": "iceHead",
+        "meters": 124.996,
+        "lineOfSight": false
+      },
+      {
+        "start": "pavilionFoot",
+        "end": "iceLanding",
+        "meters": 83.54,
+        "lineOfSight": false
+      },
+      {
+        "start": "southCross",
+        "end": "spawn",
+        "meters": 189.758,
+        "lineOfSight": false
+      },
+      {
+        "start": "southCross",
+        "end": "landing1117",
+        "meters": 114.015,
+        "lineOfSight": true
+      },
+      {
+        "start": "southCross",
+        "end": "exit1118",
+        "meters": 110.947,
+        "lineOfSight": true
+      },
+      {
+        "start": "southCross",
+        "end": "exit1119",
+        "meters": 484.934,
+        "lineOfSight": false
+      },
+      {
+        "start": "southCross",
+        "end": "landing1120",
+        "meters": 478.27,
+        "lineOfSight": false
+      },
+      {
+        "start": "southCross",
+        "end": "exit1127",
+        "meters": 339.4,
+        "lineOfSight": false
+      },
+      {
+        "start": "southCross",
+        "end": "landing1128",
+        "meters": 334.077,
+        "lineOfSight": false
+      },
+      {
+        "start": "southCross",
+        "end": "courtyard",
+        "meters": 209.239,
+        "lineOfSight": false
+      },
+      {
+        "start": "southCross",
+        "end": "logsFront",
+        "meters": 232.462,
+        "lineOfSight": false
+      },
+      {
+        "start": "southCross",
+        "end": "stairsHead",
+        "meters": 201.58,
+        "lineOfSight": false
+      },
+      {
+        "start": "southCross",
+        "end": "stairsFoot",
+        "meters": 195.113,
+        "lineOfSight": false
+      },
+      {
+        "start": "southCross",
+        "end": "westBridge",
+        "meters": 161.251,
+        "lineOfSight": false
+      },
+      {
+        "start": "southCross",
+        "end": "arch",
+        "meters": 176.831,
+        "lineOfSight": false
+      },
+      {
+        "start": "southCross",
+        "end": "eastBridge",
+        "meters": 198.652,
+        "lineOfSight": false
+      },
+      {
+        "start": "southCross",
+        "end": "plumPath",
+        "meters": 190.807,
+        "lineOfSight": false
+      },
+      {
+        "start": "southCross",
+        "end": "northBend",
+        "meters": 240.547,
+        "lineOfSight": false
+      },
+      {
+        "start": "southCross",
+        "end": "upperPass",
+        "meters": 335.935,
+        "lineOfSight": false
+      },
+      {
+        "start": "southCross",
+        "end": "poolLanding",
+        "meters": 135.094,
+        "lineOfSight": false
+      },
+      {
+        "start": "southCross",
+        "end": "westFork",
+        "meters": 108.669,
+        "lineOfSight": false
+      },
+      {
+        "start": "southCross",
+        "end": "westSteps",
+        "meters": 125.214,
+        "lineOfSight": false
+      },
+      {
+        "start": "southCross",
+        "end": "hairpin",
+        "meters": 73.366,
+        "lineOfSight": false
+      },
+      {
+        "start": "southCross",
+        "end": "highBend",
+        "meters": 116.32,
+        "lineOfSight": false
+      },
+      {
+        "start": "southCross",
+        "end": "ridgePath",
+        "meters": 155.507,
+        "lineOfSight": false
+      },
+      {
+        "start": "southCross",
+        "end": "pavilion",
+        "meters": 92.376,
+        "lineOfSight": false
+      },
+      {
+        "start": "southCross",
+        "end": "pavilionFoot",
+        "meters": 61.57,
+        "lineOfSight": true
+      },
+      {
+        "start": "southCross",
+        "end": "southTurn",
+        "meters": 48.843,
+        "lineOfSight": true
+      },
+      {
+        "start": "southCross",
+        "end": "eastFork",
+        "meters": 112.576,
+        "lineOfSight": true
+      },
+      {
+        "start": "southCross",
+        "end": "iceFoot",
+        "meters": 85.159,
+        "lineOfSight": false
+      },
+      {
+        "start": "southCross",
+        "end": "iceTurn",
+        "meters": 104.079,
+        "lineOfSight": false
+      },
+      {
+        "start": "southCross",
+        "end": "snowfield",
+        "meters": 86.271,
+        "lineOfSight": false
+      },
+      {
+        "start": "southCross",
+        "end": "openNorth",
+        "meters": 392.375,
+        "lineOfSight": false
+      },
+      {
+        "start": "southCross",
+        "end": "openWest",
+        "meters": 131.974,
+        "lineOfSight": false
+      },
+      {
+        "start": "southCross",
+        "end": "iceHead",
+        "meters": 121.073,
+        "lineOfSight": false
+      },
+      {
+        "start": "southCross",
+        "end": "iceLanding",
+        "meters": 74.09,
+        "lineOfSight": true
+      },
+      {
+        "start": "southTurn",
+        "end": "spawn",
+        "meters": 218.391,
+        "lineOfSight": false
+      },
+      {
+        "start": "southTurn",
+        "end": "landing1117",
+        "meters": 65.246,
+        "lineOfSight": true
+      },
+      {
+        "start": "southTurn",
+        "end": "exit1118",
+        "meters": 62.114,
+        "lineOfSight": true
+      },
+      {
+        "start": "southTurn",
+        "end": "exit1119",
+        "meters": 511.992,
+        "lineOfSight": false
+      },
+      {
+        "start": "southTurn",
+        "end": "landing1120",
+        "meters": 505.328,
+        "lineOfSight": false
+      },
+      {
+        "start": "southTurn",
+        "end": "exit1127",
+        "meters": 356.685,
+        "lineOfSight": false
+      },
+      {
+        "start": "southTurn",
+        "end": "landing1128",
+        "meters": 351.363,
+        "lineOfSight": false
+      },
+      {
+        "start": "southTurn",
+        "end": "courtyard",
+        "meters": 258.078,
+        "lineOfSight": false
+      },
+      {
+        "start": "southTurn",
+        "end": "logsFront",
+        "meters": 258.653,
+        "lineOfSight": false
+      },
+      {
+        "start": "southTurn",
+        "end": "stairsHead",
+        "meters": 250.419,
+        "lineOfSight": false
+      },
+      {
+        "start": "southTurn",
+        "end": "stairsFoot",
+        "meters": 223.746,
+        "lineOfSight": false
+      },
+      {
+        "start": "southTurn",
+        "end": "westBridge",
+        "meters": 187.442,
+        "lineOfSight": false
+      },
+      {
+        "start": "southTurn",
+        "end": "arch",
+        "meters": 206.975,
+        "lineOfSight": false
+      },
+      {
+        "start": "southTurn",
+        "end": "eastBridge",
+        "meters": 214.505,
+        "lineOfSight": false
+      },
+      {
+        "start": "southTurn",
+        "end": "plumPath",
+        "meters": 207.65,
+        "lineOfSight": false
+      },
+      {
+        "start": "southTurn",
+        "end": "northBend",
+        "meters": 257.39,
+        "lineOfSight": false
+      },
+      {
+        "start": "southTurn",
+        "end": "upperPass",
+        "meters": 353.22,
+        "lineOfSight": false
+      },
+      {
+        "start": "southTurn",
+        "end": "poolLanding",
+        "meters": 188.352,
+        "lineOfSight": false
+      },
+      {
+        "start": "southTurn",
+        "end": "westFork",
+        "meters": 146.188,
+        "lineOfSight": false
+      },
+      {
+        "start": "southTurn",
+        "end": "westSteps",
+        "meters": 166.186,
+        "lineOfSight": false
+      },
+      {
+        "start": "southTurn",
+        "end": "hairpin",
+        "meters": 122.205,
+        "lineOfSight": false
+      },
+      {
+        "start": "southTurn",
+        "end": "highBend",
+        "meters": 169.579,
+        "lineOfSight": false
+      },
+      {
+        "start": "southTurn",
+        "end": "ridgePath",
+        "meters": 204.346,
+        "lineOfSight": false
+      },
+      {
+        "start": "southTurn",
+        "end": "pavilion",
+        "meters": 139.885,
+        "lineOfSight": false
+      },
+      {
+        "start": "southTurn",
+        "end": "pavilionFoot",
+        "meters": 109.118,
+        "lineOfSight": false
+      },
+      {
+        "start": "southTurn",
+        "end": "southCross",
+        "meters": 48.843,
+        "lineOfSight": true
+      },
+      {
+        "start": "southTurn",
+        "end": "eastFork",
+        "meters": 87.145,
+        "lineOfSight": true
+      },
+      {
+        "start": "southTurn",
+        "end": "iceFoot",
+        "meters": 114.166,
+        "lineOfSight": false
+      },
+      {
+        "start": "southTurn",
+        "end": "iceTurn",
+        "meters": 133.086,
+        "lineOfSight": false
+      },
+      {
+        "start": "southTurn",
+        "end": "snowfield",
+        "meters": 88.355,
+        "lineOfSight": true
+      },
+      {
+        "start": "southTurn",
+        "end": "openNorth",
+        "meters": 419.434,
+        "lineOfSight": false
+      },
+      {
+        "start": "southTurn",
+        "end": "openWest",
+        "meters": 169.205,
+        "lineOfSight": false
+      },
+      {
+        "start": "southTurn",
+        "end": "iceHead",
+        "meters": 150.079,
+        "lineOfSight": false
+      },
+      {
+        "start": "southTurn",
+        "end": "iceLanding",
+        "meters": 94.968,
+        "lineOfSight": false
+      },
+      {
+        "start": "eastFork",
+        "end": "spawn",
+        "meters": 219.259,
+        "lineOfSight": false
+      },
+      {
+        "start": "eastFork",
+        "end": "landing1117",
+        "meters": 86.582,
+        "lineOfSight": true
+      },
+      {
+        "start": "eastFork",
+        "end": "exit1118",
+        "meters": 91.071,
+        "lineOfSight": true
+      },
+      {
+        "start": "eastFork",
+        "end": "exit1119",
+        "meters": 445.852,
+        "lineOfSight": false
+      },
+      {
+        "start": "eastFork",
+        "end": "landing1120",
+        "meters": 439.188,
+        "lineOfSight": false
+      },
+      {
+        "start": "eastFork",
+        "end": "exit1127",
+        "meters": 300.319,
+        "lineOfSight": false
+      },
+      {
+        "start": "eastFork",
+        "end": "landing1128",
+        "meters": 294.996,
+        "lineOfSight": false
+      },
+      {
+        "start": "eastFork",
+        "end": "courtyard",
+        "meters": 250.513,
+        "lineOfSight": false
+      },
+      {
+        "start": "eastFork",
+        "end": "logsFront",
+        "meters": 261.963,
+        "lineOfSight": false
+      },
+      {
+        "start": "eastFork",
+        "end": "stairsHead",
+        "meters": 242.635,
+        "lineOfSight": false
+      },
+      {
+        "start": "eastFork",
+        "end": "stairsFoot",
+        "meters": 224.614,
+        "lineOfSight": false
+      },
+      {
+        "start": "eastFork",
+        "end": "westBridge",
+        "meters": 190.751,
+        "lineOfSight": false
+      },
+      {
+        "start": "eastFork",
+        "end": "arch",
+        "meters": 184.696,
+        "lineOfSight": false
+      },
+      {
+        "start": "eastFork",
+        "end": "eastBridge",
+        "meters": 158.138,
+        "lineOfSight": false
+      },
+      {
+        "start": "eastFork",
+        "end": "plumPath",
+        "meters": 151.283,
+        "lineOfSight": false
+      },
+      {
+        "start": "eastFork",
+        "end": "northBend",
+        "meters": 200.938,
+        "lineOfSight": false
+      },
+      {
+        "start": "eastFork",
+        "end": "upperPass",
+        "meters": 296.853,
+        "lineOfSight": false
+      },
+      {
+        "start": "eastFork",
+        "end": "poolLanding",
+        "meters": 234.812,
+        "lineOfSight": false
+      },
+      {
+        "start": "eastFork",
+        "end": "westFork",
+        "meters": 218.679,
+        "lineOfSight": false
+      },
+      {
+        "start": "eastFork",
+        "end": "westSteps",
+        "meters": 235.224,
+        "lineOfSight": false
+      },
+      {
+        "start": "eastFork",
+        "end": "hairpin",
+        "meters": 173.012,
+        "lineOfSight": false
+      },
+      {
+        "start": "eastFork",
+        "end": "highBend",
+        "meters": 216.038,
+        "lineOfSight": false
+      },
+      {
+        "start": "eastFork",
+        "end": "ridgePath",
+        "meters": 255.225,
+        "lineOfSight": false
+      },
+      {
+        "start": "eastFork",
+        "end": "pavilion",
+        "meters": 183.463,
+        "lineOfSight": false
+      },
+      {
+        "start": "eastFork",
+        "end": "pavilionFoot",
+        "meters": 152.659,
+        "lineOfSight": false
+      },
+      {
+        "start": "eastFork",
+        "end": "southCross",
+        "meters": 112.576,
+        "lineOfSight": true
+      },
+      {
+        "start": "eastFork",
+        "end": "southTurn",
+        "meters": 87.145,
+        "lineOfSight": true
+      },
+      {
+        "start": "eastFork",
+        "end": "iceFoot",
+        "meters": 117.475,
+        "lineOfSight": false
+      },
+      {
+        "start": "eastFork",
+        "end": "iceTurn",
+        "meters": 136.395,
+        "lineOfSight": false
+      },
+      {
+        "start": "eastFork",
+        "end": "snowfield",
+        "meters": 175.426,
+        "lineOfSight": true
+      },
+      {
+        "start": "eastFork",
+        "end": "openNorth",
+        "meters": 353.293,
+        "lineOfSight": false
+      },
+      {
+        "start": "eastFork",
+        "end": "openWest",
+        "meters": 245.08,
+        "lineOfSight": false
+      },
+      {
+        "start": "eastFork",
+        "end": "iceHead",
+        "meters": 153.389,
+        "lineOfSight": false
+      },
+      {
+        "start": "eastFork",
+        "end": "iceLanding",
+        "meters": 98.277,
+        "lineOfSight": false
+      },
+      {
+        "start": "iceFoot",
+        "end": "spawn",
+        "meters": 102.611,
+        "lineOfSight": false
+      },
+      {
+        "start": "iceFoot",
+        "end": "landing1117",
+        "meters": 157.726,
+        "lineOfSight": false
+      },
+      {
+        "start": "iceFoot",
+        "end": "exit1118",
+        "meters": 158.205,
+        "lineOfSight": false
+      },
+      {
+        "start": "iceFoot",
+        "end": "exit1119",
+        "meters": 427.244,
+        "lineOfSight": false
+      },
+      {
+        "start": "iceFoot",
+        "end": "landing1120",
+        "meters": 420.58,
+        "lineOfSight": false
+      },
+      {
+        "start": "iceFoot",
+        "end": "exit1127",
+        "meters": 281.711,
+        "lineOfSight": false
+      },
+      {
+        "start": "iceFoot",
+        "end": "landing1128",
+        "meters": 276.388,
+        "lineOfSight": false
+      },
+      {
+        "start": "iceFoot",
+        "end": "courtyard",
+        "meters": 133.866,
+        "lineOfSight": false
+      },
+      {
+        "start": "iceFoot",
+        "end": "logsFront",
+        "meters": 145.315,
+        "lineOfSight": false
+      },
+      {
+        "start": "iceFoot",
+        "end": "stairsHead",
+        "meters": 125.987,
+        "lineOfSight": false
+      },
+      {
+        "start": "iceFoot",
+        "end": "stairsFoot",
+        "meters": 107.966,
+        "lineOfSight": false
+      },
+      {
+        "start": "iceFoot",
+        "end": "westBridge",
+        "meters": 74.103,
+        "lineOfSight": false
+      },
+      {
+        "start": "iceFoot",
+        "end": "arch",
+        "meters": 92.498,
+        "lineOfSight": false
+      },
+      {
+        "start": "iceFoot",
+        "end": "eastBridge",
+        "meters": 114.319,
+        "lineOfSight": false
+      },
+      {
+        "start": "iceFoot",
+        "end": "plumPath",
+        "meters": 132.675,
+        "lineOfSight": false
+      },
+      {
+        "start": "iceFoot",
+        "end": "northBend",
+        "meters": 182.415,
+        "lineOfSight": false
+      },
+      {
+        "start": "iceFoot",
+        "end": "upperPass",
+        "meters": 278.245,
+        "lineOfSight": false
+      },
+      {
+        "start": "iceFoot",
+        "end": "poolLanding",
+        "meters": 172.142,
+        "lineOfSight": false
+      },
+      {
+        "start": "iceFoot",
+        "end": "westFork",
+        "meters": 170.793,
+        "lineOfSight": false
+      },
+      {
+        "start": "iceFoot",
+        "end": "westSteps",
+        "meters": 184.937,
+        "lineOfSight": false
+      },
+      {
+        "start": "iceFoot",
+        "end": "hairpin",
+        "meters": 110.511,
+        "lineOfSight": false
+      },
+      {
+        "start": "iceFoot",
+        "end": "highBend",
+        "meters": 153.368,
+        "lineOfSight": false
+      },
+      {
+        "start": "iceFoot",
+        "end": "ridgePath",
+        "meters": 126.669,
+        "lineOfSight": false
+      },
+      {
+        "start": "iceFoot",
+        "end": "pavilion",
+        "meters": 119.849,
+        "lineOfSight": false
+      },
+      {
+        "start": "iceFoot",
+        "end": "pavilionFoot",
+        "meters": 89.082,
+        "lineOfSight": false
+      },
+      {
+        "start": "iceFoot",
+        "end": "southCross",
+        "meters": 85.159,
+        "lineOfSight": false
+      },
+      {
+        "start": "iceFoot",
+        "end": "southTurn",
+        "meters": 109.45,
+        "lineOfSight": false
+      },
+      {
+        "start": "iceFoot",
+        "end": "eastFork",
+        "meters": 117.475,
+        "lineOfSight": false
+      },
+      {
+        "start": "iceFoot",
+        "end": "iceTurn",
+        "meters": 19.747,
+        "lineOfSight": false
+      },
+      {
+        "start": "iceFoot",
+        "end": "snowfield",
+        "meters": 170.805,
+        "lineOfSight": false
+      },
+      {
+        "start": "iceFoot",
+        "end": "openNorth",
+        "meters": 334.685,
+        "lineOfSight": false
+      },
+      {
+        "start": "iceFoot",
+        "end": "openWest",
+        "meters": 198.09,
+        "lineOfSight": false
+      },
+      {
+        "start": "iceFoot",
+        "end": "iceHead",
+        "meters": 36.741,
+        "lineOfSight": false
+      },
+      {
+        "start": "iceFoot",
+        "end": "iceLanding",
+        "meters": 21.319,
+        "lineOfSight": false
+      },
+      {
+        "start": "iceTurn",
+        "end": "spawn",
+        "meters": 86.525,
+        "lineOfSight": false
+      },
+      {
+        "start": "iceTurn",
+        "end": "landing1117",
+        "meters": 176.646,
+        "lineOfSight": false
+      },
+      {
+        "start": "iceTurn",
+        "end": "exit1118",
+        "meters": 177.125,
+        "lineOfSight": false
+      },
+      {
+        "start": "iceTurn",
+        "end": "exit1119",
+        "meters": 424.67,
+        "lineOfSight": false
+      },
+      {
+        "start": "iceTurn",
+        "end": "landing1120",
+        "meters": 418.006,
+        "lineOfSight": false
+      },
+      {
+        "start": "iceTurn",
+        "end": "exit1127",
+        "meters": 279.137,
+        "lineOfSight": false
+      },
+      {
+        "start": "iceTurn",
+        "end": "landing1128",
+        "meters": 273.814,
+        "lineOfSight": false
+      },
+      {
+        "start": "iceTurn",
+        "end": "courtyard",
+        "meters": 117.78,
+        "lineOfSight": false
+      },
+      {
+        "start": "iceTurn",
+        "end": "logsFront",
+        "meters": 129.229,
+        "lineOfSight": false
+      },
+      {
+        "start": "iceTurn",
+        "end": "stairsHead",
+        "meters": 109.901,
+        "lineOfSight": false
+      },
+      {
+        "start": "iceTurn",
+        "end": "stairsFoot",
+        "meters": 91.88,
+        "lineOfSight": false
+      },
+      {
+        "start": "iceTurn",
+        "end": "westBridge",
+        "meters": 58.017,
+        "lineOfSight": false
+      },
+      {
+        "start": "iceTurn",
+        "end": "arch",
+        "meters": 76.412,
+        "lineOfSight": false
+      },
+      {
+        "start": "iceTurn",
+        "end": "eastBridge",
+        "meters": 98.233,
+        "lineOfSight": false
+      },
+      {
+        "start": "iceTurn",
+        "end": "plumPath",
+        "meters": 132.468,
+        "lineOfSight": false
+      },
+      {
+        "start": "iceTurn",
+        "end": "northBend",
+        "meters": 190.142,
+        "lineOfSight": false
+      },
+      {
+        "start": "iceTurn",
+        "end": "upperPass",
+        "meters": 275.672,
+        "lineOfSight": false
+      },
+      {
+        "start": "iceTurn",
+        "end": "poolLanding",
+        "meters": 182.488,
+        "lineOfSight": false
+      },
+      {
+        "start": "iceTurn",
+        "end": "westFork",
+        "meters": 189.713,
+        "lineOfSight": false
+      },
+      {
+        "start": "iceTurn",
+        "end": "westSteps",
+        "meters": 206.466,
+        "lineOfSight": false
+      },
+      {
+        "start": "iceTurn",
+        "end": "hairpin",
+        "meters": 129.431,
+        "lineOfSight": false
+      },
+      {
+        "start": "iceTurn",
+        "end": "highBend",
+        "meters": 163.754,
+        "lineOfSight": false
+      },
+      {
+        "start": "iceTurn",
+        "end": "ridgePath",
+        "meters": 110.583,
+        "lineOfSight": false
+      },
+      {
+        "start": "iceTurn",
+        "end": "pavilion",
+        "meters": 138.769,
+        "lineOfSight": false
+      },
+      {
+        "start": "iceTurn",
+        "end": "pavilionFoot",
+        "meters": 108.002,
+        "lineOfSight": false
+      },
+      {
+        "start": "iceTurn",
+        "end": "southCross",
+        "meters": 104.079,
+        "lineOfSight": false
+      },
+      {
+        "start": "iceTurn",
+        "end": "southTurn",
+        "meters": 128.37,
+        "lineOfSight": false
+      },
+      {
+        "start": "iceTurn",
+        "end": "eastFork",
+        "meters": 136.395,
+        "lineOfSight": false
+      },
+      {
+        "start": "iceTurn",
+        "end": "iceFoot",
+        "meters": 19.747,
+        "lineOfSight": false
+      },
+      {
+        "start": "iceTurn",
+        "end": "snowfield",
+        "meters": 189.725,
+        "lineOfSight": false
+      },
+      {
+        "start": "iceTurn",
+        "end": "openNorth",
+        "meters": 332.112,
+        "lineOfSight": false
+      },
+      {
+        "start": "iceTurn",
+        "end": "openWest",
+        "meters": 217.01,
+        "lineOfSight": false
+      },
+      {
+        "start": "iceTurn",
+        "end": "iceHead",
+        "meters": 20.655,
+        "lineOfSight": false
+      },
+      {
+        "start": "iceTurn",
+        "end": "iceLanding",
+        "meters": 40.239,
+        "lineOfSight": false
+      },
+      {
+        "start": "snowfield",
+        "end": "spawn",
+        "meters": 247.314,
+        "lineOfSight": false
+      },
+      {
+        "start": "snowfield",
+        "end": "landing1117",
+        "meters": 131.505,
+        "lineOfSight": true
+      },
+      {
+        "start": "snowfield",
+        "end": "exit1118",
+        "meters": 124.702,
+        "lineOfSight": true
+      },
+      {
+        "start": "snowfield",
+        "end": "exit1119",
+        "meters": 574.46,
+        "lineOfSight": false
+      },
+      {
+        "start": "snowfield",
+        "end": "landing1120",
+        "meters": 567.796,
+        "lineOfSight": false
+      },
+      {
+        "start": "snowfield",
+        "end": "exit1127",
+        "meters": 428.002,
+        "lineOfSight": false
+      },
+      {
+        "start": "snowfield",
+        "end": "landing1128",
+        "meters": 422.679,
+        "lineOfSight": false
+      },
+      {
+        "start": "snowfield",
+        "end": "courtyard",
+        "meters": 262.621,
+        "lineOfSight": false
+      },
+      {
+        "start": "snowfield",
+        "end": "logsFront",
+        "meters": 278.664,
+        "lineOfSight": false
+      },
+      {
+        "start": "snowfield",
+        "end": "stairsHead",
+        "meters": 254.962,
+        "lineOfSight": false
+      },
+      {
+        "start": "snowfield",
+        "end": "stairsFoot",
+        "meters": 239.63,
+        "lineOfSight": false
+      },
+      {
+        "start": "snowfield",
+        "end": "westBridge",
+        "meters": 246.106,
+        "lineOfSight": false
+      },
+      {
+        "start": "snowfield",
+        "end": "arch",
+        "meters": 264.27,
+        "lineOfSight": false
+      },
+      {
+        "start": "snowfield",
+        "end": "eastBridge",
+        "meters": 286.091,
+        "lineOfSight": false
+      },
+      {
+        "start": "snowfield",
+        "end": "plumPath",
+        "meters": 276.857,
+        "lineOfSight": false
+      },
+      {
+        "start": "snowfield",
+        "end": "northBend",
+        "meters": 329.113,
+        "lineOfSight": false
+      },
+      {
+        "start": "snowfield",
+        "end": "upperPass",
+        "meters": 424.537,
+        "lineOfSight": false
+      },
+      {
+        "start": "snowfield",
+        "end": "poolLanding",
+        "meters": 151.085,
+        "lineOfSight": false
+      },
+      {
+        "start": "snowfield",
+        "end": "westFork",
+        "meters": 98.024,
+        "lineOfSight": false
+      },
+      {
+        "start": "snowfield",
+        "end": "westSteps",
+        "meters": 115.776,
+        "lineOfSight": false
+      },
+      {
+        "start": "snowfield",
+        "end": "hairpin",
+        "meters": 126.935,
+        "lineOfSight": false
+      },
+      {
+        "start": "snowfield",
+        "end": "highBend",
+        "meters": 155.022,
+        "lineOfSight": false
+      },
+      {
+        "start": "snowfield",
+        "end": "ridgePath",
+        "meters": 217.463,
+        "lineOfSight": false
+      },
+      {
+        "start": "snowfield",
+        "end": "pavilion",
+        "meters": 165.215,
+        "lineOfSight": false
+      },
+      {
+        "start": "snowfield",
+        "end": "pavilionFoot",
+        "meters": 125.545,
+        "lineOfSight": true
+      },
+      {
+        "start": "snowfield",
+        "end": "southCross",
+        "meters": 87.086,
+        "lineOfSight": false
+      },
+      {
+        "start": "snowfield",
+        "end": "southTurn",
+        "meters": 88.355,
+        "lineOfSight": true
+      },
+      {
+        "start": "snowfield",
+        "end": "eastFork",
+        "meters": 175.426,
+        "lineOfSight": true
+      },
+      {
+        "start": "snowfield",
+        "end": "iceFoot",
+        "meters": 171.717,
+        "lineOfSight": false
+      },
+      {
+        "start": "snowfield",
+        "end": "iceTurn",
+        "meters": 190.637,
+        "lineOfSight": false
+      },
+      {
+        "start": "snowfield",
+        "end": "openNorth",
+        "meters": 480.977,
+        "lineOfSight": false
+      },
+      {
+        "start": "snowfield",
+        "end": "openWest",
+        "meters": 105.31,
+        "lineOfSight": false
+      },
+      {
+        "start": "snowfield",
+        "end": "iceHead",
+        "meters": 208.512,
+        "lineOfSight": false
+      },
+      {
+        "start": "snowfield",
+        "end": "iceLanding",
+        "meters": 160.14,
+        "lineOfSight": false
+      },
+      {
+        "start": "openNorth",
+        "end": "spawn",
+        "meters": 305.873,
+        "lineOfSight": false
+      },
+      {
+        "start": "openNorth",
+        "end": "landing1117",
+        "meters": 440.558,
+        "lineOfSight": false
+      },
+      {
+        "start": "openNorth",
+        "end": "exit1118",
+        "meters": 444.556,
+        "lineOfSight": false
+      },
+      {
+        "start": "openNorth",
+        "end": "exit1119",
+        "meters": 86.629,
+        "lineOfSight": true
+      },
+      {
+        "start": "openNorth",
+        "end": "landing1120",
+        "meters": 79.812,
+        "lineOfSight": false
+      },
+      {
+        "start": "openNorth",
+        "end": "exit1127",
+        "meters": 59.958,
+        "lineOfSight": true
+      },
+      {
+        "start": "openNorth",
+        "end": "landing1128",
+        "meters": 66.896,
+        "lineOfSight": true
+      },
+      {
+        "start": "openNorth",
+        "end": "courtyard",
+        "meters": 342.655,
+        "lineOfSight": false
+      },
+      {
+        "start": "openNorth",
+        "end": "logsFront",
+        "meters": 346.609,
+        "lineOfSight": false
+      },
+      {
+        "start": "openNorth",
+        "end": "stairsHead",
+        "meters": 335.166,
+        "lineOfSight": false
+      },
+      {
+        "start": "openNorth",
+        "end": "stairsFoot",
+        "meters": 318.512,
+        "lineOfSight": false
+      },
+      {
+        "start": "openNorth",
+        "end": "westBridge",
+        "meters": 276.862,
+        "lineOfSight": false
+      },
+      {
+        "start": "openNorth",
+        "end": "arch",
+        "meters": 257.9,
+        "lineOfSight": false
+      },
+      {
+        "start": "openNorth",
+        "end": "eastBridge",
+        "meters": 235.887,
+        "lineOfSight": false
+      },
+      {
+        "start": "openNorth",
+        "end": "plumPath",
+        "meters": 203.607,
+        "lineOfSight": false
+      },
+      {
+        "start": "openNorth",
+        "end": "northBend",
+        "meters": 190.251,
+        "lineOfSight": false
+      },
+      {
+        "start": "openNorth",
+        "end": "upperPass",
+        "meters": 61.078,
+        "lineOfSight": true
+      },
+      {
+        "start": "openNorth",
+        "end": "poolLanding",
+        "meters": 408.39,
+        "lineOfSight": false
+      },
+      {
+        "start": "openNorth",
+        "end": "westFork",
+        "meters": 445.783,
+        "lineOfSight": false
+      },
+      {
+        "start": "openNorth",
+        "end": "westSteps",
+        "meters": 432.368,
+        "lineOfSight": false
+      },
+      {
+        "start": "openNorth",
+        "end": "hairpin",
+        "meters": 418.69,
+        "lineOfSight": false
+      },
+      {
+        "start": "openNorth",
+        "end": "highBend",
+        "meters": 389.656,
+        "lineOfSight": false
+      },
+      {
+        "start": "openNorth",
+        "end": "ridgePath",
+        "meters": 336.485,
+        "lineOfSight": false
+      },
+      {
+        "start": "openNorth",
+        "end": "pavilion",
+        "meters": 433.583,
+        "lineOfSight": false
+      },
+      {
+        "start": "openNorth",
+        "end": "pavilionFoot",
+        "meters": 402.816,
+        "lineOfSight": false
+      },
+      {
+        "start": "openNorth",
+        "end": "southCross",
+        "meters": 394.161,
+        "lineOfSight": false
+      },
+      {
+        "start": "openNorth",
+        "end": "southTurn",
+        "meters": 407.702,
+        "lineOfSight": false
+      },
+      {
+        "start": "openNorth",
+        "end": "eastFork",
+        "meters": 355.431,
+        "lineOfSight": false
+      },
+      {
+        "start": "openNorth",
+        "end": "iceFoot",
+        "meters": 336.472,
+        "lineOfSight": false
+      },
+      {
+        "start": "openNorth",
+        "end": "iceTurn",
+        "meters": 337.265,
+        "lineOfSight": false
+      },
+      {
+        "start": "openNorth",
+        "end": "snowfield",
+        "meters": 478.093,
+        "lineOfSight": false
+      },
+      {
+        "start": "openNorth",
+        "end": "openWest",
+        "meters": 464.889,
+        "lineOfSight": false
+      },
+      {
+        "start": "openNorth",
+        "end": "iceHead",
+        "meters": 313.206,
+        "lineOfSight": false
+      },
+      {
+        "start": "openNorth",
+        "end": "iceLanding",
+        "meters": 320.595,
+        "lineOfSight": false
+      },
+      {
+        "start": "openWest",
+        "end": "spawn",
+        "meters": 166.842,
+        "lineOfSight": false
+      },
+      {
+        "start": "openWest",
+        "end": "landing1117",
+        "meters": 226.04,
+        "lineOfSight": false
+      },
+      {
+        "start": "openWest",
+        "end": "exit1118",
+        "meters": 220.917,
+        "lineOfSight": false
+      },
+      {
+        "start": "openWest",
+        "end": "exit1119",
+        "meters": 565.325,
+        "lineOfSight": false
+      },
+      {
+        "start": "openWest",
+        "end": "landing1120",
+        "meters": 558.661,
+        "lineOfSight": false
+      },
+      {
+        "start": "openWest",
+        "end": "exit1127",
+        "meters": 410.176,
+        "lineOfSight": false
+      },
+      {
+        "start": "openWest",
+        "end": "landing1128",
+        "meters": 404.853,
+        "lineOfSight": false
+      },
+      {
+        "start": "openWest",
+        "end": "courtyard",
+        "meters": 182.15,
+        "lineOfSight": false
+      },
+      {
+        "start": "openWest",
+        "end": "logsFront",
+        "meters": 198.192,
+        "lineOfSight": false
+      },
+      {
+        "start": "openWest",
+        "end": "stairsHead",
+        "meters": 174.49,
+        "lineOfSight": false
+      },
+      {
+        "start": "openWest",
+        "end": "stairsFoot",
+        "meters": 159.158,
+        "lineOfSight": false
+      },
+      {
+        "start": "openWest",
+        "end": "westBridge",
+        "meters": 188.552,
+        "lineOfSight": false
+      },
+      {
+        "start": "openWest",
+        "end": "arch",
+        "meters": 207.414,
+        "lineOfSight": false
+      },
+      {
+        "start": "openWest",
+        "end": "eastBridge",
+        "meters": 229.273,
+        "lineOfSight": false
+      },
+      {
+        "start": "openWest",
+        "end": "plumPath",
+        "meters": 263.508,
+        "lineOfSight": false
+      },
+      {
+        "start": "openWest",
+        "end": "northBend",
+        "meters": 322.497,
+        "lineOfSight": false
+      },
+      {
+        "start": "openWest",
+        "end": "upperPass",
+        "meters": 406.711,
+        "lineOfSight": false
+      },
+      {
+        "start": "openWest",
+        "end": "poolLanding",
+        "meters": 72.511,
+        "lineOfSight": false
+      },
+      {
+        "start": "openWest",
+        "end": "westFork",
+        "meters": 31.129,
+        "lineOfSight": true
+      },
+      {
+        "start": "openWest",
+        "end": "westSteps",
+        "meters": 35.657,
+        "lineOfSight": false
+      },
+      {
+        "start": "openWest",
+        "end": "hairpin",
+        "meters": 98.203,
+        "lineOfSight": true
+      },
+      {
+        "start": "openWest",
+        "end": "highBend",
+        "meters": 76.448,
+        "lineOfSight": false
+      },
+      {
+        "start": "openWest",
+        "end": "ridgePath",
+        "meters": 128.417,
+        "lineOfSight": false
+      },
+      {
+        "start": "openWest",
+        "end": "pavilion",
+        "meters": 158.631,
+        "lineOfSight": false
+      },
+      {
+        "start": "openWest",
+        "end": "pavilionFoot",
+        "meters": 124.862,
+        "lineOfSight": false
+      },
+      {
+        "start": "openWest",
+        "end": "southCross",
+        "meters": 131.974,
+        "lineOfSight": false
+      },
+      {
+        "start": "openWest",
+        "end": "southTurn",
+        "meters": 167.9,
+        "lineOfSight": false
+      },
+      {
+        "start": "openWest",
+        "end": "eastFork",
+        "meters": 244.218,
+        "lineOfSight": false
+      },
+      {
+        "start": "openWest",
+        "end": "iceFoot",
+        "meters": 198.492,
+        "lineOfSight": false
+      },
+      {
+        "start": "openWest",
+        "end": "iceTurn",
+        "meters": 217.412,
+        "lineOfSight": false
+      },
+      {
+        "start": "openWest",
+        "end": "snowfield",
+        "meters": 108.824,
+        "lineOfSight": false
+      },
+      {
+        "start": "openWest",
+        "end": "openNorth",
+        "meters": 463.151,
+        "lineOfSight": false
+      },
+      {
+        "start": "openWest",
+        "end": "iceHead",
+        "meters": 218.343,
+        "lineOfSight": false
+      },
+      {
+        "start": "openWest",
+        "end": "iceLanding",
+        "meters": 191.494,
+        "lineOfSight": true
+      },
+      {
+        "start": "iceHead",
+        "end": "spawn",
+        "meters": 65.876,
+        "lineOfSight": false
+      },
+      {
+        "start": "iceHead",
+        "end": "landing1117",
+        "meters": 193.639,
+        "lineOfSight": false
+      },
+      {
+        "start": "iceHead",
+        "end": "exit1118",
+        "meters": 194.119,
+        "lineOfSight": false
+      },
+      {
+        "start": "iceHead",
+        "end": "exit1119",
+        "meters": 404.022,
+        "lineOfSight": false
+      },
+      {
+        "start": "iceHead",
+        "end": "landing1120",
+        "meters": 397.358,
+        "lineOfSight": false
+      },
+      {
+        "start": "iceHead",
+        "end": "exit1127",
+        "meters": 258.488,
+        "lineOfSight": false
+      },
+      {
+        "start": "iceHead",
+        "end": "landing1128",
+        "meters": 253.165,
+        "lineOfSight": false
+      },
+      {
+        "start": "iceHead",
+        "end": "courtyard",
+        "meters": 97.131,
+        "lineOfSight": false
+      },
+      {
+        "start": "iceHead",
+        "end": "logsFront",
+        "meters": 108.58,
+        "lineOfSight": false
+      },
+      {
+        "start": "iceHead",
+        "end": "stairsHead",
+        "meters": 89.252,
+        "lineOfSight": false
+      },
+      {
+        "start": "iceHead",
+        "end": "stairsFoot",
+        "meters": 71.231,
+        "lineOfSight": false
+      },
+      {
+        "start": "iceHead",
+        "end": "westBridge",
+        "meters": 37.369,
+        "lineOfSight": false
+      },
+      {
+        "start": "iceHead",
+        "end": "arch",
+        "meters": 55.764,
+        "lineOfSight": false
+      },
+      {
+        "start": "iceHead",
+        "end": "eastBridge",
+        "meters": 77.585,
+        "lineOfSight": false
+      },
+      {
+        "start": "iceHead",
+        "end": "plumPath",
+        "meters": 111.82,
+        "lineOfSight": false
+      },
+      {
+        "start": "iceHead",
+        "end": "northBend",
+        "meters": 169.493,
+        "lineOfSight": false
+      },
+      {
+        "start": "iceHead",
+        "end": "upperPass",
+        "meters": 255.023,
+        "lineOfSight": false
+      },
+      {
+        "start": "iceHead",
+        "end": "poolLanding",
+        "meters": 161.84,
+        "lineOfSight": false
+      },
+      {
+        "start": "iceHead",
+        "end": "westFork",
+        "meters": 199.232,
+        "lineOfSight": false
+      },
+      {
+        "start": "iceHead",
+        "end": "westSteps",
+        "meters": 185.817,
+        "lineOfSight": false
+      },
+      {
+        "start": "iceHead",
+        "end": "hairpin",
+        "meters": 146.425,
+        "lineOfSight": false
+      },
+      {
+        "start": "iceHead",
+        "end": "highBend",
+        "meters": 143.105,
+        "lineOfSight": false
+      },
+      {
+        "start": "iceHead",
+        "end": "ridgePath",
+        "meters": 89.935,
+        "lineOfSight": false
+      },
+      {
+        "start": "iceHead",
+        "end": "pavilion",
+        "meters": 155.762,
+        "lineOfSight": false
+      },
+      {
+        "start": "iceHead",
+        "end": "pavilionFoot",
+        "meters": 124.996,
+        "lineOfSight": false
+      },
+      {
+        "start": "iceHead",
+        "end": "southCross",
+        "meters": 121.073,
+        "lineOfSight": false
+      },
+      {
+        "start": "iceHead",
+        "end": "southTurn",
+        "meters": 145.363,
+        "lineOfSight": false
+      },
+      {
+        "start": "iceHead",
+        "end": "eastFork",
+        "meters": 153.389,
+        "lineOfSight": false
+      },
+      {
+        "start": "iceHead",
+        "end": "iceFoot",
+        "meters": 36.741,
+        "lineOfSight": false
+      },
+      {
+        "start": "iceHead",
+        "end": "iceTurn",
+        "meters": 20.655,
+        "lineOfSight": false
+      },
+      {
+        "start": "iceHead",
+        "end": "snowfield",
+        "meters": 206.719,
+        "lineOfSight": false
+      },
+      {
+        "start": "iceHead",
+        "end": "openNorth",
+        "meters": 311.463,
+        "lineOfSight": false
+      },
+      {
+        "start": "iceHead",
+        "end": "openWest",
+        "meters": 218.338,
+        "lineOfSight": false
+      },
+      {
+        "start": "iceHead",
+        "end": "iceLanding",
+        "meters": 57.232,
+        "lineOfSight": false
+      },
+      {
+        "start": "iceLanding",
+        "end": "spawn",
+        "meters": 123.102,
+        "lineOfSight": false
+      },
+      {
+        "start": "iceLanding",
+        "end": "landing1117",
+        "meters": 138.528,
+        "lineOfSight": false
+      },
+      {
+        "start": "iceLanding",
+        "end": "exit1118",
+        "meters": 139.008,
+        "lineOfSight": false
+      },
+      {
+        "start": "iceLanding",
+        "end": "exit1119",
+        "meters": 411.367,
+        "lineOfSight": false
+      },
+      {
+        "start": "iceLanding",
+        "end": "landing1120",
+        "meters": 404.703,
+        "lineOfSight": false
+      },
+      {
+        "start": "iceLanding",
+        "end": "exit1127",
+        "meters": 265.834,
+        "lineOfSight": false
+      },
+      {
+        "start": "iceLanding",
+        "end": "landing1128",
+        "meters": 260.511,
+        "lineOfSight": false
+      },
+      {
+        "start": "iceLanding",
+        "end": "courtyard",
+        "meters": 154.357,
+        "lineOfSight": false
+      },
+      {
+        "start": "iceLanding",
+        "end": "logsFront",
+        "meters": 165.806,
+        "lineOfSight": false
+      },
+      {
+        "start": "iceLanding",
+        "end": "stairsHead",
+        "meters": 146.479,
+        "lineOfSight": false
+      },
+      {
+        "start": "iceLanding",
+        "end": "stairsFoot",
+        "meters": 128.457,
+        "lineOfSight": false
+      },
+      {
+        "start": "iceLanding",
+        "end": "westBridge",
+        "meters": 94.595,
+        "lineOfSight": false
+      },
+      {
+        "start": "iceLanding",
+        "end": "arch",
+        "meters": 112.99,
+        "lineOfSight": false
+      },
+      {
+        "start": "iceLanding",
+        "end": "eastBridge",
+        "meters": 123.653,
+        "lineOfSight": false
+      },
+      {
+        "start": "iceLanding",
+        "end": "plumPath",
+        "meters": 116.798,
+        "lineOfSight": false
+      },
+      {
+        "start": "iceLanding",
+        "end": "northBend",
+        "meters": 166.538,
+        "lineOfSight": false
+      },
+      {
+        "start": "iceLanding",
+        "end": "upperPass",
+        "meters": 262.368,
+        "lineOfSight": false
+      },
+      {
+        "start": "iceLanding",
+        "end": "poolLanding",
+        "meters": 166.6,
+        "lineOfSight": false
+      },
+      {
+        "start": "iceLanding",
+        "end": "westFork",
+        "meters": 165.251,
+        "lineOfSight": false
+      },
+      {
+        "start": "iceLanding",
+        "end": "westSteps",
+        "meters": 179.395,
+        "lineOfSight": false
+      },
+      {
+        "start": "iceLanding",
+        "end": "hairpin",
+        "meters": 104.97,
+        "lineOfSight": false
+      },
+      {
+        "start": "iceLanding",
+        "end": "highBend",
+        "meters": 147.826,
+        "lineOfSight": false
+      },
+      {
+        "start": "iceLanding",
+        "end": "ridgePath",
+        "meters": 147.161,
+        "lineOfSight": false
+      },
+      {
+        "start": "iceLanding",
+        "end": "pavilion",
+        "meters": 114.307,
+        "lineOfSight": false
+      },
+      {
+        "start": "iceLanding",
+        "end": "pavilionFoot",
+        "meters": 83.54,
+        "lineOfSight": false
+      },
+      {
+        "start": "iceLanding",
+        "end": "southCross",
+        "meters": 73.657,
+        "lineOfSight": true
+      },
+      {
+        "start": "iceLanding",
+        "end": "southTurn",
+        "meters": 91.186,
+        "lineOfSight": false
+      },
+      {
+        "start": "iceLanding",
+        "end": "eastFork",
+        "meters": 98.277,
+        "lineOfSight": false
+      },
+      {
+        "start": "iceLanding",
+        "end": "iceFoot",
+        "meters": 21.319,
+        "lineOfSight": false
+      },
+      {
+        "start": "iceLanding",
+        "end": "iceTurn",
+        "meters": 40.239,
+        "lineOfSight": false
+      },
+      {
+        "start": "iceLanding",
+        "end": "snowfield",
+        "meters": 158.158,
+        "lineOfSight": false
+      },
+      {
+        "start": "iceLanding",
+        "end": "openNorth",
+        "meters": 318.808,
+        "lineOfSight": false
+      },
+      {
+        "start": "iceLanding",
+        "end": "openWest",
+        "meters": 191.467,
+        "lineOfSight": true
+      },
+      {
+        "start": "iceLanding",
+        "end": "iceHead",
+        "meters": 57.232,
+        "lineOfSight": false
+      }
+    ],
+    "separatedRoutes": [],
+    "maskSha256": "64bd16b686a5b81eaab0bb55579cf156bd37f9b11886ee19021119435a92cf73",
+    "maskBytes": 14400,
+    "engineAccepted": false,
+    "serverNavigationPublished": false
+  },
+  "navigationPlanPath": "Docs/VerificationEvidence/hd50-18-18000-new-charstyle-20261229/navigation-plan.json"
+}

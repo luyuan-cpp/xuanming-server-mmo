@@ -1,0 +1,22 @@
+{
+  "schemaVersion": 1,
+  "sceneId": 23,
+  "key": "beihai-beach",
+  "revision": "hd50-29-23-new-hd2-20261229",
+  "navPath": "data/scene_nav_bin/current_maps/beihai-beach/hd50-29-23-new-hd2-20261229/scene.bin",
+  "sourceSha256": "a566f018ad46119cf448a45318e123e608a585cfa9e49cc68e9798156b41ca48",
+  "walkmaskPackedSha256": "4c3900ccca811c20555919fb4938e9c34241bc1cbb05a9ab86d82629c44b827e",
+  "navSha256": "42b8605b1004a2eda3c4fe98c380b5c26b5f7364c9161891ce1e849362167c5e",
+  "maskSha256": "0e4543df55aea700ed50c17099c42a36c66ddb9e6aafbcbf7ade1bf2693fa726",
+  "navBytes": 200872,
+  "maskBytes": 25657,
+  "walkmaskRows": 320,
+  "walkmaskColumns": 320,
+  "walkableCells": 69947,
+  "spawnWorld": {
+    "x": 58.25,
+    "y": 0.0,
+    "z": 78.25
+  },
+  "plan2SceneSha256": "856091da73d0c79ee1f95a3b2a33ea7d515092d2d1a90974d593a185859337ec"
+}

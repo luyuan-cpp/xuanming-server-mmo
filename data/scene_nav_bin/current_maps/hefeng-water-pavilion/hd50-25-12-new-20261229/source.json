@@ -1,0 +1,57 @@
+{
+  "schemaVersion": 2,
+  "key": "hefeng-water-pavilion",
+  "sceneId": 12,
+  "revision": "hd50-25-12-new-20261229",
+  "name": "荷风水榭",
+  "appearance": "normal",
+  "resourceRoot": "World/QdaoMaps20261102/hefeng-water-pavilion/hd50-25-12-new-20261229/normal/1865aa2f2692d2c0ee7769f670c650f9b74bfcb2e93bd14b540a8202bd732e0c/",
+  "hasAlpha": false,
+  "clientOnly": false,
+  "authoritativeServerRegistered": true,
+  "artStatus": "formal_tiles_overview",
+  "layoutPixels": {
+    "width": 3072,
+    "height": 2560
+  },
+  "layoutSha256": "1865aa2f2692d2c0ee7769f670c650f9b74bfcb2e93bd14b540a8202bd732e0c",
+  "layoutDerivation": "Full 3072x2560 worldRect at 12.8px/m. NW aligned 3000x2488 active image sampled from the final 4K overview with INTER_AREA. East and south inactive 72px RGB zero. Reference dimensions describe the original scene.",
+  "worldRect": {
+    "x": 0.0,
+    "y": 0.0,
+    "width": 240.0,
+    "height": 200.0
+  },
+  "effectiveWorldRect": {
+    "x": 0.0,
+    "y": 5.625,
+    "width": 234.375,
+    "height": 194.375
+  },
+  "cellSize": 0.5,
+  "walkmaskColumns": 480,
+  "walkmaskRows": 400,
+  "spawnWorld": {
+    "x": 80.25,
+    "y": 0.0,
+    "z": 70.25
+  },
+  "maskEncoding": "base64-msb-first-row-major-top-to-bottom",
+  "imageRect": {
+    "x": 0,
+    "y": 0,
+    "width": 16384,
+    "height": 13568
+  },
+  "referenceWidth": 1377,
+  "referenceHeight": 1142,
+  "navigationPlanPath": "Docs/VerificationEvidence/hd50-25-12-new-20261229/navigation-plan.json",
+  "navigationPlanSha256": "df9e1f95f62c87c77aeeaa02645234b91e0e2b8b0c7d54bffe02a3821a6e9730",
+  "navigationSha256": "b8200d08660761e030c2af602a7f4166e60f93065a35a2785136ff038b3f1ac6",
+  "walkmaskSha256": "7b4e9535048d4ed289d50dffc031e23950b624c33eccbd133aa776db4b3ae5a1",
+  "walkmaskPackedSha256": "f4a95986602405c651e4f82f43734521fd172fa6a0a4ff1a7ae22b3573835ae9",
+  "walkableCellCount": 145583,
+  "navigationStatus": "offline_bake_verified",
+  "runtimeEngineAcceptance": false,
+  "sceneBinSha256": "07c7748162bee49504cb444ed35c3ef91c934a8fb46c8d20055c8a7f57a89bb2"
+}

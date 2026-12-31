@@ -1,0 +1,59 @@
+{
+  "worldRect": {
+    "x": 0.0,
+    "y": 0.0,
+    "width": 160.0,
+    "height": 160.0
+  },
+  "effectiveWorldRect": {
+    "x": 0.0,
+    "y": 19.375,
+    "width": 156.25,
+    "height": 140.625
+  },
+  "cellSize": 0.5,
+  "walkmaskColumns": 320,
+  "walkmaskRows": 320,
+  "spawnWorld": {
+    "x": 58.25,
+    "y": 0.0,
+    "z": 78.25
+  },
+  "referenceWidth": 4000,
+  "referenceHeight": 3600,
+  "imageRect": {
+    "x": 0,
+    "y": 0,
+    "width": 8000,
+    "height": 7200
+  },
+  "schemaVersion": 2,
+  "key": "beihai-beach",
+  "sceneId": 23,
+  "revision": "hd50-29-23-new-hd2-20261229",
+  "name": "北海沙滩",
+  "appearance": "normal",
+  "resourceRoot": "World/QdaoMaps20261102/beihai-beach/hd50-29-23-new-hd2-20261229/normal/31c74f9f49010e71d33527ceb925fa3d84238479d821a7b94e27185b400a2fc0/",
+  "hasAlpha": false,
+  "clientOnly": false,
+  "authoritativeServerRegistered": true,
+  "artStatus": "formal_tiles_overview",
+  "layoutPixels": {
+    "width": 2048,
+    "height": 2048
+  },
+  "layoutSha256": "31c74f9f49010e71d33527ceb925fa3d84238479d821a7b94e27185b400a2fc0",
+  "layoutDerivation": "Area resize effective overview to 2000x1800 at 12.8px/m, right and bottom non-world padding to 2048x2048. Original reference / imageRect retained for world metadata. Runtime plate uses effectiveWorldRect only.",
+  "navigationPlanPath": "Docs/VerificationEvidence/hd50-29-23-new-hd2-20261229/navigation-plan.json",
+  "navigationPlanSha256": "ea930e396f85f350a62cb167c375bb883ce48a53e66b2318c389fc56424c0ec5",
+  "navigationSha256": "6592c331b9458067458d051d24a8a33a964dfc0216d75a6f3ef1262f3fdedefd",
+  "walkmaskSha256": "f2cc67ad72043db67a05e77a2b8333515d9ef2628cd337310537cdb28f1b6c9f",
+  "walkmaskPackedSha256": "4c3900ccca811c20555919fb4938e9c34241bc1cbb05a9ab86d82629c44b827e",
+  "maskEncoding": "base64-msb-first-row-major-top-to-bottom",
+  "walkableCellCount": 69947,
+  "navigationStatus": "offline_bake_verified",
+  "runtimeEngineAcceptance": false,
+  "sourceMasterPath": "designs/hd50-29-23-new-hd2-20261229/plates/terrain_plate_16k.png",
+  "sourceMasterSha256": "48e0b927bf7cb8555a518df31327f6428037e706bd07feabe2b2ba10cabc9e2e",
+  "sceneBinSha256": "42b8605b1004a2eda3c4fe98c380b5c26b5f7364c9161891ce1e849362167c5e"
+}

@@ -1,0 +1,1878 @@
+{
+  "schemaVersion": 1,
+  "planSha256": "0d2490b9d1a72ab471a2f67b72169bd725a94d5974a412619b7ef7ec2626a0f1",
+  "navigationPlanSha256": "0d2490b9d1a72ab471a2f67b72169bd725a94d5974a412619b7ef7ec2626a0f1",
+  "source": {
+    "worldRect": {
+      "x": 0.0,
+      "y": 0.0,
+      "width": 280.0,
+      "height": 200.0
+    },
+    "effectiveWorldRect": {
+      "x": 0.0,
+      "y": 12.5,
+      "width": 265.625,
+      "height": 187.5
+    },
+    "cellSize": 1.0,
+    "walkmaskColumns": 280,
+    "walkmaskRows": 200,
+    "spawnWorld": {
+      "x": 177.5,
+      "y": 0.0,
+      "z": 117.5
+    },
+    "referenceWidth": 16384,
+    "referenceHeight": 11520,
+    "imageRect": {
+      "x": 0,
+      "y": 0,
+      "width": 16384,
+      "height": 11520
+    }
+  },
+  "stats": {
+    "walkableCells": 40150,
+    "totalCells": 56000,
+    "blockedCells": 15850,
+    "walkableFraction": 0.7169642857142857,
+    "effectiveCells": 50008,
+    "effectiveWalkableFraction": 0.8028715405535114,
+    "effectiveBlockedCells": 9858,
+    "paddingCells": 5992,
+    "componentCount": 1,
+    "componentSizes": [
+      40150
+    ],
+    "spawnComponent": 0,
+    "landmarks": {
+      "出生": {
+        "world": {
+          "x": 177.5,
+          "y": 0,
+          "z": 117.5
+        },
+        "pixel": [
+          10948.367,
+          5068.8
+        ],
+        "component": 0
+      },
+      "到达1089": {
+        "world": {
+          "x": 256.5,
+          "y": 0,
+          "z": 122.5
+        },
+        "pixel": [
+          15821.161,
+          4761.6
+        ],
+        "component": 0
+      },
+      "出发1090": {
+        "world": {
+          "x": 263.5,
+          "y": 0,
+          "z": 122.5
+        },
+        "pixel": [
+          16252.928,
+          4761.6
+        ],
+        "component": 0
+      },
+      "出发1093": {
+        "world": {
+          "x": 173.5,
+          "y": 0,
+          "z": 161.5
+        },
+        "pixel": [
+          10701.643,
+          2365.44
+        ],
+        "component": 0
+      },
+      "到达1094": {
+        "world": {
+          "x": 166.5,
+          "y": 0,
+          "z": 161.5
+        },
+        "pixel": [
+          10269.877,
+          2365.44
+        ],
+        "component": 0
+      },
+      "出发1097": {
+        "world": {
+          "x": 38.5,
+          "y": 0,
+          "z": 117.5
+        },
+        "pixel": [
+          2374.716,
+          5068.8
+        ],
+        "component": 0
+      },
+      "到达1098": {
+        "world": {
+          "x": 39.5,
+          "y": 0,
+          "z": 110.5
+        },
+        "pixel": [
+          2436.397,
+          5498.88
+        ],
+        "component": 0
+      },
+      "出发1147": {
+        "world": {
+          "x": 140.5,
+          "y": 0,
+          "z": 14.5
+        },
+        "pixel": [
+          8666.172,
+          11397.12
+        ],
+        "component": 0
+      },
+      "到达1148": {
+        "world": {
+          "x": 133.5,
+          "y": 0,
+          "z": 14.5
+        },
+        "pixel": [
+          8234.406,
+          11397.12
+        ],
+        "component": 0
+      },
+      "书院阶下": {
+        "world": {
+          "x": 83.4867,
+          "y": 0,
+          "z": 147.4359
+        },
+        "pixel": [
+          5149.538,
+          3229.538
+        ],
+        "component": 0
+      },
+      "书院阶上": {
+        "world": {
+          "x": 77.5804,
+          "y": 0,
+          "z": 156.4103
+        },
+        "pixel": [
+          4785.232,
+          2678.151
+        ],
+        "component": 0
+      },
+      "书院天井": {
+        "world": {
+          "x": 72.9511,
+          "y": 0,
+          "z": 159.2949
+        },
+        "pixel": [
+          4499.693,
+          2500.921
+        ],
+        "component": 0
+      },
+      "北街": {
+        "world": {
+          "x": 9.4182,
+          "y": 0,
+          "z": 197.7564
+        },
+        "pixel": [
+          580.923,
+          137.847
+        ],
+        "component": 0
+      },
+      "街角": {
+        "world": {
+          "x": 24.7427,
+          "y": 0,
+          "z": 150.8013
+        },
+        "pixel": [
+          1526.153,
+          3022.768
+        ],
+        "component": 0
+      },
+      "院前": {
+        "world": {
+          "x": 78.5382,
+          "y": 0,
+          "z": 140.8654
+        },
+        "pixel": [
+          4844.31,
+          3633.23
+        ],
+        "component": 0
+      },
+      "半山小径": {
+        "world": {
+          "x": 125.1502,
+          "y": 0,
+          "z": 157.5321
+        },
+        "pixel": [
+          7719.382,
+          2609.228
+        ],
+        "component": 0
+      },
+      "青石岔路": {
+        "world": {
+          "x": 111.5817,
+          "y": 0,
+          "z": 116.5064
+        },
+        "pixel": [
+          6882.464,
+          5129.847
+        ],
+        "component": 0
+      },
+      "观台阶下": {
+        "world": {
+          "x": 156.4378,
+          "y": 0,
+          "z": 124.6795
+        },
+        "pixel": [
+          9649.231,
+          4627.692
+        ],
+        "component": 0
+      },
+      "观台阶上": {
+        "world": {
+          "x": 174.7953,
+          "y": 0,
+          "z": 149.1987
+        },
+        "pixel": [
+          10781.539,
+          3121.232
+        ],
+        "component": 0
+      },
+      "仪西": {
+        "world": {
+          "x": 166.0156,
+          "y": 0,
+          "z": 156.4103
+        },
+        "pixel": [
+          10239.998,
+          2678.151
+        ],
+        "component": 0
+      },
+      "观星楼前": {
+        "world": {
+          "x": 204.6462,
+          "y": 0,
+          "z": 157.2115
+        },
+        "pixel": [
+          12622.77,
+          2628.925
+        ],
+        "component": 0
+      },
+      "书铺道": {
+        "world": {
+          "x": 52.9973,
+          "y": 0,
+          "z": 112.5
+        },
+        "pixel": [
+          3268.923,
+          5376.0
+        ],
+        "component": 0
+      },
+      "星盘北": {
+        "world": {
+          "x": 46.1332,
+          "y": 0,
+          "z": 103.6859
+        },
+        "pixel": [
+          2845.539,
+          5917.538
+        ],
+        "component": 0
+      },
+      "星盘中心": {
+        "world": {
+          "x": 50.1239,
+          "y": 0,
+          "z": 82.2115
+        },
+        "pixel": [
+          3091.689,
+          7236.925
+        ],
+        "component": 0
+      },
+      "星盘东": {
+        "world": {
+          "x": 92.2664,
+          "y": 0,
+          "z": 79.3269
+        },
+        "pixel": [
+          5691.078,
+          7414.155
+        ],
+        "component": 0
+      },
+      "星盘南阶": {
+        "world": {
+          "x": 54.2743,
+          "y": 0,
+          "z": 51.4423
+        },
+        "pixel": [
+          3347.69,
+          9127.385
+        ],
+        "component": 0
+      },
+      "西南出口": {
+        "world": {
+          "x": 48.5276,
+          "y": 0,
+          "z": 14.5833
+        },
+        "pixel": [
+          2993.228,
+          11392.002
+        ],
+        "component": 0
+      },
+      "南草田": {
+        "world": {
+          "x": 113.178,
+          "y": 0,
+          "z": 33.3333
+        },
+        "pixel": [
+          6980.926,
+          10240.002
+        ],
+        "component": 0
+      },
+      "石灯岔路": {
+        "world": {
+          "x": 161.546,
+          "y": 0,
+          "z": 82.6923
+        },
+        "pixel": [
+          9964.309,
+          7207.385
+        ],
+        "component": 0
+      },
+      "东路": {
+        "world": {
+          "x": 218.6937,
+          "y": 0,
+          "z": 102.2436
+        },
+        "pixel": [
+          13489.233,
+          6006.153
+        ],
+        "component": 0
+      },
+      "东南路": {
+        "world": {
+          "x": 204.8058,
+          "y": 0,
+          "z": 55.1282
+        },
+        "pixel": [
+          12632.615,
+          8900.923
+        ],
+        "component": 0
+      },
+      "东南出口": {
+        "world": {
+          "x": 234.1778,
+          "y": 0,
+          "z": 15.3846
+        },
+        "pixel": [
+          14444.307,
+          11342.77
+        ],
+        "component": 0
+      },
+      "观台前草坪": {
+        "world": {
+          "x": 174.6357,
+          "y": 0,
+          "z": 106.5705
+        },
+        "pixel": [
+          10771.694,
+          5740.308
+        ],
+        "component": 0
+      },
+      "桃花树下": {
+        "world": {
+          "x": 211.0314,
+          "y": 0,
+          "z": 104.8077
+        },
+        "pixel": [
+          13016.615,
+          5848.615
+        ],
+        "component": 0
+      },
+      "星院东门": {
+        "world": {
+          "x": 86.3601,
+          "y": 0,
+          "z": 150.3205
+        },
+        "pixel": [
+          5326.772,
+          3052.308
+        ],
+        "component": 0
+      }
+    },
+    "portalTests": {
+      "1090": {
+        "center": [
+          263.5,
+          122.5
+        ],
+        "radius": 3.2,
+        "centersInside": 34,
+        "walkableInside": 34,
+        "excessMeters": {
+          "east": 1.075,
+          "south": 0
+        }
+      },
+      "1093": {
+        "center": [
+          173.5,
+          161.5
+        ],
+        "radius": 3.2,
+        "centersInside": 37,
+        "walkableInside": 37,
+        "excessMeters": {
+          "east": 0,
+          "south": 0
+        }
+      },
+      "1097": {
+        "center": [
+          38.5,
+          117.5
+        ],
+        "radius": 3.2,
+        "centersInside": 37,
+        "walkableInside": 37,
+        "excessMeters": {
+          "east": 0,
+          "south": 0
+        }
+      },
+      "1147": {
+        "center": [
+          140.5,
+          14.5
+        ],
+        "radius": 3.2,
+        "centersInside": 34,
+        "walkableInside": 34,
+        "excessMeters": {
+          "east": 0,
+          "south": 1.2
+        }
+      }
+    },
+    "connectedRoutes": [
+      {
+        "start": "出生",
+        "end": "到达1089",
+        "meters": 79.158,
+        "lineOfSight": true
+      },
+      {
+        "start": "出生",
+        "end": "出发1090",
+        "meters": 86.145,
+        "lineOfSight": true
+      },
+      {
+        "start": "出生",
+        "end": "出发1093",
+        "meters": 47.974,
+        "lineOfSight": false
+      },
+      {
+        "start": "出生",
+        "end": "到达1094",
+        "meters": 47.956,
+        "lineOfSight": false
+      },
+      {
+        "start": "出生",
+        "end": "出发1097",
+        "meters": 139.484,
+        "lineOfSight": false
+      },
+      {
+        "start": "出生",
+        "end": "到达1098",
+        "meters": 138.703,
+        "lineOfSight": false
+      },
+      {
+        "start": "出生",
+        "end": "出发1147",
+        "meters": 110.027,
+        "lineOfSight": false
+      },
+      {
+        "start": "出生",
+        "end": "到达1148",
+        "meters": 112.004,
+        "lineOfSight": true
+      },
+      {
+        "start": "到达1089",
+        "end": "出生",
+        "meters": 79.158,
+        "lineOfSight": true
+      },
+      {
+        "start": "到达1089",
+        "end": "出发1090",
+        "meters": 7.0,
+        "lineOfSight": true
+      },
+      {
+        "start": "到达1089",
+        "end": "出发1093",
+        "meters": 125.167,
+        "lineOfSight": false
+      },
+      {
+        "start": "到达1089",
+        "end": "到达1094",
+        "meters": 125.149,
+        "lineOfSight": false
+      },
+      {
+        "start": "到达1089",
+        "end": "出发1097",
+        "meters": 218.594,
+        "lineOfSight": false
+      },
+      {
+        "start": "到达1089",
+        "end": "到达1098",
+        "meters": 217.842,
+        "lineOfSight": false
+      },
+      {
+        "start": "到达1089",
+        "end": "出发1147",
+        "meters": 165.546,
+        "lineOfSight": false
+      },
+      {
+        "start": "到达1089",
+        "end": "到达1148",
+        "meters": 167.527,
+        "lineOfSight": false
+      },
+      {
+        "start": "出发1090",
+        "end": "出生",
+        "meters": 86.145,
+        "lineOfSight": true
+      },
+      {
+        "start": "出发1090",
+        "end": "到达1089",
+        "meters": 7.0,
+        "lineOfSight": true
+      },
+      {
+        "start": "出发1090",
+        "end": "出发1093",
+        "meters": 132.167,
+        "lineOfSight": false
+      },
+      {
+        "start": "出发1090",
+        "end": "到达1094",
+        "meters": 132.149,
+        "lineOfSight": false
+      },
+      {
+        "start": "出发1090",
+        "end": "出发1097",
+        "meters": 225.59,
+        "lineOfSight": false
+      },
+      {
+        "start": "出发1090",
+        "end": "到达1098",
+        "meters": 224.834,
+        "lineOfSight": false
+      },
+      {
+        "start": "出发1090",
+        "end": "出发1147",
+        "meters": 171.466,
+        "lineOfSight": false
+      },
+      {
+        "start": "出发1090",
+        "end": "到达1148",
+        "meters": 173.447,
+        "lineOfSight": false
+      },
+      {
+        "start": "出发1093",
+        "end": "出生",
+        "meters": 47.974,
+        "lineOfSight": false
+      },
+      {
+        "start": "出发1093",
+        "end": "到达1089",
+        "meters": 125.167,
+        "lineOfSight": false
+      },
+      {
+        "start": "出发1093",
+        "end": "出发1090",
+        "meters": 132.167,
+        "lineOfSight": false
+      },
+      {
+        "start": "出发1093",
+        "end": "到达1094",
+        "meters": 7.0,
+        "lineOfSight": true
+      },
+      {
+        "start": "出发1093",
+        "end": "出发1097",
+        "meters": 154.767,
+        "lineOfSight": false
+      },
+      {
+        "start": "出发1093",
+        "end": "到达1098",
+        "meters": 154.667,
+        "lineOfSight": false
+      },
+      {
+        "start": "出发1093",
+        "end": "出发1147",
+        "meters": 151.517,
+        "lineOfSight": false
+      },
+      {
+        "start": "出发1093",
+        "end": "到达1148",
+        "meters": 152.356,
+        "lineOfSight": true
+      },
+      {
+        "start": "到达1094",
+        "end": "出生",
+        "meters": 47.956,
+        "lineOfSight": false
+      },
+      {
+        "start": "到达1094",
+        "end": "到达1089",
+        "meters": 125.149,
+        "lineOfSight": false
+      },
+      {
+        "start": "到达1094",
+        "end": "出发1090",
+        "meters": 132.149,
+        "lineOfSight": false
+      },
+      {
+        "start": "到达1094",
+        "end": "出发1093",
+        "meters": 7.0,
+        "lineOfSight": true
+      },
+      {
+        "start": "到达1094",
+        "end": "出发1097",
+        "meters": 153.853,
+        "lineOfSight": false
+      },
+      {
+        "start": "到达1094",
+        "end": "到达1098",
+        "meters": 153.753,
+        "lineOfSight": false
+      },
+      {
+        "start": "到达1094",
+        "end": "出发1147",
+        "meters": 150.996,
+        "lineOfSight": false
+      },
+      {
+        "start": "到达1094",
+        "end": "到达1148",
+        "meters": 151.58,
+        "lineOfSight": false
+      },
+      {
+        "start": "出发1097",
+        "end": "出生",
+        "meters": 141.163,
+        "lineOfSight": false
+      },
+      {
+        "start": "出发1097",
+        "end": "到达1089",
+        "meters": 220.302,
+        "lineOfSight": false
+      },
+      {
+        "start": "出发1097",
+        "end": "出发1090",
+        "meters": 227.295,
+        "lineOfSight": false
+      },
+      {
+        "start": "出发1097",
+        "end": "出发1093",
+        "meters": 157.127,
+        "lineOfSight": false
+      },
+      {
+        "start": "出发1097",
+        "end": "到达1094",
+        "meters": 153.853,
+        "lineOfSight": false
+      },
+      {
+        "start": "出发1097",
+        "end": "到达1098",
+        "meters": 7.071,
+        "lineOfSight": true
+      },
+      {
+        "start": "出发1097",
+        "end": "出发1147",
+        "meters": 147.845,
+        "lineOfSight": false
+      },
+      {
+        "start": "出发1097",
+        "end": "到达1148",
+        "meters": 145.368,
+        "lineOfSight": false
+      },
+      {
+        "start": "到达1098",
+        "end": "出生",
+        "meters": 138.703,
+        "lineOfSight": false
+      },
+      {
+        "start": "到达1098",
+        "end": "到达1089",
+        "meters": 217.842,
+        "lineOfSight": false
+      },
+      {
+        "start": "到达1098",
+        "end": "出发1090",
+        "meters": 224.834,
+        "lineOfSight": false
+      },
+      {
+        "start": "到达1098",
+        "end": "出发1093",
+        "meters": 154.667,
+        "lineOfSight": false
+      },
+      {
+        "start": "到达1098",
+        "end": "到达1094",
+        "meters": 153.753,
+        "lineOfSight": false
+      },
+      {
+        "start": "到达1098",
+        "end": "出发1097",
+        "meters": 7.071,
+        "lineOfSight": true
+      },
+      {
+        "start": "到达1098",
+        "end": "出发1147",
+        "meters": 142.447,
+        "lineOfSight": false
+      },
+      {
+        "start": "到达1098",
+        "end": "到达1148",
+        "meters": 139.97,
+        "lineOfSight": false
+      },
+      {
+        "start": "出发1147",
+        "end": "出生",
+        "meters": 110.028,
+        "lineOfSight": false
+      },
+      {
+        "start": "出发1147",
+        "end": "到达1089",
+        "meters": 165.546,
+        "lineOfSight": false
+      },
+      {
+        "start": "出发1147",
+        "end": "出发1090",
+        "meters": 174.085,
+        "lineOfSight": false
+      },
+      {
+        "start": "出发1147",
+        "end": "出发1093",
+        "meters": 150.733,
+        "lineOfSight": false
+      },
+      {
+        "start": "出发1147",
+        "end": "到达1094",
+        "meters": 149.967,
+        "lineOfSight": false
+      },
+      {
+        "start": "出发1147",
+        "end": "出发1097",
+        "meters": 147.466,
+        "lineOfSight": false
+      },
+      {
+        "start": "出发1147",
+        "end": "到达1098",
+        "meters": 142.567,
+        "lineOfSight": false
+      },
+      {
+        "start": "出发1147",
+        "end": "到达1148",
+        "meters": 7.0,
+        "lineOfSight": true
+      },
+      {
+        "start": "到达1148",
+        "end": "出生",
+        "meters": 112.004,
+        "lineOfSight": true
+      },
+      {
+        "start": "到达1148",
+        "end": "到达1089",
+        "meters": 167.527,
+        "lineOfSight": false
+      },
+      {
+        "start": "到达1148",
+        "end": "出发1090",
+        "meters": 173.447,
+        "lineOfSight": false
+      },
+      {
+        "start": "到达1148",
+        "end": "出发1093",
+        "meters": 152.356,
+        "lineOfSight": true
+      },
+      {
+        "start": "到达1148",
+        "end": "到达1094",
+        "meters": 151.58,
+        "lineOfSight": false
+      },
+      {
+        "start": "到达1148",
+        "end": "出发1097",
+        "meters": 144.988,
+        "lineOfSight": false
+      },
+      {
+        "start": "到达1148",
+        "end": "到达1098",
+        "meters": 140.089,
+        "lineOfSight": false
+      },
+      {
+        "start": "到达1148",
+        "end": "出发1147",
+        "meters": 7.0,
+        "lineOfSight": true
+      },
+      {
+        "start": "书院阶下",
+        "end": "出生",
+        "meters": 98.759,
+        "lineOfSight": false
+      },
+      {
+        "start": "出生",
+        "end": "书院阶下",
+        "meters": 98.759,
+        "lineOfSight": false
+      },
+      {
+        "start": "书院阶下",
+        "end": "星盘中心",
+        "meters": 77.004,
+        "lineOfSight": false
+      },
+      {
+        "start": "星盘中心",
+        "end": "书院阶下",
+        "meters": 77.004,
+        "lineOfSight": false
+      },
+      {
+        "start": "书院阶下",
+        "end": "观台阶上",
+        "meters": 102.872,
+        "lineOfSight": false
+      },
+      {
+        "start": "观台阶上",
+        "end": "书院阶下",
+        "meters": 102.872,
+        "lineOfSight": false
+      },
+      {
+        "start": "书院阶上",
+        "end": "出生",
+        "meters": 107.801,
+        "lineOfSight": false
+      },
+      {
+        "start": "出生",
+        "end": "书院阶上",
+        "meters": 107.801,
+        "lineOfSight": false
+      },
+      {
+        "start": "书院阶上",
+        "end": "星盘中心",
+        "meters": 86.203,
+        "lineOfSight": false
+      },
+      {
+        "start": "星盘中心",
+        "end": "书院阶上",
+        "meters": 80.716,
+        "lineOfSight": false
+      },
+      {
+        "start": "书院阶上",
+        "end": "观台阶上",
+        "meters": 111.914,
+        "lineOfSight": false
+      },
+      {
+        "start": "观台阶上",
+        "end": "书院阶上",
+        "meters": 111.914,
+        "lineOfSight": false
+      },
+      {
+        "start": "书院天井",
+        "end": "出生",
+        "meters": 113.239,
+        "lineOfSight": false
+      },
+      {
+        "start": "出生",
+        "end": "书院天井",
+        "meters": 113.239,
+        "lineOfSight": false
+      },
+      {
+        "start": "书院天井",
+        "end": "星盘中心",
+        "meters": 89.603,
+        "lineOfSight": false
+      },
+      {
+        "start": "星盘中心",
+        "end": "书院天井",
+        "meters": 84.356,
+        "lineOfSight": false
+      },
+      {
+        "start": "书院天井",
+        "end": "观台阶上",
+        "meters": 117.352,
+        "lineOfSight": false
+      },
+      {
+        "start": "观台阶上",
+        "end": "书院天井",
+        "meters": 117.352,
+        "lineOfSight": false
+      },
+      {
+        "start": "北街",
+        "end": "出生",
+        "meters": 200.251,
+        "lineOfSight": false
+      },
+      {
+        "start": "出生",
+        "end": "北街",
+        "meters": 200.251,
+        "lineOfSight": false
+      },
+      {
+        "start": "北街",
+        "end": "星盘中心",
+        "meters": 137.034,
+        "lineOfSight": false
+      },
+      {
+        "start": "星盘中心",
+        "end": "北街",
+        "meters": 137.034,
+        "lineOfSight": false
+      },
+      {
+        "start": "北街",
+        "end": "观台阶上",
+        "meters": 204.428,
+        "lineOfSight": false
+      },
+      {
+        "start": "观台阶上",
+        "end": "北街",
+        "meters": 204.428,
+        "lineOfSight": false
+      },
+      {
+        "start": "街角",
+        "end": "出生",
+        "meters": 156.345,
+        "lineOfSight": true
+      },
+      {
+        "start": "出生",
+        "end": "街角",
+        "meters": 156.345,
+        "lineOfSight": true
+      },
+      {
+        "start": "街角",
+        "end": "星盘中心",
+        "meters": 90.954,
+        "lineOfSight": false
+      },
+      {
+        "start": "星盘中心",
+        "end": "街角",
+        "meters": 90.954,
+        "lineOfSight": false
+      },
+      {
+        "start": "街角",
+        "end": "观台阶上",
+        "meters": 161.028,
+        "lineOfSight": false
+      },
+      {
+        "start": "观台阶上",
+        "end": "街角",
+        "meters": 160.56,
+        "lineOfSight": false
+      },
+      {
+        "start": "院前",
+        "end": "出生",
+        "meters": 101.683,
+        "lineOfSight": true
+      },
+      {
+        "start": "出生",
+        "end": "院前",
+        "meters": 101.683,
+        "lineOfSight": true
+      },
+      {
+        "start": "院前",
+        "end": "星盘中心",
+        "meters": 69.583,
+        "lineOfSight": false
+      },
+      {
+        "start": "星盘中心",
+        "end": "院前",
+        "meters": 66.153,
+        "lineOfSight": false
+      },
+      {
+        "start": "院前",
+        "end": "观台阶上",
+        "meters": 106.27,
+        "lineOfSight": false
+      },
+      {
+        "start": "观台阶上",
+        "end": "院前",
+        "meters": 105.858,
+        "lineOfSight": false
+      },
+      {
+        "start": "半山小径",
+        "end": "出生",
+        "meters": 84.813,
+        "lineOfSight": false
+      },
+      {
+        "start": "出生",
+        "end": "半山小径",
+        "meters": 84.813,
+        "lineOfSight": false
+      },
+      {
+        "start": "半山小径",
+        "end": "星盘中心",
+        "meters": 106.521,
+        "lineOfSight": false
+      },
+      {
+        "start": "星盘中心",
+        "end": "半山小径",
+        "meters": 106.521,
+        "lineOfSight": false
+      },
+      {
+        "start": "半山小径",
+        "end": "观台阶上",
+        "meters": 88.926,
+        "lineOfSight": false
+      },
+      {
+        "start": "观台阶上",
+        "end": "半山小径",
+        "meters": 88.926,
+        "lineOfSight": false
+      },
+      {
+        "start": "青石岔路",
+        "end": "出生",
+        "meters": 65.926,
+        "lineOfSight": true
+      },
+      {
+        "start": "出生",
+        "end": "青石岔路",
+        "meters": 65.926,
+        "lineOfSight": true
+      },
+      {
+        "start": "青石岔路",
+        "end": "星盘中心",
+        "meters": 70.853,
+        "lineOfSight": false
+      },
+      {
+        "start": "星盘中心",
+        "end": "青石岔路",
+        "meters": 70.853,
+        "lineOfSight": false
+      },
+      {
+        "start": "青石岔路",
+        "end": "观台阶上",
+        "meters": 72.892,
+        "lineOfSight": false
+      },
+      {
+        "start": "观台阶上",
+        "end": "青石岔路",
+        "meters": 72.892,
+        "lineOfSight": false
+      },
+      {
+        "start": "观台阶下",
+        "end": "出生",
+        "meters": 22.252,
+        "lineOfSight": true
+      },
+      {
+        "start": "出生",
+        "end": "观台阶下",
+        "meters": 22.252,
+        "lineOfSight": true
+      },
+      {
+        "start": "观台阶下",
+        "end": "星盘中心",
+        "meters": 114.911,
+        "lineOfSight": true
+      },
+      {
+        "start": "星盘中心",
+        "end": "观台阶下",
+        "meters": 114.482,
+        "lineOfSight": true
+      },
+      {
+        "start": "观台阶下",
+        "end": "观台阶上",
+        "meters": 30.63,
+        "lineOfSight": true
+      },
+      {
+        "start": "观台阶上",
+        "end": "观台阶下",
+        "meters": 30.63,
+        "lineOfSight": true
+      },
+      {
+        "start": "观台阶上",
+        "end": "出生",
+        "meters": 36.04,
+        "lineOfSight": false
+      },
+      {
+        "start": "出生",
+        "end": "观台阶上",
+        "meters": 36.04,
+        "lineOfSight": false
+      },
+      {
+        "start": "观台阶上",
+        "end": "星盘中心",
+        "meters": 144.21,
+        "lineOfSight": false
+      },
+      {
+        "start": "星盘中心",
+        "end": "观台阶上",
+        "meters": 142.589,
+        "lineOfSight": false
+      },
+      {
+        "start": "仪西",
+        "end": "出生",
+        "meters": 43.04,
+        "lineOfSight": false
+      },
+      {
+        "start": "出生",
+        "end": "仪西",
+        "meters": 43.04,
+        "lineOfSight": false
+      },
+      {
+        "start": "仪西",
+        "end": "星盘中心",
+        "meters": 147.448,
+        "lineOfSight": false
+      },
+      {
+        "start": "星盘中心",
+        "end": "仪西",
+        "meters": 147.41,
+        "lineOfSight": false
+      },
+      {
+        "start": "仪西",
+        "end": "观台阶上",
+        "meters": 11.362,
+        "lineOfSight": true
+      },
+      {
+        "start": "观台阶上",
+        "end": "仪西",
+        "meters": 11.362,
+        "lineOfSight": true
+      },
+      {
+        "start": "观星楼前",
+        "end": "出生",
+        "meters": 62.745,
+        "lineOfSight": false
+      },
+      {
+        "start": "出生",
+        "end": "观星楼前",
+        "meters": 62.745,
+        "lineOfSight": false
+      },
+      {
+        "start": "观星楼前",
+        "end": "星盘中心",
+        "meters": 173.749,
+        "lineOfSight": false
+      },
+      {
+        "start": "星盘中心",
+        "end": "观星楼前",
+        "meters": 172.289,
+        "lineOfSight": false
+      },
+      {
+        "start": "观星楼前",
+        "end": "观台阶上",
+        "meters": 31.197,
+        "lineOfSight": false
+      },
+      {
+        "start": "观台阶上",
+        "end": "观星楼前",
+        "meters": 31.197,
+        "lineOfSight": false
+      },
+      {
+        "start": "书铺道",
+        "end": "出生",
+        "meters": 124.61,
+        "lineOfSight": false
+      },
+      {
+        "start": "出生",
+        "end": "书铺道",
+        "meters": 124.61,
+        "lineOfSight": false
+      },
+      {
+        "start": "书铺道",
+        "end": "星盘中心",
+        "meters": 30.424,
+        "lineOfSight": true
+      },
+      {
+        "start": "星盘中心",
+        "end": "书铺道",
+        "meters": 30.424,
+        "lineOfSight": true
+      },
+      {
+        "start": "书铺道",
+        "end": "观台阶上",
+        "meters": 131.121,
+        "lineOfSight": false
+      },
+      {
+        "start": "观台阶上",
+        "end": "书铺道",
+        "meters": 131.121,
+        "lineOfSight": false
+      },
+      {
+        "start": "星盘北",
+        "end": "出生",
+        "meters": 132.673,
+        "lineOfSight": false
+      },
+      {
+        "start": "出生",
+        "end": "星盘北",
+        "meters": 133.906,
+        "lineOfSight": false
+      },
+      {
+        "start": "星盘北",
+        "end": "星盘中心",
+        "meters": 21.842,
+        "lineOfSight": true
+      },
+      {
+        "start": "星盘中心",
+        "end": "星盘北",
+        "meters": 21.842,
+        "lineOfSight": true
+      },
+      {
+        "start": "星盘北",
+        "end": "观台阶上",
+        "meters": 139.568,
+        "lineOfSight": false
+      },
+      {
+        "start": "观台阶上",
+        "end": "星盘北",
+        "meters": 145.665,
+        "lineOfSight": false
+      },
+      {
+        "start": "星盘中心",
+        "end": "出生",
+        "meters": 132.196,
+        "lineOfSight": false
+      },
+      {
+        "start": "出生",
+        "end": "星盘中心",
+        "meters": 132.196,
+        "lineOfSight": false
+      },
+      {
+        "start": "星盘东",
+        "end": "出生",
+        "meters": 95.086,
+        "lineOfSight": false
+      },
+      {
+        "start": "出生",
+        "end": "星盘东",
+        "meters": 95.939,
+        "lineOfSight": false
+      },
+      {
+        "start": "星盘东",
+        "end": "星盘中心",
+        "meters": 42.241,
+        "lineOfSight": true
+      },
+      {
+        "start": "星盘中心",
+        "end": "星盘东",
+        "meters": 42.241,
+        "lineOfSight": true
+      },
+      {
+        "start": "星盘东",
+        "end": "观台阶上",
+        "meters": 108.136,
+        "lineOfSight": false
+      },
+      {
+        "start": "观台阶上",
+        "end": "星盘东",
+        "meters": 108.147,
+        "lineOfSight": false
+      },
+      {
+        "start": "星盘南阶",
+        "end": "出生",
+        "meters": 141.289,
+        "lineOfSight": false
+      },
+      {
+        "start": "出生",
+        "end": "星盘南阶",
+        "meters": 142.246,
+        "lineOfSight": false
+      },
+      {
+        "start": "星盘南阶",
+        "end": "星盘中心",
+        "meters": 31.048,
+        "lineOfSight": true
+      },
+      {
+        "start": "星盘中心",
+        "end": "星盘南阶",
+        "meters": 31.048,
+        "lineOfSight": true
+      },
+      {
+        "start": "星盘南阶",
+        "end": "观台阶上",
+        "meters": 157.149,
+        "lineOfSight": false
+      },
+      {
+        "start": "观台阶上",
+        "end": "星盘南阶",
+        "meters": 157.093,
+        "lineOfSight": false
+      },
+      {
+        "start": "西南出口",
+        "end": "出生",
+        "meters": 166.364,
+        "lineOfSight": false
+      },
+      {
+        "start": "出生",
+        "end": "西南出口",
+        "meters": 166.364,
+        "lineOfSight": false
+      },
+      {
+        "start": "西南出口",
+        "end": "星盘中心",
+        "meters": 67.647,
+        "lineOfSight": true
+      },
+      {
+        "start": "星盘中心",
+        "end": "西南出口",
+        "meters": 67.647,
+        "lineOfSight": true
+      },
+      {
+        "start": "西南出口",
+        "end": "观台阶上",
+        "meters": 185.047,
+        "lineOfSight": false
+      },
+      {
+        "start": "观台阶上",
+        "end": "西南出口",
+        "meters": 185.23,
+        "lineOfSight": false
+      },
+      {
+        "start": "南草田",
+        "end": "出生",
+        "meters": 106.122,
+        "lineOfSight": false
+      },
+      {
+        "start": "出生",
+        "end": "南草田",
+        "meters": 106.122,
+        "lineOfSight": false
+      },
+      {
+        "start": "南草田",
+        "end": "星盘中心",
+        "meters": 84.446,
+        "lineOfSight": false
+      },
+      {
+        "start": "星盘中心",
+        "end": "南草田",
+        "meters": 90.846,
+        "lineOfSight": false
+      },
+      {
+        "start": "南草田",
+        "end": "观台阶上",
+        "meters": 132.422,
+        "lineOfSight": false
+      },
+      {
+        "start": "观台阶上",
+        "end": "南草田",
+        "meters": 132.159,
+        "lineOfSight": false
+      },
+      {
+        "start": "石灯岔路",
+        "end": "出生",
+        "meters": 38.29,
+        "lineOfSight": true
+      },
+      {
+        "start": "出生",
+        "end": "石灯岔路",
+        "meters": 38.29,
+        "lineOfSight": true
+      },
+      {
+        "start": "石灯岔路",
+        "end": "星盘中心",
+        "meters": 112.07,
+        "lineOfSight": false
+      },
+      {
+        "start": "星盘中心",
+        "end": "石灯岔路",
+        "meters": 112.07,
+        "lineOfSight": false
+      },
+      {
+        "start": "石灯岔路",
+        "end": "观台阶上",
+        "meters": 67.83,
+        "lineOfSight": false
+      },
+      {
+        "start": "观台阶上",
+        "end": "石灯岔路",
+        "meters": 67.83,
+        "lineOfSight": false
+      },
+      {
+        "start": "东路",
+        "end": "出生",
+        "meters": 43.928,
+        "lineOfSight": true
+      },
+      {
+        "start": "出生",
+        "end": "东路",
+        "meters": 43.928,
+        "lineOfSight": true
+      },
+      {
+        "start": "东路",
+        "end": "星盘中心",
+        "meters": 169.863,
+        "lineOfSight": false
+      },
+      {
+        "start": "星盘中心",
+        "end": "东路",
+        "meters": 169.863,
+        "lineOfSight": false
+      },
+      {
+        "start": "东路",
+        "end": "观台阶上",
+        "meters": 79.669,
+        "lineOfSight": false
+      },
+      {
+        "start": "观台阶上",
+        "end": "东路",
+        "meters": 79.669,
+        "lineOfSight": false
+      },
+      {
+        "start": "东南路",
+        "end": "出生",
+        "meters": 69.988,
+        "lineOfSight": false
+      },
+      {
+        "start": "出生",
+        "end": "东南路",
+        "meters": 69.988,
+        "lineOfSight": false
+      },
+      {
+        "start": "东南路",
+        "end": "星盘中心",
+        "meters": 158.405,
+        "lineOfSight": false
+      },
+      {
+        "start": "星盘中心",
+        "end": "东南路",
+        "meters": 157.499,
+        "lineOfSight": false
+      },
+      {
+        "start": "东南路",
+        "end": "观台阶上",
+        "meters": 104.238,
+        "lineOfSight": false
+      },
+      {
+        "start": "观台阶上",
+        "end": "东南路",
+        "meters": 104.238,
+        "lineOfSight": false
+      },
+      {
+        "start": "东南出口",
+        "end": "出生",
+        "meters": 119.31,
+        "lineOfSight": false
+      },
+      {
+        "start": "出生",
+        "end": "东南出口",
+        "meters": 119.31,
+        "lineOfSight": false
+      },
+      {
+        "start": "东南出口",
+        "end": "星盘中心",
+        "meters": 204.9,
+        "lineOfSight": false
+      },
+      {
+        "start": "星盘中心",
+        "end": "东南出口",
+        "meters": 208.509,
+        "lineOfSight": false
+      },
+      {
+        "start": "东南出口",
+        "end": "观台阶上",
+        "meters": 153.56,
+        "lineOfSight": false
+      },
+      {
+        "start": "观台阶上",
+        "end": "东南出口",
+        "meters": 153.56,
+        "lineOfSight": false
+      },
+      {
+        "start": "观台前草坪",
+        "end": "出生",
+        "meters": 11.299,
+        "lineOfSight": true
+      },
+      {
+        "start": "出生",
+        "end": "观台前草坪",
+        "meters": 11.299,
+        "lineOfSight": true
+      },
+      {
+        "start": "观台前草坪",
+        "end": "星盘中心",
+        "meters": 128.533,
+        "lineOfSight": false
+      },
+      {
+        "start": "星盘中心",
+        "end": "观台前草坪",
+        "meters": 127.907,
+        "lineOfSight": false
+      },
+      {
+        "start": "观台前草坪",
+        "end": "观台阶上",
+        "meters": 43.819,
+        "lineOfSight": false
+      },
+      {
+        "start": "观台阶上",
+        "end": "观台前草坪",
+        "meters": 43.819,
+        "lineOfSight": false
+      },
+      {
+        "start": "桃花树下",
+        "end": "出生",
+        "meters": 35.853,
+        "lineOfSight": true
+      },
+      {
+        "start": "出生",
+        "end": "桃花树下",
+        "meters": 35.853,
+        "lineOfSight": true
+      },
+      {
+        "start": "桃花树下",
+        "end": "星盘中心",
+        "meters": 164.627,
+        "lineOfSight": false
+      },
+      {
+        "start": "星盘中心",
+        "end": "桃花树下",
+        "meters": 163.199,
+        "lineOfSight": false
+      },
+      {
+        "start": "桃花树下",
+        "end": "观台阶上",
+        "meters": 71.62,
+        "lineOfSight": false
+      },
+      {
+        "start": "观台阶上",
+        "end": "桃花树下",
+        "meters": 71.62,
+        "lineOfSight": false
+      },
+      {
+        "start": "星院东门",
+        "end": "出生",
+        "meters": 97.231,
+        "lineOfSight": false
+      },
+      {
+        "start": "出生",
+        "end": "星院东门",
+        "meters": 97.231,
+        "lineOfSight": false
+      },
+      {
+        "start": "星院东门",
+        "end": "星盘中心",
+        "meters": 80.527,
+        "lineOfSight": false
+      },
+      {
+        "start": "星盘中心",
+        "end": "星院东门",
+        "meters": 80.527,
+        "lineOfSight": false
+      },
+      {
+        "start": "星院东门",
+        "end": "观台阶上",
+        "meters": 101.344,
+        "lineOfSight": false
+      },
+      {
+        "start": "观台阶上",
+        "end": "星院东门",
+        "meters": 101.344,
+        "lineOfSight": false
+      },
+      {
+        "start": "书院阶下",
+        "end": "书院阶上",
+        "meters": 10.744,
+        "lineOfSight": true
+      },
+      {
+        "start": "书院阶上",
+        "end": "书院阶下",
+        "meters": 10.744,
+        "lineOfSight": true
+      }
+    ],
+    "separatedRoutes": [],
+    "maskSha256": "10a9691d3de9c6f315c1fce9e463f6ec865e3f61af70bf335aa197553e1357ef",
+    "maskBytes": 7000,
+    "engineAccepted": false,
+    "serverNavigationPublished": false
+  },
+  "navigationPlanPath": "Docs/VerificationEvidence/hd50-45-19002-new-charstyle-v2/navigation-plan.json"
+}

@@ -1,0 +1,437 @@
+{
+  "schemaVersion": 1,
+  "planSha256": "e19ff6d4392a8aa7113de958c35f3fb4034eacc6041e35919f46c1e0f2408927",
+  "navigationPlanSha256": "e19ff6d4392a8aa7113de958c35f3fb4034eacc6041e35919f46c1e0f2408927",
+  "source": {
+    "worldRect": {
+      "x": 0.0,
+      "y": 0.0,
+      "width": 256.0,
+      "height": 256.0
+    },
+    "effectiveWorldRect": {
+      "x": 0.0,
+      "y": 6.0,
+      "width": 250.0,
+      "height": 250.0
+    },
+    "cellSize": 0.5,
+    "walkmaskColumns": 512,
+    "walkmaskRows": 512,
+    "spawnWorld": {
+      "x": 120.0,
+      "y": 0.0,
+      "z": 88.0
+    },
+    "referenceWidth": 16384,
+    "referenceHeight": 16384,
+    "imageRect": {
+      "x": 0,
+      "y": 0,
+      "width": 16384,
+      "height": 16384
+    }
+  },
+  "stats": {
+    "walkableCells": 196836,
+    "blockedCells": 53164,
+    "totalCells": 250000,
+    "walkableFraction": 0.787344,
+    "componentCount": 1,
+    "componentSizes": [
+      196836
+    ],
+    "spawnComponent": 0,
+    "paddedGrid": {
+      "total": 262144,
+      "excluded": 12144,
+      "walkableFraction": 0.7508697509765625
+    },
+    "landmarks": {
+      "spawn": {
+        "world": {
+          "x": 120.0,
+          "y": 0,
+          "z": 88.0
+        },
+        "pixel": [
+          7864.32,
+          11010.048
+        ],
+        "component": 0
+      },
+      "landing1103": {
+        "world": {
+          "x": 238.75,
+          "y": 0,
+          "z": 229.25
+        },
+        "pixel": [
+          15646.72,
+          1753.088
+        ],
+        "component": 0
+      },
+      "portal1104": {
+        "world": {
+          "x": 243.75,
+          "y": 0,
+          "z": 224.25
+        },
+        "pixel": [
+          15974.4,
+          2080.768
+        ],
+        "component": 0
+      },
+      "portal1105": {
+        "world": {
+          "x": 100.75,
+          "y": 0,
+          "z": 16.25
+        },
+        "pixel": [
+          6602.752,
+          15712.256
+        ],
+        "component": 0
+      },
+      "landing1106": {
+        "world": {
+          "x": 107.25,
+          "y": 0,
+          "z": 19.75
+        },
+        "pixel": [
+          7028.736,
+          15482.88
+        ],
+        "component": 0
+      },
+      "portal1107": {
+        "world": {
+          "x": 24.25,
+          "y": 0,
+          "z": 36.75
+        },
+        "pixel": [
+          1589.248,
+          14368.768
+        ],
+        "component": 0
+      },
+      "landing1108": {
+        "world": {
+          "x": 31.25,
+          "y": 0,
+          "z": 36.75
+        },
+        "pixel": [
+          2048.0,
+          14368.768
+        ],
+        "component": 0
+      },
+      "fork": {
+        "world": {
+          "x": 111.65365,
+          "y": 0,
+          "z": 125.79167
+        },
+        "pixel": [
+          7317.3337,
+          8533.3331
+        ],
+        "component": 0
+      },
+      "westPass": {
+        "world": {
+          "x": 6.51042,
+          "y": 0,
+          "z": 168.59766
+        },
+        "pixel": [
+          426.6669,
+          5727.9998
+        ],
+        "component": 0
+      },
+      "northwest": {
+        "world": {
+          "x": 31.73828,
+          "y": 0,
+          "z": 240.04948
+        },
+        "pixel": [
+          2079.9999,
+          1045.3332
+        ],
+        "component": 0
+      },
+      "northEast": {
+        "world": {
+          "x": 216.47135,
+          "y": 0,
+          "z": 242.81641
+        },
+        "pixel": [
+          14186.6663,
+          863.9998
+        ],
+        "component": 0
+      },
+      "ridgeBase": {
+        "world": {
+          "x": 79.58984,
+          "y": 0,
+          "z": 165.99349
+        },
+        "pixel": [
+          5215.9998,
+          5898.6667
+        ],
+        "component": 0
+      },
+      "ridgeEnd": {
+        "world": {
+          "x": 144.20573,
+          "y": 0,
+          "z": 180.96745
+        },
+        "pixel": [
+          9450.6668,
+          4917.3332
+        ],
+        "component": 0
+      },
+      "northClearing": {
+        "world": {
+          "x": 140.29948,
+          "y": 0,
+          "z": 206.35807
+        },
+        "pixel": [
+          9194.6668,
+          3253.3335
+        ],
+        "component": 0
+      },
+      "meadow": {
+        "world": {
+          "x": 116.21094,
+          "y": 0,
+          "z": 165.34245
+        },
+        "pixel": [
+          7616.0002,
+          5941.3332
+        ],
+        "component": 0
+      },
+      "eastPine": {
+        "world": {
+          "x": 230.79427,
+          "y": 0,
+          "z": 209.45052
+        },
+        "pixel": [
+          15125.3332,
+          3050.6668
+        ],
+        "component": 0
+      },
+      "base": {
+        "world": {
+          "x": 179.36198,
+          "y": 0,
+          "z": 158.34375
+        },
+        "pixel": [
+          11754.6668,
+          6400.0
+        ],
+        "component": 0
+      },
+      "stairFoot": {
+        "world": {
+          "x": 183.10547,
+          "y": 0,
+          "z": 164.20312
+        },
+        "pixel": [
+          12000.0001,
+          6016.0003
+        ],
+        "component": 0
+      },
+      "stairHead": {
+        "world": {
+          "x": 201.66016,
+          "y": 0,
+          "z": 188.61719
+        },
+        "pixel": [
+          13216.0002,
+          4415.9998
+        ],
+        "component": 0
+      },
+      "terrace": {
+        "world": {
+          "x": 197.10286,
+          "y": 0,
+          "z": 192.03516
+        },
+        "pixel": [
+          12917.333,
+          4191.9998
+        ],
+        "component": 0
+      },
+      "spring": {
+        "world": {
+          "x": 205.72917,
+          "y": 0,
+          "z": 190.08203
+        },
+        "pixel": [
+          13482.6669,
+          4320.0001
+        ],
+        "component": 0
+      },
+      "westMeadow": {
+        "world": {
+          "x": 51.43229,
+          "y": 0,
+          "z": 108.86458
+        },
+        "pixel": [
+          3370.6666,
+          9642.6669
+        ],
+        "component": 0
+      },
+      "eastMeadow": {
+        "world": {
+          "x": 194.17318,
+          "y": 0,
+          "z": 117.81641
+        },
+        "pixel": [
+          12725.3335,
+          9055.9998
+        ],
+        "component": 0
+      },
+      "southMeadow": {
+        "world": {
+          "x": 160.64453,
+          "y": 0,
+          "z": 41.64453
+        },
+        "pixel": [
+          10527.9999,
+          14048.0001
+        ],
+        "component": 0
+      },
+      "southJunction": {
+        "world": {
+          "x": 85.61198,
+          "y": 0,
+          "z": 38.22656
+        },
+        "pixel": [
+          5610.6668,
+          14272.0002
+        ],
+        "component": 0
+      },
+      "westMouth": {
+        "world": {
+          "x": 6.34766,
+          "y": 0,
+          "z": 51.08464
+        },
+        "pixel": [
+          416.0002,
+          13429.333
+        ],
+        "component": 0
+      },
+      "southMouth": {
+        "world": {
+          "x": 100.58594,
+          "y": 0,
+          "z": 11.85938
+        },
+        "pixel": [
+          6592.0002,
+          15999.9997
+        ],
+        "component": 0
+      },
+      "eastRoad": {
+        "world": {
+          "x": 226.23698,
+          "y": 0,
+          "z": 86.56641
+        },
+        "pixel": [
+          14826.6668,
+          11103.9998
+        ],
+        "component": 0
+      },
+      "lowerJunction": {
+        "world": {
+          "x": 117.1875,
+          "y": 0,
+          "z": 73.54557
+        },
+        "pixel": [
+          7680.0,
+          11957.3335
+        ],
+        "component": 0
+      },
+      "pathWest": {
+        "world": {
+          "x": 25.71615,
+          "y": 0,
+          "z": 46.03906
+        },
+        "pixel": [
+          1685.3337,
+          13760.0002
+        ],
+        "component": 0
+      },
+      "pathNE": {
+        "world": {
+          "x": 236.49089,
+          "y": 0,
+          "z": 223.1224
+        },
+        "pixel": [
+          15498.667,
+          2154.6663
+        ],
+        "component": 0
+      },
+      "pathSouth": {
+        "world": {
+          "x": 101.07422,
+          "y": 0,
+          "z": 24.22917
+        },
+        "pixel": [
+          6624.0001,
+          15189.3331
+        ],
+        "component": 0
+      }
+    }
+  }
+}

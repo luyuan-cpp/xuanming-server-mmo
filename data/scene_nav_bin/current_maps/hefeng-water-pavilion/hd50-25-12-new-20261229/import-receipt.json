@@ -1,0 +1,22 @@
+{
+  "schemaVersion": 1,
+  "sceneId": 12,
+  "key": "hefeng-water-pavilion",
+  "revision": "hd50-25-12-new-20261229",
+  "navPath": "data/scene_nav_bin/current_maps/hefeng-water-pavilion/hd50-25-12-new-20261229/scene.bin",
+  "sourceSha256": "d88e164a13b6469cdf2f112e53ce8263869ee631e44dddbb2d95fcc9e7460ebb",
+  "walkmaskPackedSha256": "f4a95986602405c651e4f82f43734521fd172fa6a0a4ff1a7ae22b3573835ae9",
+  "navSha256": "07c7748162bee49504cb444ed35c3ef91c934a8fb46c8d20055c8a7f57a89bb2",
+  "maskSha256": "bb540ea6bbf8d16ccd68772569c8fa6289f8476a962f29abbc3754205dc0a5fa",
+  "navBytes": 451048,
+  "maskBytes": 48057,
+  "walkmaskRows": 400,
+  "walkmaskColumns": 480,
+  "walkableCells": 145583,
+  "spawnWorld": {
+    "x": 80.25,
+    "y": 0.0,
+    "z": 70.25
+  },
+  "plan2SceneSha256": "d4114dde2df5727dc99709609bf6a87560b8d3256ec3fc4300509d62a457e97c"
+}

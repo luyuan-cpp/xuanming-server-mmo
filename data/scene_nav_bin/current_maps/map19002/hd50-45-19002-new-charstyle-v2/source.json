@@ -1,0 +1,61 @@
+{
+  "worldRect": {
+    "x": 0.0,
+    "y": 0.0,
+    "width": 280.0,
+    "height": 200.0
+  },
+  "effectiveWorldRect": {
+    "x": 0.0,
+    "y": 12.5,
+    "width": 265.625,
+    "height": 187.5
+  },
+  "cellSize": 1.0,
+  "walkmaskColumns": 280,
+  "walkmaskRows": 200,
+  "spawnWorld": {
+    "x": 177.5,
+    "y": 0.0,
+    "z": 117.5
+  },
+  "referenceWidth": 16384,
+  "referenceHeight": 11520,
+  "imageRect": {
+    "x": 0,
+    "y": 0,
+    "width": 16384,
+    "height": 11520
+  },
+  "schemaVersion": 2,
+  "key": "map19002",
+  "sceneId": 19002,
+  "name": "望星古镇",
+  "revision": "hd50-45-19002-new-charstyle-v2",
+  "appearance": "normal",
+  "resourceRoot": "World/QdaoMaps20261102/map19002/hd50-45-19002-new-charstyle-v2/normal/91571a70da5431b3939909442a5f70263e547406d2d3db79d467c101a03bc633/",
+  "clientOnly": false,
+  "authoritativeServerRegistered": true,
+  "artStatus": "formal_tiles_overview",
+  "layoutPixels": {
+    "width": 3584,
+    "height": 2560
+  },
+  "layoutSha256": "91571a70da5431b3939909442a5f70263e547406d2d3db79d467c101a03bc633",
+  "layoutDerivation": "Area resize of 4096x2880 overview to 3400x2400 (12.8 px/m). Replicate 184 east / 160 south border pixels for full 3584x2560 grid, padding outside effectiveWorldRect excluded.",
+  "sourceMasterPath": "designs/hd50-45-19002-new-charstyle-v2/plates/terrain_plate_16k.png",
+  "sourceMasterSha256": "f4f809a6846f53a2a2ebe87842adf305080d6510d5febef73d71ca7327f9884c",
+  "sourceMasterBytes": 343610882,
+  "sourceMasterRgbSha256": "651aa8a2c418fc36485ddd1a23dff6164af5e5e2eeb6895e51f2991986ca292e",
+  "runtimeAssemblyRgbSha256": "651aa8a2c418fc36485ddd1a23dff6164af5e5e2eeb6895e51f2991986ca292e",
+  "navigationPlanPath": "Docs/VerificationEvidence/hd50-45-19002-new-charstyle-v2/navigation-plan.json",
+  "navigationPlanSha256": "0d2490b9d1a72ab471a2f67b72169bd725a94d5974a412619b7ef7ec2626a0f1",
+  "navigationSha256": "07acef5c603bea6cfb0b1e24451ac913a4e60ed7c4b3eea954be2de1cc3062b2",
+  "walkmaskSha256": "eb20db836108f6bb332852dc4fcab3feb020f9e7c5294b1ec43310a7c18acf66",
+  "walkmaskPackedSha256": "10a9691d3de9c6f315c1fce9e463f6ec865e3f61af70bf335aa197553e1357ef",
+  "maskEncoding": "base64-msb-first-row-major-top-to-bottom",
+  "walkableCellCount": 40150,
+  "navigationStatus": "offline_bake_verified",
+  "runtimeEngineAcceptance": false,
+  "sceneBinSha256": "a751f2b3b38f5b6006f55c522f1531281801be928bf71b5d42f673cc5697b0f8"
+}

@@ -1,0 +1,57 @@
+{
+  "key": "tingzhu-village",
+  "sceneId": 14,
+  "revision": "hd50-27-14-new-20261229-charstyle-v2",
+  "worldRect": {
+    "x": 0.0,
+    "y": 0.0,
+    "width": 150.0,
+    "height": 150.0
+  },
+  "effectiveWorldRect": {
+    "x": 0.0,
+    "y": 0.0,
+    "width": 150.0,
+    "height": 150.0
+  },
+  "cellSize": 0.5,
+  "imageRect": {
+    "x": 0,
+    "y": 0,
+    "width": 16384,
+    "height": 16384
+  },
+  "referenceWidth": 16384,
+  "referenceHeight": 16384,
+  "walkmaskColumns": 300,
+  "walkmaskRows": 300,
+  "spawnWorld": {
+    "x": 78.75,
+    "y": 0.0,
+    "z": 49.147705078125
+  },
+  "schemaVersion": 2,
+  "name": "听竹里",
+  "appearance": "normal",
+  "resourceRoot": "World/QdaoMaps20261102/tingzhu-village/hd50-27-14-new-20261229-charstyle-v2/normal/19a1145e196de66dca41a29f94e95d69666a93562f57fd468d9bc45fec038dd4/",
+  "hasAlpha": false,
+  "clientOnly": false,
+  "authoritativeServerRegistered": true,
+  "artStatus": "formal_tiles_overview",
+  "layoutPixels": {
+    "width": 3000,
+    "height": 3000
+  },
+  "layoutSha256": "19a1145e196de66dca41a29f94e95d69666a93562f57fd468d9bc45fec038dd4",
+  "layoutDerivation": "area-resampled overview at 20 px per meter",
+  "navigationPlanPath": "Docs/VerificationEvidence/hd50-27-14-new-20261229-charstyle-v2/navigation-plan.json",
+  "navigationPlanSha256": "9787d247a740d2551ef46095dea15f8948107debc95348faeadba23d0054b255",
+  "navigationSha256": "be623bcbeba676363ae2fc62a3e494e55ff9372154669f0d8eedd4b0099440a5",
+  "walkmaskSha256": "80a3802c9ddda7f69920f1a3468c6b5b3d9bb564a13a7895b501d269f5cb6b25",
+  "walkmaskPackedSha256": "d92cac7f61fd825e435b041cd183ba33b51b136ab7e06e82e305e5e0d41a0d82",
+  "maskEncoding": "base64-msb-first-row-major-top-to-bottom",
+  "walkableCellCount": 71942,
+  "navigationStatus": "offline_bake_verified",
+  "runtimeEngineAcceptance": false,
+  "sceneBinSha256": "b86f97ae40a4e724d9f28a5cc10a3984023451ffb3e9b9bc96e63ef92e3068b6"
+}

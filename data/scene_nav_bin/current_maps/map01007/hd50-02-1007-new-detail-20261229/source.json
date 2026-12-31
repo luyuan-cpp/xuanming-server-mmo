@@ -1,0 +1,57 @@
+{
+  "schemaVersion": 2,
+  "key": "map01007",
+  "sceneId": 1007,
+  "revision": "hd50-02-1007-new-detail-20261229",
+  "name": "溪桥梯田",
+  "appearance": "normal",
+  "resourceRoot": "World/QdaoMaps20261102/map01007/hd50-02-1007-new-detail-20261229/normal/81f4c2061dd1a21c0ea1b6f4f815c6ee47e8003170b16f274f576253bd44ff5e/",
+  "hasAlpha": false,
+  "clientOnly": false,
+  "authoritativeServerRegistered": true,
+  "artStatus": "formal_tiles_overview",
+  "layoutPixels": {
+    "width": 1820,
+    "height": 1170
+  },
+  "layoutSha256": "81f4c2061dd1a21c0ea1b6f4f815c6ee47e8003170b16f274f576253bd44ff5e",
+  "layoutDerivation": "see nav_snapshot/derived.json",
+  "worldRect": {
+    "x": 0.0,
+    "y": -1.9547511312217125,
+    "width": 227.04072398190044,
+    "height": 145.9547511312217
+  },
+  "effectiveWorldRect": {
+    "x": 0.0,
+    "y": 5.953125,
+    "width": 224.0,
+    "height": 138.046875
+  },
+  "cellSize": 0.5,
+  "walkmaskColumns": 455,
+  "walkmaskRows": 292,
+  "spawnWorld": {
+    "x": 112.1875,
+    "y": 0.0,
+    "z": 64.0
+  },
+  "imageRect": {
+    "x": 0,
+    "y": 0,
+    "width": 16384,
+    "height": 10112
+  },
+  "referenceWidth": 16384,
+  "referenceHeight": 10112,
+  "navigationPlanPath": "Docs/VerificationEvidence/hd50-02-1007-new-detail-20261229/navigation-plan.json",
+  "navigationPlanSha256": "aacd74e9c3a1d9c4d912c9c73cd16d41d0950fd0d0947d7896008885e2d97222",
+  "navigationSha256": "0748183f6bc5aafb908f9e0e9f2796bc253eb6e1b7397509707d0bd62f386f1b",
+  "walkmaskSha256": "cabf1e35527b7e653248a117be78187392bca4a9f521da39e9001913b2346e37",
+  "walkmaskPackedSha256": "6bc69e2e4c86a3ab3110c2ef6403f2910cf4c6cf79e3464faed5c13de7c7390a",
+  "maskEncoding": "base64-msb-first-row-major-top-to-bottom",
+  "walkableCellCount": 91328,
+  "navigationStatus": "offline_bake_verified",
+  "runtimeEngineAcceptance": false,
+  "sceneBinSha256": "7769e80a539721285b8f6b8835780a650bdff3a304cb8065a7f3c77715326a72"
+}

@@ -1,0 +1,57 @@
+{
+  "schemaVersion": 2,
+  "key": "taixuan-temple",
+  "sceneId": 27,
+  "revision": "hd50-31-27-new-20261229",
+  "name": "太玄道观",
+  "appearance": "normal",
+  "resourceRoot": "World/QdaoMaps20261102/taixuan-temple/hd50-31-27-new-20261229/normal/66da293e22e926be98bbe8ec11dcdf2b2d802e115d1de609099631956f348838/",
+  "hasAlpha": false,
+  "clientOnly": false,
+  "authoritativeServerRegistered": true,
+  "artStatus": "formal_tiles_overview",
+  "layoutPixels": {
+    "width": 1140,
+    "height": 1140
+  },
+  "layoutSha256": "66da293e22e926be98bbe8ec11dcdf2b2d802e115d1de609099631956f348838",
+  "layoutDerivation": "area downsample of plates/overview_4k.png at 8 px/m",
+  "worldRect": {
+    "x": 8.75,
+    "y": 8.75,
+    "width": 142.5,
+    "height": 142.5
+  },
+  "effectiveWorldRect": {
+    "x": 8.75,
+    "y": 8.75,
+    "width": 142.5,
+    "height": 142.5
+  },
+  "cellSize": 0.5,
+  "imageRect": {
+    "x": 0,
+    "y": 0,
+    "width": 16384,
+    "height": 16384
+  },
+  "referenceWidth": 16384,
+  "referenceHeight": 16384,
+  "walkmaskColumns": 285,
+  "walkmaskRows": 285,
+  "spawnWorld": {
+    "x": 82.5,
+    "y": 0.0,
+    "z": 76.25
+  },
+  "navigationPlanPath": "Docs/VerificationEvidence/hd50-31-27-new-20261229/navigation-plan.json",
+  "navigationPlanSha256": "26535a56736f28acb1472c82e556c7c159dd30068d879698b28fbefcc4a6b419",
+  "navigationSha256": "a8d6d0ab035b07f26dd56fa11d22809941e7904d951e997701697ea9086dd139",
+  "walkmaskSha256": "edb488e4a8ef822f9e95036ad80aca5a3c9c9d635a912a88907417efc6326dca",
+  "walkmaskPackedSha256": "de03295da656e732b84980acff603d2ad288203d070789545fc3750427dc641a",
+  "maskEncoding": "base64-msb-first-row-major-top-to-bottom",
+  "walkableCellCount": 64943,
+  "navigationStatus": "offline_bake_verified",
+  "runtimeEngineAcceptance": false,
+  "sceneBinSha256": "4bef68b1e421639b4a927159e605df282aa16689cf9d46a88e04fb8a41bf7945"
+}

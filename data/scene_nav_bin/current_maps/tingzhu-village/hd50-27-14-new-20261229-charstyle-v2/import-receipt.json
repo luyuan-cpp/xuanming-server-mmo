@@ -1,0 +1,22 @@
+{
+  "schemaVersion": 1,
+  "sceneId": 14,
+  "key": "tingzhu-village",
+  "revision": "hd50-27-14-new-20261229-charstyle-v2",
+  "navPath": "data/scene_nav_bin/current_maps/tingzhu-village/hd50-27-14-new-20261229-charstyle-v2/scene.bin",
+  "sourceSha256": "06cd503e6e3b22a4cfb3b903b7072d4022a294c689a8bb7c033e530866893d7b",
+  "walkmaskPackedSha256": "d92cac7f61fd825e435b041cd183ba33b51b136ab7e06e82e305e5e0d41a0d82",
+  "navSha256": "b86f97ae40a4e724d9f28a5cc10a3984023451ffb3e9b9bc96e63ef92e3068b6",
+  "maskSha256": "49c7e8404d1590ad4cf6cde9aa6d530225d33aafbc81ff96b2da717a19a36974",
+  "navBytes": 299768,
+  "maskBytes": 22545,
+  "walkmaskRows": 300,
+  "walkmaskColumns": 300,
+  "walkableCells": 71942,
+  "spawnWorld": {
+    "x": 78.75,
+    "y": 0.0,
+    "z": 49.147705078125
+  },
+  "plan2SceneSha256": "01fccff004ee50acc075ebd873a3b4dd7459823ee069b3fb5feff46ef1be2bff"
+}

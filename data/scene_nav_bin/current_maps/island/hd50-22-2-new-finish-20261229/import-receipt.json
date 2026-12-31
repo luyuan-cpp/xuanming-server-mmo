@@ -1,0 +1,22 @@
+{
+  "schemaVersion": 1,
+  "sceneId": 2,
+  "key": "island",
+  "revision": "hd50-22-2-new-finish-20261229",
+  "navPath": "data/scene_nav_bin/current_maps/island/hd50-22-2-new-finish-20261229/scene.bin",
+  "sourceSha256": "c1d85b43caab38313057e44cb0bc7924d241a6a04eaeef4774e7552c86044e8d",
+  "walkmaskPackedSha256": "f765bc71e224639464b25da94764e646b6b4731e10aed19fd996f70c1ddd82c4",
+  "navSha256": "6390912adc1ac8cb70ae0257636afe2016affde5c1c23575f9f8470c24b689ae",
+  "maskSha256": "7790ea2a605f4c3c3fabd61856aa6fbcc6578e5317d48aceb7ef1cf94e668200",
+  "navBytes": 341512,
+  "maskBytes": 44143,
+  "walkmaskRows": 420,
+  "walkmaskColumns": 420,
+  "walkableCells": 140040,
+  "spawnWorld": {
+    "x": 205,
+    "y": 0,
+    "z": 70
+  },
+  "plan2SceneSha256": "97a14d1bf070e5c0a660283df3f15c296afbe2b006321b8045b66e21b7bdf64e"
+}

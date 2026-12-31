@@ -1,0 +1,836 @@
+{
+  "schemaVersion": 1,
+  "planSha256": "eb6f3fd394a6f7625cc387132f9ad02338a567993b93d1a3979387796dd4985b",
+  "navigationPlanSha256": "eb6f3fd394a6f7625cc387132f9ad02338a567993b93d1a3979387796dd4985b",
+  "source": {
+    "worldRect": {
+      "x": 0,
+      "y": 22.5,
+      "width": 137.5,
+      "height": 137.5
+    },
+    "effectiveWorldRect": {
+      "x": 0,
+      "y": 22.5,
+      "width": 137.5,
+      "height": 137.5
+    },
+    "cellSize": 0.5,
+    "imageRect": {
+      "x": 0,
+      "y": 0,
+      "width": 16384,
+      "height": 16384
+    },
+    "referenceWidth": 16384,
+    "referenceHeight": 16384,
+    "walkmaskColumns": 275,
+    "walkmaskRows": 275,
+    "spawnWorld": {
+      "x": 74.0,
+      "y": 0.0,
+      "z": 134.0
+    }
+  },
+  "stats": {
+    "walkableCells": 60174,
+    "totalCells": 75625,
+    "blockedCells": 15451,
+    "walkableFraction": 0.7956892561983471,
+    "componentCount": 1,
+    "componentSizes": [
+      60174
+    ],
+    "spawnComponent": 0,
+    "landmarks": {
+      "spawn": {
+        "world": {
+          "x": 74.0,
+          "y": 0,
+          "z": 134.0
+        },
+        "pixel": [
+          8817.571,
+          3098.065
+        ],
+        "component": 0
+      },
+      "toLanding1075": {
+        "world": {
+          "x": 81.75,
+          "y": 0,
+          "z": 148.86
+        },
+        "pixel": [
+          9741.033,
+          1327.402
+        ],
+        "component": 0
+      },
+      "from1076": {
+        "world": {
+          "x": 74.75,
+          "y": 0,
+          "z": 148.86
+        },
+        "pixel": [
+          8906.938,
+          1327.402
+        ],
+        "component": 0
+      },
+      "from1077": {
+        "world": {
+          "x": 133.25,
+          "y": 0,
+          "z": 118.36
+        },
+        "pixel": [
+          15877.585,
+          4961.671
+        ],
+        "component": 0
+      },
+      "toLanding1078": {
+        "world": {
+          "x": 133.25,
+          "y": 0,
+          "z": 111.36
+        },
+        "pixel": [
+          15877.585,
+          5795.766
+        ],
+        "component": 0
+      },
+      "from1081": {
+        "world": {
+          "x": 73.25,
+          "y": 0,
+          "z": 26.86
+        },
+        "pixel": [
+          8728.204,
+          15864.478
+        ],
+        "component": 0
+      },
+      "toLanding1082": {
+        "world": {
+          "x": 66.25,
+          "y": 0,
+          "z": 26.86
+        },
+        "pixel": [
+          7894.109,
+          15864.478
+        ],
+        "component": 0
+      },
+      "westN": {
+        "world": {
+          "x": 25.87077,
+          "y": 0,
+          "z": 110.31738
+        },
+        "pixel": [
+          3082.667,
+          5920.0
+        ],
+        "component": 0
+      },
+      "westS": {
+        "world": {
+          "x": 20.85775,
+          "y": 0,
+          "z": 101.45508
+        },
+        "pixel": [
+          2485.334,
+          6976.0
+        ],
+        "component": 0
+      },
+      "centerN": {
+        "world": {
+          "x": 63.8265,
+          "y": 0,
+          "z": 103.24544
+        },
+        "pixel": [
+          7605.334,
+          6762.667
+        ],
+        "component": 0
+      },
+      "centerS": {
+        "world": {
+          "x": 71.07747,
+          "y": 0,
+          "z": 93.66699
+        },
+        "pixel": [
+          8469.333,
+          7904.0
+        ],
+        "component": 0
+      },
+      "eastN": {
+        "world": {
+          "x": 108.85417,
+          "y": 0,
+          "z": 102.88737
+        },
+        "pixel": [
+          12970.667,
+          6805.333
+        ],
+        "component": 0
+      },
+      "eastS": {
+        "world": {
+          "x": 115.47852,
+          "y": 0,
+          "z": 93.04036
+        },
+        "pixel": [
+          13760.001,
+          7978.667
+        ],
+        "component": 0
+      },
+      "pineRise": {
+        "world": {
+          "x": 114.4043,
+          "y": 0,
+          "z": 117.83691
+        },
+        "pixel": [
+          13632.0,
+          5024.0
+        ],
+        "component": 0
+      },
+      "waterfallBank": {
+        "world": {
+          "x": 13.69629,
+          "y": 0,
+          "z": 101.72363
+        },
+        "pixel": [
+          1632.0,
+          6944.0
+        ],
+        "component": 0
+      },
+      "westTrail": {
+        "world": {
+          "x": 3.40169,
+          "y": 0,
+          "z": 90.44434
+        },
+        "pixel": [
+          405.333,
+          8288.0
+        ],
+        "component": 0
+      },
+      "meadow": {
+        "world": {
+          "x": 70.80892,
+          "y": 0,
+          "z": 73.79395
+        },
+        "pixel": [
+          8437.333,
+          10271.999
+        ],
+        "component": 0
+      },
+      "stumpTrail": {
+        "world": {
+          "x": 25.33366,
+          "y": 0,
+          "z": 69.49707
+        },
+        "pixel": [
+          3018.667,
+          10784.0
+        ],
+        "component": 0
+      },
+      "rootBend": {
+        "world": {
+          "x": 47.71322,
+          "y": 0,
+          "z": 51.59342
+        },
+        "pixel": [
+          5685.334,
+          12917.334
+        ],
+        "component": 0
+      },
+      "southPath": {
+        "world": {
+          "x": 20.49967,
+          "y": 0,
+          "z": 33.7793
+        },
+        "pixel": [
+          2442.666,
+          15040.0
+        ],
+        "component": 0
+      },
+      "easternRocks": {
+        "world": {
+          "x": 126.31022,
+          "y": 0,
+          "z": 46.75944
+        },
+        "pixel": [
+          15050.667,
+          13493.333
+        ],
+        "component": 0
+      },
+      "eastTrail": {
+        "world": {
+          "x": 129.6224,
+          "y": 0,
+          "z": 88.83301
+        },
+        "pixel": [
+          15445.334,
+          8480.0
+        ],
+        "component": 0
+      },
+      "northTrail": {
+        "world": {
+          "x": 28.19824,
+          "y": 0,
+          "z": 128.75814
+        },
+        "pixel": [
+          3360.0,
+          3722.666
+        ],
+        "component": 0
+      },
+      "southGlade": {
+        "world": {
+          "x": 70.54036,
+          "y": 0,
+          "z": 31.54134
+        },
+        "pixel": [
+          8405.333,
+          15306.667
+        ],
+        "component": 0
+      }
+    },
+    "routes": [
+      {
+        "start": "spawn",
+        "end": "toLanding1075",
+        "meters": 16.7595,
+        "lineOfSight": true
+      },
+      {
+        "start": "spawn",
+        "end": "from1076",
+        "meters": 14.8789,
+        "lineOfSight": true
+      },
+      {
+        "start": "spawn",
+        "end": "from1077",
+        "meters": 62.7958,
+        "lineOfSight": false
+      },
+      {
+        "start": "spawn",
+        "end": "toLanding1078",
+        "meters": 69.133,
+        "lineOfSight": false
+      },
+      {
+        "start": "spawn",
+        "end": "from1081",
+        "meters": 109.5219,
+        "lineOfSight": false
+      },
+      {
+        "start": "spawn",
+        "end": "toLanding1082",
+        "meters": 113.6787,
+        "lineOfSight": false
+      },
+      {
+        "start": "toLanding1075",
+        "end": "spawn",
+        "meters": 16.7595,
+        "lineOfSight": true
+      },
+      {
+        "start": "toLanding1075",
+        "end": "from1076",
+        "meters": 7.0,
+        "lineOfSight": true
+      },
+      {
+        "start": "toLanding1075",
+        "end": "from1077",
+        "meters": 60.3309,
+        "lineOfSight": false
+      },
+      {
+        "start": "toLanding1075",
+        "end": "toLanding1078",
+        "meters": 66.6681,
+        "lineOfSight": false
+      },
+      {
+        "start": "toLanding1075",
+        "end": "from1081",
+        "meters": 127.6562,
+        "lineOfSight": false
+      },
+      {
+        "start": "toLanding1075",
+        "end": "toLanding1082",
+        "meters": 129.9131,
+        "lineOfSight": false
+      },
+      {
+        "start": "from1076",
+        "end": "spawn",
+        "meters": 14.8789,
+        "lineOfSight": true
+      },
+      {
+        "start": "from1076",
+        "end": "toLanding1075",
+        "meters": 7.0,
+        "lineOfSight": true
+      },
+      {
+        "start": "from1076",
+        "end": "from1077",
+        "meters": 66.6034,
+        "lineOfSight": false
+      },
+      {
+        "start": "from1076",
+        "end": "toLanding1078",
+        "meters": 73.5189,
+        "lineOfSight": false
+      },
+      {
+        "start": "from1076",
+        "end": "from1081",
+        "meters": 124.3468,
+        "lineOfSight": false
+      },
+      {
+        "start": "from1076",
+        "end": "toLanding1082",
+        "meters": 128.5036,
+        "lineOfSight": false
+      },
+      {
+        "start": "from1077",
+        "end": "spawn",
+        "meters": 62.7958,
+        "lineOfSight": false
+      },
+      {
+        "start": "from1077",
+        "end": "toLanding1075",
+        "meters": 60.4257,
+        "lineOfSight": false
+      },
+      {
+        "start": "from1077",
+        "end": "from1076",
+        "meters": 66.8634,
+        "lineOfSight": false
+      },
+      {
+        "start": "from1077",
+        "end": "toLanding1078",
+        "meters": 7.0,
+        "lineOfSight": true
+      },
+      {
+        "start": "from1077",
+        "end": "from1081",
+        "meters": 111.617,
+        "lineOfSight": false
+      },
+      {
+        "start": "from1077",
+        "end": "toLanding1082",
+        "meters": 115.8188,
+        "lineOfSight": false
+      },
+      {
+        "start": "toLanding1078",
+        "end": "spawn",
+        "meters": 69.133,
+        "lineOfSight": false
+      },
+      {
+        "start": "toLanding1078",
+        "end": "toLanding1075",
+        "meters": 66.7629,
+        "lineOfSight": false
+      },
+      {
+        "start": "toLanding1078",
+        "end": "from1076",
+        "meters": 73.2005,
+        "lineOfSight": false
+      },
+      {
+        "start": "toLanding1078",
+        "end": "from1077",
+        "meters": 7.0,
+        "lineOfSight": true
+      },
+      {
+        "start": "toLanding1078",
+        "end": "from1081",
+        "meters": 105.956,
+        "lineOfSight": false
+      },
+      {
+        "start": "toLanding1078",
+        "end": "toLanding1082",
+        "meters": 110.1578,
+        "lineOfSight": false
+      },
+      {
+        "start": "from1081",
+        "end": "spawn",
+        "meters": 109.5219,
+        "lineOfSight": false
+      },
+      {
+        "start": "from1081",
+        "end": "toLanding1075",
+        "meters": 125.7563,
+        "lineOfSight": false
+      },
+      {
+        "start": "from1081",
+        "end": "from1076",
+        "meters": 124.3468,
+        "lineOfSight": false
+      },
+      {
+        "start": "from1081",
+        "end": "from1077",
+        "meters": 111.5622,
+        "lineOfSight": false
+      },
+      {
+        "start": "from1081",
+        "end": "toLanding1078",
+        "meters": 105.9012,
+        "lineOfSight": false
+      },
+      {
+        "start": "from1081",
+        "end": "toLanding1082",
+        "meters": 7.0,
+        "lineOfSight": true
+      },
+      {
+        "start": "toLanding1082",
+        "end": "spawn",
+        "meters": 113.6787,
+        "lineOfSight": false
+      },
+      {
+        "start": "toLanding1082",
+        "end": "toLanding1075",
+        "meters": 129.9131,
+        "lineOfSight": false
+      },
+      {
+        "start": "toLanding1082",
+        "end": "from1076",
+        "meters": 128.5036,
+        "lineOfSight": false
+      },
+      {
+        "start": "toLanding1082",
+        "end": "from1077",
+        "meters": 116.1224,
+        "lineOfSight": false
+      },
+      {
+        "start": "toLanding1082",
+        "end": "toLanding1078",
+        "meters": 110.4614,
+        "lineOfSight": false
+      },
+      {
+        "start": "toLanding1082",
+        "end": "from1081",
+        "meters": 7.0,
+        "lineOfSight": true
+      },
+      {
+        "start": "spawn",
+        "end": "westN",
+        "meters": 53.6412,
+        "lineOfSight": false
+      },
+      {
+        "start": "westN",
+        "end": "spawn",
+        "meters": 53.6412,
+        "lineOfSight": false
+      },
+      {
+        "start": "spawn",
+        "end": "westS",
+        "meters": 62.5274,
+        "lineOfSight": false
+      },
+      {
+        "start": "westS",
+        "end": "spawn",
+        "meters": 62.5274,
+        "lineOfSight": false
+      },
+      {
+        "start": "spawn",
+        "end": "centerN",
+        "meters": 33.2014,
+        "lineOfSight": false
+      },
+      {
+        "start": "centerN",
+        "end": "spawn",
+        "meters": 33.2014,
+        "lineOfSight": false
+      },
+      {
+        "start": "spawn",
+        "end": "centerS",
+        "meters": 41.2221,
+        "lineOfSight": false
+      },
+      {
+        "start": "centerS",
+        "end": "spawn",
+        "meters": 41.2221,
+        "lineOfSight": false
+      },
+      {
+        "start": "spawn",
+        "end": "eastN",
+        "meters": 49.3246,
+        "lineOfSight": false
+      },
+      {
+        "start": "eastN",
+        "end": "spawn",
+        "meters": 49.8101,
+        "lineOfSight": false
+      },
+      {
+        "start": "spawn",
+        "end": "eastS",
+        "meters": 60.8298,
+        "lineOfSight": false
+      },
+      {
+        "start": "eastS",
+        "end": "spawn",
+        "meters": 60.3622,
+        "lineOfSight": false
+      },
+      {
+        "start": "spawn",
+        "end": "pineRise",
+        "meters": 43.5173,
+        "lineOfSight": true
+      },
+      {
+        "start": "pineRise",
+        "end": "spawn",
+        "meters": 43.5173,
+        "lineOfSight": true
+      },
+      {
+        "start": "spawn",
+        "end": "waterfallBank",
+        "meters": 68.5508,
+        "lineOfSight": false
+      },
+      {
+        "start": "waterfallBank",
+        "end": "spawn",
+        "meters": 68.5508,
+        "lineOfSight": false
+      },
+      {
+        "start": "spawn",
+        "end": "westTrail",
+        "meters": 83.0602,
+        "lineOfSight": false
+      },
+      {
+        "start": "westTrail",
+        "end": "spawn",
+        "meters": 83.0602,
+        "lineOfSight": false
+      },
+      {
+        "start": "spawn",
+        "end": "meadow",
+        "meters": 60.7808,
+        "lineOfSight": false
+      },
+      {
+        "start": "meadow",
+        "end": "spawn",
+        "meters": 60.7808,
+        "lineOfSight": false
+      },
+      {
+        "start": "spawn",
+        "end": "stumpTrail",
+        "meters": 87.1485,
+        "lineOfSight": false
+      },
+      {
+        "start": "stumpTrail",
+        "end": "spawn",
+        "meters": 87.2736,
+        "lineOfSight": false
+      },
+      {
+        "start": "spawn",
+        "end": "rootBend",
+        "meters": 91.9168,
+        "lineOfSight": false
+      },
+      {
+        "start": "rootBend",
+        "end": "spawn",
+        "meters": 91.9662,
+        "lineOfSight": false
+      },
+      {
+        "start": "spawn",
+        "end": "southPath",
+        "meters": 120.7554,
+        "lineOfSight": false
+      },
+      {
+        "start": "southPath",
+        "end": "spawn",
+        "meters": 123.4813,
+        "lineOfSight": false
+      },
+      {
+        "start": "spawn",
+        "end": "easternRocks",
+        "meters": 125.4564,
+        "lineOfSight": false
+      },
+      {
+        "start": "easternRocks",
+        "end": "spawn",
+        "meters": 125.4564,
+        "lineOfSight": false
+      },
+      {
+        "start": "spawn",
+        "end": "eastTrail",
+        "meters": 74.1516,
+        "lineOfSight": false
+      },
+      {
+        "start": "eastTrail",
+        "end": "spawn",
+        "meters": 74.6372,
+        "lineOfSight": false
+      },
+      {
+        "start": "spawn",
+        "end": "northTrail",
+        "meters": 46.1007,
+        "lineOfSight": true
+      },
+      {
+        "start": "northTrail",
+        "end": "spawn",
+        "meters": 46.1007,
+        "lineOfSight": true
+      },
+      {
+        "start": "spawn",
+        "end": "southGlade",
+        "meters": 107.3828,
+        "lineOfSight": false
+      },
+      {
+        "start": "southGlade",
+        "end": "spawn",
+        "meters": 107.3828,
+        "lineOfSight": false
+      },
+      {
+        "start": "westN",
+        "end": "westS",
+        "meters": 10.1819,
+        "lineOfSight": true
+      },
+      {
+        "start": "westS",
+        "end": "westN",
+        "meters": 10.1819,
+        "lineOfSight": true
+      },
+      {
+        "start": "centerN",
+        "end": "centerS",
+        "meters": 12.0135,
+        "lineOfSight": true
+      },
+      {
+        "start": "centerS",
+        "end": "centerN",
+        "meters": 12.0135,
+        "lineOfSight": true
+      },
+      {
+        "start": "eastN",
+        "end": "eastS",
+        "meters": 11.8678,
+        "lineOfSight": true
+      },
+      {
+        "start": "eastS",
+        "end": "eastN",
+        "meters": 11.8678,
+        "lineOfSight": true
+      }
+    ],
+    "separatedRoutes": [],
+    "maskSha256": "ba3a06bbf7b2a1afaf9c1adcdcd24c1ac3bcb5e18896402c1129acca9b48293f",
+    "maskBytes": 9454,
+    "engineAccepted": false,
+    "serverNavigationPublished": false
+  },
+  "navigationPlanPath": "Docs/VerificationEvidence/hd50-03-3000-new-detail-20261229/navigation-plan.json"
+}

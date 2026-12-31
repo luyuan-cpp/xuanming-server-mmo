@@ -1,0 +1,86 @@
+{
+  "schemaVersion": 1,
+  "planSha256": "7788d516cb7dc82b894d0ce8167b216fce502d136dd376d137310e5c9a5f2b77",
+  "navigationPlanSha256": "7788d516cb7dc82b894d0ce8167b216fce502d136dd376d137310e5c9a5f2b77",
+  "source": {
+    "worldRect": {
+      "x": 0.0,
+      "y": 0.0,
+      "width": 224.0,
+      "height": 160.0
+    },
+    "effectiveWorldRect": {
+      "x": 0.0,
+      "y": 10.0,
+      "width": 209.375,
+      "height": 150.0
+    },
+    "cellSize": 0.5,
+    "walkmaskColumns": 448,
+    "walkmaskRows": 320,
+    "spawnWorld": {
+      "x": 81.25,
+      "y": 0.0,
+      "z": 81.25
+    },
+    "imageRect": {
+      "x": 0,
+      "y": 0,
+      "width": 16384,
+      "height": 11776
+    },
+    "referenceWidth": 16384,
+    "referenceHeight": 11776
+  },
+  "stats": {
+    "walkableCells": 92555,
+    "totalCells": 143360,
+    "blockedCells": 50805,
+    "walkableFraction": 0.6456124441964286,
+    "paddingCells": 17660,
+    "effectiveCells": 125700,
+    "effectiveBlockedCells": 33145,
+    "effectiveWalkableFraction": 0.7363166268894192,
+    "effectiveWalkableAreaM2": 23122.5,
+    "areaFraction": 0.7362388059701492,
+    "effectiveAreaM2": 31406.25,
+    "componentCount": 1,
+    "componentSizes": [
+      92555
+    ],
+    "spawnComponent": 0
+  },
+  "walkmaskSha256": "098e1f0bb38958f5aea8170b1b1db4f4c067f45f641397ca510357f64a958296",
+  "walkmaskPackedSha256": "a40b5e56b12b3530011ab8bf9bd653463dd2403f97441168d4faedc2de4b707c",
+  "maskEncoding": "base64-msb-first-row-major-top-to-bottom",
+  "portalXZ": {
+    "spawn": [
+      81.25,
+      81.25
+    ],
+    "landing1037": [
+      180.75,
+      46.75
+    ],
+    "1038": [
+      187.75,
+      46.75
+    ],
+    "1039": [
+      77.75,
+      141.75
+    ],
+    "landing1040": [
+      84.75,
+      141.75
+    ],
+    "landing1065": [
+      19.75,
+      19.75
+    ],
+    "1066": [
+      13.25,
+      16.25
+    ]
+  }
+}

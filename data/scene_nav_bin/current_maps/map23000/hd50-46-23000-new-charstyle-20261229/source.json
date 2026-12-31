@@ -1,0 +1,59 @@
+{
+  "schemaVersion": 2,
+  "key": "map23000",
+  "sceneId": 23000,
+  "name": "椰湾古村",
+  "revision": "hd50-46-23000-new-charstyle-20261229",
+  "appearance": "normal",
+  "hasAlpha": false,
+  "clientOnly": false,
+  "authoritativeServerRegistered": true,
+  "artStatus": "formal_tiles_overview",
+  "worldRect": {
+    "x": 0.0,
+    "y": 0.0,
+    "width": 192.0,
+    "height": 224.0
+  },
+  "effectiveWorldRect": {
+    "x": 0.0,
+    "y": 2.90625,
+    "width": 176.875,
+    "height": 221.09375
+  },
+  "cellSize": 0.5,
+  "walkmaskColumns": 384,
+  "walkmaskRows": 448,
+  "spawnWorld": {
+    "x": 106.0,
+    "y": 0.0,
+    "z": 66.0
+  },
+  "imageRect": {
+    "x": 0,
+    "y": 0,
+    "width": 13056,
+    "height": 16384
+  },
+  "referenceWidth": 13056,
+  "referenceHeight": 16384,
+  "resourceRoot": "World/QdaoMaps20261102/map23000/hd50-46-23000-new-charstyle-20261229/normal/ea4205545dafbb9685b41df4ffac2196003a786c96229265452d87d515e37cae/",
+  "layoutSha256": "ea4205545dafbb9685b41df4ffac2196003a786c96229265452d87d515e37cae",
+  "layoutPixels": {
+    "width": 3072,
+    "height": 3584
+  },
+  "layoutDerivation": "Overview area resampling, 16 pixels/m. Effective width 2830, height 3537.5 rounded to 3538. Right and south padding excluded.",
+  "navigationPlanPath": "Docs/VerificationEvidence/hd50-46-23000-new-charstyle-20261229/navigation-plan.json",
+  "navigationPlanSha256": "b892298dcdcba8ac5aa33ac3657d91da471ac702ebedc4d5066353bc06c30586",
+  "navigationSha256": "96b1c929ee39281cb3798932acc6278b82c408376f18613961932210f5e51aa3",
+  "walkmaskSha256": "32f64f9d70fa3ccd8b89b0be4f92a2a48d36a54d6793448543e739aeac39ef76",
+  "walkmaskPackedSha256": "ff9cdc644564a2a42a5f80b1cc058ccd4d48c35772fd7b0db270e9e417e8a168",
+  "maskEncoding": "base64-msb-first-row-major-top-to-bottom",
+  "walkableCellCount": 122165,
+  "navigationStatus": "offline_bake_verified",
+  "runtimeEngineAcceptance": false,
+  "sourceMasterPath": "designs/hd50-46-23000-new-charstyle-20261229/plates/terrain_plate_16k.png",
+  "sourceMasterSha256": "b32cd84e1d331ec8cde787856497b6773399f1b1bcb819955f37c1247c84fb66",
+  "sceneBinSha256": "10d48af8d526f99b2ebdf969d13584d4b8ce62ef94497735082d36a6e70a259d"
+}

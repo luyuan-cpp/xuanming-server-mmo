@@ -1,0 +1,1561 @@
+{
+  "schemaVersion": 1,
+  "planSha256": "6041aa457b257adb5f734bff8a66300eeca96c2aa7e25b80c28d72a3b05d9eab",
+  "navigationPlanSha256": "6041aa457b257adb5f734bff8a66300eeca96c2aa7e25b80c28d72a3b05d9eab",
+  "source": {
+    "worldRect": {
+      "x": 0.0,
+      "y": 6.5,
+      "width": 162.5,
+      "height": 121.5
+    },
+    "effectiveWorldRect": {
+      "x": 0.0,
+      "y": 6.5,
+      "width": 162.5,
+      "height": 121.5
+    },
+    "cellSize": 0.5,
+    "walkmaskColumns": 325,
+    "walkmaskRows": 243,
+    "spawnWorld": {
+      "x": 68.0,
+      "y": 0.0,
+      "z": 44.0
+    },
+    "imageRect": {
+      "x": 0,
+      "y": 0,
+      "width": 16384,
+      "height": 12288
+    },
+    "referenceWidth": 5200,
+    "referenceHeight": 3888
+  },
+  "stats": {
+    "walkableCells": 59001,
+    "totalCells": 78975,
+    "blockedCells": 19974,
+    "walkableFraction": 0.7470845204178538,
+    "componentCount": 1,
+    "componentSizes": [
+      59001
+    ],
+    "spawnComponent": 0,
+    "preFilterComponents": [
+      59001
+    ]
+  },
+  "maskSha256": "91e33962c2a014424a8d1b337727e96c0689c450cf9a8f5ca52b5c6afd7573ae",
+  "maskBytes": 9872,
+  "routes": [
+    {
+      "start": "上层莲",
+      "end": "主莲",
+      "meters": 66.761,
+      "complete": true,
+      "lineOfSight": false
+    },
+    {
+      "start": "上层莲",
+      "end": "出生",
+      "meters": 95.35,
+      "complete": true,
+      "lineOfSight": false
+    },
+    {
+      "start": "东上沿",
+      "end": "主莲",
+      "meters": 54.201,
+      "complete": true,
+      "lineOfSight": false
+    },
+    {
+      "start": "东上沿",
+      "end": "出生",
+      "meters": 85.14,
+      "complete": true,
+      "lineOfSight": false
+    },
+    {
+      "start": "东侧",
+      "end": "主莲",
+      "meters": 132.277,
+      "complete": true,
+      "lineOfSight": false
+    },
+    {
+      "start": "东侧",
+      "end": "出生",
+      "meters": 90.106,
+      "complete": true,
+      "lineOfSight": false
+    },
+    {
+      "start": "东北角",
+      "end": "主莲",
+      "meters": 96.786,
+      "complete": true,
+      "lineOfSight": false
+    },
+    {
+      "start": "东北角",
+      "end": "出生",
+      "meters": 122.943,
+      "complete": true,
+      "lineOfSight": false
+    },
+    {
+      "start": "东南角",
+      "end": "主莲",
+      "meters": 121.452,
+      "complete": true,
+      "lineOfSight": false
+    },
+    {
+      "start": "东南角",
+      "end": "出生",
+      "meters": 90.806,
+      "complete": true,
+      "lineOfSight": false
+    },
+    {
+      "start": "东南路",
+      "end": "主莲",
+      "meters": 69.17,
+      "complete": true,
+      "lineOfSight": false
+    },
+    {
+      "start": "东南路",
+      "end": "出生",
+      "meters": 62.053,
+      "complete": true,
+      "lineOfSight": false
+    },
+    {
+      "start": "东廊",
+      "end": "主莲",
+      "meters": 62.154,
+      "complete": true,
+      "lineOfSight": false
+    },
+    {
+      "start": "东廊",
+      "end": "出生",
+      "meters": 79.461,
+      "complete": true,
+      "lineOfSight": false
+    },
+    {
+      "start": "东莲",
+      "end": "主莲",
+      "meters": 60.965,
+      "complete": true,
+      "lineOfSight": true
+    },
+    {
+      "start": "东莲",
+      "end": "出生",
+      "meters": 72.326,
+      "complete": true,
+      "lineOfSight": false
+    },
+    {
+      "start": "主莲",
+      "end": "上层莲",
+      "meters": 66.79,
+      "complete": true,
+      "lineOfSight": false
+    },
+    {
+      "start": "主莲",
+      "end": "东上沿",
+      "meters": 54.201,
+      "complete": true,
+      "lineOfSight": false
+    },
+    {
+      "start": "主莲",
+      "end": "东侧",
+      "meters": 119.543,
+      "complete": true,
+      "lineOfSight": false
+    },
+    {
+      "start": "主莲",
+      "end": "东北角",
+      "meters": 97.347,
+      "complete": true,
+      "lineOfSight": false
+    },
+    {
+      "start": "主莲",
+      "end": "东南角",
+      "meters": 121.396,
+      "complete": true,
+      "lineOfSight": false
+    },
+    {
+      "start": "主莲",
+      "end": "东南路",
+      "meters": 69.17,
+      "complete": true,
+      "lineOfSight": false
+    },
+    {
+      "start": "主莲",
+      "end": "东廊",
+      "meters": 62.152,
+      "complete": true,
+      "lineOfSight": false
+    },
+    {
+      "start": "主莲",
+      "end": "东莲",
+      "meters": 60.965,
+      "complete": true,
+      "lineOfSight": true
+    },
+    {
+      "start": "主莲",
+      "end": "内东道",
+      "meters": 41.868,
+      "complete": true,
+      "lineOfSight": true
+    },
+    {
+      "start": "主莲",
+      "end": "内南道",
+      "meters": 25.299,
+      "complete": true,
+      "lineOfSight": true
+    },
+    {
+      "start": "主莲",
+      "end": "内西道",
+      "meters": 38.721,
+      "complete": true,
+      "lineOfSight": true
+    },
+    {
+      "start": "主莲",
+      "end": "出发1128",
+      "meters": 71.782,
+      "complete": true,
+      "lineOfSight": true
+    },
+    {
+      "start": "主莲",
+      "end": "出发1132",
+      "meters": 107.878,
+      "complete": true,
+      "lineOfSight": false
+    },
+    {
+      "start": "主莲",
+      "end": "出发1133",
+      "meters": 115.287,
+      "complete": true,
+      "lineOfSight": false
+    },
+    {
+      "start": "主莲",
+      "end": "出生",
+      "meters": 42.063,
+      "complete": true,
+      "lineOfSight": true
+    },
+    {
+      "start": "主莲",
+      "end": "北莲",
+      "meters": 35.336,
+      "complete": true,
+      "lineOfSight": true
+    },
+    {
+      "start": "主莲",
+      "end": "北路",
+      "meters": 24.825,
+      "complete": true,
+      "lineOfSight": true
+    },
+    {
+      "start": "主莲",
+      "end": "南莲",
+      "meters": 43.8,
+      "complete": true,
+      "lineOfSight": true
+    },
+    {
+      "start": "主莲",
+      "end": "南道",
+      "meters": 58.689,
+      "complete": true,
+      "lineOfSight": true
+    },
+    {
+      "start": "主莲",
+      "end": "落地1127",
+      "meters": 64.789,
+      "complete": true,
+      "lineOfSight": true
+    },
+    {
+      "start": "主莲",
+      "end": "落地1131",
+      "meters": 102.06,
+      "complete": true,
+      "lineOfSight": false
+    },
+    {
+      "start": "主莲",
+      "end": "落地1134",
+      "meters": 114.059,
+      "complete": true,
+      "lineOfSight": false
+    },
+    {
+      "start": "主莲",
+      "end": "西南莲",
+      "meters": 61.61,
+      "complete": true,
+      "lineOfSight": true
+    },
+    {
+      "start": "主莲",
+      "end": "西南角",
+      "meters": 92.52,
+      "complete": true,
+      "lineOfSight": false
+    },
+    {
+      "start": "主莲",
+      "end": "西廊",
+      "meters": 54.116,
+      "complete": true,
+      "lineOfSight": true
+    },
+    {
+      "start": "主莲",
+      "end": "西莲",
+      "meters": 50.979,
+      "complete": true,
+      "lineOfSight": true
+    },
+    {
+      "start": "主莲",
+      "end": "西门中",
+      "meters": 56.256,
+      "complete": true,
+      "lineOfSight": true
+    },
+    {
+      "start": "主莲",
+      "end": "门前",
+      "meters": 49.382,
+      "complete": true,
+      "lineOfSight": true
+    },
+    {
+      "start": "主莲",
+      "end": "阶1上",
+      "meters": 24.313,
+      "complete": true,
+      "lineOfSight": true
+    },
+    {
+      "start": "主莲",
+      "end": "阶1下",
+      "meters": 33.966,
+      "complete": true,
+      "lineOfSight": true
+    },
+    {
+      "start": "主莲",
+      "end": "阶2上",
+      "meters": 55.677,
+      "complete": true,
+      "lineOfSight": false
+    },
+    {
+      "start": "主莲",
+      "end": "阶2下",
+      "meters": 67.786,
+      "complete": true,
+      "lineOfSight": false
+    },
+    {
+      "start": "主莲",
+      "end": "阶3上",
+      "meters": 30.507,
+      "complete": true,
+      "lineOfSight": true
+    },
+    {
+      "start": "主莲",
+      "end": "阶3下",
+      "meters": 41.433,
+      "complete": true,
+      "lineOfSight": true
+    },
+    {
+      "start": "主莲",
+      "end": "阶4上",
+      "meters": 58.539,
+      "complete": true,
+      "lineOfSight": false
+    },
+    {
+      "start": "主莲",
+      "end": "阶4下",
+      "meters": 55.866,
+      "complete": true,
+      "lineOfSight": true
+    },
+    {
+      "start": "主莲",
+      "end": "阶5上",
+      "meters": 72.18,
+      "complete": true,
+      "lineOfSight": false
+    },
+    {
+      "start": "主莲",
+      "end": "阶5下",
+      "meters": 80.829,
+      "complete": true,
+      "lineOfSight": false
+    },
+    {
+      "start": "主莲",
+      "end": "阶6上",
+      "meters": 51.842,
+      "complete": true,
+      "lineOfSight": false
+    },
+    {
+      "start": "主莲",
+      "end": "阶6下",
+      "meters": 25.565,
+      "complete": true,
+      "lineOfSight": true
+    },
+    {
+      "start": "主莲",
+      "end": "阶7上",
+      "meters": 55.791,
+      "complete": true,
+      "lineOfSight": true
+    },
+    {
+      "start": "主莲",
+      "end": "阶7下",
+      "meters": 32.854,
+      "complete": true,
+      "lineOfSight": true
+    },
+    {
+      "start": "内东道",
+      "end": "主莲",
+      "meters": 41.868,
+      "complete": true,
+      "lineOfSight": true
+    },
+    {
+      "start": "内东道",
+      "end": "出生",
+      "meters": 53.739,
+      "complete": true,
+      "lineOfSight": false
+    },
+    {
+      "start": "内南道",
+      "end": "主莲",
+      "meters": 25.299,
+      "complete": true,
+      "lineOfSight": true
+    },
+    {
+      "start": "内南道",
+      "end": "出生",
+      "meters": 17.815,
+      "complete": true,
+      "lineOfSight": true
+    },
+    {
+      "start": "内西道",
+      "end": "主莲",
+      "meters": 38.721,
+      "complete": true,
+      "lineOfSight": true
+    },
+    {
+      "start": "内西道",
+      "end": "出生",
+      "meters": 59.144,
+      "complete": true,
+      "lineOfSight": false
+    },
+    {
+      "start": "出发1128",
+      "end": "主莲",
+      "meters": 71.782,
+      "complete": true,
+      "lineOfSight": true
+    },
+    {
+      "start": "出发1128",
+      "end": "出发1132",
+      "meters": 66.153,
+      "complete": true,
+      "lineOfSight": true
+    },
+    {
+      "start": "出发1128",
+      "end": "出发1133",
+      "meters": 110.365,
+      "complete": true,
+      "lineOfSight": false
+    },
+    {
+      "start": "出发1128",
+      "end": "出生",
+      "meters": 29.751,
+      "complete": true,
+      "lineOfSight": true
+    },
+    {
+      "start": "出发1128",
+      "end": "落地1127",
+      "meters": 7.0,
+      "complete": true,
+      "lineOfSight": true
+    },
+    {
+      "start": "出发1128",
+      "end": "落地1131",
+      "meters": 59.171,
+      "complete": true,
+      "lineOfSight": true
+    },
+    {
+      "start": "出发1128",
+      "end": "落地1134",
+      "meters": 107.614,
+      "complete": true,
+      "lineOfSight": false
+    },
+    {
+      "start": "出发1132",
+      "end": "主莲",
+      "meters": 109.304,
+      "complete": true,
+      "lineOfSight": false
+    },
+    {
+      "start": "出发1132",
+      "end": "出发1128",
+      "meters": 66.153,
+      "complete": true,
+      "lineOfSight": true
+    },
+    {
+      "start": "出发1132",
+      "end": "出发1133",
+      "meters": 175.208,
+      "complete": true,
+      "lineOfSight": false
+    },
+    {
+      "start": "出发1132",
+      "end": "出生",
+      "meters": 74.778,
+      "complete": true,
+      "lineOfSight": true
+    },
+    {
+      "start": "出发1132",
+      "end": "落地1127",
+      "meters": 66.994,
+      "complete": true,
+      "lineOfSight": true
+    },
+    {
+      "start": "出发1132",
+      "end": "落地1131",
+      "meters": 7.0,
+      "complete": true,
+      "lineOfSight": true
+    },
+    {
+      "start": "出发1132",
+      "end": "落地1134",
+      "meters": 172.456,
+      "complete": true,
+      "lineOfSight": false
+    },
+    {
+      "start": "出发1133",
+      "end": "主莲",
+      "meters": 114.427,
+      "complete": true,
+      "lineOfSight": false
+    },
+    {
+      "start": "出发1133",
+      "end": "出发1128",
+      "meters": 109.873,
+      "complete": true,
+      "lineOfSight": false
+    },
+    {
+      "start": "出发1133",
+      "end": "出发1132",
+      "meters": 175.168,
+      "complete": true,
+      "lineOfSight": false
+    },
+    {
+      "start": "出发1133",
+      "end": "出生",
+      "meters": 107.04,
+      "complete": true,
+      "lineOfSight": false
+    },
+    {
+      "start": "出发1133",
+      "end": "落地1127",
+      "meters": 107.569,
+      "complete": true,
+      "lineOfSight": false
+    },
+    {
+      "start": "出发1133",
+      "end": "落地1131",
+      "meters": 168.881,
+      "complete": true,
+      "lineOfSight": false
+    },
+    {
+      "start": "出发1133",
+      "end": "落地1134",
+      "meters": 7.018,
+      "complete": true,
+      "lineOfSight": true
+    },
+    {
+      "start": "出生",
+      "end": "上层莲",
+      "meters": 95.35,
+      "complete": true,
+      "lineOfSight": false
+    },
+    {
+      "start": "出生",
+      "end": "东上沿",
+      "meters": 85.428,
+      "complete": true,
+      "lineOfSight": false
+    },
+    {
+      "start": "出生",
+      "end": "东侧",
+      "meters": 90.442,
+      "complete": true,
+      "lineOfSight": false
+    },
+    {
+      "start": "出生",
+      "end": "东北角",
+      "meters": 123.189,
+      "complete": true,
+      "lineOfSight": false
+    },
+    {
+      "start": "出生",
+      "end": "东南角",
+      "meters": 89.912,
+      "complete": true,
+      "lineOfSight": false
+    },
+    {
+      "start": "出生",
+      "end": "东南路",
+      "meters": 62.053,
+      "complete": true,
+      "lineOfSight": false
+    },
+    {
+      "start": "出生",
+      "end": "东廊",
+      "meters": 80.785,
+      "complete": true,
+      "lineOfSight": false
+    },
+    {
+      "start": "出生",
+      "end": "东莲",
+      "meters": 78.596,
+      "complete": true,
+      "lineOfSight": false
+    },
+    {
+      "start": "出生",
+      "end": "主莲",
+      "meters": 42.063,
+      "complete": true,
+      "lineOfSight": true
+    },
+    {
+      "start": "出生",
+      "end": "内东道",
+      "meters": 53.739,
+      "complete": true,
+      "lineOfSight": false
+    },
+    {
+      "start": "出生",
+      "end": "内南道",
+      "meters": 17.815,
+      "complete": true,
+      "lineOfSight": true
+    },
+    {
+      "start": "出生",
+      "end": "内西道",
+      "meters": 59.144,
+      "complete": true,
+      "lineOfSight": false
+    },
+    {
+      "start": "出生",
+      "end": "出发1128",
+      "meters": 29.751,
+      "complete": true,
+      "lineOfSight": true
+    },
+    {
+      "start": "出生",
+      "end": "出发1132",
+      "meters": 74.136,
+      "complete": true,
+      "lineOfSight": true
+    },
+    {
+      "start": "出生",
+      "end": "出发1133",
+      "meters": 107.376,
+      "complete": true,
+      "lineOfSight": false
+    },
+    {
+      "start": "出生",
+      "end": "北莲",
+      "meters": 76.576,
+      "complete": true,
+      "lineOfSight": true
+    },
+    {
+      "start": "出生",
+      "end": "北路",
+      "meters": 65.809,
+      "complete": true,
+      "lineOfSight": false
+    },
+    {
+      "start": "出生",
+      "end": "南莲",
+      "meters": 5.119,
+      "complete": true,
+      "lineOfSight": true
+    },
+    {
+      "start": "出生",
+      "end": "南道",
+      "meters": 17.263,
+      "complete": true,
+      "lineOfSight": true
+    },
+    {
+      "start": "出生",
+      "end": "落地1127",
+      "meters": 22.751,
+      "complete": true,
+      "lineOfSight": true
+    },
+    {
+      "start": "出生",
+      "end": "落地1131",
+      "meters": 68.005,
+      "complete": true,
+      "lineOfSight": true
+    },
+    {
+      "start": "出生",
+      "end": "落地1134",
+      "meters": 104.625,
+      "complete": true,
+      "lineOfSight": false
+    },
+    {
+      "start": "出生",
+      "end": "西南莲",
+      "meters": 57.241,
+      "complete": true,
+      "lineOfSight": false
+    },
+    {
+      "start": "出生",
+      "end": "西南角",
+      "meters": 58.979,
+      "complete": true,
+      "lineOfSight": true
+    },
+    {
+      "start": "出生",
+      "end": "西廊",
+      "meters": 64.029,
+      "complete": true,
+      "lineOfSight": false
+    },
+    {
+      "start": "出生",
+      "end": "西莲",
+      "meters": 71.199,
+      "complete": true,
+      "lineOfSight": false
+    },
+    {
+      "start": "出生",
+      "end": "西门中",
+      "meters": 86.27,
+      "complete": true,
+      "lineOfSight": false
+    },
+    {
+      "start": "出生",
+      "end": "门前",
+      "meters": 80.106,
+      "complete": true,
+      "lineOfSight": true
+    },
+    {
+      "start": "出生",
+      "end": "阶1上",
+      "meters": 65.967,
+      "complete": true,
+      "lineOfSight": true
+    },
+    {
+      "start": "出生",
+      "end": "阶1下",
+      "meters": 75.138,
+      "complete": true,
+      "lineOfSight": true
+    },
+    {
+      "start": "出生",
+      "end": "阶2上",
+      "meters": 45.83,
+      "complete": true,
+      "lineOfSight": false
+    },
+    {
+      "start": "出生",
+      "end": "阶2下",
+      "meters": 35.084,
+      "complete": true,
+      "lineOfSight": false
+    },
+    {
+      "start": "出生",
+      "end": "阶3上",
+      "meters": 12.264,
+      "complete": true,
+      "lineOfSight": true
+    },
+    {
+      "start": "出生",
+      "end": "阶3下",
+      "meters": 4.468,
+      "complete": true,
+      "lineOfSight": true
+    },
+    {
+      "start": "出生",
+      "end": "阶4上",
+      "meters": 73.486,
+      "complete": true,
+      "lineOfSight": false
+    },
+    {
+      "start": "出生",
+      "end": "阶4下",
+      "meters": 60.678,
+      "complete": true,
+      "lineOfSight": false
+    },
+    {
+      "start": "出生",
+      "end": "阶5上",
+      "meters": 58.06,
+      "complete": true,
+      "lineOfSight": false
+    },
+    {
+      "start": "出生",
+      "end": "阶5下",
+      "meters": 47.893,
+      "complete": true,
+      "lineOfSight": false
+    },
+    {
+      "start": "出生",
+      "end": "阶6上",
+      "meters": 82.327,
+      "complete": true,
+      "lineOfSight": false
+    },
+    {
+      "start": "出生",
+      "end": "阶6下",
+      "meters": 56.87,
+      "complete": true,
+      "lineOfSight": false
+    },
+    {
+      "start": "出生",
+      "end": "阶7上",
+      "meters": 81.633,
+      "complete": true,
+      "lineOfSight": false
+    },
+    {
+      "start": "出生",
+      "end": "阶7下",
+      "meters": 56.911,
+      "complete": true,
+      "lineOfSight": false
+    },
+    {
+      "start": "北莲",
+      "end": "主莲",
+      "meters": 35.336,
+      "complete": true,
+      "lineOfSight": true
+    },
+    {
+      "start": "北莲",
+      "end": "出生",
+      "meters": 76.576,
+      "complete": true,
+      "lineOfSight": true
+    },
+    {
+      "start": "北路",
+      "end": "主莲",
+      "meters": 24.825,
+      "complete": true,
+      "lineOfSight": true
+    },
+    {
+      "start": "北路",
+      "end": "出生",
+      "meters": 65.809,
+      "complete": true,
+      "lineOfSight": false
+    },
+    {
+      "start": "南莲",
+      "end": "主莲",
+      "meters": 43.8,
+      "complete": true,
+      "lineOfSight": true
+    },
+    {
+      "start": "南莲",
+      "end": "出生",
+      "meters": 5.119,
+      "complete": true,
+      "lineOfSight": true
+    },
+    {
+      "start": "南道",
+      "end": "主莲",
+      "meters": 58.689,
+      "complete": true,
+      "lineOfSight": true
+    },
+    {
+      "start": "南道",
+      "end": "出生",
+      "meters": 17.263,
+      "complete": true,
+      "lineOfSight": true
+    },
+    {
+      "start": "落地1127",
+      "end": "主莲",
+      "meters": 64.789,
+      "complete": true,
+      "lineOfSight": true
+    },
+    {
+      "start": "落地1127",
+      "end": "出发1128",
+      "meters": 7.0,
+      "complete": true,
+      "lineOfSight": true
+    },
+    {
+      "start": "落地1127",
+      "end": "出发1132",
+      "meters": 66.994,
+      "complete": true,
+      "lineOfSight": true
+    },
+    {
+      "start": "落地1127",
+      "end": "出发1133",
+      "meters": 107.608,
+      "complete": true,
+      "lineOfSight": false
+    },
+    {
+      "start": "落地1127",
+      "end": "出生",
+      "meters": 22.751,
+      "complete": true,
+      "lineOfSight": true
+    },
+    {
+      "start": "落地1127",
+      "end": "落地1131",
+      "meters": 60.11,
+      "complete": true,
+      "lineOfSight": true
+    },
+    {
+      "start": "落地1127",
+      "end": "落地1134",
+      "meters": 104.857,
+      "complete": true,
+      "lineOfSight": false
+    },
+    {
+      "start": "落地1131",
+      "end": "主莲",
+      "meters": 103.063,
+      "complete": true,
+      "lineOfSight": false
+    },
+    {
+      "start": "落地1131",
+      "end": "出发1128",
+      "meters": 59.171,
+      "complete": true,
+      "lineOfSight": true
+    },
+    {
+      "start": "落地1131",
+      "end": "出发1132",
+      "meters": 7.0,
+      "complete": true,
+      "lineOfSight": true
+    },
+    {
+      "start": "落地1131",
+      "end": "出发1133",
+      "meters": 168.92,
+      "complete": true,
+      "lineOfSight": false
+    },
+    {
+      "start": "落地1131",
+      "end": "出生",
+      "meters": 68.995,
+      "complete": true,
+      "lineOfSight": true
+    },
+    {
+      "start": "落地1131",
+      "end": "落地1127",
+      "meters": 60.11,
+      "complete": true,
+      "lineOfSight": true
+    },
+    {
+      "start": "落地1131",
+      "end": "落地1134",
+      "meters": 166.169,
+      "complete": true,
+      "lineOfSight": false
+    },
+    {
+      "start": "落地1134",
+      "end": "主莲",
+      "meters": 112.593,
+      "complete": true,
+      "lineOfSight": false
+    },
+    {
+      "start": "落地1134",
+      "end": "出发1128",
+      "meters": 107.122,
+      "complete": true,
+      "lineOfSight": false
+    },
+    {
+      "start": "落地1134",
+      "end": "出发1132",
+      "meters": 172.417,
+      "complete": true,
+      "lineOfSight": false
+    },
+    {
+      "start": "落地1134",
+      "end": "出发1133",
+      "meters": 7.018,
+      "complete": true,
+      "lineOfSight": true
+    },
+    {
+      "start": "落地1134",
+      "end": "出生",
+      "meters": 104.288,
+      "complete": true,
+      "lineOfSight": false
+    },
+    {
+      "start": "落地1134",
+      "end": "落地1127",
+      "meters": 104.817,
+      "complete": true,
+      "lineOfSight": false
+    },
+    {
+      "start": "落地1134",
+      "end": "落地1131",
+      "meters": 166.129,
+      "complete": true,
+      "lineOfSight": false
+    },
+    {
+      "start": "西南莲",
+      "end": "主莲",
+      "meters": 61.61,
+      "complete": true,
+      "lineOfSight": true
+    },
+    {
+      "start": "西南莲",
+      "end": "出生",
+      "meters": 57.241,
+      "complete": true,
+      "lineOfSight": false
+    },
+    {
+      "start": "西南角",
+      "end": "主莲",
+      "meters": 94.212,
+      "complete": true,
+      "lineOfSight": false
+    },
+    {
+      "start": "西南角",
+      "end": "出生",
+      "meters": 59.42,
+      "complete": true,
+      "lineOfSight": true
+    },
+    {
+      "start": "西廊",
+      "end": "主莲",
+      "meters": 54.116,
+      "complete": true,
+      "lineOfSight": true
+    },
+    {
+      "start": "西廊",
+      "end": "出生",
+      "meters": 64.029,
+      "complete": true,
+      "lineOfSight": false
+    },
+    {
+      "start": "西莲",
+      "end": "主莲",
+      "meters": 50.663,
+      "complete": true,
+      "lineOfSight": true
+    },
+    {
+      "start": "西莲",
+      "end": "出生",
+      "meters": 72.054,
+      "complete": true,
+      "lineOfSight": false
+    },
+    {
+      "start": "西门中",
+      "end": "主莲",
+      "meters": 56.256,
+      "complete": true,
+      "lineOfSight": true
+    },
+    {
+      "start": "西门中",
+      "end": "出生",
+      "meters": 86.27,
+      "complete": true,
+      "lineOfSight": false
+    },
+    {
+      "start": "门前",
+      "end": "主莲",
+      "meters": 49.382,
+      "complete": true,
+      "lineOfSight": true
+    },
+    {
+      "start": "门前",
+      "end": "出生",
+      "meters": 80.106,
+      "complete": true,
+      "lineOfSight": true
+    },
+    {
+      "start": "阶1上",
+      "end": "主莲",
+      "meters": 24.313,
+      "complete": true,
+      "lineOfSight": true
+    },
+    {
+      "start": "阶1上",
+      "end": "出生",
+      "meters": 66.264,
+      "complete": true,
+      "lineOfSight": true
+    },
+    {
+      "start": "阶1上",
+      "end": "阶1下",
+      "meters": 10.082,
+      "complete": true,
+      "lineOfSight": true
+    },
+    {
+      "start": "阶1下",
+      "end": "主莲",
+      "meters": 33.966,
+      "complete": true,
+      "lineOfSight": true
+    },
+    {
+      "start": "阶1下",
+      "end": "出生",
+      "meters": 75.138,
+      "complete": true,
+      "lineOfSight": true
+    },
+    {
+      "start": "阶1下",
+      "end": "阶1上",
+      "meters": 10.082,
+      "complete": true,
+      "lineOfSight": true
+    },
+    {
+      "start": "阶2上",
+      "end": "主莲",
+      "meters": 55.648,
+      "complete": true,
+      "lineOfSight": false
+    },
+    {
+      "start": "阶2上",
+      "end": "出生",
+      "meters": 45.83,
+      "complete": true,
+      "lineOfSight": false
+    },
+    {
+      "start": "阶2上",
+      "end": "阶2下",
+      "meters": 12.231,
+      "complete": true,
+      "lineOfSight": true
+    },
+    {
+      "start": "阶2下",
+      "end": "主莲",
+      "meters": 68.755,
+      "complete": true,
+      "lineOfSight": false
+    },
+    {
+      "start": "阶2下",
+      "end": "出生",
+      "meters": 35.084,
+      "complete": true,
+      "lineOfSight": false
+    },
+    {
+      "start": "阶2下",
+      "end": "阶2上",
+      "meters": 12.231,
+      "complete": true,
+      "lineOfSight": true
+    },
+    {
+      "start": "阶3上",
+      "end": "主莲",
+      "meters": 30.507,
+      "complete": true,
+      "lineOfSight": true
+    },
+    {
+      "start": "阶3上",
+      "end": "出生",
+      "meters": 12.264,
+      "complete": true,
+      "lineOfSight": true
+    },
+    {
+      "start": "阶3上",
+      "end": "阶3下",
+      "meters": 10.94,
+      "complete": true,
+      "lineOfSight": true
+    },
+    {
+      "start": "阶3下",
+      "end": "主莲",
+      "meters": 41.433,
+      "complete": true,
+      "lineOfSight": true
+    },
+    {
+      "start": "阶3下",
+      "end": "出生",
+      "meters": 4.468,
+      "complete": true,
+      "lineOfSight": true
+    },
+    {
+      "start": "阶3下",
+      "end": "阶3上",
+      "meters": 10.94,
+      "complete": true,
+      "lineOfSight": true
+    },
+    {
+      "start": "阶4上",
+      "end": "主莲",
+      "meters": 58.539,
+      "complete": true,
+      "lineOfSight": false
+    },
+    {
+      "start": "阶4上",
+      "end": "出生",
+      "meters": 65.953,
+      "complete": true,
+      "lineOfSight": false
+    },
+    {
+      "start": "阶4上",
+      "end": "阶4下",
+      "meters": 7.422,
+      "complete": true,
+      "lineOfSight": true
+    },
+    {
+      "start": "阶4下",
+      "end": "主莲",
+      "meters": 55.866,
+      "complete": true,
+      "lineOfSight": true
+    },
+    {
+      "start": "阶4下",
+      "end": "出生",
+      "meters": 60.678,
+      "complete": true,
+      "lineOfSight": false
+    },
+    {
+      "start": "阶4下",
+      "end": "阶4上",
+      "meters": 7.422,
+      "complete": true,
+      "lineOfSight": true
+    },
+    {
+      "start": "阶5上",
+      "end": "主莲",
+      "meters": 72.18,
+      "complete": true,
+      "lineOfSight": false
+    },
+    {
+      "start": "阶5上",
+      "end": "出生",
+      "meters": 58.06,
+      "complete": true,
+      "lineOfSight": false
+    },
+    {
+      "start": "阶5上",
+      "end": "阶5下",
+      "meters": 12.56,
+      "complete": true,
+      "lineOfSight": true
+    },
+    {
+      "start": "阶5下",
+      "end": "主莲",
+      "meters": 80.829,
+      "complete": true,
+      "lineOfSight": false
+    },
+    {
+      "start": "阶5下",
+      "end": "出生",
+      "meters": 47.893,
+      "complete": true,
+      "lineOfSight": false
+    },
+    {
+      "start": "阶5下",
+      "end": "阶5上",
+      "meters": 12.56,
+      "complete": true,
+      "lineOfSight": true
+    },
+    {
+      "start": "阶6上",
+      "end": "主莲",
+      "meters": 51.506,
+      "complete": true,
+      "lineOfSight": false
+    },
+    {
+      "start": "阶6上",
+      "end": "出生",
+      "meters": 82.327,
+      "complete": true,
+      "lineOfSight": false
+    },
+    {
+      "start": "阶6上",
+      "end": "阶6下",
+      "meters": 26.512,
+      "complete": true,
+      "lineOfSight": true
+    },
+    {
+      "start": "阶6下",
+      "end": "主莲",
+      "meters": 25.565,
+      "complete": true,
+      "lineOfSight": true
+    },
+    {
+      "start": "阶6下",
+      "end": "出生",
+      "meters": 56.87,
+      "complete": true,
+      "lineOfSight": false
+    },
+    {
+      "start": "阶6下",
+      "end": "阶6上",
+      "meters": 26.551,
+      "complete": true,
+      "lineOfSight": true
+    },
+    {
+      "start": "阶7上",
+      "end": "主莲",
+      "meters": 54.524,
+      "complete": true,
+      "lineOfSight": true
+    },
+    {
+      "start": "阶7上",
+      "end": "出生",
+      "meters": 81.356,
+      "complete": true,
+      "lineOfSight": false
+    },
+    {
+      "start": "阶7上",
+      "end": "阶7下",
+      "meters": 24.458,
+      "complete": true,
+      "lineOfSight": true
+    },
+    {
+      "start": "阶7下",
+      "end": "主莲",
+      "meters": 32.854,
+      "complete": true,
+      "lineOfSight": true
+    },
+    {
+      "start": "阶7下",
+      "end": "出生",
+      "meters": 57.057,
+      "complete": true,
+      "lineOfSight": false
+    },
+    {
+      "start": "阶7下",
+      "end": "阶7上",
+      "meters": 24.836,
+      "complete": true,
+      "lineOfSight": true
+    }
+  ],
+  "triggerChecks": [
+    {
+      "portalId": 1128,
+      "center": [
+        68.25,
+        14.25
+      ],
+      "radius": 3.2,
+      "inBoundsCells": 129,
+      "blockedCells": 0,
+      "beyondBoundaryMeters": 0
+    },
+    {
+      "portalId": 1132,
+      "center": [
+        2.25,
+        9.75
+      ],
+      "radius": 3.2,
+      "inBoundsCells": 117,
+      "blockedCells": 0,
+      "beyondBoundaryMeters": 0.95
+    },
+    {
+      "portalId": 1133,
+      "center": [
+        151.25,
+        75.75
+      ],
+      "radius": 3.2,
+      "inBoundsCells": 129,
+      "blockedCells": 0,
+      "beyondBoundaryMeters": 0
+    }
+  ],
+  "navigationPlanPath": "Docs/VerificationEvidence/hd50-09-50001-new-20261229/navigation-plan.json",
+  "engineAccepted": false,
+  "serverNavigationPublished": false
+}

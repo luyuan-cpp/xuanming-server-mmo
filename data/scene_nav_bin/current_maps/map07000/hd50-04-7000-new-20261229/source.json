@@ -1,0 +1,57 @@
+{
+  "schemaVersion": 2,
+  "key": "map07000",
+  "sceneId": 7000,
+  "name": "幽谷溪桥",
+  "revision": "hd50-04-7000-new-20261229",
+  "appearance": "normal",
+  "resourceRoot": "World/QdaoMaps20261102/map07000/hd50-04-7000-new-20261229/normal/f5409b0e8ab1f85159b0d1e7d336e424522d63046970f86673d2ca05e3e50af7/",
+  "hasAlpha": false,
+  "clientOnly": false,
+  "authoritativeServerRegistered": true,
+  "artStatus": "formal_tiles_overview",
+  "layoutPixels": {
+    "width": 2304,
+    "height": 1792
+  },
+  "layoutSha256": "f5409b0e8ab1f85159b0d1e7d336e424522d63046970f86673d2ca05e3e50af7",
+  "layoutDerivation": "Effective area over 2123 x 1758 (rounded 8 px/m) on northwest of 2304 x 1792; outside effective rect reserved for alignment only.",
+  "worldRect": {
+    "x": 0,
+    "y": 0,
+    "width": 288,
+    "height": 224
+  },
+  "effectiveWorldRect": {
+    "x": 0,
+    "y": 4.234375,
+    "width": 265.3125,
+    "height": 219.765625
+  },
+  "referenceWidth": 6000,
+  "referenceHeight": 4970,
+  "cellSize": 0.5,
+  "walkmaskColumns": 576,
+  "walkmaskRows": 448,
+  "spawnWorld": {
+    "x": 110.25,
+    "y": 0,
+    "z": 123.75
+  },
+  "imageRect": {
+    "x": 0,
+    "y": 0,
+    "width": 16384,
+    "height": 13568
+  },
+  "navigationPlanPath": "Docs/VerificationEvidence/hd50-04-7000-new-20261229/navigation-plan.json",
+  "navigationPlanSha256": "9e7b9828d690e8db7b6d5db5355f16dc19dbcecec76565fcf98b2ddf73c19ecf",
+  "navigationSha256": "c7e4dd1ec48ab6f5d7e9dca3b82a1a0855dc9939cea870775636f932a7a9e673",
+  "walkmaskSha256": "8f40779475a38cb0f89ba101e539d386d4438f2d8231f9cab15452cb857cff99",
+  "walkmaskPackedSha256": "904f8a39291b1278e1939bb74363c8c1552ea7b52e0c37da504046203ca4612c",
+  "maskEncoding": "base64-msb-first-row-major-top-to-bottom",
+  "walkableCellCount": 186098,
+  "navigationStatus": "offline_bake_verified",
+  "runtimeEngineAcceptance": false,
+  "sceneBinSha256": "37d0ad933ef5d771694501f79849524ffd24ecb3eabc9f261ecda0757c9378f1"
+}

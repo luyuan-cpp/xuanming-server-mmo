@@ -1,0 +1,57 @@
+{
+  "schemaVersion": 2,
+  "key": "map03000",
+  "sceneId": 3000,
+  "revision": "hd50-03-3000-new-detail-20261229",
+  "name": "碧溪石渡",
+  "appearance": "normal",
+  "resourceRoot": "World/QdaoMaps20261102/map03000/hd50-03-3000-new-detail-20261229/normal/fa2c5a84fe87569f741483d92a763b7fd00b8b9b343c65cf0e434742c58fe37a/",
+  "hasAlpha": false,
+  "clientOnly": false,
+  "authoritativeServerRegistered": true,
+  "artStatus": "formal_tiles_overview",
+  "layoutPixels": {
+    "width": 1925,
+    "height": 1925
+  },
+  "layoutSha256": "fa2c5a84fe87569f741483d92a763b7fd00b8b9b343c65cf0e434742c58fe37a",
+  "layoutDerivation": "Area resample from plates/overview_4k.png to 14 pixels per meter, 7 pixels per cell.",
+  "worldRect": {
+    "x": 0,
+    "y": 22.5,
+    "width": 137.5,
+    "height": 137.5
+  },
+  "effectiveWorldRect": {
+    "x": 0,
+    "y": 22.5,
+    "width": 137.5,
+    "height": 137.5
+  },
+  "cellSize": 0.5,
+  "imageRect": {
+    "x": 0,
+    "y": 0,
+    "width": 16384,
+    "height": 16384
+  },
+  "referenceWidth": 16384,
+  "referenceHeight": 16384,
+  "walkmaskColumns": 275,
+  "walkmaskRows": 275,
+  "spawnWorld": {
+    "x": 74.0,
+    "y": 0.0,
+    "z": 134.0
+  },
+  "navigationPlanPath": "Docs/VerificationEvidence/hd50-03-3000-new-detail-20261229/navigation-plan.json",
+  "navigationPlanSha256": "eb6f3fd394a6f7625cc387132f9ad02338a567993b93d1a3979387796dd4985b",
+  "navigationSha256": "f64e4499a1e45dd4825b8cd35b62b506622b009422512efdd19e14d30a184674",
+  "walkmaskSha256": "b731552f71d9a18b3c3d46fc0bf86e9da9a6116a7d865be86709ab1d23af7dc4",
+  "walkmaskPackedSha256": "ba3a06bbf7b2a1afaf9c1adcdcd24c1ac3bcb5e18896402c1129acca9b48293f",
+  "maskEncoding": "base64-msb-first-row-major-top-to-bottom",
+  "walkableCellCount": 60174,
+  "navigationStatus": "offline_bake_verified",
+  "runtimeEngineAcceptance": false,
+  "sceneBinSha256": "bb20f1e292568afbcd2cd07469a41b6eb720fe56a01b92a8704090a12f9d1b05"
+}

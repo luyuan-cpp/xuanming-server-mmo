@@ -1,0 +1,60 @@
+{
+  "schemaVersion": 2,
+  "key": "map41081",
+  "sceneId": 41081,
+  "revision": "hd50-49-41081-new-20261229-charstyle-v2",
+  "name": "石像演武台",
+  "appearance": "normal",
+  "resourceRoot": "World/QdaoMaps20261102/map41081/hd50-49-41081-new-20261229-charstyle-v2/normal/f1c8559b75cfb10a8aee6ef7d0d2c09361454a4933d6ea64c1bc8e0b961b38c6/",
+  "hasAlpha": false,
+  "clientOnly": false,
+  "authoritativeServerRegistered": true,
+  "artStatus": "formal_tiles_overview",
+  "layoutPixels": {
+    "width": 2048,
+    "height": 1536
+  },
+  "layoutSha256": "f1c8559b75cfb10a8aee6ef7d0d2c09361454a4933d6ea64c1bc8e0b961b38c6",
+  "layoutDerivation": "4096x2656 overview to 2000x1300, Lanczos3, 16 pixels per meter, replicate east 48px and south 236px as non-playable padding",
+  "worldRect": {
+    "x": 0,
+    "y": 0,
+    "width": 128,
+    "height": 96
+  },
+  "effectiveWorldRect": {
+    "x": 0,
+    "y": 14.75,
+    "width": 125,
+    "height": 81.25
+  },
+  "cellSize": 0.5,
+  "imageRect": {
+    "x": 0,
+    "y": 0,
+    "width": 16384,
+    "height": 10624
+  },
+  "referenceWidth": 16384,
+  "referenceHeight": 10624,
+  "walkmaskColumns": 256,
+  "walkmaskRows": 192,
+  "spawnWorld": {
+    "x": 66,
+    "y": 0,
+    "z": 52
+  },
+  "navigationPlanPath": "Docs/VerificationEvidence/hd50-49-41081-new-20261229-charstyle-v2/navigation-plan.json",
+  "navigationPlanSha256": "c9fbe58ea18b5153cb4b6e6bab41a4cf68ab2d5ea54b6f9eaa674d48c4d0ce0f",
+  "navigationSha256": "33143b6c2f2ea1a5fa40bd39b0529695b8bfce084e28996b7c4c91afd20f39b6",
+  "walkmaskSha256": "b4059e00d30a4a4054ba13830bc0e96d9cafe56ec67c150426c437b061daee0e",
+  "walkmaskPackedSha256": "4e7b2461355d44ee12ec9a7da4a12fc558d758f4e5a5cf4008cbb6704bb393a6",
+  "maskEncoding": "base64-msb-first-row-major-top-to-bottom",
+  "walkableCellCount": 20533,
+  "navigationStatus": "offline_bake_verified",
+  "runtimeEngineAcceptance": false,
+  "sourceMasterPath": "designs/hd50-49-41081-new-20261229/charstyle-v2/plates/terrain_plate_16k.png",
+  "sourceMasterSha256": "e50fdb260189f6a11aa1e467adf75f3967aa7fbedb2646b1bd6d201869824a93",
+  "sourceMasterBytes": 268585348,
+  "sceneBinSha256": "afa57434a56866dec8944d0ba1af3a97d40491de45d0c6e89e284398579d60d6"
+}

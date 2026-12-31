@@ -1,0 +1,22 @@
+{
+  "schemaVersion": 1,
+  "sceneId": 18000,
+  "key": "summit-snow",
+  "revision": "hd50-18-18000-new-charstyle-20261229",
+  "navPath": "data/scene_nav_bin/current_maps/summit-snow/hd50-18-18000-new-charstyle-20261229/scene.bin",
+  "sourceSha256": "b8df14ad9f98d25dffa3d4f848b7b7ab1c40628faa4555959e871c6272213b01",
+  "walkmaskPackedSha256": "64bd16b686a5b81eaab0bb55579cf156bd37f9b11886ee19021119435a92cf73",
+  "navSha256": "5b8b0903080c78ae81679fcc1026d39ead63cebbc75eddadadf9a261df4a60bd",
+  "maskSha256": "6e8ae9deb4924a2490c259170a32b444dfed5b701de29a458369f7202ea4b0e3",
+  "navBytes": 399112,
+  "maskBytes": 28862,
+  "walkmaskRows": 360,
+  "walkmaskColumns": 320,
+  "walkableCells": 78683,
+  "spawnWorld": {
+    "x": 148.4375,
+    "y": 0.0,
+    "z": 249.84375
+  },
+  "plan2SceneSha256": "e196d1fcdf914ac3357dd763f1999f17bf1883b7cbd82fd591991ac92412d8ef"
+}

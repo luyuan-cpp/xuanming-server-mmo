@@ -1,0 +1,22 @@
+{
+  "schemaVersion": 1,
+  "sceneId": 8000,
+  "key": "map08000",
+  "revision": "hd50-07-8000-new-20261229",
+  "navPath": "data/scene_nav_bin/current_maps/map08000/hd50-07-8000-new-20261229/scene.bin",
+  "sourceSha256": "4cc86e534b1e09979a62c8736f7a28427265d12244e2fe0cb6f69a2c866f3737",
+  "walkmaskPackedSha256": "7d59fd652e111619e60432afcec7a9b2fe182728d7000fda68cd3807202ff055",
+  "navSha256": "6be6bc52b1edc367f9291993dc35f9b74232f826dd221a2d3e938d29879a469b",
+  "maskSha256": "5c61bea7f40d88cd0e01be886cba45568b909cc8b21cb0267fe88365c3d94db9",
+  "navBytes": 514464,
+  "maskBytes": 27693,
+  "walkmaskRows": 288,
+  "walkmaskColumns": 384,
+  "walkableCells": 86117,
+  "spawnWorld": {
+    "x": 134.25,
+    "y": 0.0,
+    "z": 82.75
+  },
+  "plan2SceneSha256": "9e39e3662bc324c4af1d90cfffe105403c361afdcc7b91a1d69cf80f1ff418c8"
+}

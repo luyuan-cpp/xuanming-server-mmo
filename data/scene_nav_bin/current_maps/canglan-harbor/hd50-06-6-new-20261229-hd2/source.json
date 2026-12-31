@@ -1,0 +1,57 @@
+{
+  "schemaVersion": 2,
+  "key": "canglan-harbor",
+  "sceneId": 6,
+  "name": "沧澜港",
+  "revision": "hd50-06-6-new-20261229-hd2",
+  "appearance": "normal",
+  "resourceRoot": "World/QdaoMaps20261102/canglan-harbor/hd50-06-6-new-20261229-hd2/normal/7e0853ad842db47e79599be3a57279c78b6dd0469d83afa78934669f4d3ab1f2/",
+  "hasAlpha": false,
+  "clientOnly": false,
+  "authoritativeServerRegistered": true,
+  "artStatus": "formal_tiles_overview",
+  "layoutPixels": {
+    "width": 1600,
+    "height": 1600
+  },
+  "layoutSha256": "7e0853ad842db47e79599be3a57279c78b6dd0469d83afa78934669f4d3ab1f2",
+  "layoutDerivation": "Area reduction of 4K overview, effectiveWorldRect only, approximately 5 px/m.",
+  "imageRect": {
+    "x": 0,
+    "y": 0,
+    "width": 16384,
+    "height": 16384
+  },
+  "worldRect": {
+    "x": 0.0,
+    "y": -49.52916717529297,
+    "width": 369.52911376953125,
+    "height": 369.52911376953125
+  },
+  "effectiveWorldRect": {
+    "x": 0.0,
+    "y": 3.591179847717285e-06,
+    "width": 319.99994300305843,
+    "height": 319.99994300305843
+  },
+  "cellSize": 1.5,
+  "spawnWorld": {
+    "x": 23.110906512290242,
+    "y": 0.0,
+    "z": 129.4218017965555
+  },
+  "walkmaskColumns": 247,
+  "walkmaskRows": 247,
+  "referenceWidth": 16384,
+  "referenceHeight": 16384,
+  "navigationPlanPath": "Docs/VerificationEvidence/hd50-06-6-new-20261229-hd2/navigation-plan.json",
+  "navigationPlanSha256": "63ffa53a4f6f2d6a61bd1307ac1e2704c3afcf6115e11c947690295776759155",
+  "navigationSha256": "6c01b1ba2339de9f445e1ba4eb12577eff99f62ef5a74544002f4e90bb41a1b4",
+  "walkmaskSha256": "911f0c77b85077a17a438aa1b31abb9b8f1bfb7a2992ded0d26ac48d8668659c",
+  "walkmaskPackedSha256": "e68b89fe2a489910ded0bbf61876dc1029a2226772dec8c489a9df9c2356ace1",
+  "maskEncoding": "base64-msb-first-row-major-top-to-bottom",
+  "walkableCellCount": 36417,
+  "navigationStatus": "offline_bake_verified",
+  "runtimeEngineAcceptance": false,
+  "sceneBinSha256": "9871b771689f69c9e95275125ba48d3002f2889f099f3e5d7684199ca0dba04d"
+}

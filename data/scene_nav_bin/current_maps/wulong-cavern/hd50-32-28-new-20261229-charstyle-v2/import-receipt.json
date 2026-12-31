@@ -1,0 +1,22 @@
+{
+  "schemaVersion": 1,
+  "sceneId": 28,
+  "key": "wulong-cavern",
+  "revision": "hd50-32-28-new-20261229-charstyle-v2",
+  "navPath": "data/scene_nav_bin/current_maps/wulong-cavern/hd50-32-28-new-20261229-charstyle-v2/scene.bin",
+  "sourceSha256": "a4e4e436abeca8a67c2f6ce0564d2a76c4addc1bd69279030e37f73d19648b6d",
+  "walkmaskPackedSha256": "123b5f84f1f80cfea273db9eb109d8220cb11030e8fbe243b3ba314c7c0575b2",
+  "navSha256": "387b346ec23fe726e63a69e42a2a0733595d32e3bdd1249c08e39e4f23367c33",
+  "maskSha256": "2f03eaafc37fc81de02942015bb93e9e7abbb0b6d073c42d216c8010c54af014",
+  "navBytes": 120648,
+  "maskBytes": 15418,
+  "walkmaskRows": 192,
+  "walkmaskColumns": 320,
+  "walkableCells": 23706,
+  "spawnWorld": {
+    "x": 78.0,
+    "y": 0.0,
+    "z": 56.0
+  },
+  "plan2SceneSha256": "30a25ade90a714dc598bd30fa718df5b9834dbcfe299494d5c12b1a540c1252a"
+}

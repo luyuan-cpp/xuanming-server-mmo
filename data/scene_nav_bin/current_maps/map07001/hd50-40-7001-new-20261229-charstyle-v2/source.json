@@ -1,0 +1,59 @@
+{
+  "schemaVersion": 2,
+  "key": "map07001",
+  "sceneId": 7001,
+  "revision": "hd50-40-7001-new-20261229-charstyle-v2",
+  "name": "溪洞草甸",
+  "appearance": "normal",
+  "resourceRoot": "World/QdaoMaps20261102/map07001/hd50-40-7001-new-20261229-charstyle-v2/normal/8437878c9776c0c767e92d5a689f635c53378783f889cb3f20c045f05c513294/",
+  "hasAlpha": false,
+  "clientOnly": false,
+  "authoritativeServerRegistered": true,
+  "artStatus": "formal_tiles_overview",
+  "layoutPixels": {
+    "width": 3072,
+    "height": 2560
+  },
+  "layoutSha256": "8437878c9776c0c767e92d5a689f635c53378783f889cb3f20c045f05c513294",
+  "layoutDerivation": "16 px/m. Area filter overview to NW 3000x2485. East and south padding masked.",
+  "worldRect": {
+    "x": 0.0,
+    "y": 0.0,
+    "width": 192.0,
+    "height": 160.0
+  },
+  "effectiveWorldRect": {
+    "x": 0.0,
+    "y": 4.6875,
+    "width": 187.5,
+    "height": 155.3125
+  },
+  "cellSize": 0.5,
+  "spawnWorld": {
+    "x": 72.0,
+    "y": 0.0,
+    "z": 100.0
+  },
+  "walkmaskColumns": 384,
+  "walkmaskRows": 320,
+  "referenceWidth": 6000,
+  "referenceHeight": 4970,
+  "imageRect": {
+    "x": 0,
+    "y": 0,
+    "width": 6000,
+    "height": 4970
+  },
+  "navigationPlanPath": "Docs/VerificationEvidence/hd50-40-7001-new-20261229-charstyle-v2/navigation-plan.json",
+  "navigationPlanSha256": "e2a40afbcc44654f671f67786ed436e25aa27cfd2a207be625c67102ee7a0e8d",
+  "navigationSha256": "afd35c8947235de225f0d76d930199353479e1cbed96c914c14f81dec2a9544e",
+  "walkmaskSha256": "5c2c666972cbbfc16c00dc414ea5459e9f76fa43e5d47c9a804e416e27635000",
+  "walkmaskPackedSha256": "62e4788430cf4abb49012b5e35f6c0e7a71a2626dcd0f6e85ee8e6803bfd2dad",
+  "maskEncoding": "base64-msb-first-row-major-top-to-bottom",
+  "walkableCellCount": 92681,
+  "navigationStatus": "offline_bake_verified",
+  "runtimeEngineAcceptance": false,
+  "sourceMasterPath": "designs/hd50-40-7001-new-20261229/charstyle-v2/plates/terrain_plate_16k.png",
+  "sourceMasterSha256": "42a5f1117277a11acda258b290b459adb43480232a8b3c410619516e22724b89",
+  "sceneBinSha256": "78fc27c1592bc46d1f36bf9e6766d33646f77c4bd35beab9ef31208d45641b7e"
+}

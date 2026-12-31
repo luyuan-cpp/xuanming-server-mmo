@@ -1,0 +1,59 @@
+{
+  "schemaVersion": 2,
+  "key": "map08200",
+  "sceneId": 8200,
+  "revision": "hd50-42-8200-new-20261229",
+  "name": "环坑石窟",
+  "appearance": "normal",
+  "resourceRoot": "World/QdaoMaps20261102/map08200/hd50-42-8200-new-20261229/normal/f4fb2532ae6d77a3ecc17b68494f8d7d1453707b8f2726320494c5d919bdb94d/",
+  "hasAlpha": true,
+  "clientOnly": false,
+  "authoritativeServerRegistered": true,
+  "artStatus": "formal_tiles_overview",
+  "layoutPixels": {
+    "width": 5120,
+    "height": 3072
+  },
+  "layoutSha256": "f4fb2532ae6d77a3ecc17b68494f8d7d1453707b8f2726320494c5d919bdb94d",
+  "layoutDerivation": "Only nav layout uses original 5120x3072 frame. Full opaque master maps to effectiveWorldRect, leaving transparent east/south margins for this snapshot.",
+  "worldRect": {
+    "x": 0.0,
+    "y": 0.0,
+    "width": 200.0,
+    "height": 120.0
+  },
+  "effectiveWorldRect": {
+    "x": 0.0,
+    "y": 11.484375,
+    "width": 176.9140625,
+    "height": 108.515625
+  },
+  "cellSize": 0.5,
+  "imageRect": {
+    "x": 0,
+    "y": 0,
+    "width": 9058,
+    "height": 5556
+  },
+  "referenceWidth": 4800,
+  "referenceHeight": 2944,
+  "walkmaskColumns": 400,
+  "walkmaskRows": 240,
+  "spawnWorld": {
+    "x": 56.25,
+    "y": 0.0,
+    "z": 62.25
+  },
+  "sourceMasterPath": "designs/hd50-42-8200-new-20261229/plates/terrain_plate_16k.png",
+  "sourceMasterSha256": "207ae78f7e9acb21f7a4193a10326bc6bb11e917b0bc7e898ab70196934dcfcc",
+  "navigationPlanPath": "Docs/VerificationEvidence/hd50-42-8200-new-20261229/navigation-plan.json",
+  "navigationPlanSha256": "b5a251eb547b5339d13fcaa15e43aa432ea825f00176a50a519c21337c144300",
+  "navigationSha256": "a1c380e38b077620528c99cdff4c59253e4690190cc9bf349db1f2f266e5f840",
+  "walkmaskSha256": "3cb11c1cddb9c1b40642b83fec5f8c4c0b7c2dfd108b034deaaba699b23a6679",
+  "walkmaskPackedSha256": "55f9c8027b71104f6c121f35bcc1a6442e621fcd7a402a6ae31ae2502c9413bb",
+  "maskEncoding": "base64-msb-first-row-major-top-to-bottom",
+  "walkableCellCount": 54210,
+  "navigationStatus": "offline_bake_verified",
+  "runtimeEngineAcceptance": false,
+  "sceneBinSha256": "e19db83ebddb07d6ccc5d1def231ffe8b3167c0288f8702c951b48065e3c956d"
+}

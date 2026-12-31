@@ -1,0 +1,57 @@
+{
+  "schemaVersion": 2,
+  "key": "map50001",
+  "sceneId": 50001,
+  "revision": "hd50-09-50001-new-20261229",
+  "name": "云海莲台",
+  "appearance": "normal",
+  "resourceRoot": "World/QdaoMaps20261102/map50001/hd50-09-50001-new-20261229/normal/0974d74f8050c33a363136577e1f45e5744bbeb5a9929bfd30db0a4678111dc2/",
+  "hasAlpha": false,
+  "clientOnly": false,
+  "authoritativeServerRegistered": true,
+  "artStatus": "formal_tiles_overview",
+  "layoutPixels": {
+    "width": 1625,
+    "height": 1215
+  },
+  "layoutSha256": "0974d74f8050c33a363136577e1f45e5744bbeb5a9929bfd30db0a4678111dc2",
+  "layoutDerivation": "quality-v2/plates/overview_4k.png area-resampled to 10 px per world meter",
+  "worldRect": {
+    "x": 0.0,
+    "y": 6.5,
+    "width": 162.5,
+    "height": 121.5
+  },
+  "effectiveWorldRect": {
+    "x": 0.0,
+    "y": 6.5,
+    "width": 162.5,
+    "height": 121.5
+  },
+  "cellSize": 0.5,
+  "walkmaskColumns": 325,
+  "walkmaskRows": 243,
+  "spawnWorld": {
+    "x": 68.0,
+    "y": 0.0,
+    "z": 44.0
+  },
+  "imageRect": {
+    "x": 0,
+    "y": 0,
+    "width": 16384,
+    "height": 12288
+  },
+  "referenceWidth": 5200,
+  "referenceHeight": 3888,
+  "navigationPlanPath": "Docs/VerificationEvidence/hd50-09-50001-new-20261229/navigation-plan.json",
+  "navigationPlanSha256": "6041aa457b257adb5f734bff8a66300eeca96c2aa7e25b80c28d72a3b05d9eab",
+  "navigationSha256": "ce74278b2064362bf3bd9a906138a10fa7dd975f85b6d84b8dcee5eed9735bdf",
+  "walkmaskSha256": "8ddfc792a0f69c7ce0e1b96f7705ead8ef7c733eaf512a797af82e6034eca467",
+  "walkmaskPackedSha256": "91e33962c2a014424a8d1b337727e96c0689c450cf9a8f5ca52b5c6afd7573ae",
+  "maskEncoding": "base64-msb-first-row-major-top-to-bottom",
+  "walkableCellCount": 59001,
+  "navigationStatus": "offline_bake_verified",
+  "runtimeEngineAcceptance": false,
+  "sceneBinSha256": "16edbc6cfd630486ee5c9a78d0ba0ac995fd984c71a160a0411545cb1e014443"
+}

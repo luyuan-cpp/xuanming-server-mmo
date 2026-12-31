@@ -1,0 +1,2475 @@
+{
+  "schemaVersion": 1,
+  "planSha256": "087182a8fc5a6330471b3552a8b12da96c67f5ed8766324c419733ffb680ebdd",
+  "navigationPlanSha256": "087182a8fc5a6330471b3552a8b12da96c67f5ed8766324c419733ffb680ebdd",
+  "source": {
+    "worldRect": {
+      "x": 0,
+      "y": 0,
+      "width": 192,
+      "height": 240
+    },
+    "effectiveWorldRect": {
+      "x": 0.0,
+      "y": 0.05859375,
+      "width": 191.953125,
+      "height": 239.94140625
+    },
+    "cellSize": 0.5,
+    "imageRect": {
+      "x": 0,
+      "y": 0,
+      "width": 13056,
+      "height": 16384
+    },
+    "referenceWidth": 13056,
+    "referenceHeight": 16384,
+    "walkmaskColumns": 384,
+    "walkmaskRows": 480,
+    "spawnWorld": {
+      "x": 108.25,
+      "y": 0.0,
+      "z": 86.25
+    }
+  },
+  "stats": {
+    "totalCells": 184320,
+    "walkableCells": 146656,
+    "blockedCells": 37664,
+    "walkableFraction": 0.7956597222222223,
+    "componentCount": 1,
+    "componentSizes": [
+      146656
+    ],
+    "spawnComponent": 0,
+    "landmarks": {
+      "spawn": {
+        "world": {
+          "x": 108.25,
+          "y": 0,
+          "z": 86.25
+        },
+        "gridRowCol": [
+          307,
+          216
+        ],
+        "platePx": [
+          7362.8,
+          10498.56
+        ]
+      },
+      "landing1011": {
+        "world": {
+          "x": 30.75,
+          "y": 0,
+          "z": 43.15
+        },
+        "gridRowCol": [
+          393,
+          61
+        ],
+        "platePx": [
+          2091.51,
+          13441.57
+        ]
+      },
+      "trigger1012": {
+        "world": {
+          "x": 23.75,
+          "y": 0,
+          "z": 42.15
+        },
+        "gridRowCol": [
+          395,
+          47
+        ],
+        "platePx": [
+          1615.39,
+          13509.86
+        ]
+      },
+      "trigger1019": {
+        "world": {
+          "x": 189.75,
+          "y": 0,
+          "z": 27.15
+        },
+        "gridRowCol": [
+          425,
+          379
+        ],
+        "platePx": [
+          12906.15,
+          14534.11
+        ]
+      },
+      "landing1020": {
+        "world": {
+          "x": 182.75,
+          "y": 0,
+          "z": 27.15
+        },
+        "gridRowCol": [
+          425,
+          365
+        ],
+        "platePx": [
+          12430.03,
+          14534.11
+        ]
+      },
+      "northwest": {
+        "world": {
+          "x": 29.74273681640625,
+          "y": 0,
+          "z": 237.5109812629668
+        },
+        "gridRowCol": [
+          4,
+          59
+        ],
+        "platePx": [
+          2023.0,
+          169.96
+        ]
+      },
+      "northChestnuts": {
+        "world": {
+          "x": 44.4891357421875,
+          "y": 0,
+          "z": 215.35871450337137
+        },
+        "gridRowCol": [
+          49,
+          88
+        ],
+        "platePx": [
+          3026.0,
+          1682.59
+        ]
+      },
+      "orchard": {
+        "world": {
+          "x": 91.72760009765625,
+          "y": 0,
+          "z": 209.50952047134336
+        },
+        "gridRowCol": [
+          60,
+          183
+        ],
+        "platePx": [
+          6239.0,
+          2081.99
+        ]
+      },
+      "northeast": {
+        "world": {
+          "x": 179.70611572265625,
+          "y": 0,
+          "z": 237.88433407352179
+        },
+        "gridRowCol": [
+          4,
+          359
+        ],
+        "platePx": [
+          12223.0,
+          144.46
+        ]
+      },
+      "northTrail": {
+        "world": {
+          "x": 130.34317016601562,
+          "y": 0,
+          "z": 188.47731214341286
+        },
+        "gridRowCol": [
+          103,
+          260
+        ],
+        "platePx": [
+          8865.5,
+          3518.14
+        ]
+      },
+      "NEgate": {
+        "world": {
+          "x": 187.9541015625,
+          "y": 0,
+          "z": 183.7481765430498
+        },
+        "gridRowCol": [
+          112,
+          375
+        ],
+        "platePx": [
+          12784.0,
+          3841.06
+        ]
+      },
+      "westStreet": {
+        "world": {
+          "x": 2.4993896484375,
+          "y": 0,
+          "z": 131.60323400220437
+        },
+        "gridRowCol": [
+          216,
+          4
+        ],
+        "platePx": [
+          170.0,
+          7401.69
+        ]
+      },
+      "teaSteps": {
+        "world": {
+          "x": 77.10617065429688,
+          "y": 0,
+          "z": 147.15960110866183
+        },
+        "gridRowCol": [
+          185,
+          154
+        ],
+        "platePx": [
+          5244.5,
+          6339.45
+        ]
+      },
+      "teahouseDoor": {
+        "world": {
+          "x": 72.35733032226562,
+          "y": 0,
+          "z": 152.13763858272821
+        },
+        "gridRowCol": [
+          175,
+          144
+        ],
+        "platePx": [
+          4921.5,
+          5999.54
+        ]
+      },
+      "houseSteps": {
+        "world": {
+          "x": 20.24505615234375,
+          "y": 0,
+          "z": 149.52416890884336
+        },
+        "gridRowCol": [
+          180,
+          40
+        ],
+        "platePx": [
+          1377.0,
+          6177.99
+        ]
+      },
+      "garden": {
+        "world": {
+          "x": 33.116912841796875,
+          "y": 0,
+          "z": 144.7950333084803
+        },
+        "gridRowCol": [
+          190,
+          66
+        ],
+        "platePx": [
+          2252.5,
+          6500.91
+        ]
+      },
+      "roadCrossing": {
+        "world": {
+          "x": 87.22869873046875,
+          "y": 0,
+          "z": 124.26062872795643
+        },
+        "gridRowCol": [
+          231,
+          174
+        ],
+        "platePx": [
+          5933.0,
+          7903.07
+        ]
+      },
+      "wellForecourt": {
+        "world": {
+          "x": 116.84646606445312,
+          "y": 0,
+          "z": 143.92387675051867
+        },
+        "gridRowCol": [
+          192,
+          233
+        ],
+        "platePx": [
+          7947.5,
+          6560.4
+        ]
+      },
+      "wellWest": {
+        "world": {
+          "x": 96.85134887695312,
+          "y": 0,
+          "z": 154.8755591934647
+        },
+        "gridRowCol": [
+          170,
+          193
+        ],
+        "platePx": [
+          6587.5,
+          5812.58
+        ]
+      },
+      "eastRoad": {
+        "world": {
+          "x": 145.58944702148438,
+          "y": 0,
+          "z": 148.65301235088174
+        },
+        "gridRowCol": [
+          182,
+          291
+        ],
+        "platePx": [
+          9902.5,
+          6237.48
+        ]
+      },
+      "innStairs": {
+        "world": {
+          "x": 125.84426879882812,
+          "y": 0,
+          "z": 112.18888785334543
+        },
+        "gridRowCol": [
+          255,
+          251
+        ],
+        "platePx": [
+          8559.5,
+          8727.37
+        ]
+      },
+      "innDoor": {
+        "world": {
+          "x": 130.84304809570312,
+          "y": 0,
+          "z": 117.04247439056017
+        },
+        "gridRowCol": [
+          245,
+          261
+        ],
+        "platePx": [
+          8899.5,
+          8395.95
+        ]
+      },
+      "stableApproach": {
+        "world": {
+          "x": 162.83523559570312,
+          "y": 0,
+          "z": 105.96634101076245
+        },
+        "gridRowCol": [
+          268,
+          325
+        ],
+        "platePx": [
+          11075.5,
+          9152.27
+        ]
+      },
+      "cartLane": {
+        "world": {
+          "x": 131.4678955078125,
+          "y": 0,
+          "z": 102.85506758947096
+        },
+        "gridRowCol": [
+          274,
+          262
+        ],
+        "platePx": [
+          8942.0,
+          9364.71
+        ]
+      },
+      "oldLocust": {
+        "world": {
+          "x": 42.364654541015625,
+          "y": 0,
+          "z": 84.31187799857366
+        },
+        "gridRowCol": [
+          311,
+          84
+        ],
+        "platePx": [
+          2881.5,
+          10630.9
+        ]
+      },
+      "locustClearing": {
+        "world": {
+          "x": 62.859649658203125,
+          "y": 0,
+          "z": 94.14350200985479
+        },
+        "gridRowCol": [
+          291,
+          125
+        ],
+        "platePx": [
+          4275.5,
+          9959.57
+        ]
+      },
+      "southRoad": {
+        "world": {
+          "x": 110.22308349609375,
+          "y": 0,
+          "z": 61.164003744164944
+        },
+        "gridRowCol": [
+          357,
+          220
+        ],
+        "platePx": [
+          7497.0,
+          12211.52
+        ]
+      },
+      "southernFork": {
+        "world": {
+          "x": 106.84890747070312,
+          "y": 0,
+          "z": 52.079085353993776
+        },
+        "gridRowCol": [
+          375,
+          213
+        ],
+        "platePx": [
+          7267.5,
+          12831.87
+        ]
+      },
+      "SWgate": {
+        "world": {
+          "x": 2.74932861328125,
+          "y": 0,
+          "z": 26.939996109958514
+        },
+        "gridRowCol": [
+          426,
+          5
+        ],
+        "platePx": [
+          187.0,
+          14548.45
+        ]
+      },
+      "SEgate": {
+        "world": {
+          "x": 188.70391845703125,
+          "y": 0,
+          "z": 24.45097737292531
+        },
+        "gridRowCol": [
+          431,
+          377
+        ],
+        "platePx": [
+          12835.0,
+          14718.41
+        ]
+      },
+      "southMeadow": {
+        "world": {
+          "x": 92.35244750976562,
+          "y": 0,
+          "z": 4.787729350363065
+        },
+        "gridRowCol": [
+          470,
+          184
+        ],
+        "platePx": [
+          6281.5,
+          16061.08
+        ]
+      },
+      "eastShoulder": {
+        "world": {
+          "x": 186.20452880859375,
+          "y": 0,
+          "z": 124.88288341221472
+        },
+        "gridRowCol": [
+          230,
+          372
+        ],
+        "platePx": [
+          12665.0,
+          7860.58
+        ]
+      },
+      "teahouseApproach": {
+        "world": {
+          "x": 75.85647583007812,
+          "y": 0,
+          "z": 139.5680939607106
+        },
+        "gridRowCol": [
+          200,
+          151
+        ],
+        "platePx": [
+          5159.5,
+          6857.83
+        ]
+      },
+      "innApproach": {
+        "world": {
+          "x": 120.84548950195312,
+          "y": 0,
+          "z": 108.08200693724066
+        },
+        "gridRowCol": [
+          263,
+          241
+        ],
+        "platePx": [
+          8219.5,
+          9007.8
+        ]
+      }
+    }
+  },
+  "routeColumns": [
+    "from",
+    "to",
+    "polyCount",
+    "straightClear"
+  ],
+  "completeRoutes": [
+    [
+      "spawn",
+      "landing1011",
+      38,
+      false
+    ],
+    [
+      "spawn",
+      "trigger1012",
+      36,
+      true
+    ],
+    [
+      "spawn",
+      "trigger1019",
+      22,
+      false
+    ],
+    [
+      "spawn",
+      "landing1020",
+      16,
+      false
+    ],
+    [
+      "spawn",
+      "northwest",
+      51,
+      false
+    ],
+    [
+      "spawn",
+      "northChestnuts",
+      45,
+      false
+    ],
+    [
+      "spawn",
+      "orchard",
+      48,
+      false
+    ],
+    [
+      "spawn",
+      "northeast",
+      46,
+      false
+    ],
+    [
+      "spawn",
+      "northTrail",
+      29,
+      false
+    ],
+    [
+      "spawn",
+      "NEgate",
+      26,
+      false
+    ],
+    [
+      "spawn",
+      "westStreet",
+      35,
+      true
+    ],
+    [
+      "spawn",
+      "teaSteps",
+      12,
+      true
+    ],
+    [
+      "spawn",
+      "teahouseDoor",
+      15,
+      true
+    ],
+    [
+      "spawn",
+      "houseSteps",
+      27,
+      false
+    ],
+    [
+      "spawn",
+      "garden",
+      19,
+      true
+    ],
+    [
+      "spawn",
+      "roadCrossing",
+      4,
+      true
+    ],
+    [
+      "spawn",
+      "wellForecourt",
+      10,
+      false
+    ],
+    [
+      "spawn",
+      "wellWest",
+      13,
+      false
+    ],
+    [
+      "spawn",
+      "eastRoad",
+      17,
+      false
+    ],
+    [
+      "spawn",
+      "innStairs",
+      4,
+      true
+    ],
+    [
+      "spawn",
+      "innDoor",
+      7,
+      true
+    ],
+    [
+      "spawn",
+      "stableApproach",
+      14,
+      false
+    ],
+    [
+      "spawn",
+      "cartLane",
+      4,
+      true
+    ],
+    [
+      "spawn",
+      "oldLocust",
+      13,
+      true
+    ],
+    [
+      "spawn",
+      "locustClearing",
+      12,
+      false
+    ],
+    [
+      "spawn",
+      "southRoad",
+      6,
+      true
+    ],
+    [
+      "spawn",
+      "southernFork",
+      6,
+      true
+    ],
+    [
+      "spawn",
+      "SWgate",
+      36,
+      false
+    ],
+    [
+      "spawn",
+      "SEgate",
+      16,
+      false
+    ],
+    [
+      "spawn",
+      "southMeadow",
+      11,
+      true
+    ],
+    [
+      "spawn",
+      "eastShoulder",
+      30,
+      false
+    ],
+    [
+      "spawn",
+      "teahouseApproach",
+      6,
+      true
+    ],
+    [
+      "spawn",
+      "innApproach",
+      3,
+      true
+    ],
+    [
+      "landing1011",
+      "spawn",
+      19,
+      false
+    ],
+    [
+      "landing1011",
+      "trigger1012",
+      1,
+      true
+    ],
+    [
+      "landing1011",
+      "trigger1019",
+      22,
+      true
+    ],
+    [
+      "landing1011",
+      "landing1020",
+      18,
+      true
+    ],
+    [
+      "landing1011",
+      "northwest",
+      90,
+      false
+    ],
+    [
+      "landing1011",
+      "northChestnuts",
+      79,
+      false
+    ],
+    [
+      "landing1011",
+      "orchard",
+      77,
+      false
+    ],
+    [
+      "landing1011",
+      "northeast",
+      60,
+      false
+    ],
+    [
+      "landing1011",
+      "northTrail",
+      47,
+      false
+    ],
+    [
+      "landing1011",
+      "NEgate",
+      45,
+      false
+    ],
+    [
+      "landing1011",
+      "westStreet",
+      46,
+      false
+    ],
+    [
+      "landing1011",
+      "teaSteps",
+      39,
+      false
+    ],
+    [
+      "landing1011",
+      "teahouseDoor",
+      47,
+      false
+    ],
+    [
+      "landing1011",
+      "houseSteps",
+      49,
+      false
+    ],
+    [
+      "landing1011",
+      "garden",
+      41,
+      false
+    ],
+    [
+      "landing1011",
+      "roadCrossing",
+      25,
+      false
+    ],
+    [
+      "landing1011",
+      "wellForecourt",
+      29,
+      true
+    ],
+    [
+      "landing1011",
+      "wellWest",
+      31,
+      false
+    ],
+    [
+      "landing1011",
+      "eastRoad",
+      36,
+      false
+    ],
+    [
+      "landing1011",
+      "innStairs",
+      32,
+      false
+    ],
+    [
+      "landing1011",
+      "innDoor",
+      36,
+      false
+    ],
+    [
+      "landing1011",
+      "stableApproach",
+      47,
+      false
+    ],
+    [
+      "landing1011",
+      "cartLane",
+      20,
+      false
+    ],
+    [
+      "landing1011",
+      "oldLocust",
+      28,
+      false
+    ],
+    [
+      "landing1011",
+      "locustClearing",
+      18,
+      false
+    ],
+    [
+      "landing1011",
+      "southRoad",
+      30,
+      false
+    ],
+    [
+      "landing1011",
+      "southernFork",
+      13,
+      false
+    ],
+    [
+      "landing1011",
+      "SWgate",
+      3,
+      true
+    ],
+    [
+      "landing1011",
+      "SEgate",
+      18,
+      true
+    ],
+    [
+      "landing1011",
+      "southMeadow",
+      12,
+      true
+    ],
+    [
+      "landing1011",
+      "eastShoulder",
+      63,
+      false
+    ],
+    [
+      "landing1011",
+      "teahouseApproach",
+      38,
+      false
+    ],
+    [
+      "landing1011",
+      "innApproach",
+      31,
+      false
+    ],
+    [
+      "trigger1012",
+      "spawn",
+      21,
+      true
+    ],
+    [
+      "trigger1012",
+      "landing1011",
+      1,
+      true
+    ],
+    [
+      "trigger1012",
+      "trigger1019",
+      22,
+      true
+    ],
+    [
+      "trigger1012",
+      "landing1020",
+      18,
+      true
+    ],
+    [
+      "trigger1012",
+      "northwest",
+      90,
+      false
+    ],
+    [
+      "trigger1012",
+      "northChestnuts",
+      79,
+      false
+    ],
+    [
+      "trigger1012",
+      "orchard",
+      77,
+      false
+    ],
+    [
+      "trigger1012",
+      "northeast",
+      73,
+      false
+    ],
+    [
+      "trigger1012",
+      "northTrail",
+      60,
+      false
+    ],
+    [
+      "trigger1012",
+      "NEgate",
+      43,
+      false
+    ],
+    [
+      "trigger1012",
+      "westStreet",
+      46,
+      false
+    ],
+    [
+      "trigger1012",
+      "teaSteps",
+      39,
+      false
+    ],
+    [
+      "trigger1012",
+      "teahouseDoor",
+      47,
+      false
+    ],
+    [
+      "trigger1012",
+      "houseSteps",
+      49,
+      false
+    ],
+    [
+      "trigger1012",
+      "garden",
+      41,
+      false
+    ],
+    [
+      "trigger1012",
+      "roadCrossing",
+      38,
+      false
+    ],
+    [
+      "trigger1012",
+      "wellForecourt",
+      41,
+      false
+    ],
+    [
+      "trigger1012",
+      "wellWest",
+      44,
+      false
+    ],
+    [
+      "trigger1012",
+      "eastRoad",
+      34,
+      false
+    ],
+    [
+      "trigger1012",
+      "innStairs",
+      30,
+      true
+    ],
+    [
+      "trigger1012",
+      "innDoor",
+      34,
+      true
+    ],
+    [
+      "trigger1012",
+      "stableApproach",
+      47,
+      false
+    ],
+    [
+      "trigger1012",
+      "cartLane",
+      30,
+      true
+    ],
+    [
+      "trigger1012",
+      "oldLocust",
+      28,
+      false
+    ],
+    [
+      "trigger1012",
+      "locustClearing",
+      29,
+      false
+    ],
+    [
+      "trigger1012",
+      "southRoad",
+      30,
+      false
+    ],
+    [
+      "trigger1012",
+      "southernFork",
+      13,
+      false
+    ],
+    [
+      "trigger1012",
+      "SWgate",
+      3,
+      true
+    ],
+    [
+      "trigger1012",
+      "SEgate",
+      18,
+      true
+    ],
+    [
+      "trigger1012",
+      "southMeadow",
+      12,
+      true
+    ],
+    [
+      "trigger1012",
+      "eastShoulder",
+      56,
+      false
+    ],
+    [
+      "trigger1012",
+      "teahouseApproach",
+      38,
+      false
+    ],
+    [
+      "trigger1012",
+      "innApproach",
+      29,
+      true
+    ],
+    [
+      "trigger1019",
+      "spawn",
+      17,
+      false
+    ],
+    [
+      "trigger1019",
+      "landing1011",
+      18,
+      true
+    ],
+    [
+      "trigger1019",
+      "trigger1012",
+      16,
+      true
+    ],
+    [
+      "trigger1019",
+      "landing1020",
+      1,
+      true
+    ],
+    [
+      "trigger1019",
+      "northwest",
+      72,
+      false
+    ],
+    [
+      "trigger1019",
+      "northChestnuts",
+      61,
+      false
+    ],
+    [
+      "trigger1019",
+      "orchard",
+      64,
+      false
+    ],
+    [
+      "trigger1019",
+      "northeast",
+      79,
+      false
+    ],
+    [
+      "trigger1019",
+      "northTrail",
+      56,
+      false
+    ],
+    [
+      "trigger1019",
+      "NEgate",
+      64,
+      false
+    ],
+    [
+      "trigger1019",
+      "westStreet",
+      51,
+      false
+    ],
+    [
+      "trigger1019",
+      "teaSteps",
+      28,
+      false
+    ],
+    [
+      "trigger1019",
+      "teahouseDoor",
+      31,
+      false
+    ],
+    [
+      "trigger1019",
+      "houseSteps",
+      48,
+      false
+    ],
+    [
+      "trigger1019",
+      "garden",
+      40,
+      false
+    ],
+    [
+      "trigger1019",
+      "roadCrossing",
+      20,
+      false
+    ],
+    [
+      "trigger1019",
+      "wellForecourt",
+      26,
+      false
+    ],
+    [
+      "trigger1019",
+      "wellWest",
+      29,
+      false
+    ],
+    [
+      "trigger1019",
+      "eastRoad",
+      50,
+      false
+    ],
+    [
+      "trigger1019",
+      "innStairs",
+      28,
+      false
+    ],
+    [
+      "trigger1019",
+      "innDoor",
+      24,
+      false
+    ],
+    [
+      "trigger1019",
+      "stableApproach",
+      31,
+      false
+    ],
+    [
+      "trigger1019",
+      "cartLane",
+      21,
+      false
+    ],
+    [
+      "trigger1019",
+      "oldLocust",
+      21,
+      false
+    ],
+    [
+      "trigger1019",
+      "locustClearing",
+      30,
+      true
+    ],
+    [
+      "trigger1019",
+      "southRoad",
+      13,
+      true
+    ],
+    [
+      "trigger1019",
+      "southernFork",
+      12,
+      true
+    ],
+    [
+      "trigger1019",
+      "SWgate",
+      13,
+      true
+    ],
+    [
+      "trigger1019",
+      "SEgate",
+      1,
+      true
+    ],
+    [
+      "trigger1019",
+      "southMeadow",
+      23,
+      true
+    ],
+    [
+      "trigger1019",
+      "eastShoulder",
+      68,
+      false
+    ],
+    [
+      "trigger1019",
+      "teahouseApproach",
+      22,
+      false
+    ],
+    [
+      "trigger1019",
+      "innApproach",
+      17,
+      false
+    ],
+    [
+      "landing1020",
+      "spawn",
+      17,
+      false
+    ],
+    [
+      "landing1020",
+      "landing1011",
+      18,
+      true
+    ],
+    [
+      "landing1020",
+      "trigger1012",
+      16,
+      true
+    ],
+    [
+      "landing1020",
+      "trigger1019",
+      1,
+      true
+    ],
+    [
+      "landing1020",
+      "northwest",
+      72,
+      false
+    ],
+    [
+      "landing1020",
+      "northChestnuts",
+      61,
+      false
+    ],
+    [
+      "landing1020",
+      "orchard",
+      64,
+      false
+    ],
+    [
+      "landing1020",
+      "northeast",
+      79,
+      false
+    ],
+    [
+      "landing1020",
+      "northTrail",
+      56,
+      false
+    ],
+    [
+      "landing1020",
+      "NEgate",
+      64,
+      false
+    ],
+    [
+      "landing1020",
+      "westStreet",
+      47,
+      false
+    ],
+    [
+      "landing1020",
+      "teaSteps",
+      28,
+      false
+    ],
+    [
+      "landing1020",
+      "teahouseDoor",
+      31,
+      false
+    ],
+    [
+      "landing1020",
+      "houseSteps",
+      44,
+      false
+    ],
+    [
+      "landing1020",
+      "garden",
+      36,
+      false
+    ],
+    [
+      "landing1020",
+      "roadCrossing",
+      20,
+      false
+    ],
+    [
+      "landing1020",
+      "wellForecourt",
+      26,
+      false
+    ],
+    [
+      "landing1020",
+      "wellWest",
+      29,
+      false
+    ],
+    [
+      "landing1020",
+      "eastRoad",
+      50,
+      false
+    ],
+    [
+      "landing1020",
+      "innStairs",
+      28,
+      false
+    ],
+    [
+      "landing1020",
+      "innDoor",
+      24,
+      false
+    ],
+    [
+      "landing1020",
+      "stableApproach",
+      31,
+      false
+    ],
+    [
+      "landing1020",
+      "cartLane",
+      21,
+      false
+    ],
+    [
+      "landing1020",
+      "oldLocust",
+      17,
+      false
+    ],
+    [
+      "landing1020",
+      "locustClearing",
+      26,
+      true
+    ],
+    [
+      "landing1020",
+      "southRoad",
+      9,
+      true
+    ],
+    [
+      "landing1020",
+      "southernFork",
+      8,
+      true
+    ],
+    [
+      "landing1020",
+      "SWgate",
+      13,
+      true
+    ],
+    [
+      "landing1020",
+      "SEgate",
+      1,
+      true
+    ],
+    [
+      "landing1020",
+      "southMeadow",
+      23,
+      true
+    ],
+    [
+      "landing1020",
+      "eastShoulder",
+      68,
+      false
+    ],
+    [
+      "landing1020",
+      "teahouseApproach",
+      22,
+      false
+    ],
+    [
+      "landing1020",
+      "innApproach",
+      17,
+      false
+    ],
+    [
+      "teaSteps",
+      "teahouseApproach",
+      2,
+      true
+    ],
+    [
+      "innStairs",
+      "innApproach",
+      2,
+      true
+    ],
+    [
+      "southernFork",
+      "southRoad",
+      1,
+      true
+    ],
+    [
+      "wellForecourt",
+      "eastRoad",
+      8,
+      true
+    ],
+    [
+      "northwest",
+      "spawn",
+      56,
+      false
+    ],
+    [
+      "northChestnuts",
+      "spawn",
+      50,
+      false
+    ],
+    [
+      "orchard",
+      "spawn",
+      48,
+      false
+    ],
+    [
+      "northeast",
+      "spawn",
+      46,
+      false
+    ],
+    [
+      "northTrail",
+      "spawn",
+      30,
+      false
+    ],
+    [
+      "NEgate",
+      "spawn",
+      26,
+      false
+    ],
+    [
+      "westStreet",
+      "spawn",
+      41,
+      true
+    ],
+    [
+      "teaSteps",
+      "spawn",
+      12,
+      true
+    ],
+    [
+      "teahouseDoor",
+      "spawn",
+      15,
+      true
+    ],
+    [
+      "houseSteps",
+      "spawn",
+      33,
+      false
+    ],
+    [
+      "garden",
+      "spawn",
+      24,
+      true
+    ],
+    [
+      "roadCrossing",
+      "spawn",
+      4,
+      true
+    ],
+    [
+      "wellForecourt",
+      "spawn",
+      10,
+      false
+    ],
+    [
+      "wellWest",
+      "spawn",
+      13,
+      false
+    ],
+    [
+      "eastRoad",
+      "spawn",
+      22,
+      false
+    ],
+    [
+      "innStairs",
+      "spawn",
+      4,
+      true
+    ],
+    [
+      "innDoor",
+      "spawn",
+      8,
+      true
+    ],
+    [
+      "stableApproach",
+      "spawn",
+      14,
+      false
+    ],
+    [
+      "cartLane",
+      "spawn",
+      4,
+      true
+    ],
+    [
+      "oldLocust",
+      "spawn",
+      13,
+      true
+    ],
+    [
+      "locustClearing",
+      "spawn",
+      12,
+      false
+    ],
+    [
+      "southRoad",
+      "spawn",
+      6,
+      true
+    ],
+    [
+      "southernFork",
+      "spawn",
+      6,
+      true
+    ],
+    [
+      "SWgate",
+      "spawn",
+      23,
+      false
+    ],
+    [
+      "SEgate",
+      "spawn",
+      17,
+      false
+    ],
+    [
+      "southMeadow",
+      "spawn",
+      17,
+      true
+    ],
+    [
+      "eastShoulder",
+      "spawn",
+      45,
+      false
+    ],
+    [
+      "teahouseApproach",
+      "spawn",
+      6,
+      true
+    ],
+    [
+      "innApproach",
+      "spawn",
+      3,
+      true
+    ],
+    [
+      "northwest",
+      "landing1011",
+      91,
+      false
+    ],
+    [
+      "northChestnuts",
+      "landing1011",
+      85,
+      false
+    ],
+    [
+      "orchard",
+      "landing1011",
+      77,
+      false
+    ],
+    [
+      "northeast",
+      "landing1011",
+      66,
+      false
+    ],
+    [
+      "northTrail",
+      "landing1011",
+      60,
+      false
+    ],
+    [
+      "NEgate",
+      "landing1011",
+      45,
+      false
+    ],
+    [
+      "westStreet",
+      "landing1011",
+      53,
+      false
+    ],
+    [
+      "teaSteps",
+      "landing1011",
+      39,
+      false
+    ],
+    [
+      "teahouseDoor",
+      "landing1011",
+      47,
+      false
+    ],
+    [
+      "houseSteps",
+      "landing1011",
+      50,
+      false
+    ],
+    [
+      "garden",
+      "landing1011",
+      41,
+      false
+    ],
+    [
+      "roadCrossing",
+      "landing1011",
+      38,
+      false
+    ],
+    [
+      "wellForecourt",
+      "landing1011",
+      29,
+      true
+    ],
+    [
+      "wellWest",
+      "landing1011",
+      44,
+      false
+    ],
+    [
+      "eastRoad",
+      "landing1011",
+      41,
+      false
+    ],
+    [
+      "innStairs",
+      "landing1011",
+      24,
+      false
+    ],
+    [
+      "innDoor",
+      "landing1011",
+      28,
+      false
+    ],
+    [
+      "stableApproach",
+      "landing1011",
+      45,
+      false
+    ],
+    [
+      "cartLane",
+      "landing1011",
+      41,
+      false
+    ],
+    [
+      "oldLocust",
+      "landing1011",
+      28,
+      false
+    ],
+    [
+      "locustClearing",
+      "landing1011",
+      18,
+      false
+    ],
+    [
+      "southRoad",
+      "landing1011",
+      34,
+      false
+    ],
+    [
+      "southernFork",
+      "landing1011",
+      34,
+      false
+    ],
+    [
+      "SWgate",
+      "landing1011",
+      3,
+      true
+    ],
+    [
+      "SEgate",
+      "landing1011",
+      18,
+      true
+    ],
+    [
+      "southMeadow",
+      "landing1011",
+      14,
+      true
+    ],
+    [
+      "eastShoulder",
+      "landing1011",
+      64,
+      false
+    ],
+    [
+      "teahouseApproach",
+      "landing1011",
+      38,
+      false
+    ],
+    [
+      "innApproach",
+      "landing1011",
+      23,
+      false
+    ],
+    [
+      "northwest",
+      "trigger1012",
+      91,
+      false
+    ],
+    [
+      "northChestnuts",
+      "trigger1012",
+      85,
+      false
+    ],
+    [
+      "orchard",
+      "trigger1012",
+      77,
+      false
+    ],
+    [
+      "northeast",
+      "trigger1012",
+      66,
+      false
+    ],
+    [
+      "northTrail",
+      "trigger1012",
+      60,
+      false
+    ],
+    [
+      "NEgate",
+      "trigger1012",
+      43,
+      false
+    ],
+    [
+      "westStreet",
+      "trigger1012",
+      53,
+      false
+    ],
+    [
+      "teaSteps",
+      "trigger1012",
+      39,
+      false
+    ],
+    [
+      "teahouseDoor",
+      "trigger1012",
+      47,
+      false
+    ],
+    [
+      "houseSteps",
+      "trigger1012",
+      50,
+      false
+    ],
+    [
+      "garden",
+      "trigger1012",
+      41,
+      false
+    ],
+    [
+      "roadCrossing",
+      "trigger1012",
+      38,
+      false
+    ],
+    [
+      "wellForecourt",
+      "trigger1012",
+      27,
+      false
+    ],
+    [
+      "wellWest",
+      "trigger1012",
+      44,
+      false
+    ],
+    [
+      "eastRoad",
+      "trigger1012",
+      39,
+      false
+    ],
+    [
+      "innStairs",
+      "trigger1012",
+      22,
+      true
+    ],
+    [
+      "innDoor",
+      "trigger1012",
+      26,
+      true
+    ],
+    [
+      "stableApproach",
+      "trigger1012",
+      43,
+      false
+    ],
+    [
+      "cartLane",
+      "trigger1012",
+      39,
+      true
+    ],
+    [
+      "oldLocust",
+      "trigger1012",
+      28,
+      false
+    ],
+    [
+      "locustClearing",
+      "trigger1012",
+      16,
+      false
+    ],
+    [
+      "southRoad",
+      "trigger1012",
+      32,
+      false
+    ],
+    [
+      "southernFork",
+      "trigger1012",
+      32,
+      false
+    ],
+    [
+      "SWgate",
+      "trigger1012",
+      3,
+      true
+    ],
+    [
+      "SEgate",
+      "trigger1012",
+      16,
+      true
+    ],
+    [
+      "southMeadow",
+      "trigger1012",
+      12,
+      true
+    ],
+    [
+      "eastShoulder",
+      "trigger1012",
+      62,
+      false
+    ],
+    [
+      "teahouseApproach",
+      "trigger1012",
+      38,
+      false
+    ],
+    [
+      "innApproach",
+      "trigger1012",
+      21,
+      true
+    ],
+    [
+      "northwest",
+      "trigger1019",
+      72,
+      false
+    ],
+    [
+      "northChestnuts",
+      "trigger1019",
+      66,
+      false
+    ],
+    [
+      "orchard",
+      "trigger1019",
+      64,
+      false
+    ],
+    [
+      "northeast",
+      "trigger1019",
+      62,
+      false
+    ],
+    [
+      "northTrail",
+      "trigger1019",
+      57,
+      false
+    ],
+    [
+      "NEgate",
+      "trigger1019",
+      57,
+      false
+    ],
+    [
+      "westStreet",
+      "trigger1019",
+      57,
+      false
+    ],
+    [
+      "teaSteps",
+      "trigger1019",
+      32,
+      false
+    ],
+    [
+      "teahouseDoor",
+      "trigger1019",
+      35,
+      false
+    ],
+    [
+      "houseSteps",
+      "trigger1019",
+      49,
+      false
+    ],
+    [
+      "garden",
+      "trigger1019",
+      40,
+      false
+    ],
+    [
+      "roadCrossing",
+      "trigger1019",
+      24,
+      false
+    ],
+    [
+      "wellForecourt",
+      "trigger1019",
+      32,
+      false
+    ],
+    [
+      "wellWest",
+      "trigger1019",
+      29,
+      false
+    ],
+    [
+      "eastRoad",
+      "trigger1019",
+      38,
+      false
+    ],
+    [
+      "innStairs",
+      "trigger1019",
+      28,
+      false
+    ],
+    [
+      "innDoor",
+      "trigger1019",
+      24,
+      false
+    ],
+    [
+      "stableApproach",
+      "trigger1019",
+      29,
+      false
+    ],
+    [
+      "cartLane",
+      "trigger1019",
+      21,
+      false
+    ],
+    [
+      "oldLocust",
+      "trigger1019",
+      31,
+      false
+    ],
+    [
+      "locustClearing",
+      "trigger1019",
+      30,
+      true
+    ],
+    [
+      "southRoad",
+      "trigger1019",
+      15,
+      true
+    ],
+    [
+      "southernFork",
+      "trigger1019",
+      15,
+      true
+    ],
+    [
+      "SWgate",
+      "trigger1019",
+      13,
+      true
+    ],
+    [
+      "SEgate",
+      "trigger1019",
+      1,
+      true
+    ],
+    [
+      "southMeadow",
+      "trigger1019",
+      23,
+      true
+    ],
+    [
+      "eastShoulder",
+      "trigger1019",
+      61,
+      false
+    ],
+    [
+      "teahouseApproach",
+      "trigger1019",
+      26,
+      false
+    ],
+    [
+      "innApproach",
+      "trigger1019",
+      17,
+      false
+    ],
+    [
+      "northwest",
+      "landing1020",
+      66,
+      false
+    ],
+    [
+      "northChestnuts",
+      "landing1020",
+      60,
+      false
+    ],
+    [
+      "orchard",
+      "landing1020",
+      58,
+      false
+    ],
+    [
+      "northeast",
+      "landing1020",
+      56,
+      false
+    ],
+    [
+      "northTrail",
+      "landing1020",
+      51,
+      false
+    ],
+    [
+      "NEgate",
+      "landing1020",
+      51,
+      false
+    ],
+    [
+      "westStreet",
+      "landing1020",
+      51,
+      false
+    ],
+    [
+      "teaSteps",
+      "landing1020",
+      26,
+      false
+    ],
+    [
+      "teahouseDoor",
+      "landing1020",
+      29,
+      false
+    ],
+    [
+      "houseSteps",
+      "landing1020",
+      43,
+      false
+    ],
+    [
+      "garden",
+      "landing1020",
+      34,
+      false
+    ],
+    [
+      "roadCrossing",
+      "landing1020",
+      18,
+      false
+    ],
+    [
+      "wellForecourt",
+      "landing1020",
+      26,
+      false
+    ],
+    [
+      "wellWest",
+      "landing1020",
+      23,
+      false
+    ],
+    [
+      "eastRoad",
+      "landing1020",
+      32,
+      false
+    ],
+    [
+      "innStairs",
+      "landing1020",
+      22,
+      false
+    ],
+    [
+      "innDoor",
+      "landing1020",
+      18,
+      false
+    ],
+    [
+      "stableApproach",
+      "landing1020",
+      23,
+      false
+    ],
+    [
+      "cartLane",
+      "landing1020",
+      15,
+      false
+    ],
+    [
+      "oldLocust",
+      "landing1020",
+      17,
+      false
+    ],
+    [
+      "locustClearing",
+      "landing1020",
+      16,
+      true
+    ],
+    [
+      "southRoad",
+      "landing1020",
+      9,
+      true
+    ],
+    [
+      "southernFork",
+      "landing1020",
+      9,
+      true
+    ],
+    [
+      "SWgate",
+      "landing1020",
+      13,
+      true
+    ],
+    [
+      "SEgate",
+      "landing1020",
+      1,
+      true
+    ],
+    [
+      "southMeadow",
+      "landing1020",
+      23,
+      true
+    ],
+    [
+      "eastShoulder",
+      "landing1020",
+      55,
+      false
+    ],
+    [
+      "teahouseApproach",
+      "landing1020",
+      20,
+      false
+    ],
+    [
+      "innApproach",
+      "landing1020",
+      11,
+      false
+    ],
+    [
+      "teahouseApproach",
+      "teaSteps",
+      2,
+      true
+    ],
+    [
+      "innApproach",
+      "innStairs",
+      2,
+      true
+    ],
+    [
+      "southRoad",
+      "southernFork",
+      1,
+      true
+    ],
+    [
+      "eastRoad",
+      "wellForecourt",
+      8,
+      true
+    ]
+  ],
+  "walkmaskPackedSha256": "63620f340d942aaf9e1fb825bb394009ea42fe9a3c5ae11f450bc46c420b0095"
+}

@@ -1,0 +1,59 @@
+{
+  "schemaVersion": 2,
+  "key": "map60000",
+  "sceneId": 60000,
+  "revision": "hd50-50-60000-new-detail-20261229",
+  "name": "仙海珠台",
+  "appearance": "normal",
+  "resourceRoot": "World/QdaoMaps20261102/map60000/hd50-50-60000-new-detail-20261229/normal/2810c957c0cbeab0ea2766238bef7a0eee3fcbff6305b8ecc06cdfef37be737c/",
+  "hasAlpha": false,
+  "clientOnly": false,
+  "authoritativeServerRegistered": true,
+  "artStatus": "formal_tiles_overview",
+  "layoutPixels": {
+    "width": 2048,
+    "height": 1536
+  },
+  "layoutSha256": "2810c957c0cbeab0ea2766238bef7a0eee3fcbff6305b8ecc06cdfef37be737c",
+  "layoutDerivation": "plates/overview_4k.png area-resampled to 12.8 pixels per meter",
+  "worldRect": {
+    "x": 0.0,
+    "y": 0.0,
+    "width": 160.0,
+    "height": 120.0
+  },
+  "effectiveWorldRect": {
+    "x": 0.0,
+    "y": 0.0,
+    "width": 160.0,
+    "height": 120.0
+  },
+  "cellSize": 0.5,
+  "imageRect": {
+    "x": 0,
+    "y": 0,
+    "width": 16384,
+    "height": 12288
+  },
+  "referenceWidth": 16384,
+  "referenceHeight": 12288,
+  "walkmaskColumns": 320,
+  "walkmaskRows": 240,
+  "spawnWorld": {
+    "x": 70.0,
+    "y": 0.0,
+    "z": 40.0
+  },
+  "navigationPlanPath": "Docs/VerificationEvidence/hd50-50-60000-new-detail-20261229/navigation-plan.json",
+  "navigationPlanSha256": "a99d44f16b85150531fdd055532598f340c415a2675915a19fc4c150b1d983ca",
+  "navigationSha256": "344e2c93dda0d65fc20ff4a4f22b23e9b8c7e08bf61609f52d0bfddbc7597418",
+  "walkmaskSha256": "c26d4bea43f8779fe8e2480c54347ea8b9f232195a5cddab692cc281e88f430d",
+  "walkmaskPackedSha256": "db930a745799b23c4f6b900741d40671064ffae1b38c943ed986a9b5a4b98640",
+  "maskEncoding": "base64-msb-first-row-major-top-to-bottom",
+  "walkableCellCount": 24933,
+  "navigationStatus": "offline_bake_verified",
+  "runtimeEngineAcceptance": false,
+  "sourceMasterPath": "designs/hd50-50-60000-new-detail-20261229/plates/terrain_plate_16k.png",
+  "sourceMasterSha256": "ef448bf3d9bd3968ad7f4714ec300e686ace8b90adc5d5f156af44e3f51fc4ef",
+  "sceneBinSha256": "4285df522604846611b2879aeff96c0a47ac6c8e5eb51fa5af0aabc810b8d3d9"
+}

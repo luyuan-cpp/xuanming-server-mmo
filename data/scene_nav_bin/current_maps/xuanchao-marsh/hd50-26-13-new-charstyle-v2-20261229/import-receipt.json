@@ -1,0 +1,22 @@
+{
+  "schemaVersion": 1,
+  "sceneId": 13,
+  "key": "xuanchao-marsh",
+  "revision": "hd50-26-13-new-charstyle-v2-20261229",
+  "navPath": "data/scene_nav_bin/current_maps/xuanchao-marsh/hd50-26-13-new-charstyle-v2-20261229/scene.bin",
+  "sourceSha256": "c4594c9d926ed5e5c3c10f088d39fb5fa50c8ca30b5a42e1cd3a54e0b79ac0b6",
+  "walkmaskPackedSha256": "7ed5f97065e66a4fd0b7f7d25c95bd3fc9e00af34805a1d7ad4f23dc19e66a50",
+  "navSha256": "6f99c3bb88fb5c4e43cdc469927b7cd26ecf18452e9764dc71bfc567967432b2",
+  "maskSha256": "6329f879df76d2ae187ba92362065e7d45cf7dd2593fb8dfe4479d53101671d6",
+  "navBytes": 299704,
+  "maskBytes": 22543,
+  "walkmaskRows": 300,
+  "walkmaskColumns": 300,
+  "walkableCells": 70892,
+  "spawnWorld": {
+    "x": 199.5,
+    "y": 0.0,
+    "z": 174.5
+  },
+  "plan2SceneSha256": "c1312912b1e6a4470d899aeec0d38d80ed6e31b28d3284bc385d489ba896f043"
+}

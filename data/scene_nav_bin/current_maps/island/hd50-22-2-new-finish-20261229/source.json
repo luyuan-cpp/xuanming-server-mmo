@@ -1,0 +1,57 @@
+{
+  "schemaVersion": 2,
+  "key": "island",
+  "sceneId": 2,
+  "revision": "hd50-22-2-new-finish-20261229",
+  "name": "八景岛",
+  "appearance": "normal",
+  "resourceRoot": "World/QdaoMaps20261102/island/hd50-22-2-new-finish-20261229/normal/91fe7979dd9ac8215fc1ea44f4bdf37557dd408224802aedc6f7cb3907d41007/",
+  "hasAlpha": false,
+  "clientOnly": false,
+  "authoritativeServerRegistered": true,
+  "artStatus": "formal_tiles_overview",
+  "layoutPixels": {
+    "width": 2100,
+    "height": 2100
+  },
+  "layoutSha256": "91fe7979dd9ac8215fc1ea44f4bdf37557dd408224802aedc6f7cb3907d41007",
+  "layoutDerivation": "plates/overview_4k.png resampled by area to 5px/m",
+  "worldRect": {
+    "x": 0,
+    "y": 0,
+    "width": 420,
+    "height": 420
+  },
+  "effectiveWorldRect": {
+    "x": 0,
+    "y": 0,
+    "width": 420,
+    "height": 420
+  },
+  "cellSize": 1,
+  "imageRect": {
+    "x": 0,
+    "y": 0,
+    "width": 16384,
+    "height": 16384
+  },
+  "referenceWidth": 16384,
+  "referenceHeight": 16384,
+  "walkmaskColumns": 420,
+  "walkmaskRows": 420,
+  "spawnWorld": {
+    "x": 205,
+    "y": 0,
+    "z": 70
+  },
+  "navigationPlanPath": "Docs/VerificationEvidence/hd50-22-2-new-finish-20261229/navigation-plan.json",
+  "navigationPlanSha256": "28f27b0ab0016ad4d7fc7ace52f1da0b8887b0a0a2d59b82d6b1dd5dbc197a46",
+  "navigationSha256": "dbb529c5ab716fe7fdf12f4072bf7635dedbad8da74b0ccb3c53357db8313b30",
+  "walkmaskSha256": "84b184bf8d8a86b78b0d910ff97be5314b3171fba14e29432e7554a739341f16",
+  "walkmaskPackedSha256": "f765bc71e224639464b25da94764e646b6b4731e10aed19fd996f70c1ddd82c4",
+  "maskEncoding": "base64-msb-first-row-major-top-to-bottom",
+  "walkableCellCount": 140040,
+  "navigationStatus": "offline_bake_verified",
+  "runtimeEngineAcceptance": false,
+  "sceneBinSha256": "6390912adc1ac8cb70ae0257636afe2016affde5c1c23575f9f8470c24b689ae"
+}

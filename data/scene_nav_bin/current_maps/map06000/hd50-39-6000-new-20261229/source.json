@@ -1,0 +1,57 @@
+{
+  "schemaVersion": 2,
+  "key": "map06000",
+  "sceneId": 6000,
+  "revision": "hd50-39-6000-new-20261229",
+  "name": "林地双坛",
+  "appearance": "normal",
+  "resourceRoot": "World/QdaoMaps20261102/map06000/hd50-39-6000-new-20261229/normal/692a233ad617faea2a00c5122a0e380def88b5022e413380cfb1b11c854dcbf1/",
+  "hasAlpha": false,
+  "clientOnly": false,
+  "authoritativeServerRegistered": true,
+  "artStatus": "formal_tiles_overview",
+  "layoutPixels": {
+    "width": 2560,
+    "height": 1536
+  },
+  "layoutSha256": "692a233ad617faea2a00c5122a0e380def88b5022e413380cfb1b11c854dcbf1",
+  "layoutDerivation": "4K overview scaled to 4484x2806, clamped 318 px W/E and 133 px N/S padding in 5120x3072, then 2x area downsample. 16 px/m over full world. Padding excluded.",
+  "worldRect": {
+    "x": 0,
+    "y": 0,
+    "width": 160,
+    "height": 96
+  },
+  "effectiveWorldRect": {
+    "x": 9.9375,
+    "y": 4.15625,
+    "width": 140.125,
+    "height": 87.6875
+  },
+  "cellSize": 0.5,
+  "imageRect": {
+    "x": 636,
+    "y": 266,
+    "width": 8968,
+    "height": 5612
+  },
+  "referenceWidth": 1585,
+  "referenceHeight": 992,
+  "walkmaskColumns": 320,
+  "walkmaskRows": 192,
+  "spawnWorld": {
+    "x": 60,
+    "y": 0,
+    "z": 56
+  },
+  "navigationPlanPath": "Docs/VerificationEvidence/hd50-39-6000-new-20261229/navigation-plan.json",
+  "navigationPlanSha256": "6463b9a4f3b6a5ef8232611d3a4af7b7c0ee1ec6e8b06114c3a7d1b22ff1a04f",
+  "navigationSha256": "193ba62fa494d37c4e330196f7b7e60e691ee025cd12f2fdfb71e12ac2c3a054",
+  "walkmaskSha256": "e7d3a90202227a726167d37e100d3070f6baca1cca9eea7c5cffb2b5aac690ef",
+  "walkmaskPackedSha256": "915060e118395db8147c8f6ac6f7c7b2c34a4c6da6e9d5c734ced30c2a3422cd",
+  "maskEncoding": "base64-msb-first-row-major-top-to-bottom",
+  "walkableCellCount": 39451,
+  "navigationStatus": "offline_bake_verified",
+  "runtimeEngineAcceptance": false,
+  "sceneBinSha256": "03ec06197e9ec84cc3a3493539bd5106533cff6d21b10cce8e6e3556bd5bf7d9"
+}

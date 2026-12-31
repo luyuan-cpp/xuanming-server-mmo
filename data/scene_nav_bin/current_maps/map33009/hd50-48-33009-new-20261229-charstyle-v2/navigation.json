@@ -1,0 +1,1752 @@
+{
+  "schemaVersion": 1,
+  "planSha256": "fe7d1558f458f8e81fb7e7bf629f64e82328b0b7a9966c7da36d7d8d5816e3f1",
+  "navigationPlanSha256": "fe7d1558f458f8e81fb7e7bf629f64e82328b0b7a9966c7da36d7d8d5816e3f1",
+  "source": {
+    "worldRect": {
+      "x": 0.0,
+      "y": 0.0,
+      "width": 160.0,
+      "height": 128.0
+    },
+    "effectiveWorldRect": {
+      "x": 0.0,
+      "y": 15.5,
+      "width": 150.0,
+      "height": 112.5
+    },
+    "imageRect": {
+      "x": 0,
+      "y": 0,
+      "width": 16384,
+      "height": 12288
+    },
+    "referenceWidth": 16384,
+    "referenceHeight": 12288,
+    "cellSize": 0.5,
+    "walkmaskColumns": 320,
+    "walkmaskRows": 256,
+    "spawnWorld": {
+      "x": 78.0,
+      "y": 0.0,
+      "z": 81.0
+    }
+  },
+  "stats": {
+    "walkableCells": 17277,
+    "totalCells": 81920,
+    "blockedCells": 64643,
+    "walkableFraction": 0.21090087890625,
+    "effectiveCells": 67500,
+    "effectiveFraction": 0.25595555555555555,
+    "deckCells": 22499,
+    "deckFraction": 0.7679007955909152,
+    "componentCount": 1,
+    "componentSizes": [
+      17277
+    ],
+    "spawnComponent": 0,
+    "landmarks": {
+      "出生": {
+        "world": {
+          "x": 78.0,
+          "y": 0,
+          "z": 81.0
+        },
+        "pixel": [
+          8519.68,
+          5133.653
+        ],
+        "component": 0
+      },
+      "落点1129": {
+        "world": {
+          "x": 85.25,
+          "y": 0,
+          "z": 33.75
+        },
+        "pixel": [
+          9311.573,
+          10294.613
+        ],
+        "component": 0
+      },
+      "出口1130": {
+        "world": {
+          "x": 78.25,
+          "y": 0,
+          "z": 32.75
+        },
+        "pixel": [
+          8546.987,
+          10403.84
+        ],
+        "component": 0
+      },
+      "出口1131": {
+        "world": {
+          "x": 143.75,
+          "y": 0,
+          "z": 79.75
+        },
+        "pixel": [
+          15701.333,
+          5270.187
+        ],
+        "component": 0
+      },
+      "落点1132": {
+        "world": {
+          "x": 136.75,
+          "y": 0,
+          "z": 78.75
+        },
+        "pixel": [
+          14936.747,
+          5379.413
+        ],
+        "component": 0
+      },
+      "松轩": {
+        "world": {
+          "x": 32.7148,
+          "y": 0,
+          "z": 100.4609
+        },
+        "pixel": [
+          3573.329,
+          3008.004
+        ],
+        "component": 0
+      },
+      "照壁": {
+        "world": {
+          "x": 76.8555,
+          "y": 0,
+          "z": 106.7109
+        },
+        "pixel": [
+          8394.67,
+          2325.337
+        ],
+        "component": 0
+      },
+      "桃台": {
+        "world": {
+          "x": 131.0547,
+          "y": 0,
+          "z": 108.1758
+        },
+        "pixel": [
+          14314.668,
+          2165.331
+        ],
+        "component": 0
+      },
+      "西花台": {
+        "world": {
+          "x": 16.6992,
+          "y": 0,
+          "z": 75.2656
+        },
+        "pixel": [
+          1823.998,
+          5760.003
+        ],
+        "component": 0
+      },
+      "星台": {
+        "world": {
+          "x": 75.0977,
+          "y": 0,
+          "z": 73.2148
+        },
+        "pixel": [
+          8202.671,
+          5984.005
+        ],
+        "component": 0
+      },
+      "西草坪": {
+        "world": {
+          "x": 60.7422,
+          "y": 0,
+          "z": 81.0273
+        },
+        "pixel": [
+          6634.668,
+          5130.671
+        ],
+        "component": 0
+      },
+      "星仪西": {
+        "world": {
+          "x": 125.0,
+          "y": 0,
+          "z": 81.9062
+        },
+        "pixel": [
+          13653.333,
+          5034.672
+        ],
+        "component": 0
+      },
+      "碧泉": {
+        "world": {
+          "x": 37.8906,
+          "y": 0,
+          "z": 45.8711
+        },
+        "pixel": [
+          4138.664,
+          8970.666
+        ],
+        "component": 0
+      },
+      "竹庭": {
+        "world": {
+          "x": 77.7344,
+          "y": 0,
+          "z": 38.8398
+        },
+        "pixel": [
+          8490.669,
+          9738.671
+        ],
+        "component": 0
+      },
+      "东南亭": {
+        "world": {
+          "x": 123.1445,
+          "y": 0,
+          "z": 41.5742
+        },
+        "pixel": [
+          13450.663,
+          9440.002
+        ],
+        "component": 0
+      },
+      "松轩桥": {
+        "world": {
+          "x": 45.4102,
+          "y": 0,
+          "z": 91.6719
+        },
+        "pixel": [
+          4960.005,
+          3967.997
+        ],
+        "component": 0
+      },
+      "北阶": {
+        "world": {
+          "x": 74.1211,
+          "y": 0,
+          "z": 93.918
+        },
+        "pixel": [
+          8096.001,
+          3722.663
+        ],
+        "component": 0
+      },
+      "金索桥": {
+        "world": {
+          "x": 110.1562,
+          "y": 0,
+          "z": 104.4648
+        },
+        "pixel": [
+          12031.995,
+          2570.671
+        ],
+        "component": 0
+      },
+      "东北阶": {
+        "world": {
+          "x": 121.7773,
+          "y": 0,
+          "z": 98.0195
+        },
+        "pixel": [
+          13301.329,
+          3274.67
+        ],
+        "component": 0
+      },
+      "西拱": {
+        "world": {
+          "x": 36.9141,
+          "y": 0,
+          "z": 76.6328
+        },
+        "pixel": [
+          4032.004,
+          5610.668
+        ],
+        "component": 0
+      },
+      "东拱": {
+        "world": {
+          "x": 113.2812,
+          "y": 0,
+          "z": 78.0
+        },
+        "pixel": [
+          12373.328,
+          5461.333
+        ],
+        "component": 0
+      },
+      "西栈道": {
+        "world": {
+          "x": 16.0156,
+          "y": 0,
+          "z": 61.3984
+        },
+        "pixel": [
+          1749.331,
+          7274.671
+        ],
+        "component": 0
+      },
+      "南索桥": {
+        "world": {
+          "x": 51.5625,
+          "y": 0,
+          "z": 40.8906
+        },
+        "pixel": [
+          5632.0,
+          9514.669
+        ],
+        "component": 0
+      },
+      "南阶": {
+        "world": {
+          "x": 76.9531,
+          "y": 0,
+          "z": 52.8047
+        },
+        "pixel": [
+          8405.331,
+          8213.332
+        ],
+        "component": 0
+      },
+      "东南桥": {
+        "world": {
+          "x": 105.3711,
+          "y": 0,
+          "z": 43.625
+        },
+        "pixel": [
+          11509.334,
+          9216.0
+        ],
+        "component": 0
+      },
+      "东山道": {
+        "world": {
+          "x": 136.9141,
+          "y": 0,
+          "z": 64.7188
+        },
+        "pixel": [
+          14954.671,
+          6911.995
+        ],
+        "component": 0
+      }
+    },
+    "distances": [
+      {
+        "start": "出生",
+        "end": "落点1129",
+        "meters": 48.1871,
+        "lineOfSight": false
+      },
+      {
+        "start": "出生",
+        "end": "出口1130",
+        "meters": 48.2506,
+        "lineOfSight": true
+      },
+      {
+        "start": "出生",
+        "end": "出口1131",
+        "meters": 66.2527,
+        "lineOfSight": false
+      },
+      {
+        "start": "出生",
+        "end": "落点1132",
+        "meters": 59.24,
+        "lineOfSight": false
+      },
+      {
+        "start": "出生",
+        "end": "松轩",
+        "meters": 49.6408,
+        "lineOfSight": false
+      },
+      {
+        "start": "出生",
+        "end": "照壁",
+        "meters": 25.7364,
+        "lineOfSight": true
+      },
+      {
+        "start": "出生",
+        "end": "桃台",
+        "meters": 73.7299,
+        "lineOfSight": false
+      },
+      {
+        "start": "出生",
+        "end": "西花台",
+        "meters": 61.5885,
+        "lineOfSight": false
+      },
+      {
+        "start": "出生",
+        "end": "星台",
+        "meters": 8.3086,
+        "lineOfSight": true
+      },
+      {
+        "start": "出生",
+        "end": "西草坪",
+        "meters": 17.2578,
+        "lineOfSight": true
+      },
+      {
+        "start": "出生",
+        "end": "星仪西",
+        "meters": 48.0849,
+        "lineOfSight": false
+      },
+      {
+        "start": "出生",
+        "end": "碧泉",
+        "meters": 72.3408,
+        "lineOfSight": false
+      },
+      {
+        "start": "出生",
+        "end": "竹庭",
+        "meters": 42.161,
+        "lineOfSight": true
+      },
+      {
+        "start": "出生",
+        "end": "东南亭",
+        "meters": 78.884,
+        "lineOfSight": false
+      },
+      {
+        "start": "出生",
+        "end": "松轩桥",
+        "meters": 34.2948,
+        "lineOfSight": false
+      },
+      {
+        "start": "出生",
+        "end": "北阶",
+        "meters": 13.4878,
+        "lineOfSight": true
+      },
+      {
+        "start": "出生",
+        "end": "金索桥",
+        "meters": 52.6402,
+        "lineOfSight": false
+      },
+      {
+        "start": "出生",
+        "end": "东北阶",
+        "meters": 60.8343,
+        "lineOfSight": false
+      },
+      {
+        "start": "出生",
+        "end": "西拱",
+        "meters": 41.3275,
+        "lineOfSight": false
+      },
+      {
+        "start": "出生",
+        "end": "东拱",
+        "meters": 35.5523,
+        "lineOfSight": false
+      },
+      {
+        "start": "出生",
+        "end": "西栈道",
+        "meters": 71.1203,
+        "lineOfSight": false
+      },
+      {
+        "start": "出生",
+        "end": "南索桥",
+        "meters": 58.2294,
+        "lineOfSight": false
+      },
+      {
+        "start": "出生",
+        "end": "南阶",
+        "meters": 28.2147,
+        "lineOfSight": true
+      },
+      {
+        "start": "出生",
+        "end": "东南桥",
+        "meters": 61.5469,
+        "lineOfSight": false
+      },
+      {
+        "start": "出生",
+        "end": "东山道",
+        "meters": 72.922,
+        "lineOfSight": false
+      },
+      {
+        "start": "落点1129",
+        "end": "出生",
+        "meters": 48.7701,
+        "lineOfSight": false
+      },
+      {
+        "start": "落点1129",
+        "end": "出口1130",
+        "meters": 7.0711,
+        "lineOfSight": true
+      },
+      {
+        "start": "落点1129",
+        "end": "出口1131",
+        "meters": 77.5359,
+        "lineOfSight": false
+      },
+      {
+        "start": "落点1129",
+        "end": "落点1132",
+        "meters": 75.7658,
+        "lineOfSight": false
+      },
+      {
+        "start": "落点1129",
+        "end": "松轩",
+        "meters": 86.2679,
+        "lineOfSight": false
+      },
+      {
+        "start": "落点1129",
+        "end": "照壁",
+        "meters": 74.5037,
+        "lineOfSight": false
+      },
+      {
+        "start": "落点1129",
+        "end": "桃台",
+        "meters": 105.3174,
+        "lineOfSight": false
+      },
+      {
+        "start": "落点1129",
+        "end": "西花台",
+        "meters": 88.7867,
+        "lineOfSight": false
+      },
+      {
+        "start": "落点1129",
+        "end": "星台",
+        "meters": 41.3761,
+        "lineOfSight": false
+      },
+      {
+        "start": "落点1129",
+        "end": "西草坪",
+        "meters": 53.2521,
+        "lineOfSight": false
+      },
+      {
+        "start": "落点1129",
+        "end": "星仪西",
+        "meters": 79.3278,
+        "lineOfSight": false
+      },
+      {
+        "start": "落点1129",
+        "end": "碧泉",
+        "meters": 48.8859,
+        "lineOfSight": true
+      },
+      {
+        "start": "落点1129",
+        "end": "竹庭",
+        "meters": 9.0769,
+        "lineOfSight": true
+      },
+      {
+        "start": "落点1129",
+        "end": "东南亭",
+        "meters": 39.7188,
+        "lineOfSight": false
+      },
+      {
+        "start": "落点1129",
+        "end": "松轩桥",
+        "meters": 70.8669,
+        "lineOfSight": false
+      },
+      {
+        "start": "落点1129",
+        "end": "北阶",
+        "meters": 61.957,
+        "lineOfSight": false
+      },
+      {
+        "start": "落点1129",
+        "end": "金索桥",
+        "meters": 101.4086,
+        "lineOfSight": false
+      },
+      {
+        "start": "落点1129",
+        "end": "东北阶",
+        "meters": 92.0772,
+        "lineOfSight": false
+      },
+      {
+        "start": "落点1129",
+        "end": "西拱",
+        "meters": 68.8783,
+        "lineOfSight": false
+      },
+      {
+        "start": "落点1129",
+        "end": "东拱",
+        "meters": 66.9011,
+        "lineOfSight": false
+      },
+      {
+        "start": "落点1129",
+        "end": "西栈道",
+        "meters": 75.3,
+        "lineOfSight": false
+      },
+      {
+        "start": "落点1129",
+        "end": "南索桥",
+        "meters": 34.436,
+        "lineOfSight": true
+      },
+      {
+        "start": "落点1129",
+        "end": "南阶",
+        "meters": 21.6376,
+        "lineOfSight": true
+      },
+      {
+        "start": "落点1129",
+        "end": "东南桥",
+        "meters": 22.4137,
+        "lineOfSight": true
+      },
+      {
+        "start": "落点1129",
+        "end": "东山道",
+        "meters": 61.2475,
+        "lineOfSight": false
+      },
+      {
+        "start": "出口1130",
+        "end": "出生",
+        "meters": 48.2506,
+        "lineOfSight": true
+      },
+      {
+        "start": "出口1130",
+        "end": "落点1129",
+        "meters": 7.0711,
+        "lineOfSight": true
+      },
+      {
+        "start": "出口1130",
+        "end": "出口1131",
+        "meters": 84.3567,
+        "lineOfSight": false
+      },
+      {
+        "start": "出口1130",
+        "end": "落点1132",
+        "meters": 82.5865,
+        "lineOfSight": false
+      },
+      {
+        "start": "出口1130",
+        "end": "松轩",
+        "meters": 84.821,
+        "lineOfSight": false
+      },
+      {
+        "start": "出口1130",
+        "end": "照壁",
+        "meters": 73.974,
+        "lineOfSight": true
+      },
+      {
+        "start": "出口1130",
+        "end": "桃台",
+        "meters": 104.8045,
+        "lineOfSight": false
+      },
+      {
+        "start": "出口1130",
+        "end": "西花台",
+        "meters": 82.4057,
+        "lineOfSight": false
+      },
+      {
+        "start": "出口1130",
+        "end": "星台",
+        "meters": 40.5874,
+        "lineOfSight": true
+      },
+      {
+        "start": "出口1130",
+        "end": "西草坪",
+        "meters": 51.8052,
+        "lineOfSight": false
+      },
+      {
+        "start": "出口1130",
+        "end": "星仪西",
+        "meters": 78.8149,
+        "lineOfSight": false
+      },
+      {
+        "start": "出口1130",
+        "end": "碧泉",
+        "meters": 42.4527,
+        "lineOfSight": true
+      },
+      {
+        "start": "出口1130",
+        "end": "竹庭",
+        "meters": 6.1116,
+        "lineOfSight": true
+      },
+      {
+        "start": "出口1130",
+        "end": "东南亭",
+        "meters": 46.5607,
+        "lineOfSight": false
+      },
+      {
+        "start": "出口1130",
+        "end": "松轩桥",
+        "meters": 69.42,
+        "lineOfSight": false
+      },
+      {
+        "start": "出口1130",
+        "end": "北阶",
+        "meters": 61.3072,
+        "lineOfSight": true
+      },
+      {
+        "start": "出口1130",
+        "end": "金索桥",
+        "meters": 100.8839,
+        "lineOfSight": false
+      },
+      {
+        "start": "出口1130",
+        "end": "东北阶",
+        "meters": 91.5643,
+        "lineOfSight": false
+      },
+      {
+        "start": "出口1130",
+        "end": "西拱",
+        "meters": 67.4314,
+        "lineOfSight": false
+      },
+      {
+        "start": "出口1130",
+        "end": "东拱",
+        "meters": 66.3883,
+        "lineOfSight": false
+      },
+      {
+        "start": "出口1130",
+        "end": "西栈道",
+        "meters": 68.919,
+        "lineOfSight": false
+      },
+      {
+        "start": "出口1130",
+        "end": "南索桥",
+        "meters": 27.9015,
+        "lineOfSight": true
+      },
+      {
+        "start": "出口1130",
+        "end": "南阶",
+        "meters": 20.0966,
+        "lineOfSight": true
+      },
+      {
+        "start": "出口1130",
+        "end": "东南桥",
+        "meters": 29.2345,
+        "lineOfSight": true
+      },
+      {
+        "start": "出口1130",
+        "end": "东山道",
+        "meters": 68.0683,
+        "lineOfSight": false
+      },
+      {
+        "start": "出口1131",
+        "end": "出生",
+        "meters": 66.0776,
+        "lineOfSight": false
+      },
+      {
+        "start": "出口1131",
+        "end": "落点1129",
+        "meters": 77.5359,
+        "lineOfSight": false
+      },
+      {
+        "start": "出口1131",
+        "end": "出口1130",
+        "meters": 84.3567,
+        "lineOfSight": false
+      },
+      {
+        "start": "出口1131",
+        "end": "落点1132",
+        "meters": 7.0711,
+        "lineOfSight": true
+      },
+      {
+        "start": "出口1131",
+        "end": "松轩",
+        "meters": 115.5566,
+        "lineOfSight": false
+      },
+      {
+        "start": "出口1131",
+        "end": "照壁",
+        "meters": 83.2187,
+        "lineOfSight": false
+      },
+      {
+        "start": "出口1131",
+        "end": "桃台",
+        "meters": 46.7184,
+        "lineOfSight": false
+      },
+      {
+        "start": "出口1131",
+        "end": "西花台",
+        "meters": 127.7227,
+        "lineOfSight": false
+      },
+      {
+        "start": "出口1131",
+        "end": "星台",
+        "meters": 69.3066,
+        "lineOfSight": false
+      },
+      {
+        "start": "出口1131",
+        "end": "西草坪",
+        "meters": 83.2327,
+        "lineOfSight": false
+      },
+      {
+        "start": "出口1131",
+        "end": "星仪西",
+        "meters": 19.0048,
+        "lineOfSight": false
+      },
+      {
+        "start": "出口1131",
+        "end": "碧泉",
+        "meters": 121.2584,
+        "lineOfSight": false
+      },
+      {
+        "start": "出口1131",
+        "end": "竹庭",
+        "meters": 83.4469,
+        "lineOfSight": false
+      },
+      {
+        "start": "出口1131",
+        "end": "东南亭",
+        "meters": 45.1181,
+        "lineOfSight": false
+      },
+      {
+        "start": "出口1131",
+        "end": "松轩桥",
+        "meters": 100.2106,
+        "lineOfSight": false
+      },
+      {
+        "start": "出口1131",
+        "end": "北阶",
+        "meters": 75.4049,
+        "lineOfSight": false
+      },
+      {
+        "start": "出口1131",
+        "end": "金索桥",
+        "meters": 49.6771,
+        "lineOfSight": false
+      },
+      {
+        "start": "出口1131",
+        "end": "东北阶",
+        "meters": 33.4781,
+        "lineOfSight": false
+      },
+      {
+        "start": "出口1131",
+        "end": "西拱",
+        "meters": 106.9166,
+        "lineOfSight": false
+      },
+      {
+        "start": "出口1131",
+        "end": "东拱",
+        "meters": 30.5255,
+        "lineOfSight": false
+      },
+      {
+        "start": "出口1131",
+        "end": "西栈道",
+        "meters": 137.2044,
+        "lineOfSight": false
+      },
+      {
+        "start": "出口1131",
+        "end": "南索桥",
+        "meters": 107.147,
+        "lineOfSight": false
+      },
+      {
+        "start": "出口1131",
+        "end": "南阶",
+        "meters": 77.1492,
+        "lineOfSight": false
+      },
+      {
+        "start": "出口1131",
+        "end": "东南桥",
+        "meters": 55.2513,
+        "lineOfSight": false
+      },
+      {
+        "start": "出口1131",
+        "end": "东山道",
+        "meters": 16.8848,
+        "lineOfSight": false
+      },
+      {
+        "start": "落点1132",
+        "end": "出生",
+        "meters": 59.0648,
+        "lineOfSight": false
+      },
+      {
+        "start": "落点1132",
+        "end": "落点1129",
+        "meters": 75.7149,
+        "lineOfSight": false
+      },
+      {
+        "start": "落点1132",
+        "end": "出口1130",
+        "meters": 82.5356,
+        "lineOfSight": false
+      },
+      {
+        "start": "落点1132",
+        "end": "出口1131",
+        "meters": 7.0711,
+        "lineOfSight": true
+      },
+      {
+        "start": "落点1132",
+        "end": "松轩",
+        "meters": 108.5439,
+        "lineOfSight": false
+      },
+      {
+        "start": "落点1132",
+        "end": "照壁",
+        "meters": 76.3804,
+        "lineOfSight": false
+      },
+      {
+        "start": "落点1132",
+        "end": "桃台",
+        "meters": 39.8801,
+        "lineOfSight": false
+      },
+      {
+        "start": "落点1132",
+        "end": "西花台",
+        "meters": 120.71,
+        "lineOfSight": false
+      },
+      {
+        "start": "落点1132",
+        "end": "星台",
+        "meters": 62.2939,
+        "lineOfSight": false
+      },
+      {
+        "start": "落点1132",
+        "end": "西草坪",
+        "meters": 76.2199,
+        "lineOfSight": false
+      },
+      {
+        "start": "落点1132",
+        "end": "星仪西",
+        "meters": 12.1665,
+        "lineOfSight": false
+      },
+      {
+        "start": "落点1132",
+        "end": "碧泉",
+        "meters": 114.2456,
+        "lineOfSight": false
+      },
+      {
+        "start": "落点1132",
+        "end": "竹庭",
+        "meters": 81.6259,
+        "lineOfSight": false
+      },
+      {
+        "start": "落点1132",
+        "end": "东南亭",
+        "meters": 43.2971,
+        "lineOfSight": false
+      },
+      {
+        "start": "落点1132",
+        "end": "松轩桥",
+        "meters": 93.1979,
+        "lineOfSight": false
+      },
+      {
+        "start": "落点1132",
+        "end": "北阶",
+        "meters": 68.3922,
+        "lineOfSight": false
+      },
+      {
+        "start": "落点1132",
+        "end": "金索桥",
+        "meters": 42.8388,
+        "lineOfSight": false
+      },
+      {
+        "start": "落点1132",
+        "end": "东北阶",
+        "meters": 26.6399,
+        "lineOfSight": false
+      },
+      {
+        "start": "落点1132",
+        "end": "西拱",
+        "meters": 99.9039,
+        "lineOfSight": false
+      },
+      {
+        "start": "落点1132",
+        "end": "东拱",
+        "meters": 23.5128,
+        "lineOfSight": false
+      },
+      {
+        "start": "落点1132",
+        "end": "西栈道",
+        "meters": 130.1917,
+        "lineOfSight": false
+      },
+      {
+        "start": "落点1132",
+        "end": "南索桥",
+        "meters": 100.1342,
+        "lineOfSight": false
+      },
+      {
+        "start": "落点1132",
+        "end": "南阶",
+        "meters": 70.1365,
+        "lineOfSight": false
+      },
+      {
+        "start": "落点1132",
+        "end": "东南桥",
+        "meters": 53.4302,
+        "lineOfSight": false
+      },
+      {
+        "start": "落点1132",
+        "end": "东山道",
+        "meters": 15.0638,
+        "lineOfSight": false
+      },
+      {
+        "start": "松轩",
+        "end": "出生",
+        "meters": 49.6408,
+        "lineOfSight": false
+      },
+      {
+        "start": "松轩",
+        "end": "落点1129",
+        "meters": 86.2679,
+        "lineOfSight": false
+      },
+      {
+        "start": "松轩",
+        "end": "出口1130",
+        "meters": 84.821,
+        "lineOfSight": false
+      },
+      {
+        "start": "松轩",
+        "end": "出口1131",
+        "meters": 115.7317,
+        "lineOfSight": false
+      },
+      {
+        "start": "松轩",
+        "end": "落点1132",
+        "meters": 108.719,
+        "lineOfSight": false
+      },
+      {
+        "start": "照壁",
+        "end": "出生",
+        "meters": 25.7364,
+        "lineOfSight": true
+      },
+      {
+        "start": "照壁",
+        "end": "落点1129",
+        "meters": 73.9208,
+        "lineOfSight": false
+      },
+      {
+        "start": "照壁",
+        "end": "出口1130",
+        "meters": 73.974,
+        "lineOfSight": true
+      },
+      {
+        "start": "照壁",
+        "end": "出口1131",
+        "meters": 83.2187,
+        "lineOfSight": false
+      },
+      {
+        "start": "照壁",
+        "end": "落点1132",
+        "meters": 76.3804,
+        "lineOfSight": false
+      },
+      {
+        "start": "桃台",
+        "end": "出生",
+        "meters": 73.6698,
+        "lineOfSight": false
+      },
+      {
+        "start": "桃台",
+        "end": "落点1129",
+        "meters": 114.0359,
+        "lineOfSight": false
+      },
+      {
+        "start": "桃台",
+        "end": "出口1130",
+        "meters": 105.1422,
+        "lineOfSight": false
+      },
+      {
+        "start": "桃台",
+        "end": "出口1131",
+        "meters": 46.7184,
+        "lineOfSight": false
+      },
+      {
+        "start": "桃台",
+        "end": "落点1132",
+        "meters": 39.8801,
+        "lineOfSight": false
+      },
+      {
+        "start": "西花台",
+        "end": "出生",
+        "meters": 61.5885,
+        "lineOfSight": false
+      },
+      {
+        "start": "西花台",
+        "end": "落点1129",
+        "meters": 88.7867,
+        "lineOfSight": false
+      },
+      {
+        "start": "西花台",
+        "end": "出口1130",
+        "meters": 82.4135,
+        "lineOfSight": false
+      },
+      {
+        "start": "西花台",
+        "end": "出口1131",
+        "meters": 127.3257,
+        "lineOfSight": false
+      },
+      {
+        "start": "西花台",
+        "end": "落点1132",
+        "meters": 120.3129,
+        "lineOfSight": false
+      },
+      {
+        "start": "星台",
+        "end": "出生",
+        "meters": 8.3086,
+        "lineOfSight": true
+      },
+      {
+        "start": "星台",
+        "end": "落点1129",
+        "meters": 40.7931,
+        "lineOfSight": false
+      },
+      {
+        "start": "星台",
+        "end": "出口1130",
+        "meters": 40.5874,
+        "lineOfSight": true
+      },
+      {
+        "start": "星台",
+        "end": "出口1131",
+        "meters": 69.1099,
+        "lineOfSight": false
+      },
+      {
+        "start": "星台",
+        "end": "落点1132",
+        "meters": 62.0972,
+        "lineOfSight": false
+      },
+      {
+        "start": "西草坪",
+        "end": "出生",
+        "meters": 17.2578,
+        "lineOfSight": true
+      },
+      {
+        "start": "西草坪",
+        "end": "落点1129",
+        "meters": 53.2521,
+        "lineOfSight": false
+      },
+      {
+        "start": "西草坪",
+        "end": "出口1130",
+        "meters": 51.8052,
+        "lineOfSight": false
+      },
+      {
+        "start": "西草坪",
+        "end": "出口1131",
+        "meters": 83.4078,
+        "lineOfSight": false
+      },
+      {
+        "start": "西草坪",
+        "end": "落点1132",
+        "meters": 76.3951,
+        "lineOfSight": false
+      },
+      {
+        "start": "星仪西",
+        "end": "出生",
+        "meters": 48.0849,
+        "lineOfSight": false
+      },
+      {
+        "start": "星仪西",
+        "end": "落点1129",
+        "meters": 85.8216,
+        "lineOfSight": false
+      },
+      {
+        "start": "星仪西",
+        "end": "出口1130",
+        "meters": 79.6537,
+        "lineOfSight": false
+      },
+      {
+        "start": "星仪西",
+        "end": "出口1131",
+        "meters": 19.0048,
+        "lineOfSight": false
+      },
+      {
+        "start": "星仪西",
+        "end": "落点1132",
+        "meters": 12.1665,
+        "lineOfSight": false
+      },
+      {
+        "start": "碧泉",
+        "end": "出生",
+        "meters": 72.3408,
+        "lineOfSight": false
+      },
+      {
+        "start": "碧泉",
+        "end": "落点1129",
+        "meters": 48.8859,
+        "lineOfSight": true
+      },
+      {
+        "start": "碧泉",
+        "end": "出口1130",
+        "meters": 42.4387,
+        "lineOfSight": true
+      },
+      {
+        "start": "碧泉",
+        "end": "出口1131",
+        "meters": 123.7468,
+        "lineOfSight": false
+      },
+      {
+        "start": "碧泉",
+        "end": "落点1132",
+        "meters": 114.2825,
+        "lineOfSight": false
+      },
+      {
+        "start": "竹庭",
+        "end": "出生",
+        "meters": 42.161,
+        "lineOfSight": true
+      },
+      {
+        "start": "竹庭",
+        "end": "落点1129",
+        "meters": 9.0769,
+        "lineOfSight": true
+      },
+      {
+        "start": "竹庭",
+        "end": "出口1130",
+        "meters": 6.1116,
+        "lineOfSight": true
+      },
+      {
+        "start": "竹庭",
+        "end": "出口1131",
+        "meters": 83.4469,
+        "lineOfSight": false
+      },
+      {
+        "start": "竹庭",
+        "end": "落点1132",
+        "meters": 81.6768,
+        "lineOfSight": false
+      },
+      {
+        "start": "东南亭",
+        "end": "出生",
+        "meters": 78.8836,
+        "lineOfSight": false
+      },
+      {
+        "start": "东南亭",
+        "end": "落点1129",
+        "meters": 39.7508,
+        "lineOfSight": false
+      },
+      {
+        "start": "东南亭",
+        "end": "出口1130",
+        "meters": 46.5716,
+        "lineOfSight": false
+      },
+      {
+        "start": "东南亭",
+        "end": "出口1131",
+        "meters": 45.1181,
+        "lineOfSight": false
+      },
+      {
+        "start": "东南亭",
+        "end": "落点1132",
+        "meters": 43.4754,
+        "lineOfSight": false
+      },
+      {
+        "start": "松轩桥",
+        "end": "出生",
+        "meters": 34.2948,
+        "lineOfSight": false
+      },
+      {
+        "start": "松轩桥",
+        "end": "落点1129",
+        "meters": 70.8669,
+        "lineOfSight": false
+      },
+      {
+        "start": "松轩桥",
+        "end": "出口1130",
+        "meters": 69.42,
+        "lineOfSight": false
+      },
+      {
+        "start": "松轩桥",
+        "end": "出口1131",
+        "meters": 100.3857,
+        "lineOfSight": false
+      },
+      {
+        "start": "松轩桥",
+        "end": "落点1132",
+        "meters": 93.373,
+        "lineOfSight": false
+      },
+      {
+        "start": "北阶",
+        "end": "出生",
+        "meters": 13.4878,
+        "lineOfSight": true
+      },
+      {
+        "start": "北阶",
+        "end": "落点1129",
+        "meters": 61.374,
+        "lineOfSight": false
+      },
+      {
+        "start": "北阶",
+        "end": "出口1130",
+        "meters": 61.3072,
+        "lineOfSight": true
+      },
+      {
+        "start": "北阶",
+        "end": "出口1131",
+        "meters": 75.5801,
+        "lineOfSight": false
+      },
+      {
+        "start": "北阶",
+        "end": "落点1132",
+        "meters": 68.5673,
+        "lineOfSight": false
+      },
+      {
+        "start": "金索桥",
+        "end": "出生",
+        "meters": 52.6402,
+        "lineOfSight": false
+      },
+      {
+        "start": "金索桥",
+        "end": "落点1129",
+        "meters": 100.8256,
+        "lineOfSight": false
+      },
+      {
+        "start": "金索桥",
+        "end": "出口1130",
+        "meters": 100.8839,
+        "lineOfSight": false
+      },
+      {
+        "start": "金索桥",
+        "end": "出口1131",
+        "meters": 49.6771,
+        "lineOfSight": false
+      },
+      {
+        "start": "金索桥",
+        "end": "落点1132",
+        "meters": 42.8388,
+        "lineOfSight": false
+      },
+      {
+        "start": "东北阶",
+        "end": "出生",
+        "meters": 60.8343,
+        "lineOfSight": false
+      },
+      {
+        "start": "东北阶",
+        "end": "落点1129",
+        "meters": 100.7957,
+        "lineOfSight": false
+      },
+      {
+        "start": "东北阶",
+        "end": "出口1130",
+        "meters": 91.902,
+        "lineOfSight": false
+      },
+      {
+        "start": "东北阶",
+        "end": "出口1131",
+        "meters": 33.4781,
+        "lineOfSight": false
+      },
+      {
+        "start": "东北阶",
+        "end": "落点1132",
+        "meters": 26.6399,
+        "lineOfSight": false
+      },
+      {
+        "start": "西拱",
+        "end": "出生",
+        "meters": 41.3275,
+        "lineOfSight": false
+      },
+      {
+        "start": "西拱",
+        "end": "落点1129",
+        "meters": 68.8783,
+        "lineOfSight": false
+      },
+      {
+        "start": "西拱",
+        "end": "出口1130",
+        "meters": 67.4314,
+        "lineOfSight": false
+      },
+      {
+        "start": "西拱",
+        "end": "出口1131",
+        "meters": 107.0909,
+        "lineOfSight": false
+      },
+      {
+        "start": "西拱",
+        "end": "落点1132",
+        "meters": 100.0782,
+        "lineOfSight": false
+      },
+      {
+        "start": "东拱",
+        "end": "出生",
+        "meters": 35.5523,
+        "lineOfSight": false
+      },
+      {
+        "start": "东拱",
+        "end": "落点1129",
+        "meters": 66.8294,
+        "lineOfSight": false
+      },
+      {
+        "start": "东拱",
+        "end": "出口1130",
+        "meters": 66.8994,
+        "lineOfSight": false
+      },
+      {
+        "start": "东拱",
+        "end": "出口1131",
+        "meters": 30.7384,
+        "lineOfSight": false
+      },
+      {
+        "start": "东拱",
+        "end": "落点1132",
+        "meters": 23.7257,
+        "lineOfSight": false
+      },
+      {
+        "start": "西栈道",
+        "end": "出生",
+        "meters": 71.1203,
+        "lineOfSight": false
+      },
+      {
+        "start": "西栈道",
+        "end": "落点1129",
+        "meters": 75.2603,
+        "lineOfSight": false
+      },
+      {
+        "start": "西栈道",
+        "end": "出口1130",
+        "meters": 68.8871,
+        "lineOfSight": false
+      },
+      {
+        "start": "西栈道",
+        "end": "出口1131",
+        "meters": 136.7232,
+        "lineOfSight": false
+      },
+      {
+        "start": "西栈道",
+        "end": "落点1132",
+        "meters": 129.7105,
+        "lineOfSight": false
+      },
+      {
+        "start": "南索桥",
+        "end": "出生",
+        "meters": 58.2294,
+        "lineOfSight": false
+      },
+      {
+        "start": "南索桥",
+        "end": "落点1129",
+        "meters": 34.436,
+        "lineOfSight": true
+      },
+      {
+        "start": "南索桥",
+        "end": "出口1130",
+        "meters": 27.9015,
+        "lineOfSight": true
+      },
+      {
+        "start": "南索桥",
+        "end": "出口1131",
+        "meters": 109.5877,
+        "lineOfSight": false
+      },
+      {
+        "start": "南索桥",
+        "end": "落点1132",
+        "meters": 100.1711,
+        "lineOfSight": false
+      },
+      {
+        "start": "南阶",
+        "end": "出生",
+        "meters": 28.2147,
+        "lineOfSight": true
+      },
+      {
+        "start": "南阶",
+        "end": "落点1129",
+        "meters": 20.7827,
+        "lineOfSight": true
+      },
+      {
+        "start": "南阶",
+        "end": "出口1130",
+        "meters": 20.0966,
+        "lineOfSight": true
+      },
+      {
+        "start": "南阶",
+        "end": "出口1131",
+        "meters": 76.8572,
+        "lineOfSight": false
+      },
+      {
+        "start": "南阶",
+        "end": "落点1132",
+        "meters": 69.8444,
+        "lineOfSight": false
+      },
+      {
+        "start": "东南桥",
+        "end": "出生",
+        "meters": 61.4733,
+        "lineOfSight": false
+      },
+      {
+        "start": "东南桥",
+        "end": "落点1129",
+        "meters": 22.4138,
+        "lineOfSight": true
+      },
+      {
+        "start": "东南桥",
+        "end": "出口1130",
+        "meters": 29.2202,
+        "lineOfSight": true
+      },
+      {
+        "start": "东南桥",
+        "end": "出口1131",
+        "meters": 55.2513,
+        "lineOfSight": false
+      },
+      {
+        "start": "东南桥",
+        "end": "落点1132",
+        "meters": 53.4811,
+        "lineOfSight": false
+      },
+      {
+        "start": "东山道",
+        "end": "出生",
+        "meters": 71.3717,
+        "lineOfSight": false
+      },
+      {
+        "start": "东山道",
+        "end": "落点1129",
+        "meters": 61.2475,
+        "lineOfSight": false
+      },
+      {
+        "start": "东山道",
+        "end": "出口1130",
+        "meters": 68.0683,
+        "lineOfSight": false
+      },
+      {
+        "start": "东山道",
+        "end": "出口1131",
+        "meters": 16.8848,
+        "lineOfSight": false
+      },
+      {
+        "start": "东山道",
+        "end": "落点1132",
+        "meters": 15.0638,
+        "lineOfSight": false
+      }
+    ],
+    "separatedRoutes": [],
+    "maskSha256": "91bc834e040f9bcc29270cd9ab4cd7cdb34577dedc5c97f72e0f009d585a1581",
+    "maskBytes": 10240,
+    "engineAccepted": false,
+    "serverNavigationPublished": false
+  },
+  "navigationPlanPath": "Docs/VerificationEvidence/hd50-48-33009-new-20261229-charstyle-v2/navigation-plan.json"
+}

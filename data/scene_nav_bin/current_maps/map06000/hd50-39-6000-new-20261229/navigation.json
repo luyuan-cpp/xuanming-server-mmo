@@ -1,0 +1,2475 @@
+{
+  "schemaVersion": 1,
+  "planSha256": "6463b9a4f3b6a5ef8232611d3a4af7b7c0ee1ec6e8b06114c3a7d1b22ff1a04f",
+  "navigationPlanSha256": "6463b9a4f3b6a5ef8232611d3a4af7b7c0ee1ec6e8b06114c3a7d1b22ff1a04f",
+  "source": {
+    "worldRect": {
+      "x": 0,
+      "y": 0,
+      "width": 160,
+      "height": 96
+    },
+    "effectiveWorldRect": {
+      "x": 9.9375,
+      "y": 4.15625,
+      "width": 140.125,
+      "height": 87.6875
+    },
+    "cellSize": 0.5,
+    "imageRect": {
+      "x": 636,
+      "y": 266,
+      "width": 8968,
+      "height": 5612
+    },
+    "referenceWidth": 1585,
+    "referenceHeight": 992,
+    "walkmaskColumns": 320,
+    "walkmaskRows": 192,
+    "spawnWorld": {
+      "x": 60,
+      "y": 0,
+      "z": 56
+    }
+  },
+  "stats": {
+    "walkableCells": 39451,
+    "totalCells": 61440,
+    "blockedCells": 21989,
+    "walkableFraction": 0.6421061197916667,
+    "effectiveCells": 49280,
+    "effectiveWalkableFraction": 0.8005478896103896,
+    "effectiveBlockedCells": 9829,
+    "outsideCells": 12160,
+    "componentCount": 1,
+    "componentSizes": [
+      39451
+    ],
+    "spawnComponent": 0,
+    "landmarks": {
+      "spawn": {
+        "world": {
+          "x": 60,
+          "y": 0,
+          "z": 56
+        },
+        "pixel": [
+          5853.517,
+          4185.773
+        ],
+        "cellRowCol": [
+          79,
+          120
+        ],
+        "component": 0
+      },
+      "到达1077": {
+        "world": {
+          "x": 19.25,
+          "y": 0,
+          "z": 11.75
+        },
+        "pixel": [
+          1088.856,
+          9353.215
+        ],
+        "cellRowCol": [
+          168,
+          38
+        ],
+        "component": 0
+      },
+      "出发1078": {
+        "world": {
+          "x": 12.25,
+          "y": 0,
+          "z": 11.75
+        },
+        "pixel": [
+          270.387,
+          9353.215
+        ],
+        "cellRowCol": [
+          168,
+          24
+        ],
+        "component": 0
+      },
+      "到达1079": {
+        "world": {
+          "x": 69.75,
+          "y": 0,
+          "z": 86.75
+        },
+        "pixel": [
+          6993.527,
+          594.84
+        ],
+        "cellRowCol": [
+          18,
+          139
+        ],
+        "component": 0
+      },
+      "出发1080": {
+        "world": {
+          "x": 62.75,
+          "y": 0,
+          "z": 86.75
+        },
+        "pixel": [
+          6175.058,
+          594.84
+        ],
+        "cellRowCol": [
+          18,
+          125
+        ],
+        "component": 0
+      },
+      "出发1085": {
+        "world": {
+          "x": 60.25,
+          "y": 0,
+          "z": 8.25
+        },
+        "pixel": [
+          5882.748,
+          9761.939
+        ],
+        "cellRowCol": [
+          175,
+          120
+        ],
+        "component": 0
+      },
+      "到达1086": {
+        "world": {
+          "x": 53.25,
+          "y": 0,
+          "z": 8.25
+        },
+        "pixel": [
+          5064.278,
+          9761.939
+        ],
+        "cellRowCol": [
+          175,
+          106
+        ],
+        "component": 0
+      },
+      "白坛": {
+        "world": {
+          "x": 49.712565,
+          "y": 0,
+          "z": 67.583542
+        },
+        "pixel": [
+          4650.667,
+          2833.067
+        ],
+        "cellRowCol": [
+          56,
+          99
+        ],
+        "component": 0
+      },
+      "白坛阶顶": {
+        "world": {
+          "x": 55.040234,
+          "y": 0,
+          "z": 63.27224
+        },
+        "pixel": [
+          5273.6,
+          3336.533
+        ],
+        "cellRowCol": [
+          65,
+          110
+        ],
+        "component": 0
+      },
+      "白坛阶脚": {
+        "world": {
+          "x": 59.930013,
+          "y": 0,
+          "z": 58.157135
+        },
+        "pixel": [
+          5845.333,
+          3933.867
+        ],
+        "cellRowCol": [
+          75,
+          119
+        ],
+        "component": 0
+      },
+      "石路西": {
+        "world": {
+          "x": 66.060482,
+          "y": 0,
+          "z": 56.476458
+        },
+        "pixel": [
+          6562.133,
+          4130.133
+        ],
+        "cellRowCol": [
+          79,
+          132
+        ],
+        "component": 0
+      },
+      "石路上弯": {
+        "world": {
+          "x": 80.364909,
+          "y": 0,
+          "z": 57.791771
+        },
+        "pixel": [
+          8234.667,
+          3976.533
+        ],
+        "cellRowCol": [
+          76,
+          160
+        ],
+        "component": 0
+      },
+      "石路上折": {
+        "world": {
+          "x": 85.327669,
+          "y": 0,
+          "z": 53.699687
+        },
+        "pixel": [
+          8814.933,
+          4454.4
+        ],
+        "cellRowCol": [
+          84,
+          170
+        ],
+        "component": 0
+      },
+      "石路中": {
+        "world": {
+          "x": 74.599349,
+          "y": 0,
+          "z": 49.023021
+        },
+        "pixel": [
+          7560.533,
+          5000.533
+        ],
+        "cellRowCol": [
+          93,
+          149
+        ],
+        "component": 0
+      },
+      "石路下折": {
+        "world": {
+          "x": 68.687826,
+          "y": 0,
+          "z": 43.25026
+        },
+        "pixel": [
+          6869.333,
+          5674.667
+        ],
+        "cellRowCol": [
+          105,
+          137
+        ],
+        "component": 0
+      },
+      "石路下弯": {
+        "world": {
+          "x": 76.569857,
+          "y": 0,
+          "z": 38.646667
+        },
+        "pixel": [
+          7790.933,
+          6212.267
+        ],
+        "cellRowCol": [
+          114,
+          153
+        ],
+        "component": 0
+      },
+      "石路东": {
+        "world": {
+          "x": 90.947266,
+          "y": 0,
+          "z": 38.646667
+        },
+        "pixel": [
+          9472.0,
+          6212.267
+        ],
+        "cellRowCol": [
+          114,
+          181
+        ],
+        "component": 0
+      },
+      "青坛北径": {
+        "world": {
+          "x": 93.355664,
+          "y": 0,
+          "z": 41.131146
+        },
+        "pixel": [
+          9753.6,
+          5922.133
+        ],
+        "cellRowCol": [
+          109,
+          186
+        ],
+        "component": 0
+      },
+      "青坛西径": {
+        "world": {
+          "x": 90.217448,
+          "y": 0,
+          "z": 32.800833
+        },
+        "pixel": [
+          9386.667,
+          6894.933
+        ],
+        "cellRowCol": [
+          126,
+          180
+        ],
+        "component": 0
+      },
+      "青坛阶脚": {
+        "world": {
+          "x": 98.245443,
+          "y": 0,
+          "z": 29.804844
+        },
+        "pixel": [
+          10325.333,
+          7244.8
+        ],
+        "cellRowCol": [
+          132,
+          196
+        ],
+        "component": 0
+      },
+      "青坛阶顶": {
+        "world": {
+          "x": 104.594857,
+          "y": 0,
+          "z": 34.627656
+        },
+        "pixel": [
+          11067.733,
+          6681.6
+        ],
+        "cellRowCol": [
+          122,
+          209
+        ],
+        "component": 0
+      },
+      "青坛": {
+        "world": {
+          "x": 110.725326,
+          "y": 0,
+          "z": 39.23125
+        },
+        "pixel": [
+          11784.533,
+          6144.0
+        ],
+        "cellRowCol": [
+          113,
+          221
+        ],
+        "component": 0
+      },
+      "北径": {
+        "world": {
+          "x": 91.677083,
+          "y": 0,
+          "z": 88.555469
+        },
+        "pixel": [
+          9557.333,
+          384.0
+        ],
+        "cellRowCol": [
+          14,
+          183
+        ],
+        "component": 0
+      },
+      "东北弯": {
+        "world": {
+          "x": 123.643099,
+          "y": 0,
+          "z": 83.148073
+        },
+        "pixel": [
+          13294.933,
+          1015.467
+        ],
+        "cellRowCol": [
+          25,
+          247
+        ],
+        "component": 0
+      },
+      "柳径": {
+        "world": {
+          "x": 114.812305,
+          "y": 0,
+          "z": 77.594531
+        },
+        "pixel": [
+          12262.4,
+          1664.0
+        ],
+        "cellRowCol": [
+          36,
+          229
+        ],
+        "component": 0
+      },
+      "中坪": {
+        "world": {
+          "x": 82.919271,
+          "y": 0,
+          "z": 66.998958
+        },
+        "pixel": [
+          8533.333,
+          2901.333
+        ],
+        "cellRowCol": [
+          58,
+          165
+        ],
+        "component": 0
+      },
+      "东缘": {
+        "world": {
+          "x": 142.837305,
+          "y": 0,
+          "z": 53.407396
+        },
+        "pixel": [
+          15539.2,
+          4488.533
+        ],
+        "cellRowCol": [
+          85,
+          285
+        ],
+        "component": 0
+      },
+      "西径": {
+        "world": {
+          "x": 30.95625,
+          "y": 0,
+          "z": 50.99599
+        },
+        "pixel": [
+          2457.6,
+          4770.133
+        ],
+        "cellRowCol": [
+          90,
+          61
+        ],
+        "component": 0
+      },
+      "西弯": {
+        "world": {
+          "x": 18.841276,
+          "y": 0,
+          "z": 41.131146
+        },
+        "pixel": [
+          1041.067,
+          5922.133
+        ],
+        "cellRowCol": [
+          109,
+          37
+        ],
+        "component": 0
+      },
+      "古墙西": {
+        "world": {
+          "x": 14.243424,
+          "y": 0,
+          "z": 24.105156
+        },
+        "pixel": [
+          503.467,
+          7910.4
+        ],
+        "cellRowCol": [
+          143,
+          28
+        ],
+        "component": 0
+      },
+      "古墙北": {
+        "world": {
+          "x": 51.902018,
+          "y": 0,
+          "z": 39.23125
+        },
+        "pixel": [
+          4906.667,
+          6144.0
+        ],
+        "cellRowCol": [
+          113,
+          103
+        ],
+        "component": 0
+      },
+      "南弯": {
+        "world": {
+          "x": 78.905273,
+          "y": 0,
+          "z": 16.140208
+        },
+        "pixel": [
+          8064.0,
+          8840.533
+        ],
+        "cellRowCol": [
+          159,
+          157
+        ],
+        "component": 0
+      },
+      "南径": {
+        "world": {
+          "x": 79.343164,
+          "y": 0,
+          "z": 26.881927
+        },
+        "pixel": [
+          8115.2,
+          7586.133
+        ],
+        "cellRowCol": [
+          138,
+          158
+        ],
+        "component": 0
+      },
+      "东南": {
+        "world": {
+          "x": 138.09349,
+          "y": 0,
+          "z": 22.20526
+        },
+        "pixel": [
+          14984.533,
+          8132.267
+        ],
+        "cellRowCol": [
+          147,
+          276
+        ],
+        "component": 0
+      },
+      "枫林东": {
+        "world": {
+          "x": 137.728581,
+          "y": 0,
+          "z": 39.596615
+        },
+        "pixel": [
+          14941.867,
+          6101.333
+        ],
+        "cellRowCol": [
+          112,
+          275
+        ],
+        "component": 0
+      }
+    },
+    "blockedLandmarks": {
+      "玉兰": {
+        "world": {
+          "x": 32.853776,
+          "y": 0,
+          "z": 66.852812
+        },
+        "pixel": [
+          2679.467,
+          2918.4
+        ],
+        "cellRowCol": [
+          58,
+          65
+        ],
+        "component": -1
+      },
+      "白栏": {
+        "world": {
+          "x": 47.45013,
+          "y": 0,
+          "z": 62.103073
+        },
+        "pixel": [
+          4386.133,
+          3473.067
+        ],
+        "cellRowCol": [
+          67,
+          94
+        ],
+        "component": -1
+      },
+      "青栏": {
+        "world": {
+          "x": 111.966016,
+          "y": 0,
+          "z": 33.385417
+        },
+        "pixel": [
+          11929.6,
+          6826.667
+        ],
+        "cellRowCol": [
+          125,
+          223
+        ],
+        "component": -1
+      },
+      "古墙": {
+        "world": {
+          "x": 38.327409,
+          "y": 0,
+          "z": 21.255313
+        },
+        "pixel": [
+          3319.467,
+          8243.2
+        ],
+        "cellRowCol": [
+          149,
+          76
+        ],
+        "component": -1
+      },
+      "枫根": {
+        "world": {
+          "x": 124.372917,
+          "y": 0,
+          "z": 42.957969
+        },
+        "pixel": [
+          13380.267,
+          5708.8
+        ],
+        "cellRowCol": [
+          106,
+          248
+        ],
+        "component": -1
+      },
+      "东岩": {
+        "world": {
+          "x": 100.872786,
+          "y": 0,
+          "z": 65.829792
+        },
+        "pixel": [
+          10632.533,
+          3037.867
+        ],
+        "cellRowCol": [
+          60,
+          201
+        ],
+        "component": -1
+      },
+      "西岩": {
+        "world": {
+          "x": 42.779297,
+          "y": 0,
+          "z": 44.346354
+        },
+        "pixel": [
+          3840.0,
+          5546.667
+        ],
+        "cellRowCol": [
+          103,
+          85
+        ],
+        "component": -1
+      },
+      "南岩": {
+        "world": {
+          "x": 88.465885,
+          "y": 0,
+          "z": 14.67875
+        },
+        "pixel": [
+          9181.867,
+          9011.2
+        ],
+        "cellRowCol": [
+          162,
+          176
+        ],
+        "component": -1
+      },
+      "柳根": {
+        "world": {
+          "x": 80.072982,
+          "y": 0,
+          "z": 74.452396
+        },
+        "pixel": [
+          8200.533,
+          2030.933
+        ],
+        "cellRowCol": [
+          43,
+          160
+        ],
+        "component": -1
+      },
+      "西墙古树": {
+        "world": {
+          "x": 32.634831,
+          "y": 0,
+          "z": 26.662708
+        },
+        "pixel": [
+          2653.867,
+          7611.733
+        ],
+        "cellRowCol": [
+          138,
+          65
+        ],
+        "component": -1
+      },
+      "中岩": {
+        "world": {
+          "x": 64.308919,
+          "y": 0,
+          "z": 32.873906
+        },
+        "pixel": [
+          6357.333,
+          6886.4
+        ],
+        "cellRowCol": [
+          126,
+          128
+        ],
+        "component": -1
+      },
+      "北石": {
+        "world": {
+          "x": 51.756055,
+          "y": 0,
+          "z": 80.80974
+        },
+        "pixel": [
+          4889.6,
+          1288.533
+        ],
+        "cellRowCol": [
+          30,
+          103
+        ],
+        "component": -1
+      },
+      "西南山石": {
+        "world": {
+          "x": 51.318164,
+          "y": 0,
+          "z": 18.916979
+        },
+        "pixel": [
+          4838.4,
+          8516.267
+        ],
+        "cellRowCol": [
+          154,
+          102
+        ],
+        "component": -1
+      },
+      "南枫": {
+        "world": {
+          "x": 95.764062,
+          "y": 0,
+          "z": 21.474531
+        },
+        "pixel": [
+          10035.2,
+          8217.6
+        ],
+        "cellRowCol": [
+          149,
+          191
+        ],
+        "component": -1
+      },
+      "南柳": {
+        "world": {
+          "x": 125.905534,
+          "y": 0,
+          "z": 8.17526
+        },
+        "pixel": [
+          13559.467,
+          9770.667
+        ],
+        "cellRowCol": [
+          175,
+          251
+        ],
+        "component": -1
+      }
+    },
+    "connectedRoutes": [
+      {
+        "start": "到达1077",
+        "end": "出发1078",
+        "meters": 7.0,
+        "lineOfSight": true,
+        "cornersXZ": [
+          [
+            19.25,
+            11.75
+          ],
+          [
+            12.25,
+            11.75
+          ]
+        ]
+      },
+      {
+        "start": "到达1079",
+        "end": "出发1080",
+        "meters": 7.0,
+        "lineOfSight": true,
+        "cornersXZ": [
+          [
+            69.75,
+            86.75
+          ],
+          [
+            62.75,
+            86.75
+          ]
+        ]
+      },
+      {
+        "start": "到达1086",
+        "end": "出发1085",
+        "meters": 7.0,
+        "lineOfSight": true,
+        "cornersXZ": [
+          [
+            53.25,
+            8.25
+          ],
+          [
+            60.25,
+            8.25
+          ]
+        ]
+      },
+      {
+        "start": "出发1078",
+        "end": "古墙西",
+        "meters": 12.515,
+        "lineOfSight": true,
+        "cornersXZ": [
+          [
+            12.25,
+            11.75
+          ],
+          [
+            14.243424,
+            24.105156
+          ]
+        ]
+      },
+      {
+        "start": "古墙西",
+        "end": "西弯",
+        "meters": 17.636,
+        "lineOfSight": true,
+        "cornersXZ": [
+          [
+            14.243424,
+            24.105156
+          ],
+          [
+            18.841276,
+            41.131146
+          ]
+        ]
+      },
+      {
+        "start": "西弯",
+        "end": "西径",
+        "meters": 15.623,
+        "lineOfSight": true,
+        "cornersXZ": [
+          [
+            18.841276,
+            41.131146
+          ],
+          [
+            30.95625,
+            50.99599
+          ]
+        ]
+      },
+      {
+        "start": "西径",
+        "end": "spawn",
+        "meters": 29.472,
+        "lineOfSight": true,
+        "cornersXZ": [
+          [
+            30.95625,
+            50.99599
+          ],
+          [
+            60,
+            56
+          ]
+        ]
+      },
+      {
+        "start": "出发1080",
+        "end": "北径",
+        "meters": 28.983,
+        "lineOfSight": true,
+        "cornersXZ": [
+          [
+            62.75,
+            86.75
+          ],
+          [
+            91.677083,
+            88.555469
+          ]
+        ]
+      },
+      {
+        "start": "北径",
+        "end": "东北弯",
+        "meters": 32.42,
+        "lineOfSight": true,
+        "cornersXZ": [
+          [
+            91.677083,
+            88.555469
+          ],
+          [
+            123.643099,
+            83.148073
+          ]
+        ]
+      },
+      {
+        "start": "东北弯",
+        "end": "柳径",
+        "meters": 10.432,
+        "lineOfSight": true,
+        "cornersXZ": [
+          [
+            123.643099,
+            83.148073
+          ],
+          [
+            114.812305,
+            77.594531
+          ]
+        ]
+      },
+      {
+        "start": "柳径",
+        "end": "中坪",
+        "meters": 33.607,
+        "lineOfSight": true,
+        "cornersXZ": [
+          [
+            114.812305,
+            77.594531
+          ],
+          [
+            82.919271,
+            66.998958
+          ]
+        ]
+      },
+      {
+        "start": "中坪",
+        "end": "石路上弯",
+        "meters": 9.555,
+        "lineOfSight": true,
+        "cornersXZ": [
+          [
+            82.919271,
+            66.998958
+          ],
+          [
+            80.364909,
+            57.791771
+          ]
+        ]
+      },
+      {
+        "start": "柳径",
+        "end": "东缘",
+        "meters": 37.334,
+        "lineOfSight": false,
+        "cornersXZ": [
+          [
+            114.812305,
+            77.594531
+          ],
+          [
+            119.51,
+            72.54125
+          ],
+          [
+            127.01,
+            65.04124999999999
+          ],
+          [
+            127.51,
+            64.54124999999999
+          ],
+          [
+            135.385,
+            60.41625
+          ],
+          [
+            142.837305,
+            53.407396
+          ]
+        ]
+      },
+      {
+        "start": "东缘",
+        "end": "枫林东",
+        "meters": 14.725,
+        "lineOfSight": true,
+        "cornersXZ": [
+          [
+            142.837305,
+            53.407396
+          ],
+          [
+            137.728581,
+            39.596615
+          ]
+        ]
+      },
+      {
+        "start": "枫林东",
+        "end": "东南",
+        "meters": 17.395,
+        "lineOfSight": true,
+        "cornersXZ": [
+          [
+            137.728581,
+            39.596615
+          ],
+          [
+            138.09349,
+            22.20526
+          ]
+        ]
+      },
+      {
+        "start": "出发1085",
+        "end": "南弯",
+        "meters": 20.261,
+        "lineOfSight": false,
+        "cornersXZ": [
+          [
+            60.25,
+            8.25
+          ],
+          [
+            71.00999999999999,
+            12.54125
+          ],
+          [
+            78.905273,
+            16.140208
+          ]
+        ]
+      },
+      {
+        "start": "南弯",
+        "end": "南径",
+        "meters": 10.751,
+        "lineOfSight": true,
+        "cornersXZ": [
+          [
+            78.905273,
+            16.140208
+          ],
+          [
+            79.343164,
+            26.881927
+          ]
+        ]
+      },
+      {
+        "start": "南径",
+        "end": "青坛阶脚",
+        "meters": 19.127,
+        "lineOfSight": true,
+        "cornersXZ": [
+          [
+            79.343164,
+            26.881927
+          ],
+          [
+            98.245443,
+            29.804844
+          ]
+        ]
+      },
+      {
+        "start": "白坛",
+        "end": "白坛阶顶",
+        "meters": 6.854,
+        "lineOfSight": true,
+        "cornersXZ": [
+          [
+            49.712565,
+            67.583542
+          ],
+          [
+            55.040234,
+            63.27224
+          ]
+        ]
+      },
+      {
+        "start": "白坛阶顶",
+        "end": "白坛阶脚",
+        "meters": 7.076,
+        "lineOfSight": true,
+        "cornersXZ": [
+          [
+            55.040234,
+            63.27224
+          ],
+          [
+            59.930013,
+            58.157135
+          ]
+        ]
+      },
+      {
+        "start": "白坛阶脚",
+        "end": "spawn",
+        "meters": 2.158,
+        "lineOfSight": true,
+        "cornersXZ": [
+          [
+            59.930013,
+            58.157135
+          ],
+          [
+            60,
+            56
+          ]
+        ]
+      },
+      {
+        "start": "spawn",
+        "end": "石路西",
+        "meters": 6.079,
+        "lineOfSight": true,
+        "cornersXZ": [
+          [
+            60,
+            56
+          ],
+          [
+            66.060482,
+            56.476458
+          ]
+        ]
+      },
+      {
+        "start": "石路西",
+        "end": "石路上弯",
+        "meters": 14.365,
+        "lineOfSight": true,
+        "cornersXZ": [
+          [
+            66.060482,
+            56.476458
+          ],
+          [
+            80.364909,
+            57.791771
+          ]
+        ]
+      },
+      {
+        "start": "石路上弯",
+        "end": "石路上折",
+        "meters": 6.432,
+        "lineOfSight": true,
+        "cornersXZ": [
+          [
+            80.364909,
+            57.791771
+          ],
+          [
+            85.327669,
+            53.699687
+          ]
+        ]
+      },
+      {
+        "start": "石路上折",
+        "end": "石路中",
+        "meters": 11.703,
+        "lineOfSight": true,
+        "cornersXZ": [
+          [
+            85.327669,
+            53.699687
+          ],
+          [
+            74.599349,
+            49.023021
+          ]
+        ]
+      },
+      {
+        "start": "石路中",
+        "end": "石路下折",
+        "meters": 8.263,
+        "lineOfSight": true,
+        "cornersXZ": [
+          [
+            74.599349,
+            49.023021
+          ],
+          [
+            68.687826,
+            43.25026
+          ]
+        ]
+      },
+      {
+        "start": "石路下折",
+        "end": "石路下弯",
+        "meters": 9.128,
+        "lineOfSight": true,
+        "cornersXZ": [
+          [
+            68.687826,
+            43.25026
+          ],
+          [
+            76.569857,
+            38.646667
+          ]
+        ]
+      },
+      {
+        "start": "石路下弯",
+        "end": "石路东",
+        "meters": 14.377,
+        "lineOfSight": true,
+        "cornersXZ": [
+          [
+            76.569857,
+            38.646667
+          ],
+          [
+            90.947266,
+            38.646667
+          ]
+        ]
+      },
+      {
+        "start": "石路东",
+        "end": "青坛北径",
+        "meters": 3.46,
+        "lineOfSight": true,
+        "cornersXZ": [
+          [
+            90.947266,
+            38.646667
+          ],
+          [
+            93.355664,
+            41.131146
+          ]
+        ]
+      },
+      {
+        "start": "青坛北径",
+        "end": "青坛西径",
+        "meters": 8.902,
+        "lineOfSight": true,
+        "cornersXZ": [
+          [
+            93.355664,
+            41.131146
+          ],
+          [
+            90.217448,
+            32.800833
+          ]
+        ]
+      },
+      {
+        "start": "青坛西径",
+        "end": "青坛阶脚",
+        "meters": 8.569,
+        "lineOfSight": true,
+        "cornersXZ": [
+          [
+            90.217448,
+            32.800833
+          ],
+          [
+            98.245443,
+            29.804844
+          ]
+        ]
+      },
+      {
+        "start": "青坛阶脚",
+        "end": "青坛阶顶",
+        "meters": 7.973,
+        "lineOfSight": true,
+        "cornersXZ": [
+          [
+            98.245443,
+            29.804844
+          ],
+          [
+            104.594857,
+            34.627656
+          ]
+        ]
+      },
+      {
+        "start": "青坛阶顶",
+        "end": "青坛",
+        "meters": 7.714,
+        "lineOfSight": true,
+        "cornersXZ": [
+          [
+            104.594857,
+            34.627656
+          ],
+          [
+            106.01,
+            36.16625
+          ],
+          [
+            110.725326,
+            39.23125
+          ]
+        ]
+      },
+      {
+        "start": "西弯",
+        "end": "古墙北",
+        "meters": 33.115,
+        "lineOfSight": true,
+        "cornersXZ": [
+          [
+            18.841276,
+            41.131146
+          ],
+          [
+            51.902018,
+            39.23125
+          ]
+        ]
+      },
+      {
+        "start": "古墙北",
+        "end": "石路下折",
+        "meters": 17.26,
+        "lineOfSight": true,
+        "cornersXZ": [
+          [
+            51.902018,
+            39.23125
+          ],
+          [
+            68.687826,
+            43.25026
+          ]
+        ]
+      },
+      {
+        "start": "出发1078",
+        "end": "到达1077",
+        "meters": 7.0,
+        "lineOfSight": true,
+        "cornersXZ": null
+      },
+      {
+        "start": "出发1080",
+        "end": "到达1079",
+        "meters": 7.0,
+        "lineOfSight": true,
+        "cornersXZ": null
+      },
+      {
+        "start": "出发1085",
+        "end": "到达1086",
+        "meters": 7.0,
+        "lineOfSight": true,
+        "cornersXZ": null
+      },
+      {
+        "start": "古墙西",
+        "end": "出发1078",
+        "meters": 12.515,
+        "lineOfSight": true,
+        "cornersXZ": null
+      },
+      {
+        "start": "西弯",
+        "end": "古墙西",
+        "meters": 17.636,
+        "lineOfSight": true,
+        "cornersXZ": null
+      },
+      {
+        "start": "西径",
+        "end": "西弯",
+        "meters": 15.623,
+        "lineOfSight": true,
+        "cornersXZ": null
+      },
+      {
+        "start": "spawn",
+        "end": "西径",
+        "meters": 29.472,
+        "lineOfSight": true,
+        "cornersXZ": null
+      },
+      {
+        "start": "北径",
+        "end": "出发1080",
+        "meters": 28.983,
+        "lineOfSight": true,
+        "cornersXZ": null
+      },
+      {
+        "start": "东北弯",
+        "end": "北径",
+        "meters": 32.652,
+        "lineOfSight": true,
+        "cornersXZ": null
+      },
+      {
+        "start": "柳径",
+        "end": "东北弯",
+        "meters": 10.432,
+        "lineOfSight": true,
+        "cornersXZ": null
+      },
+      {
+        "start": "中坪",
+        "end": "柳径",
+        "meters": 33.607,
+        "lineOfSight": true,
+        "cornersXZ": null
+      },
+      {
+        "start": "石路上弯",
+        "end": "中坪",
+        "meters": 9.555,
+        "lineOfSight": true,
+        "cornersXZ": null
+      },
+      {
+        "start": "东缘",
+        "end": "柳径",
+        "meters": 37.767,
+        "lineOfSight": false,
+        "cornersXZ": null
+      },
+      {
+        "start": "枫林东",
+        "end": "东缘",
+        "meters": 14.725,
+        "lineOfSight": true,
+        "cornersXZ": null
+      },
+      {
+        "start": "东南",
+        "end": "枫林东",
+        "meters": 17.395,
+        "lineOfSight": true,
+        "cornersXZ": null
+      },
+      {
+        "start": "南弯",
+        "end": "出发1085",
+        "meters": 20.261,
+        "lineOfSight": false,
+        "cornersXZ": null
+      },
+      {
+        "start": "南径",
+        "end": "南弯",
+        "meters": 10.751,
+        "lineOfSight": true,
+        "cornersXZ": null
+      },
+      {
+        "start": "青坛阶脚",
+        "end": "南径",
+        "meters": 19.127,
+        "lineOfSight": true,
+        "cornersXZ": null
+      },
+      {
+        "start": "白坛阶顶",
+        "end": "白坛",
+        "meters": 6.854,
+        "lineOfSight": true,
+        "cornersXZ": null
+      },
+      {
+        "start": "白坛阶脚",
+        "end": "白坛阶顶",
+        "meters": 7.076,
+        "lineOfSight": true,
+        "cornersXZ": null
+      },
+      {
+        "start": "spawn",
+        "end": "白坛阶脚",
+        "meters": 2.158,
+        "lineOfSight": true,
+        "cornersXZ": null
+      },
+      {
+        "start": "石路西",
+        "end": "spawn",
+        "meters": 6.079,
+        "lineOfSight": true,
+        "cornersXZ": null
+      },
+      {
+        "start": "石路上弯",
+        "end": "石路西",
+        "meters": 14.365,
+        "lineOfSight": true,
+        "cornersXZ": null
+      },
+      {
+        "start": "石路上折",
+        "end": "石路上弯",
+        "meters": 6.432,
+        "lineOfSight": true,
+        "cornersXZ": null
+      },
+      {
+        "start": "石路中",
+        "end": "石路上折",
+        "meters": 11.703,
+        "lineOfSight": true,
+        "cornersXZ": null
+      },
+      {
+        "start": "石路下折",
+        "end": "石路中",
+        "meters": 8.263,
+        "lineOfSight": true,
+        "cornersXZ": null
+      },
+      {
+        "start": "石路下弯",
+        "end": "石路下折",
+        "meters": 9.128,
+        "lineOfSight": true,
+        "cornersXZ": null
+      },
+      {
+        "start": "石路东",
+        "end": "石路下弯",
+        "meters": 14.377,
+        "lineOfSight": true,
+        "cornersXZ": null
+      },
+      {
+        "start": "青坛北径",
+        "end": "石路东",
+        "meters": 3.46,
+        "lineOfSight": true,
+        "cornersXZ": null
+      },
+      {
+        "start": "青坛西径",
+        "end": "青坛北径",
+        "meters": 8.902,
+        "lineOfSight": true,
+        "cornersXZ": null
+      },
+      {
+        "start": "青坛阶脚",
+        "end": "青坛西径",
+        "meters": 8.569,
+        "lineOfSight": true,
+        "cornersXZ": null
+      },
+      {
+        "start": "青坛阶顶",
+        "end": "青坛阶脚",
+        "meters": 7.973,
+        "lineOfSight": true,
+        "cornersXZ": null
+      },
+      {
+        "start": "青坛",
+        "end": "青坛阶顶",
+        "meters": 7.714,
+        "lineOfSight": true,
+        "cornersXZ": null
+      },
+      {
+        "start": "古墙北",
+        "end": "西弯",
+        "meters": 33.115,
+        "lineOfSight": true,
+        "cornersXZ": null
+      },
+      {
+        "start": "石路下折",
+        "end": "古墙北",
+        "meters": 17.26,
+        "lineOfSight": true,
+        "cornersXZ": null
+      },
+      {
+        "start": "spawn",
+        "end": "到达1077",
+        "meters": 63.478,
+        "lineOfSight": false,
+        "cornersXZ": null
+      },
+      {
+        "start": "spawn",
+        "end": "出发1078",
+        "meters": 65.856,
+        "lineOfSight": false,
+        "cornersXZ": null
+      },
+      {
+        "start": "spawn",
+        "end": "到达1079",
+        "meters": 43.254,
+        "lineOfSight": false,
+        "cornersXZ": null
+      },
+      {
+        "start": "spawn",
+        "end": "出发1080",
+        "meters": 46.244,
+        "lineOfSight": false,
+        "cornersXZ": null
+      },
+      {
+        "start": "spawn",
+        "end": "出发1085",
+        "meters": 48.934,
+        "lineOfSight": false,
+        "cornersXZ": null
+      },
+      {
+        "start": "spawn",
+        "end": "到达1086",
+        "meters": 53.436,
+        "lineOfSight": false,
+        "cornersXZ": null
+      },
+      {
+        "start": "spawn",
+        "end": "白坛",
+        "meters": 15.492,
+        "lineOfSight": true,
+        "cornersXZ": null
+      },
+      {
+        "start": "spawn",
+        "end": "青坛",
+        "meters": 60.577,
+        "lineOfSight": false,
+        "cornersXZ": null
+      },
+      {
+        "start": "到达1077",
+        "end": "spawn",
+        "meters": 68.817,
+        "lineOfSight": false,
+        "cornersXZ": null
+      },
+      {
+        "start": "到达1077",
+        "end": "到达1079",
+        "meters": 106.531,
+        "lineOfSight": false,
+        "cornersXZ": null
+      },
+      {
+        "start": "到达1077",
+        "end": "出发1080",
+        "meters": 99.628,
+        "lineOfSight": false,
+        "cornersXZ": null
+      },
+      {
+        "start": "到达1077",
+        "end": "出发1085",
+        "meters": 42.709,
+        "lineOfSight": true,
+        "cornersXZ": null
+      },
+      {
+        "start": "到达1077",
+        "end": "到达1086",
+        "meters": 35.744,
+        "lineOfSight": true,
+        "cornersXZ": null
+      },
+      {
+        "start": "到达1077",
+        "end": "白坛",
+        "meters": 78.477,
+        "lineOfSight": false,
+        "cornersXZ": null
+      },
+      {
+        "start": "到达1077",
+        "end": "青坛",
+        "meters": 101.056,
+        "lineOfSight": false,
+        "cornersXZ": null
+      },
+      {
+        "start": "出发1078",
+        "end": "spawn",
+        "meters": 70.65,
+        "lineOfSight": false,
+        "cornersXZ": null
+      },
+      {
+        "start": "出发1078",
+        "end": "到达1079",
+        "meters": 107.431,
+        "lineOfSight": false,
+        "cornersXZ": null
+      },
+      {
+        "start": "出发1078",
+        "end": "出发1080",
+        "meters": 100.529,
+        "lineOfSight": false,
+        "cornersXZ": null
+      },
+      {
+        "start": "出发1078",
+        "end": "出发1085",
+        "meters": 49.059,
+        "lineOfSight": true,
+        "cornersXZ": null
+      },
+      {
+        "start": "出发1078",
+        "end": "到达1086",
+        "meters": 42.093,
+        "lineOfSight": true,
+        "cornersXZ": null
+      },
+      {
+        "start": "出发1078",
+        "end": "白坛",
+        "meters": 81.162,
+        "lineOfSight": false,
+        "cornersXZ": null
+      },
+      {
+        "start": "出发1078",
+        "end": "青坛",
+        "meters": 107.34,
+        "lineOfSight": false,
+        "cornersXZ": null
+      },
+      {
+        "start": "到达1079",
+        "end": "spawn",
+        "meters": 43.254,
+        "lineOfSight": false,
+        "cornersXZ": null
+      },
+      {
+        "start": "到达1079",
+        "end": "到达1077",
+        "meters": 110.773,
+        "lineOfSight": false,
+        "cornersXZ": null
+      },
+      {
+        "start": "到达1079",
+        "end": "出发1078",
+        "meters": 109.557,
+        "lineOfSight": false,
+        "cornersXZ": null
+      },
+      {
+        "start": "到达1079",
+        "end": "出发1085",
+        "meters": 88.114,
+        "lineOfSight": false,
+        "cornersXZ": null
+      },
+      {
+        "start": "到达1079",
+        "end": "到达1086",
+        "meters": 92.616,
+        "lineOfSight": false,
+        "cornersXZ": null
+      },
+      {
+        "start": "到达1079",
+        "end": "白坛",
+        "meters": 55.046,
+        "lineOfSight": false,
+        "cornersXZ": null
+      },
+      {
+        "start": "到达1079",
+        "end": "青坛",
+        "meters": 80.431,
+        "lineOfSight": false,
+        "cornersXZ": null
+      },
+      {
+        "start": "出发1080",
+        "end": "spawn",
+        "meters": 46.244,
+        "lineOfSight": false,
+        "cornersXZ": null
+      },
+      {
+        "start": "出发1080",
+        "end": "到达1077",
+        "meters": 103.737,
+        "lineOfSight": false,
+        "cornersXZ": null
+      },
+      {
+        "start": "出发1080",
+        "end": "出发1078",
+        "meters": 102.521,
+        "lineOfSight": false,
+        "cornersXZ": null
+      },
+      {
+        "start": "出发1080",
+        "end": "出发1085",
+        "meters": 91.104,
+        "lineOfSight": false,
+        "cornersXZ": null
+      },
+      {
+        "start": "出发1080",
+        "end": "到达1086",
+        "meters": 95.606,
+        "lineOfSight": false,
+        "cornersXZ": null
+      },
+      {
+        "start": "出发1080",
+        "end": "白坛",
+        "meters": 58.037,
+        "lineOfSight": false,
+        "cornersXZ": null
+      },
+      {
+        "start": "出发1080",
+        "end": "青坛",
+        "meters": 83.872,
+        "lineOfSight": false,
+        "cornersXZ": null
+      },
+      {
+        "start": "出发1085",
+        "end": "spawn",
+        "meters": 48.877,
+        "lineOfSight": false,
+        "cornersXZ": null
+      },
+      {
+        "start": "出发1085",
+        "end": "到达1077",
+        "meters": 41.149,
+        "lineOfSight": true,
+        "cornersXZ": null
+      },
+      {
+        "start": "出发1085",
+        "end": "出发1078",
+        "meters": 49.059,
+        "lineOfSight": true,
+        "cornersXZ": null
+      },
+      {
+        "start": "出发1085",
+        "end": "到达1079",
+        "meters": 88.114,
+        "lineOfSight": false,
+        "cornersXZ": null
+      },
+      {
+        "start": "出发1085",
+        "end": "出发1080",
+        "meters": 91.209,
+        "lineOfSight": false,
+        "cornersXZ": null
+      },
+      {
+        "start": "出发1085",
+        "end": "白坛",
+        "meters": 62.728,
+        "lineOfSight": false,
+        "cornersXZ": null
+      },
+      {
+        "start": "出发1085",
+        "end": "青坛",
+        "meters": 59.451,
+        "lineOfSight": false,
+        "cornersXZ": null
+      },
+      {
+        "start": "到达1086",
+        "end": "spawn",
+        "meters": 53.379,
+        "lineOfSight": false,
+        "cornersXZ": null
+      },
+      {
+        "start": "到达1086",
+        "end": "到达1077",
+        "meters": 34.18,
+        "lineOfSight": true,
+        "cornersXZ": null
+      },
+      {
+        "start": "到达1086",
+        "end": "出发1078",
+        "meters": 42.093,
+        "lineOfSight": true,
+        "cornersXZ": null
+      },
+      {
+        "start": "到达1086",
+        "end": "到达1079",
+        "meters": 92.616,
+        "lineOfSight": false,
+        "cornersXZ": null
+      },
+      {
+        "start": "到达1086",
+        "end": "出发1080",
+        "meters": 95.711,
+        "lineOfSight": false,
+        "cornersXZ": null
+      },
+      {
+        "start": "到达1086",
+        "end": "白坛",
+        "meters": 67.23,
+        "lineOfSight": false,
+        "cornersXZ": null
+      },
+      {
+        "start": "到达1086",
+        "end": "青坛",
+        "meters": 66.138,
+        "lineOfSight": false,
+        "cornersXZ": null
+      },
+      {
+        "start": "白坛",
+        "end": "spawn",
+        "meters": 15.492,
+        "lineOfSight": true,
+        "cornersXZ": null
+      },
+      {
+        "start": "白坛",
+        "end": "到达1077",
+        "meters": 75.278,
+        "lineOfSight": false,
+        "cornersXZ": null
+      },
+      {
+        "start": "白坛",
+        "end": "出发1078",
+        "meters": 78.327,
+        "lineOfSight": false,
+        "cornersXZ": null
+      },
+      {
+        "start": "白坛",
+        "end": "到达1079",
+        "meters": 55.046,
+        "lineOfSight": false,
+        "cornersXZ": null
+      },
+      {
+        "start": "白坛",
+        "end": "出发1080",
+        "meters": 58.037,
+        "lineOfSight": false,
+        "cornersXZ": null
+      },
+      {
+        "start": "白坛",
+        "end": "出发1085",
+        "meters": 62.903,
+        "lineOfSight": false,
+        "cornersXZ": null
+      },
+      {
+        "start": "白坛",
+        "end": "到达1086",
+        "meters": 67.23,
+        "lineOfSight": false,
+        "cornersXZ": null
+      },
+      {
+        "start": "白坛",
+        "end": "青坛",
+        "meters": 75.965,
+        "lineOfSight": false,
+        "cornersXZ": null
+      },
+      {
+        "start": "青坛",
+        "end": "spawn",
+        "meters": 60.577,
+        "lineOfSight": false,
+        "cornersXZ": null
+      },
+      {
+        "start": "青坛",
+        "end": "到达1077",
+        "meters": 99.477,
+        "lineOfSight": false,
+        "cornersXZ": null
+      },
+      {
+        "start": "青坛",
+        "end": "出发1078",
+        "meters": 108.376,
+        "lineOfSight": false,
+        "cornersXZ": null
+      },
+      {
+        "start": "青坛",
+        "end": "到达1079",
+        "meters": 79.703,
+        "lineOfSight": false,
+        "cornersXZ": null
+      },
+      {
+        "start": "青坛",
+        "end": "出发1080",
+        "meters": 82.822,
+        "lineOfSight": false,
+        "cornersXZ": null
+      },
+      {
+        "start": "青坛",
+        "end": "出发1085",
+        "meters": 59.451,
+        "lineOfSight": false,
+        "cornersXZ": null
+      },
+      {
+        "start": "青坛",
+        "end": "到达1086",
+        "meters": 66.642,
+        "lineOfSight": false,
+        "cornersXZ": null
+      },
+      {
+        "start": "青坛",
+        "end": "白坛",
+        "meters": 75.965,
+        "lineOfSight": false,
+        "cornersXZ": null
+      },
+      {
+        "start": "白坛阶顶",
+        "end": "spawn",
+        "meters": 8.803,
+        "lineOfSight": true,
+        "cornersXZ": null
+      },
+      {
+        "start": "石路上弯",
+        "end": "spawn",
+        "meters": 20.444,
+        "lineOfSight": true,
+        "cornersXZ": null
+      },
+      {
+        "start": "石路上折",
+        "end": "spawn",
+        "meters": 25.432,
+        "lineOfSight": true,
+        "cornersXZ": null
+      },
+      {
+        "start": "石路中",
+        "end": "spawn",
+        "meters": 16.181,
+        "lineOfSight": true,
+        "cornersXZ": null
+      },
+      {
+        "start": "石路下折",
+        "end": "spawn",
+        "meters": 15.428,
+        "lineOfSight": true,
+        "cornersXZ": null
+      },
+      {
+        "start": "石路下弯",
+        "end": "spawn",
+        "meters": 23.994,
+        "lineOfSight": true,
+        "cornersXZ": null
+      },
+      {
+        "start": "石路东",
+        "end": "spawn",
+        "meters": 36.196,
+        "lineOfSight": true,
+        "cornersXZ": null
+      },
+      {
+        "start": "青坛北径",
+        "end": "spawn",
+        "meters": 36.797,
+        "lineOfSight": true,
+        "cornersXZ": null
+      },
+      {
+        "start": "青坛西径",
+        "end": "spawn",
+        "meters": 38.151,
+        "lineOfSight": false,
+        "cornersXZ": null
+      },
+      {
+        "start": "青坛阶脚",
+        "end": "spawn",
+        "meters": 46.593,
+        "lineOfSight": false,
+        "cornersXZ": null
+      },
+      {
+        "start": "青坛阶顶",
+        "end": "spawn",
+        "meters": 53.097,
+        "lineOfSight": false,
+        "cornersXZ": null
+      },
+      {
+        "start": "北径",
+        "end": "spawn",
+        "meters": 46.373,
+        "lineOfSight": false,
+        "cornersXZ": null
+      },
+      {
+        "start": "东北弯",
+        "end": "spawn",
+        "meters": 69.207,
+        "lineOfSight": false,
+        "cornersXZ": null
+      },
+      {
+        "start": "柳径",
+        "end": "spawn",
+        "meters": 58.916,
+        "lineOfSight": true,
+        "cornersXZ": null
+      },
+      {
+        "start": "中坪",
+        "end": "spawn",
+        "meters": 25.422,
+        "lineOfSight": true,
+        "cornersXZ": null
+      },
+      {
+        "start": "东缘",
+        "end": "spawn",
+        "meters": 84.198,
+        "lineOfSight": true,
+        "cornersXZ": null
+      },
+      {
+        "start": "西弯",
+        "end": "spawn",
+        "meters": 43.837,
+        "lineOfSight": false,
+        "cornersXZ": null
+      },
+      {
+        "start": "古墙西",
+        "end": "spawn",
+        "meters": 58.687,
+        "lineOfSight": false,
+        "cornersXZ": null
+      },
+      {
+        "start": "古墙北",
+        "end": "spawn",
+        "meters": 18.622,
+        "lineOfSight": true,
+        "cornersXZ": null
+      },
+      {
+        "start": "南弯",
+        "end": "spawn",
+        "meters": 44.885,
+        "lineOfSight": false,
+        "cornersXZ": null
+      },
+      {
+        "start": "南径",
+        "end": "spawn",
+        "meters": 34.957,
+        "lineOfSight": true,
+        "cornersXZ": null
+      },
+      {
+        "start": "东南",
+        "end": "spawn",
+        "meters": 94.25,
+        "lineOfSight": false,
+        "cornersXZ": null
+      },
+      {
+        "start": "枫林东",
+        "end": "spawn",
+        "meters": 80.425,
+        "lineOfSight": false,
+        "cornersXZ": null
+      },
+      {
+        "start": "spawn",
+        "end": "白坛阶顶",
+        "meters": 8.803,
+        "lineOfSight": true,
+        "cornersXZ": null
+      },
+      {
+        "start": "spawn",
+        "end": "石路上弯",
+        "meters": 20.444,
+        "lineOfSight": true,
+        "cornersXZ": null
+      },
+      {
+        "start": "spawn",
+        "end": "石路上折",
+        "meters": 25.432,
+        "lineOfSight": true,
+        "cornersXZ": null
+      },
+      {
+        "start": "spawn",
+        "end": "石路中",
+        "meters": 16.181,
+        "lineOfSight": true,
+        "cornersXZ": null
+      },
+      {
+        "start": "spawn",
+        "end": "石路下折",
+        "meters": 15.428,
+        "lineOfSight": true,
+        "cornersXZ": null
+      },
+      {
+        "start": "spawn",
+        "end": "石路下弯",
+        "meters": 23.994,
+        "lineOfSight": true,
+        "cornersXZ": null
+      },
+      {
+        "start": "spawn",
+        "end": "石路东",
+        "meters": 35.481,
+        "lineOfSight": true,
+        "cornersXZ": null
+      },
+      {
+        "start": "spawn",
+        "end": "青坛北径",
+        "meters": 36.797,
+        "lineOfSight": true,
+        "cornersXZ": null
+      },
+      {
+        "start": "spawn",
+        "end": "青坛西径",
+        "meters": 38.151,
+        "lineOfSight": false,
+        "cornersXZ": null
+      },
+      {
+        "start": "spawn",
+        "end": "青坛阶脚",
+        "meters": 46.593,
+        "lineOfSight": false,
+        "cornersXZ": null
+      },
+      {
+        "start": "spawn",
+        "end": "青坛阶顶",
+        "meters": 53.097,
+        "lineOfSight": false,
+        "cornersXZ": null
+      },
+      {
+        "start": "spawn",
+        "end": "北径",
+        "meters": 46.373,
+        "lineOfSight": false,
+        "cornersXZ": null
+      },
+      {
+        "start": "spawn",
+        "end": "东北弯",
+        "meters": 69.211,
+        "lineOfSight": false,
+        "cornersXZ": null
+      },
+      {
+        "start": "spawn",
+        "end": "柳径",
+        "meters": 58.913,
+        "lineOfSight": true,
+        "cornersXZ": null
+      },
+      {
+        "start": "spawn",
+        "end": "中坪",
+        "meters": 25.422,
+        "lineOfSight": true,
+        "cornersXZ": null
+      },
+      {
+        "start": "spawn",
+        "end": "东缘",
+        "meters": 82.993,
+        "lineOfSight": true,
+        "cornersXZ": null
+      },
+      {
+        "start": "spawn",
+        "end": "西弯",
+        "meters": 43.837,
+        "lineOfSight": false,
+        "cornersXZ": null
+      },
+      {
+        "start": "spawn",
+        "end": "古墙西",
+        "meters": 58.1,
+        "lineOfSight": false,
+        "cornersXZ": null
+      },
+      {
+        "start": "spawn",
+        "end": "古墙北",
+        "meters": 18.622,
+        "lineOfSight": true,
+        "cornersXZ": null
+      },
+      {
+        "start": "spawn",
+        "end": "南弯",
+        "meters": 44.885,
+        "lineOfSight": false,
+        "cornersXZ": null
+      },
+      {
+        "start": "spawn",
+        "end": "南径",
+        "meters": 34.957,
+        "lineOfSight": true,
+        "cornersXZ": null
+      },
+      {
+        "start": "spawn",
+        "end": "东南",
+        "meters": 88.264,
+        "lineOfSight": false,
+        "cornersXZ": null
+      },
+      {
+        "start": "spawn",
+        "end": "枫林东",
+        "meters": 80.425,
+        "lineOfSight": false,
+        "cornersXZ": null
+      }
+    ],
+    "separatedRoutes": [],
+    "maskSha256": "915060e118395db8147c8f6ac6f7c7b2c34a4c6da6e9d5c734ced30c2a3422cd",
+    "maskBytes": 7680,
+    "engineAccepted": false,
+    "serverNavigationPublished": false
+  },
+  "navigationPlanPath": "Docs/VerificationEvidence/hd50-39-6000-new-20261229/navigation-plan.json"
+}

@@ -1,0 +1,1710 @@
+{
+  "schemaVersion": 1,
+  "source": {
+    "worldRect": {
+      "x": 0.0,
+      "y": -56.2139892578125,
+      "width": 348.1640625,
+      "height": 464.21875
+    },
+    "effectiveWorldRect": {
+      "x": 0.0,
+      "y": 0.0,
+      "width": 340.00396728515625,
+      "height": 408.0047607421875
+    },
+    "cellSize": 1.5,
+    "imageRect": {
+      "x": 0,
+      "y": 0,
+      "width": 13696,
+      "height": 16384
+    },
+    "referenceWidth": 13696,
+    "referenceHeight": 16384,
+    "walkmaskColumns": 233,
+    "walkmaskRows": 310,
+    "spawnWorld": {
+      "x": 56.667327880859375,
+      "y": 0.0,
+      "z": 134.8682403564453
+    }
+  },
+  "planSha256": "8b628356adabf89b39f808b3a490ef5724a5f403ec9acf8a4b8d05872e753a93",
+  "navigationPlanSha256": "8b628356adabf89b39f808b3a490ef5724a5f403ec9acf8a4b8d05872e753a93",
+  "cellCount": 72230,
+  "effectiveCellCount": 61971,
+  "paddedCells": 10259,
+  "walkableCellCount": 48571,
+  "blockedInImage": 13400,
+  "removedIslandCells": 9,
+  "componentCount": 1,
+  "effectiveAreaM2": 138723.23732357472,
+  "walkableAreaM2": 108726.34702091664,
+  "walkableEffectiveRatio": 0.7837644876129171,
+  "cellRatioInImage": 0.7837698278226912,
+  "wholeGridRatio": 0.672449120863907,
+  "weighting": "Actual clipped cell area inside effectiveWorldRect, including clipped perimeter, excluding transparent padding.",
+  "triggerChecks": {
+    "exit-1042": {
+      "center": [
+        216.75,
+        340.54
+      ],
+      "radius": 3.2,
+      "testedCellCenters": 13,
+      "blockedCellCenters": 0,
+      "edgeDistance": 67.46476074218748
+    },
+    "exit-1046": {
+      "center": [
+        5.25,
+        15.04
+      ],
+      "radius": 3.2,
+      "testedCellCenters": 13,
+      "blockedCellCenters": 0,
+      "edgeDistance": 5.25
+    },
+    "exit-1047": {
+      "center": [
+        17.25,
+        19.54
+      ],
+      "radius": 3.2,
+      "testedCellCenters": 13,
+      "blockedCellCenters": 0,
+      "edgeDistance": 17.25
+    },
+    "exit-1074": {
+      "center": [
+        282.75,
+        193.54
+      ],
+      "radius": 3.2,
+      "testedCellCenters": 13,
+      "blockedCellCenters": 0,
+      "edgeDistance": 57.25396728515625
+    }
+  },
+  "routes": [
+    {
+      "start": "spawn",
+      "end": "landing-1041",
+      "complete": true,
+      "polyCount": 36,
+      "straight": false
+    },
+    {
+      "start": "spawn",
+      "end": "exit-1042",
+      "complete": true,
+      "polyCount": 36,
+      "straight": false
+    },
+    {
+      "start": "spawn",
+      "end": "landing-1045",
+      "complete": true,
+      "polyCount": 9,
+      "straight": true
+    },
+    {
+      "start": "spawn",
+      "end": "exit-1046",
+      "complete": true,
+      "polyCount": 11,
+      "straight": true
+    },
+    {
+      "start": "spawn",
+      "end": "exit-1047",
+      "complete": true,
+      "polyCount": 8,
+      "straight": true
+    },
+    {
+      "start": "spawn",
+      "end": "landing-1048",
+      "complete": true,
+      "polyCount": 8,
+      "straight": true
+    },
+    {
+      "start": "spawn",
+      "end": "landing-1073",
+      "complete": true,
+      "polyCount": 31,
+      "straight": false
+    },
+    {
+      "start": "spawn",
+      "end": "exit-1074",
+      "complete": true,
+      "polyCount": 31,
+      "straight": false
+    },
+    {
+      "start": "landing-1041",
+      "end": "exit-1042",
+      "complete": true,
+      "polyCount": 1,
+      "straight": true
+    },
+    {
+      "start": "landing-1041",
+      "end": "landing-1045",
+      "complete": true,
+      "polyCount": 48,
+      "straight": false
+    },
+    {
+      "start": "landing-1041",
+      "end": "exit-1046",
+      "complete": true,
+      "polyCount": 47,
+      "straight": false
+    },
+    {
+      "start": "landing-1041",
+      "end": "exit-1047",
+      "complete": true,
+      "polyCount": 47,
+      "straight": false
+    },
+    {
+      "start": "landing-1041",
+      "end": "landing-1048",
+      "complete": true,
+      "polyCount": 47,
+      "straight": false
+    },
+    {
+      "start": "landing-1041",
+      "end": "landing-1073",
+      "complete": true,
+      "polyCount": 35,
+      "straight": false
+    },
+    {
+      "start": "landing-1041",
+      "end": "exit-1074",
+      "complete": true,
+      "polyCount": 35,
+      "straight": false
+    },
+    {
+      "start": "exit-1042",
+      "end": "landing-1045",
+      "complete": true,
+      "polyCount": 48,
+      "straight": false
+    },
+    {
+      "start": "exit-1042",
+      "end": "exit-1046",
+      "complete": true,
+      "polyCount": 47,
+      "straight": false
+    },
+    {
+      "start": "exit-1042",
+      "end": "exit-1047",
+      "complete": true,
+      "polyCount": 47,
+      "straight": false
+    },
+    {
+      "start": "exit-1042",
+      "end": "landing-1048",
+      "complete": true,
+      "polyCount": 47,
+      "straight": false
+    },
+    {
+      "start": "exit-1042",
+      "end": "landing-1073",
+      "complete": true,
+      "polyCount": 29,
+      "straight": false
+    },
+    {
+      "start": "exit-1042",
+      "end": "exit-1074",
+      "complete": true,
+      "polyCount": 35,
+      "straight": false
+    },
+    {
+      "start": "landing-1045",
+      "end": "exit-1046",
+      "complete": true,
+      "polyCount": 2,
+      "straight": true
+    },
+    {
+      "start": "landing-1045",
+      "end": "exit-1047",
+      "complete": true,
+      "polyCount": 2,
+      "straight": true
+    },
+    {
+      "start": "landing-1045",
+      "end": "landing-1048",
+      "complete": true,
+      "polyCount": 2,
+      "straight": true
+    },
+    {
+      "start": "landing-1045",
+      "end": "landing-1073",
+      "complete": true,
+      "polyCount": 39,
+      "straight": true
+    },
+    {
+      "start": "landing-1045",
+      "end": "exit-1074",
+      "complete": true,
+      "polyCount": 39,
+      "straight": true
+    },
+    {
+      "start": "exit-1046",
+      "end": "exit-1047",
+      "complete": true,
+      "polyCount": 1,
+      "straight": true
+    },
+    {
+      "start": "exit-1046",
+      "end": "landing-1048",
+      "complete": true,
+      "polyCount": 1,
+      "straight": true
+    },
+    {
+      "start": "exit-1046",
+      "end": "landing-1073",
+      "complete": true,
+      "polyCount": 32,
+      "straight": true
+    },
+    {
+      "start": "exit-1046",
+      "end": "exit-1074",
+      "complete": true,
+      "polyCount": 32,
+      "straight": true
+    },
+    {
+      "start": "exit-1047",
+      "end": "landing-1048",
+      "complete": true,
+      "polyCount": 1,
+      "straight": true
+    },
+    {
+      "start": "exit-1047",
+      "end": "landing-1073",
+      "complete": true,
+      "polyCount": 38,
+      "straight": true
+    },
+    {
+      "start": "exit-1047",
+      "end": "exit-1074",
+      "complete": true,
+      "polyCount": 38,
+      "straight": true
+    },
+    {
+      "start": "landing-1048",
+      "end": "landing-1073",
+      "complete": true,
+      "polyCount": 32,
+      "straight": true
+    },
+    {
+      "start": "landing-1048",
+      "end": "exit-1074",
+      "complete": true,
+      "polyCount": 32,
+      "straight": true
+    },
+    {
+      "start": "landing-1073",
+      "end": "exit-1074",
+      "complete": true,
+      "polyCount": 1,
+      "straight": true
+    },
+    {
+      "start": "spawn",
+      "end": "north_path",
+      "complete": true,
+      "polyCount": 45,
+      "straight": false
+    },
+    {
+      "start": "spawn",
+      "end": "north_fork",
+      "complete": true,
+      "polyCount": 36,
+      "straight": false
+    },
+    {
+      "start": "spawn",
+      "end": "west_lane",
+      "complete": true,
+      "polyCount": 11,
+      "straight": false
+    },
+    {
+      "start": "spawn",
+      "end": "terrace",
+      "complete": true,
+      "polyCount": 12,
+      "straight": false
+    },
+    {
+      "start": "spawn",
+      "end": "barn_yard",
+      "complete": true,
+      "polyCount": 16,
+      "straight": false
+    },
+    {
+      "start": "spawn",
+      "end": "barn_steps",
+      "complete": true,
+      "polyCount": 20,
+      "straight": false
+    },
+    {
+      "start": "spawn",
+      "end": "granary_foot",
+      "complete": true,
+      "polyCount": 16,
+      "straight": false
+    },
+    {
+      "start": "spawn",
+      "end": "north_plaza",
+      "complete": true,
+      "polyCount": 21,
+      "straight": false
+    },
+    {
+      "start": "spawn",
+      "end": "south_plaza",
+      "complete": true,
+      "polyCount": 20,
+      "straight": false
+    },
+    {
+      "start": "spawn",
+      "end": "plaza_west",
+      "complete": true,
+      "polyCount": 14,
+      "straight": false
+    },
+    {
+      "start": "spawn",
+      "end": "plaza_east",
+      "complete": true,
+      "polyCount": 27,
+      "straight": false
+    },
+    {
+      "start": "spawn",
+      "end": "bridge_w",
+      "complete": true,
+      "polyCount": 30,
+      "straight": false
+    },
+    {
+      "start": "spawn",
+      "end": "bridge_e",
+      "complete": true,
+      "polyCount": 51,
+      "straight": false
+    },
+    {
+      "start": "spawn",
+      "end": "east_lane",
+      "complete": true,
+      "polyCount": 57,
+      "straight": false
+    },
+    {
+      "start": "spawn",
+      "end": "quay_landed",
+      "complete": true,
+      "polyCount": 27,
+      "straight": false
+    },
+    {
+      "start": "spawn",
+      "end": "quay_top",
+      "complete": true,
+      "polyCount": 31,
+      "straight": false
+    },
+    {
+      "start": "spawn",
+      "end": "ferry_landed",
+      "complete": true,
+      "polyCount": 35,
+      "straight": false
+    },
+    {
+      "start": "spawn",
+      "end": "ferry_top",
+      "complete": true,
+      "polyCount": 36,
+      "straight": false
+    },
+    {
+      "start": "spawn",
+      "end": "deck",
+      "complete": true,
+      "polyCount": 46,
+      "straight": false
+    },
+    {
+      "start": "spawn",
+      "end": "under_canopy",
+      "complete": true,
+      "polyCount": 35,
+      "straight": false
+    },
+    {
+      "start": "spawn",
+      "end": "mulberry",
+      "complete": true,
+      "polyCount": 9,
+      "straight": false
+    },
+    {
+      "start": "spawn",
+      "end": "wheel_view",
+      "complete": true,
+      "polyCount": 12,
+      "straight": false
+    },
+    {
+      "start": "spawn",
+      "end": "south_fork",
+      "complete": true,
+      "polyCount": 4,
+      "straight": true
+    },
+    {
+      "start": "spawn",
+      "end": "south_road",
+      "complete": true,
+      "polyCount": 14,
+      "straight": true
+    },
+    {
+      "start": "spawn",
+      "end": "meadow",
+      "complete": true,
+      "polyCount": 17,
+      "straight": true
+    },
+    {
+      "start": "spawn",
+      "end": "north_approach",
+      "complete": true,
+      "polyCount": 34,
+      "straight": false
+    },
+    {
+      "start": "spawn",
+      "end": "west_exit",
+      "complete": true,
+      "polyCount": 4,
+      "straight": true
+    },
+    {
+      "start": "spawn",
+      "end": "lower_curve",
+      "complete": true,
+      "polyCount": 9,
+      "straight": true
+    },
+    {
+      "start": "spawn",
+      "end": "left_bypass",
+      "complete": true,
+      "polyCount": 8,
+      "straight": true
+    },
+    {
+      "start": "spawn",
+      "end": "reeds",
+      "complete": true,
+      "polyCount": 52,
+      "straight": false
+    },
+    {
+      "start": "plaza_east",
+      "end": "north_path",
+      "complete": true,
+      "polyCount": 23,
+      "straight": false
+    },
+    {
+      "start": "plaza_east",
+      "end": "north_fork",
+      "complete": true,
+      "polyCount": 14,
+      "straight": false
+    },
+    {
+      "start": "plaza_east",
+      "end": "west_lane",
+      "complete": true,
+      "polyCount": 27,
+      "straight": false
+    },
+    {
+      "start": "plaza_east",
+      "end": "terrace",
+      "complete": true,
+      "polyCount": 26,
+      "straight": false
+    },
+    {
+      "start": "plaza_east",
+      "end": "barn_yard",
+      "complete": true,
+      "polyCount": 14,
+      "straight": true
+    },
+    {
+      "start": "plaza_east",
+      "end": "barn_steps",
+      "complete": true,
+      "polyCount": 18,
+      "straight": true
+    },
+    {
+      "start": "plaza_east",
+      "end": "granary_foot",
+      "complete": true,
+      "polyCount": 14,
+      "straight": true
+    },
+    {
+      "start": "plaza_east",
+      "end": "north_plaza",
+      "complete": true,
+      "polyCount": 3,
+      "straight": true
+    },
+    {
+      "start": "plaza_east",
+      "end": "south_plaza",
+      "complete": true,
+      "polyCount": 8,
+      "straight": false
+    },
+    {
+      "start": "plaza_east",
+      "end": "plaza_west",
+      "complete": true,
+      "polyCount": 12,
+      "straight": false
+    },
+    {
+      "start": "plaza_east",
+      "end": "bridge_w",
+      "complete": true,
+      "polyCount": 16,
+      "straight": false
+    },
+    {
+      "start": "plaza_east",
+      "end": "bridge_e",
+      "complete": true,
+      "polyCount": 25,
+      "straight": false
+    },
+    {
+      "start": "plaza_east",
+      "end": "east_lane",
+      "complete": true,
+      "polyCount": 31,
+      "straight": false
+    },
+    {
+      "start": "plaza_east",
+      "end": "quay_landed",
+      "complete": true,
+      "polyCount": 4,
+      "straight": true
+    },
+    {
+      "start": "plaza_east",
+      "end": "quay_top",
+      "complete": true,
+      "polyCount": 8,
+      "straight": false
+    },
+    {
+      "start": "plaza_east",
+      "end": "ferry_landed",
+      "complete": true,
+      "polyCount": 8,
+      "straight": true
+    },
+    {
+      "start": "plaza_east",
+      "end": "ferry_top",
+      "complete": true,
+      "polyCount": 15,
+      "straight": false
+    },
+    {
+      "start": "plaza_east",
+      "end": "deck",
+      "complete": true,
+      "polyCount": 20,
+      "straight": false
+    },
+    {
+      "start": "plaza_east",
+      "end": "under_canopy",
+      "complete": true,
+      "polyCount": 12,
+      "straight": false
+    },
+    {
+      "start": "plaza_east",
+      "end": "mulberry",
+      "complete": true,
+      "polyCount": 26,
+      "straight": false
+    },
+    {
+      "start": "plaza_east",
+      "end": "wheel_view",
+      "complete": true,
+      "polyCount": 11,
+      "straight": false
+    },
+    {
+      "start": "plaza_east",
+      "end": "south_fork",
+      "complete": true,
+      "polyCount": 23,
+      "straight": false
+    },
+    {
+      "start": "plaza_east",
+      "end": "south_road",
+      "complete": true,
+      "polyCount": 16,
+      "straight": true
+    },
+    {
+      "start": "plaza_east",
+      "end": "meadow",
+      "complete": true,
+      "polyCount": 20,
+      "straight": false
+    },
+    {
+      "start": "plaza_east",
+      "end": "north_approach",
+      "complete": true,
+      "polyCount": 12,
+      "straight": true
+    },
+    {
+      "start": "plaza_east",
+      "end": "west_exit",
+      "complete": true,
+      "polyCount": 29,
+      "straight": false
+    },
+    {
+      "start": "plaza_east",
+      "end": "lower_curve",
+      "complete": true,
+      "polyCount": 28,
+      "straight": true
+    },
+    {
+      "start": "plaza_east",
+      "end": "left_bypass",
+      "complete": true,
+      "polyCount": 22,
+      "straight": false
+    },
+    {
+      "start": "plaza_east",
+      "end": "reeds",
+      "complete": true,
+      "polyCount": 26,
+      "straight": false
+    },
+    {
+      "start": "bridge_w",
+      "end": "bridge_e",
+      "complete": true,
+      "polyCount": 10,
+      "straight": true
+    },
+    {
+      "start": "quay_landed",
+      "end": "quay_top",
+      "complete": true,
+      "polyCount": 5,
+      "straight": true
+    },
+    {
+      "start": "ferry_landed",
+      "end": "ferry_top",
+      "complete": true,
+      "polyCount": 6,
+      "straight": true
+    },
+    {
+      "start": "barn_steps",
+      "end": "granary_foot",
+      "complete": true,
+      "polyCount": 5,
+      "straight": true
+    },
+    {
+      "start": "landing-1041",
+      "end": "spawn",
+      "complete": true,
+      "polyCount": 34,
+      "straight": false
+    },
+    {
+      "start": "exit-1042",
+      "end": "spawn",
+      "complete": true,
+      "polyCount": 34,
+      "straight": false
+    },
+    {
+      "start": "landing-1045",
+      "end": "spawn",
+      "complete": true,
+      "polyCount": 12,
+      "straight": true
+    },
+    {
+      "start": "exit-1046",
+      "end": "spawn",
+      "complete": true,
+      "polyCount": 11,
+      "straight": true
+    },
+    {
+      "start": "exit-1047",
+      "end": "spawn",
+      "complete": true,
+      "polyCount": 11,
+      "straight": true
+    },
+    {
+      "start": "landing-1048",
+      "end": "spawn",
+      "complete": true,
+      "polyCount": 11,
+      "straight": true
+    },
+    {
+      "start": "landing-1073",
+      "end": "spawn",
+      "complete": true,
+      "polyCount": 31,
+      "straight": false
+    },
+    {
+      "start": "exit-1074",
+      "end": "spawn",
+      "complete": true,
+      "polyCount": 31,
+      "straight": false
+    },
+    {
+      "start": "exit-1042",
+      "end": "landing-1041",
+      "complete": true,
+      "polyCount": 1,
+      "straight": true
+    },
+    {
+      "start": "landing-1045",
+      "end": "landing-1041",
+      "complete": true,
+      "polyCount": 52,
+      "straight": false
+    },
+    {
+      "start": "exit-1046",
+      "end": "landing-1041",
+      "complete": true,
+      "polyCount": 51,
+      "straight": false
+    },
+    {
+      "start": "exit-1047",
+      "end": "landing-1041",
+      "complete": true,
+      "polyCount": 51,
+      "straight": false
+    },
+    {
+      "start": "landing-1048",
+      "end": "landing-1041",
+      "complete": true,
+      "polyCount": 51,
+      "straight": false
+    },
+    {
+      "start": "landing-1073",
+      "end": "landing-1041",
+      "complete": true,
+      "polyCount": 36,
+      "straight": false
+    },
+    {
+      "start": "exit-1074",
+      "end": "landing-1041",
+      "complete": true,
+      "polyCount": 35,
+      "straight": false
+    },
+    {
+      "start": "landing-1045",
+      "end": "exit-1042",
+      "complete": true,
+      "polyCount": 44,
+      "straight": false
+    },
+    {
+      "start": "exit-1046",
+      "end": "exit-1042",
+      "complete": true,
+      "polyCount": 43,
+      "straight": false
+    },
+    {
+      "start": "exit-1047",
+      "end": "exit-1042",
+      "complete": true,
+      "polyCount": 43,
+      "straight": false
+    },
+    {
+      "start": "landing-1048",
+      "end": "exit-1042",
+      "complete": true,
+      "polyCount": 43,
+      "straight": false
+    },
+    {
+      "start": "landing-1073",
+      "end": "exit-1042",
+      "complete": true,
+      "polyCount": 28,
+      "straight": false
+    },
+    {
+      "start": "exit-1074",
+      "end": "exit-1042",
+      "complete": true,
+      "polyCount": 35,
+      "straight": false
+    },
+    {
+      "start": "exit-1046",
+      "end": "landing-1045",
+      "complete": true,
+      "polyCount": 2,
+      "straight": true
+    },
+    {
+      "start": "exit-1047",
+      "end": "landing-1045",
+      "complete": true,
+      "polyCount": 2,
+      "straight": true
+    },
+    {
+      "start": "landing-1048",
+      "end": "landing-1045",
+      "complete": true,
+      "polyCount": 2,
+      "straight": true
+    },
+    {
+      "start": "landing-1073",
+      "end": "landing-1045",
+      "complete": true,
+      "polyCount": 44,
+      "straight": true
+    },
+    {
+      "start": "exit-1074",
+      "end": "landing-1045",
+      "complete": true,
+      "polyCount": 44,
+      "straight": true
+    },
+    {
+      "start": "exit-1047",
+      "end": "exit-1046",
+      "complete": true,
+      "polyCount": 1,
+      "straight": true
+    },
+    {
+      "start": "landing-1048",
+      "end": "exit-1046",
+      "complete": true,
+      "polyCount": 1,
+      "straight": true
+    },
+    {
+      "start": "landing-1073",
+      "end": "exit-1046",
+      "complete": true,
+      "polyCount": 40,
+      "straight": true
+    },
+    {
+      "start": "exit-1074",
+      "end": "exit-1046",
+      "complete": true,
+      "polyCount": 40,
+      "straight": true
+    },
+    {
+      "start": "landing-1048",
+      "end": "exit-1047",
+      "complete": true,
+      "polyCount": 1,
+      "straight": true
+    },
+    {
+      "start": "landing-1073",
+      "end": "exit-1047",
+      "complete": true,
+      "polyCount": 40,
+      "straight": true
+    },
+    {
+      "start": "exit-1074",
+      "end": "exit-1047",
+      "complete": true,
+      "polyCount": 40,
+      "straight": true
+    },
+    {
+      "start": "landing-1073",
+      "end": "landing-1048",
+      "complete": true,
+      "polyCount": 34,
+      "straight": true
+    },
+    {
+      "start": "exit-1074",
+      "end": "landing-1048",
+      "complete": true,
+      "polyCount": 34,
+      "straight": true
+    },
+    {
+      "start": "exit-1074",
+      "end": "landing-1073",
+      "complete": true,
+      "polyCount": 1,
+      "straight": true
+    },
+    {
+      "start": "north_path",
+      "end": "spawn",
+      "complete": true,
+      "polyCount": 43,
+      "straight": false
+    },
+    {
+      "start": "north_fork",
+      "end": "spawn",
+      "complete": true,
+      "polyCount": 34,
+      "straight": false
+    },
+    {
+      "start": "west_lane",
+      "end": "spawn",
+      "complete": true,
+      "polyCount": 11,
+      "straight": false
+    },
+    {
+      "start": "terrace",
+      "end": "spawn",
+      "complete": true,
+      "polyCount": 12,
+      "straight": false
+    },
+    {
+      "start": "barn_yard",
+      "end": "spawn",
+      "complete": true,
+      "polyCount": 16,
+      "straight": false
+    },
+    {
+      "start": "barn_steps",
+      "end": "spawn",
+      "complete": true,
+      "polyCount": 20,
+      "straight": false
+    },
+    {
+      "start": "granary_foot",
+      "end": "spawn",
+      "complete": true,
+      "polyCount": 16,
+      "straight": false
+    },
+    {
+      "start": "north_plaza",
+      "end": "spawn",
+      "complete": true,
+      "polyCount": 21,
+      "straight": false
+    },
+    {
+      "start": "south_plaza",
+      "end": "spawn",
+      "complete": true,
+      "polyCount": 20,
+      "straight": false
+    },
+    {
+      "start": "plaza_west",
+      "end": "spawn",
+      "complete": true,
+      "polyCount": 14,
+      "straight": false
+    },
+    {
+      "start": "plaza_east",
+      "end": "spawn",
+      "complete": true,
+      "polyCount": 27,
+      "straight": false
+    },
+    {
+      "start": "bridge_w",
+      "end": "spawn",
+      "complete": true,
+      "polyCount": 36,
+      "straight": false
+    },
+    {
+      "start": "bridge_e",
+      "end": "spawn",
+      "complete": true,
+      "polyCount": 45,
+      "straight": false
+    },
+    {
+      "start": "east_lane",
+      "end": "spawn",
+      "complete": true,
+      "polyCount": 51,
+      "straight": false
+    },
+    {
+      "start": "quay_landed",
+      "end": "spawn",
+      "complete": true,
+      "polyCount": 26,
+      "straight": false
+    },
+    {
+      "start": "quay_top",
+      "end": "spawn",
+      "complete": true,
+      "polyCount": 30,
+      "straight": false
+    },
+    {
+      "start": "ferry_landed",
+      "end": "spawn",
+      "complete": true,
+      "polyCount": 35,
+      "straight": false
+    },
+    {
+      "start": "ferry_top",
+      "end": "spawn",
+      "complete": true,
+      "polyCount": 35,
+      "straight": false
+    },
+    {
+      "start": "deck",
+      "end": "spawn",
+      "complete": true,
+      "polyCount": 40,
+      "straight": false
+    },
+    {
+      "start": "under_canopy",
+      "end": "spawn",
+      "complete": true,
+      "polyCount": 34,
+      "straight": false
+    },
+    {
+      "start": "mulberry",
+      "end": "spawn",
+      "complete": true,
+      "polyCount": 9,
+      "straight": false
+    },
+    {
+      "start": "wheel_view",
+      "end": "spawn",
+      "complete": true,
+      "polyCount": 16,
+      "straight": false
+    },
+    {
+      "start": "south_fork",
+      "end": "spawn",
+      "complete": true,
+      "polyCount": 4,
+      "straight": true
+    },
+    {
+      "start": "south_road",
+      "end": "spawn",
+      "complete": true,
+      "polyCount": 14,
+      "straight": true
+    },
+    {
+      "start": "meadow",
+      "end": "spawn",
+      "complete": true,
+      "polyCount": 13,
+      "straight": true
+    },
+    {
+      "start": "north_approach",
+      "end": "spawn",
+      "complete": true,
+      "polyCount": 32,
+      "straight": false
+    },
+    {
+      "start": "west_exit",
+      "end": "spawn",
+      "complete": true,
+      "polyCount": 4,
+      "straight": true
+    },
+    {
+      "start": "lower_curve",
+      "end": "spawn",
+      "complete": true,
+      "polyCount": 9,
+      "straight": true
+    },
+    {
+      "start": "left_bypass",
+      "end": "spawn",
+      "complete": true,
+      "polyCount": 8,
+      "straight": true
+    },
+    {
+      "start": "reeds",
+      "end": "spawn",
+      "complete": true,
+      "polyCount": 46,
+      "straight": false
+    },
+    {
+      "start": "north_path",
+      "end": "plaza_east",
+      "complete": true,
+      "polyCount": 23,
+      "straight": false
+    },
+    {
+      "start": "north_fork",
+      "end": "plaza_east",
+      "complete": true,
+      "polyCount": 14,
+      "straight": false
+    },
+    {
+      "start": "west_lane",
+      "end": "plaza_east",
+      "complete": true,
+      "polyCount": 27,
+      "straight": false
+    },
+    {
+      "start": "terrace",
+      "end": "plaza_east",
+      "complete": true,
+      "polyCount": 26,
+      "straight": false
+    },
+    {
+      "start": "barn_yard",
+      "end": "plaza_east",
+      "complete": true,
+      "polyCount": 14,
+      "straight": true
+    },
+    {
+      "start": "barn_steps",
+      "end": "plaza_east",
+      "complete": true,
+      "polyCount": 18,
+      "straight": true
+    },
+    {
+      "start": "granary_foot",
+      "end": "plaza_east",
+      "complete": true,
+      "polyCount": 14,
+      "straight": true
+    },
+    {
+      "start": "north_plaza",
+      "end": "plaza_east",
+      "complete": true,
+      "polyCount": 3,
+      "straight": true
+    },
+    {
+      "start": "south_plaza",
+      "end": "plaza_east",
+      "complete": true,
+      "polyCount": 8,
+      "straight": false
+    },
+    {
+      "start": "plaza_west",
+      "end": "plaza_east",
+      "complete": true,
+      "polyCount": 12,
+      "straight": false
+    },
+    {
+      "start": "bridge_w",
+      "end": "plaza_east",
+      "complete": true,
+      "polyCount": 16,
+      "straight": false
+    },
+    {
+      "start": "bridge_e",
+      "end": "plaza_east",
+      "complete": true,
+      "polyCount": 25,
+      "straight": false
+    },
+    {
+      "start": "east_lane",
+      "end": "plaza_east",
+      "complete": true,
+      "polyCount": 31,
+      "straight": false
+    },
+    {
+      "start": "quay_landed",
+      "end": "plaza_east",
+      "complete": true,
+      "polyCount": 4,
+      "straight": true
+    },
+    {
+      "start": "quay_top",
+      "end": "plaza_east",
+      "complete": true,
+      "polyCount": 8,
+      "straight": false
+    },
+    {
+      "start": "ferry_landed",
+      "end": "plaza_east",
+      "complete": true,
+      "polyCount": 8,
+      "straight": true
+    },
+    {
+      "start": "ferry_top",
+      "end": "plaza_east",
+      "complete": true,
+      "polyCount": 15,
+      "straight": false
+    },
+    {
+      "start": "deck",
+      "end": "plaza_east",
+      "complete": true,
+      "polyCount": 20,
+      "straight": false
+    },
+    {
+      "start": "under_canopy",
+      "end": "plaza_east",
+      "complete": true,
+      "polyCount": 12,
+      "straight": false
+    },
+    {
+      "start": "mulberry",
+      "end": "plaza_east",
+      "complete": true,
+      "polyCount": 26,
+      "straight": false
+    },
+    {
+      "start": "wheel_view",
+      "end": "plaza_east",
+      "complete": true,
+      "polyCount": 11,
+      "straight": false
+    },
+    {
+      "start": "south_fork",
+      "end": "plaza_east",
+      "complete": true,
+      "polyCount": 23,
+      "straight": false
+    },
+    {
+      "start": "south_road",
+      "end": "plaza_east",
+      "complete": true,
+      "polyCount": 21,
+      "straight": true
+    },
+    {
+      "start": "meadow",
+      "end": "plaza_east",
+      "complete": true,
+      "polyCount": 20,
+      "straight": false
+    },
+    {
+      "start": "north_approach",
+      "end": "plaza_east",
+      "complete": true,
+      "polyCount": 12,
+      "straight": true
+    },
+    {
+      "start": "west_exit",
+      "end": "plaza_east",
+      "complete": true,
+      "polyCount": 30,
+      "straight": false
+    },
+    {
+      "start": "lower_curve",
+      "end": "plaza_east",
+      "complete": true,
+      "polyCount": 28,
+      "straight": true
+    },
+    {
+      "start": "left_bypass",
+      "end": "plaza_east",
+      "complete": true,
+      "polyCount": 16,
+      "straight": false
+    },
+    {
+      "start": "reeds",
+      "end": "plaza_east",
+      "complete": true,
+      "polyCount": 26,
+      "straight": false
+    },
+    {
+      "start": "bridge_e",
+      "end": "bridge_w",
+      "complete": true,
+      "polyCount": 10,
+      "straight": true
+    },
+    {
+      "start": "quay_top",
+      "end": "quay_landed",
+      "complete": true,
+      "polyCount": 5,
+      "straight": true
+    },
+    {
+      "start": "ferry_top",
+      "end": "ferry_landed",
+      "complete": true,
+      "polyCount": 6,
+      "straight": true
+    },
+    {
+      "start": "granary_foot",
+      "end": "barn_steps",
+      "complete": true,
+      "polyCount": 5,
+      "straight": true
+    }
+  ],
+  "portalPaths": [
+    {
+      "to": "landing-1041",
+      "xyz": [
+        [
+          56.667327880859375,
+          0,
+          134.8682403564453
+        ],
+        [
+          64.00999999999999,
+          0,
+          160.01
+        ],
+        [
+          70.51,
+          0,
+          177.76
+        ],
+        [
+          82.51,
+          0,
+          192.76
+        ],
+        [
+          160.01,
+          0,
+          256.01
+        ],
+        [
+          195.01,
+          0,
+          275.51
+        ],
+        [
+          213.01,
+          0,
+          295.01
+        ],
+        [
+          222.75,
+          0,
+          336.04
+        ]
+      ]
+    },
+    {
+      "to": "exit-1042",
+      "xyz": [
+        [
+          56.667327880859375,
+          0,
+          134.8682403564453
+        ],
+        [
+          64.00999999999999,
+          0,
+          160.01
+        ],
+        [
+          70.51,
+          0,
+          177.76
+        ],
+        [
+          82.51,
+          0,
+          192.76
+        ],
+        [
+          160.01,
+          0,
+          256.01
+        ],
+        [
+          195.01,
+          0,
+          275.51
+        ],
+        [
+          213.01,
+          0,
+          295.01
+        ],
+        [
+          216.75,
+          0,
+          340.54
+        ]
+      ]
+    },
+    {
+      "to": "landing-1045",
+      "xyz": [
+        [
+          56.667327880859375,
+          0,
+          134.8682403564453
+        ],
+        [
+          32.01,
+          0,
+          64.00999999999999
+        ],
+        [
+          5.25,
+          0,
+          7.54
+        ]
+      ]
+    },
+    {
+      "to": "exit-1046",
+      "xyz": [
+        [
+          56.667327880859375,
+          0,
+          134.8682403564453
+        ],
+        [
+          5.25,
+          0,
+          15.04
+        ]
+      ]
+    },
+    {
+      "to": "exit-1047",
+      "xyz": [
+        [
+          56.667327880859375,
+          0,
+          134.8682403564453
+        ],
+        [
+          17.25,
+          0,
+          19.54
+        ]
+      ]
+    },
+    {
+      "to": "landing-1048",
+      "xyz": [
+        [
+          56.667327880859375,
+          0,
+          134.8682403564453
+        ],
+        [
+          32.01,
+          0,
+          64.00999999999999
+        ],
+        [
+          17.25,
+          0,
+          27.04
+        ]
+      ]
+    },
+    {
+      "to": "landing-1073",
+      "xyz": [
+        [
+          56.667327880859375,
+          0,
+          134.8682403564453
+        ],
+        [
+          108.01,
+          0,
+          146.51
+        ],
+        [
+          114.01,
+          0,
+          148.01
+        ],
+        [
+          153.01,
+          0,
+          164.26
+        ],
+        [
+          256.01,
+          0,
+          192.01
+        ],
+        [
+          275.25,
+          0,
+          193.54
+        ]
+      ]
+    },
+    {
+      "to": "exit-1074",
+      "xyz": [
+        [
+          56.667327880859375,
+          0,
+          134.8682403564453
+        ],
+        [
+          108.01,
+          0,
+          146.51
+        ],
+        [
+          114.01,
+          0,
+          148.01
+        ],
+        [
+          153.01,
+          0,
+          164.26
+        ],
+        [
+          256.01,
+          0,
+          192.01
+        ],
+        [
+          282.75,
+          0,
+          193.54
+        ]
+      ]
+    }
+  ]
+}

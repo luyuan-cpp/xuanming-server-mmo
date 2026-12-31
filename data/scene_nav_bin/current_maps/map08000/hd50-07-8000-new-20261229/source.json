@@ -1,0 +1,61 @@
+{
+  "schemaVersion": 2,
+  "key": "map08000",
+  "sceneId": 8000,
+  "revision": "hd50-07-8000-new-20261229",
+  "name": "云纹太极崖",
+  "appearance": "normal",
+  "resourceRoot": "World/QdaoMaps20261102/map08000/hd50-07-8000-new-20261229/normal/bcec2a6df03038e1bb79a8fd8526c5ad5ccbc118f51800d536351c28673fd74a/",
+  "hasAlpha": false,
+  "clientOnly": false,
+  "authoritativeServerRegistered": true,
+  "artStatus": "formal_tiles_overview",
+  "layoutPixels": {
+    "width": 2048,
+    "height": 1536
+  },
+  "layoutSha256": "bcec2a6df03038e1bb79a8fd8526c5ad5ccbc118f51800d536351c28673fd74a",
+  "layoutDerivation": "2:1 by area from 4K overview. Original navigation layout dimensions preserved.",
+  "worldRect": {
+    "x": 0.0,
+    "y": 0.0,
+    "width": 192.0,
+    "height": 144.0
+  },
+  "effectiveWorldRect": {
+    "x": 0.0,
+    "y": 0.0,
+    "width": 192.0,
+    "height": 144.0
+  },
+  "cellSize": 0.5,
+  "walkmaskColumns": 384,
+  "walkmaskRows": 288,
+  "spawnWorld": {
+    "x": 134.25,
+    "y": 0.0,
+    "z": 82.75
+  },
+  "imageRect": {
+    "x": 0,
+    "y": 0,
+    "width": 16384,
+    "height": 12288
+  },
+  "referenceWidth": 16384,
+  "referenceHeight": 12288,
+  "navigationPlanPath": "Docs/VerificationEvidence/hd50-07-8000-new-20261229/navigation-plan.json",
+  "navigationPlanSha256": "da2c6af6524b9745319403d1ee91792a62b7f0ef4ae7aa1a53a28e46aeb35562",
+  "navigationSha256": "dc4908757a6619121402af20d601d8c2c28ddddf39854cc2692e8725964aa2de",
+  "walkmaskSha256": "004cb3a10c8f834b037032339a48c77f60da6450bef8f2a4fa118dc26800fa7f",
+  "walkmaskPackedSha256": "7d59fd652e111619e60432afcec7a9b2fe182728d7000fda68cd3807202ff055",
+  "maskEncoding": "base64-msb-first-row-major-top-to-bottom",
+  "walkableCellCount": 86117,
+  "navigationStatus": "offline_bake_verified",
+  "serverNavigationRevision": "hd50-07-8000-new-20261229",
+  "sourceMasterPath": "designs/hd50-07-8000-new-20261229/plates/terrain_plate_16k.png",
+  "sourceMasterSha256": "0f9a1780717d901888fab44628c34144910493ad7b73b2539808ec5ecb356d67",
+  "sourceMasterBytes": 277726752,
+  "runtimeEngineAcceptance": false,
+  "sceneBinSha256": "6be6bc52b1edc367f9291993dc35f9b74232f826dd221a2d3e938d29879a469b"
+}

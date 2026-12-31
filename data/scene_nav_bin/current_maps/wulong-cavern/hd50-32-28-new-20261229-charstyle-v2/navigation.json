@@ -1,0 +1,46 @@
+{
+  "totalCells": 61440,
+  "effectiveCells": 49392,
+  "walkableCells": 23706,
+  "blockedEffectiveCells": 25686,
+  "disabledPadding": 12048,
+  "walkablePercentEffective": 47.9956,
+  "walkablePercentFull": 38.584,
+  "targetPercent": 80,
+  "removedIsolated": 16,
+  "shape": [
+    192,
+    320
+  ],
+  "encoding": "base64-msb-first-row-major-top-to-bottom",
+  "cellSize": 0.5,
+  "components": 1,
+  "triggerCoverage": {
+    "1154": {
+      "x": 2.75,
+      "z": 41.25,
+      "radius": 3.2,
+      "centersInside": 124,
+      "walkable": 124,
+      "overhangMeters": 0.45
+    },
+    "1156": {
+      "x": 70.75,
+      "z": 20.75,
+      "radius": 3.2,
+      "centersInside": 129,
+      "walkable": 129,
+      "overhangMeters": 0
+    },
+    "1157": {
+      "x": 144.75,
+      "z": 66.75,
+      "radius": 3.2,
+      "centersInside": 117,
+      "walkable": 117,
+      "overhangMeters": 1.16875
+    }
+  },
+  "maskSha256": "f0ff935cdc01a18751ff5f02bb5a3ad8c8655d0ab8fa31267b6b1de560142f09",
+  "packedSha256": "123b5f84f1f80cfea273db9eb109d8220cb11030e8fbe243b3ba314c7c0575b2"
+}

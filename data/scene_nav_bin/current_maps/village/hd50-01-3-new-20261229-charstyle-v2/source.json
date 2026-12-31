@@ -1,0 +1,59 @@
+{
+  "worldRect": {
+    "x": 0.0,
+    "y": 0.0,
+    "width": 288.0,
+    "height": 256.0
+  },
+  "effectiveWorldRect": {
+    "x": 0.0,
+    "y": 29.671875,
+    "width": 271.59375,
+    "height": 226.328125
+  },
+  "cellSize": 0.5,
+  "walkmaskColumns": 576,
+  "walkmaskRows": 512,
+  "spawnWorld": {
+    "x": 67.0,
+    "y": 0.0,
+    "z": 152.0
+  },
+  "imageRect": {
+    "x": 0,
+    "y": 0,
+    "width": 16384,
+    "height": 13696
+  },
+  "referenceWidth": 17382,
+  "referenceHeight": 14485,
+  "schemaVersion": 2,
+  "key": "village",
+  "sceneId": 3,
+  "revision": "hd50-01-3-new-20261229-charstyle-v2",
+  "name": "月汐湾",
+  "appearance": "normal",
+  "resourceRoot": "World/QdaoMaps20261102/village/hd50-01-3-new-20261229-charstyle-v2/normal/ffc198f761f396947faa01c38d272beb7a19aa2b874e34442fe76bf9155ba88b/",
+  "hasAlpha": false,
+  "clientOnly": false,
+  "authoritativeServerRegistered": true,
+  "artStatus": "formal_tiles_overview",
+  "layoutPixels": {
+    "width": 4608,
+    "height": 4096
+  },
+  "layoutSha256": "ffc198f761f396947faa01c38d272beb7a19aa2b874e34442fe76bf9155ba88b",
+  "layoutDerivation": "Full world RGB at 16 px/m. Project the approved effective-only 4K overview to the NW 4345.5 x 3621.25 px. Pad east and south outside effectiveWorldRect with black.",
+  "sourceMasterPath": "designs/hd50-01-3-new-20261229/charstyle-v2/plates/terrain_plate_16k.png",
+  "sourceMasterSha256": "7fdd4eed3d0a6e1b81d9704fb6f9cfbd2e105518321c18f447beae44ed4a2f3d",
+  "navigationPlanPath": "Docs/VerificationEvidence/hd50-01-3-new-20261229-charstyle-v2/navigation-plan.json",
+  "navigationPlanSha256": "66e5add6e706703dba0349cfcd53364871f812710f85ab55915826267c611507",
+  "navigationSha256": "dfeef3d4f854457ff87faccf2a3566973463c147e28d18dcbcf3383936908a69",
+  "walkmaskSha256": "0bea1ce99d04b921324c81015e58f0b1b7028e325bb66d38ab7306cdedcf8058",
+  "walkmaskPackedSha256": "77d81627c02c3b02c7b2dae7517e3b6d4ac202720e0dffb043ac754a8dd8223b",
+  "maskEncoding": "base64-msb-first-row-major-top-to-bottom",
+  "walkableCellCount": 184853,
+  "navigationStatus": "offline_bake_verified",
+  "runtimeEngineAcceptance": false,
+  "sceneBinSha256": "6a62c6b3876aad68fa61e2706c706560e8eb87890444c76bdfeb03d8444eaaea"
+}

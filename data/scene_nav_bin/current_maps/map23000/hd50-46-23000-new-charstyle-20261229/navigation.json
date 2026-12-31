@@ -1,0 +1,1296 @@
+{
+  "schemaVersion": 1,
+  "planSha256": "b892298dcdcba8ac5aa33ac3657d91da471ac702ebedc4d5066353bc06c30586",
+  "navigationPlanSha256": "b892298dcdcba8ac5aa33ac3657d91da471ac702ebedc4d5066353bc06c30586",
+  "source": {
+    "worldRect": {
+      "x": 0.0,
+      "y": 0.0,
+      "width": 192.0,
+      "height": 224.0
+    },
+    "effectiveWorldRect": {
+      "x": 0.0,
+      "y": 2.90625,
+      "width": 176.875,
+      "height": 221.09375
+    },
+    "cellSize": 0.5,
+    "walkmaskColumns": 384,
+    "walkmaskRows": 448,
+    "spawnWorld": {
+      "x": 106.0,
+      "y": 0.0,
+      "z": 66.0
+    },
+    "imageRect": {
+      "x": 0,
+      "y": 0,
+      "width": 13056,
+      "height": 16384
+    },
+    "referenceWidth": 13056,
+    "referenceHeight": 16384
+  },
+  "stats": {
+    "walkableCells": 122165,
+    "totalCells": 172032,
+    "blockedCells": 49867,
+    "walkableFraction": 0.7101295107886905,
+    "effectiveCells": 156468,
+    "effectiveBlockedCells": 34303,
+    "effectiveWalkableFraction": 0.7807666743359665,
+    "outsideCells": 15564,
+    "componentCount": 1,
+    "componentSizes": [
+      122165
+    ],
+    "spawnComponent": 0,
+    "landmarks": {
+      "spawn": {
+        "world": {
+          "x": 106,
+          "y": 0,
+          "z": 66
+        },
+        "pixel": [
+          7824.373,
+          11708.481
+        ],
+        "component": 0
+      },
+      "1035": {
+        "world": {
+          "x": 16.25,
+          "y": 0,
+          "z": 214.75
+        },
+        "pixel": [
+          1199.491,
+          685.465
+        ],
+        "component": 0
+      },
+      "1036": {
+        "world": {
+          "x": 16.25,
+          "y": 0,
+          "z": 221.75
+        },
+        "pixel": [
+          1199.491,
+          166.735
+        ],
+        "component": 0
+      },
+      "1037": {
+        "world": {
+          "x": 16.75,
+          "y": 0,
+          "z": 60.25
+        },
+        "pixel": [
+          1236.399,
+          12134.581
+        ],
+        "component": 0
+      },
+      "1038": {
+        "world": {
+          "x": 23.75,
+          "y": 0,
+          "z": 60.75
+        },
+        "pixel": [
+          1753.102,
+          12097.529
+        ],
+        "component": 0
+      },
+      "北径": {
+        "world": {
+          "x": 16.907169,
+          "y": 0,
+          "z": 196.795105
+        },
+        "pixel": [
+          1248.0,
+          2016.0
+        ],
+        "component": 0
+      },
+      "西弯": {
+        "world": {
+          "x": 15.606618,
+          "y": 0,
+          "z": 173.908447
+        },
+        "pixel": [
+          1152.0,
+          3712.0
+        ],
+        "component": 0
+      },
+      "西院阶前": {
+        "world": {
+          "x": 69.579504,
+          "y": 0,
+          "z": 166.567444
+        },
+        "pixel": [
+          5136.0,
+          4256.0
+        ],
+        "component": 0
+      },
+      "西院环路": {
+        "world": {
+          "x": 44.869026,
+          "y": 0,
+          "z": 150.158142
+        },
+        "pixel": [
+          3312.0,
+          5472.0
+        ],
+        "component": 0
+      },
+      "晒网路口": {
+        "world": {
+          "x": 83.235294,
+          "y": 0,
+          "z": 156.419586
+        },
+        "pixel": [
+          6144.0,
+          5008.0
+        ],
+        "component": 0
+      },
+      "沙滩": {
+        "world": {
+          "x": 96.02405,
+          "y": 0,
+          "z": 182.544922
+        },
+        "pixel": [
+          7088.0,
+          3072.0
+        ],
+        "component": 0
+      },
+      "舟前": {
+        "world": {
+          "x": 111.847426,
+          "y": 0,
+          "z": 186.431335
+        },
+        "pixel": [
+          8256.0,
+          2784.0
+        ],
+        "component": 0
+      },
+      "东岸": {
+        "world": {
+          "x": 155.849418,
+          "y": 0,
+          "z": 189.454102
+        },
+        "pixel": [
+          11504.0,
+          2560.0
+        ],
+        "component": 0
+      },
+      "东出口": {
+        "world": {
+          "x": 173.406863,
+          "y": 0,
+          "z": 172.181152
+        },
+        "pixel": [
+          12800.0,
+          3840.0
+        ],
+        "component": 0
+      },
+      "主岔": {
+        "world": {
+          "x": 96.457567,
+          "y": 0,
+          "z": 146.703552
+        },
+        "pixel": [
+          7120.0,
+          5728.0
+        ],
+        "component": 0
+      },
+      "东堂阶前": {
+        "world": {
+          "x": 126.370251,
+          "y": 0,
+          "z": 128.998779
+        },
+        "pixel": [
+          9328.0,
+          7040.0
+        ],
+        "component": 0
+      },
+      "东村东路": {
+        "world": {
+          "x": 167.987898,
+          "y": 0,
+          "z": 126.407837
+        },
+        "pixel": [
+          12400.0,
+          7232.0
+        ],
+        "component": 0
+      },
+      "东宅路口": {
+        "world": {
+          "x": 91.688879,
+          "y": 0,
+          "z": 126.623749
+        },
+        "pixel": [
+          6768.0,
+          7216.0
+        ],
+        "component": 0
+      },
+      "西椰林口": {
+        "world": {
+          "x": 59.825368,
+          "y": 0,
+          "z": 108.703064
+        },
+        "pixel": [
+          4416.0,
+          8544.0
+        ],
+        "component": 0
+      },
+      "南北衔接": {
+        "world": {
+          "x": 53.539369,
+          "y": 0,
+          "z": 100.930237
+        },
+        "pixel": [
+          3952.0,
+          9120.0
+        ],
+        "component": 0
+      },
+      "南草坡": {
+        "world": {
+          "x": 69.145987,
+          "y": 0,
+          "z": 81.498169
+        },
+        "pixel": [
+          5104.0,
+          10560.0
+        ],
+        "component": 0
+      },
+      "南岔": {
+        "world": {
+          "x": 82.585018,
+          "y": 0,
+          "z": 41.770386
+        },
+        "pixel": [
+          6096.0,
+          13504.0
+        ],
+        "component": 0
+      },
+      "南口": {
+        "world": {
+          "x": 46.603094,
+          "y": 0,
+          "z": 5.713104
+        },
+        "pixel": [
+          3440.0,
+          16176.0
+        ],
+        "component": 0
+      },
+      "西南路": {
+        "world": {
+          "x": 8.670343,
+          "y": 0,
+          "z": 11.542725
+        },
+        "pixel": [
+          640.0,
+          15744.0
+        ],
+        "component": 0
+      },
+      "东南路": {
+        "world": {
+          "x": 166.904105,
+          "y": 0,
+          "z": 13.054108
+        },
+        "pixel": [
+          12320.0,
+          15632.0
+        ],
+        "component": 0
+      },
+      "西草场": {
+        "world": {
+          "x": 46.603094,
+          "y": 0,
+          "z": 59.043335
+        },
+        "pixel": [
+          3440.0,
+          12224.0
+        ],
+        "component": 0
+      },
+      "椰谷": {
+        "world": {
+          "x": 120.084252,
+          "y": 0,
+          "z": 94.021057
+        },
+        "pixel": [
+          8864.0,
+          9632.0
+        ],
+        "component": 0
+      }
+    },
+    "routes": [
+      {
+        "start": "spawn",
+        "end": "1035",
+        "meters": 176.849,
+        "lineOfSight": false
+      },
+      {
+        "start": "spawn",
+        "end": "1036",
+        "meters": 183.636,
+        "lineOfSight": false
+      },
+      {
+        "start": "spawn",
+        "end": "1037",
+        "meters": 89.435,
+        "lineOfSight": true
+      },
+      {
+        "start": "spawn",
+        "end": "1038",
+        "meters": 82.417,
+        "lineOfSight": true
+      },
+      {
+        "start": "spawn",
+        "end": "北径",
+        "meters": 159.983,
+        "lineOfSight": false
+      },
+      {
+        "start": "spawn",
+        "end": "西弯",
+        "meters": 141.233,
+        "lineOfSight": false
+      },
+      {
+        "start": "spawn",
+        "end": "西院阶前",
+        "meters": 114.311,
+        "lineOfSight": false
+      },
+      {
+        "start": "spawn",
+        "end": "西院环路",
+        "meters": 104.824,
+        "lineOfSight": false
+      },
+      {
+        "start": "spawn",
+        "end": "晒网路口",
+        "meters": 98.014,
+        "lineOfSight": false
+      },
+      {
+        "start": "spawn",
+        "end": "沙滩",
+        "meters": 119.753,
+        "lineOfSight": false
+      },
+      {
+        "start": "spawn",
+        "end": "舟前",
+        "meters": 124.931,
+        "lineOfSight": false
+      },
+      {
+        "start": "spawn",
+        "end": "东岸",
+        "meters": 152.033,
+        "lineOfSight": false
+      },
+      {
+        "start": "spawn",
+        "end": "东出口",
+        "meters": 133.2,
+        "lineOfSight": false
+      },
+      {
+        "start": "spawn",
+        "end": "主岔",
+        "meters": 84.08,
+        "lineOfSight": false
+      },
+      {
+        "start": "spawn",
+        "end": "东堂阶前",
+        "meters": 66.21,
+        "lineOfSight": true
+      },
+      {
+        "start": "spawn",
+        "end": "东村东路",
+        "meters": 86.554,
+        "lineOfSight": true
+      },
+      {
+        "start": "spawn",
+        "end": "东宅路口",
+        "meters": 68.328,
+        "lineOfSight": false
+      },
+      {
+        "start": "spawn",
+        "end": "西椰林口",
+        "meters": 62.894,
+        "lineOfSight": true
+      },
+      {
+        "start": "spawn",
+        "end": "南北衔接",
+        "meters": 63.026,
+        "lineOfSight": true
+      },
+      {
+        "start": "spawn",
+        "end": "南草坡",
+        "meters": 39.98,
+        "lineOfSight": true
+      },
+      {
+        "start": "spawn",
+        "end": "南岔",
+        "meters": 33.695,
+        "lineOfSight": true
+      },
+      {
+        "start": "spawn",
+        "end": "南口",
+        "meters": 84.632,
+        "lineOfSight": true
+      },
+      {
+        "start": "spawn",
+        "end": "西南路",
+        "meters": 112.297,
+        "lineOfSight": true
+      },
+      {
+        "start": "spawn",
+        "end": "东南路",
+        "meters": 80.701,
+        "lineOfSight": true
+      },
+      {
+        "start": "spawn",
+        "end": "西草场",
+        "meters": 59.803,
+        "lineOfSight": true
+      },
+      {
+        "start": "spawn",
+        "end": "椰谷",
+        "meters": 31.362,
+        "lineOfSight": true
+      },
+      {
+        "start": "1035",
+        "end": "spawn",
+        "meters": 176.827,
+        "lineOfSight": false
+      },
+      {
+        "start": "1035",
+        "end": "1036",
+        "meters": 7.0,
+        "lineOfSight": true
+      },
+      {
+        "start": "1035",
+        "end": "1037",
+        "meters": 175.851,
+        "lineOfSight": false
+      },
+      {
+        "start": "1036",
+        "end": "spawn",
+        "meters": 183.614,
+        "lineOfSight": false
+      },
+      {
+        "start": "1036",
+        "end": "1035",
+        "meters": 7.0,
+        "lineOfSight": true
+      },
+      {
+        "start": "1036",
+        "end": "1037",
+        "meters": 182.685,
+        "lineOfSight": false
+      },
+      {
+        "start": "1036",
+        "end": "1038",
+        "meters": 177.219,
+        "lineOfSight": false
+      },
+      {
+        "start": "1036",
+        "end": "北径",
+        "meters": 24.964,
+        "lineOfSight": true
+      },
+      {
+        "start": "1036",
+        "end": "西弯",
+        "meters": 47.858,
+        "lineOfSight": true
+      },
+      {
+        "start": "1036",
+        "end": "西院阶前",
+        "meters": 85.872,
+        "lineOfSight": false
+      },
+      {
+        "start": "1036",
+        "end": "西院环路",
+        "meters": 79.835,
+        "lineOfSight": false
+      },
+      {
+        "start": "1036",
+        "end": "晒网路口",
+        "meters": 96.293,
+        "lineOfSight": false
+      },
+      {
+        "start": "1036",
+        "end": "沙滩",
+        "meters": 88.887,
+        "lineOfSight": true
+      },
+      {
+        "start": "1036",
+        "end": "舟前",
+        "meters": 101.958,
+        "lineOfSight": false
+      },
+      {
+        "start": "1036",
+        "end": "东岸",
+        "meters": 146.358,
+        "lineOfSight": false
+      },
+      {
+        "start": "1036",
+        "end": "东出口",
+        "meters": 165.87,
+        "lineOfSight": false
+      },
+      {
+        "start": "1036",
+        "end": "主岔",
+        "meters": 114.063,
+        "lineOfSight": false
+      },
+      {
+        "start": "1036",
+        "end": "东堂阶前",
+        "meters": 159.987,
+        "lineOfSight": false
+      },
+      {
+        "start": "1036",
+        "end": "东村东路",
+        "meters": 190.97,
+        "lineOfSight": false
+      },
+      {
+        "start": "1036",
+        "end": "东宅路口",
+        "meters": 126.654,
+        "lineOfSight": false
+      },
+      {
+        "start": "1036",
+        "end": "西椰林口",
+        "meters": 122.045,
+        "lineOfSight": false
+      },
+      {
+        "start": "1036",
+        "end": "南北衔接",
+        "meters": 129.227,
+        "lineOfSight": false
+      },
+      {
+        "start": "1036",
+        "end": "南草坡",
+        "meters": 150.637,
+        "lineOfSight": false
+      },
+      {
+        "start": "1036",
+        "end": "南岔",
+        "meters": 192.506,
+        "lineOfSight": false
+      },
+      {
+        "start": "1036",
+        "end": "南口",
+        "meters": 224.583,
+        "lineOfSight": false
+      },
+      {
+        "start": "1036",
+        "end": "西南路",
+        "meters": 227.826,
+        "lineOfSight": false
+      },
+      {
+        "start": "1036",
+        "end": "东南路",
+        "meters": 264.196,
+        "lineOfSight": false
+      },
+      {
+        "start": "1036",
+        "end": "西草场",
+        "meters": 171.415,
+        "lineOfSight": false
+      },
+      {
+        "start": "1036",
+        "end": "椰谷",
+        "meters": 175.218,
+        "lineOfSight": false
+      },
+      {
+        "start": "1037",
+        "end": "spawn",
+        "meters": 89.435,
+        "lineOfSight": true
+      },
+      {
+        "start": "1037",
+        "end": "1035",
+        "meters": 174.172,
+        "lineOfSight": false
+      },
+      {
+        "start": "1037",
+        "end": "1036",
+        "meters": 180.96,
+        "lineOfSight": false
+      },
+      {
+        "start": "1037",
+        "end": "1038",
+        "meters": 7.018,
+        "lineOfSight": true
+      },
+      {
+        "start": "1037",
+        "end": "北径",
+        "meters": 156.617,
+        "lineOfSight": false
+      },
+      {
+        "start": "1037",
+        "end": "西弯",
+        "meters": 136.789,
+        "lineOfSight": false
+      },
+      {
+        "start": "1037",
+        "end": "西院阶前",
+        "meters": 121.997,
+        "lineOfSight": false
+      },
+      {
+        "start": "1037",
+        "end": "西院环路",
+        "meters": 103.508,
+        "lineOfSight": false
+      },
+      {
+        "start": "1037",
+        "end": "晒网路口",
+        "meters": 120.056,
+        "lineOfSight": false
+      },
+      {
+        "start": "1037",
+        "end": "沙滩",
+        "meters": 150.268,
+        "lineOfSight": false
+      },
+      {
+        "start": "1037",
+        "end": "舟前",
+        "meters": 160.705,
+        "lineOfSight": false
+      },
+      {
+        "start": "1037",
+        "end": "东岸",
+        "meters": 190.215,
+        "lineOfSight": false
+      },
+      {
+        "start": "1037",
+        "end": "东出口",
+        "meters": 196.184,
+        "lineOfSight": false
+      },
+      {
+        "start": "1037",
+        "end": "主岔",
+        "meters": 118.276,
+        "lineOfSight": false
+      },
+      {
+        "start": "1037",
+        "end": "东堂阶前",
+        "meters": 130.999,
+        "lineOfSight": false
+      },
+      {
+        "start": "1037",
+        "end": "东村东路",
+        "meters": 165.201,
+        "lineOfSight": false
+      },
+      {
+        "start": "1037",
+        "end": "东宅路口",
+        "meters": 100.406,
+        "lineOfSight": false
+      },
+      {
+        "start": "1037",
+        "end": "西椰林口",
+        "meters": 65.707,
+        "lineOfSight": false
+      },
+      {
+        "start": "1037",
+        "end": "南北衔接",
+        "meters": 55.721,
+        "lineOfSight": false
+      },
+      {
+        "start": "1037",
+        "end": "南草坡",
+        "meters": 56.54,
+        "lineOfSight": true
+      },
+      {
+        "start": "1037",
+        "end": "南岔",
+        "meters": 68.379,
+        "lineOfSight": true
+      },
+      {
+        "start": "1037",
+        "end": "南口",
+        "meters": 62.225,
+        "lineOfSight": true
+      },
+      {
+        "start": "1037",
+        "end": "西南路",
+        "meters": 52.33,
+        "lineOfSight": false
+      },
+      {
+        "start": "1037",
+        "end": "东南路",
+        "meters": 157.873,
+        "lineOfSight": true
+      },
+      {
+        "start": "1037",
+        "end": "西草场",
+        "meters": 29.877,
+        "lineOfSight": true
+      },
+      {
+        "start": "1037",
+        "end": "椰谷",
+        "meters": 109.052,
+        "lineOfSight": true
+      },
+      {
+        "start": "1038",
+        "end": "spawn",
+        "meters": 82.417,
+        "lineOfSight": true
+      },
+      {
+        "start": "1038",
+        "end": "1036",
+        "meters": 175.267,
+        "lineOfSight": false
+      },
+      {
+        "start": "1038",
+        "end": "1037",
+        "meters": 7.018,
+        "lineOfSight": true
+      },
+      {
+        "start": "北径",
+        "end": "spawn",
+        "meters": 159.631,
+        "lineOfSight": false
+      },
+      {
+        "start": "北径",
+        "end": "1036",
+        "meters": 24.964,
+        "lineOfSight": true
+      },
+      {
+        "start": "北径",
+        "end": "1037",
+        "meters": 158.327,
+        "lineOfSight": false
+      },
+      {
+        "start": "西弯",
+        "end": "spawn",
+        "meters": 140.905,
+        "lineOfSight": false
+      },
+      {
+        "start": "西弯",
+        "end": "1036",
+        "meters": 47.846,
+        "lineOfSight": true
+      },
+      {
+        "start": "西弯",
+        "end": "1037",
+        "meters": 139.249,
+        "lineOfSight": false
+      },
+      {
+        "start": "西院阶前",
+        "end": "spawn",
+        "meters": 114.311,
+        "lineOfSight": false
+      },
+      {
+        "start": "西院阶前",
+        "end": "1036",
+        "meters": 85.931,
+        "lineOfSight": false
+      },
+      {
+        "start": "西院阶前",
+        "end": "1037",
+        "meters": 123.483,
+        "lineOfSight": false
+      },
+      {
+        "start": "西院环路",
+        "end": "spawn",
+        "meters": 105.026,
+        "lineOfSight": false
+      },
+      {
+        "start": "西院环路",
+        "end": "1036",
+        "meters": 79.835,
+        "lineOfSight": false
+      },
+      {
+        "start": "西院环路",
+        "end": "1037",
+        "meters": 105.796,
+        "lineOfSight": false
+      },
+      {
+        "start": "晒网路口",
+        "end": "spawn",
+        "meters": 98.533,
+        "lineOfSight": false
+      },
+      {
+        "start": "晒网路口",
+        "end": "1036",
+        "meters": 96.351,
+        "lineOfSight": false
+      },
+      {
+        "start": "晒网路口",
+        "end": "1037",
+        "meters": 118.747,
+        "lineOfSight": false
+      },
+      {
+        "start": "沙滩",
+        "end": "spawn",
+        "meters": 120.271,
+        "lineOfSight": false
+      },
+      {
+        "start": "沙滩",
+        "end": "1036",
+        "meters": 88.887,
+        "lineOfSight": true
+      },
+      {
+        "start": "沙滩",
+        "end": "1037",
+        "meters": 151.796,
+        "lineOfSight": false
+      },
+      {
+        "start": "舟前",
+        "end": "spawn",
+        "meters": 125.449,
+        "lineOfSight": false
+      },
+      {
+        "start": "舟前",
+        "end": "1036",
+        "meters": 101.958,
+        "lineOfSight": false
+      },
+      {
+        "start": "舟前",
+        "end": "1037",
+        "meters": 159.888,
+        "lineOfSight": false
+      },
+      {
+        "start": "东岸",
+        "end": "spawn",
+        "meters": 150.867,
+        "lineOfSight": false
+      },
+      {
+        "start": "东岸",
+        "end": "1036",
+        "meters": 144.928,
+        "lineOfSight": false
+      },
+      {
+        "start": "东岸",
+        "end": "1037",
+        "meters": 190.199,
+        "lineOfSight": false
+      },
+      {
+        "start": "东出口",
+        "end": "spawn",
+        "meters": 131.75,
+        "lineOfSight": false
+      },
+      {
+        "start": "东出口",
+        "end": "1036",
+        "meters": 165.87,
+        "lineOfSight": false
+      },
+      {
+        "start": "东出口",
+        "end": "1037",
+        "meters": 194.676,
+        "lineOfSight": false
+      },
+      {
+        "start": "主岔",
+        "end": "spawn",
+        "meters": 84.599,
+        "lineOfSight": false
+      },
+      {
+        "start": "主岔",
+        "end": "1036",
+        "meters": 114.912,
+        "lineOfSight": false
+      },
+      {
+        "start": "主岔",
+        "end": "1037",
+        "meters": 118.276,
+        "lineOfSight": false
+      },
+      {
+        "start": "东堂阶前",
+        "end": "spawn",
+        "meters": 66.219,
+        "lineOfSight": true
+      },
+      {
+        "start": "东堂阶前",
+        "end": "1036",
+        "meters": 155.832,
+        "lineOfSight": false
+      },
+      {
+        "start": "东堂阶前",
+        "end": "1037",
+        "meters": 130.612,
+        "lineOfSight": false
+      },
+      {
+        "start": "东村东路",
+        "end": "spawn",
+        "meters": 86.554,
+        "lineOfSight": true
+      },
+      {
+        "start": "东村东路",
+        "end": "1036",
+        "meters": 191.538,
+        "lineOfSight": false
+      },
+      {
+        "start": "东村东路",
+        "end": "1037",
+        "meters": 165.091,
+        "lineOfSight": false
+      },
+      {
+        "start": "东宅路口",
+        "end": "spawn",
+        "meters": 68.846,
+        "lineOfSight": false
+      },
+      {
+        "start": "东宅路口",
+        "end": "1036",
+        "meters": 126.712,
+        "lineOfSight": false
+      },
+      {
+        "start": "东宅路口",
+        "end": "1037",
+        "meters": 100.406,
+        "lineOfSight": false
+      },
+      {
+        "start": "西椰林口",
+        "end": "spawn",
+        "meters": 62.894,
+        "lineOfSight": true
+      },
+      {
+        "start": "西椰林口",
+        "end": "1036",
+        "meters": 122.067,
+        "lineOfSight": false
+      },
+      {
+        "start": "西椰林口",
+        "end": "1037",
+        "meters": 65.707,
+        "lineOfSight": false
+      },
+      {
+        "start": "南北衔接",
+        "end": "spawn",
+        "meters": 63.028,
+        "lineOfSight": true
+      },
+      {
+        "start": "南北衔接",
+        "end": "1036",
+        "meters": 127.502,
+        "lineOfSight": false
+      },
+      {
+        "start": "南北衔接",
+        "end": "1037",
+        "meters": 55.721,
+        "lineOfSight": false
+      },
+      {
+        "start": "南草坡",
+        "end": "spawn",
+        "meters": 39.98,
+        "lineOfSight": true
+      },
+      {
+        "start": "南草坡",
+        "end": "1036",
+        "meters": 150.659,
+        "lineOfSight": false
+      },
+      {
+        "start": "南草坡",
+        "end": "1037",
+        "meters": 56.54,
+        "lineOfSight": true
+      },
+      {
+        "start": "南岔",
+        "end": "spawn",
+        "meters": 33.695,
+        "lineOfSight": true
+      },
+      {
+        "start": "南岔",
+        "end": "1036",
+        "meters": 192.528,
+        "lineOfSight": false
+      },
+      {
+        "start": "南岔",
+        "end": "1037",
+        "meters": 68.385,
+        "lineOfSight": true
+      },
+      {
+        "start": "南口",
+        "end": "spawn",
+        "meters": 84.632,
+        "lineOfSight": true
+      },
+      {
+        "start": "南口",
+        "end": "1036",
+        "meters": 223.416,
+        "lineOfSight": false
+      },
+      {
+        "start": "南口",
+        "end": "1037",
+        "meters": 62.225,
+        "lineOfSight": true
+      },
+      {
+        "start": "西南路",
+        "end": "spawn",
+        "meters": 111.559,
+        "lineOfSight": true
+      },
+      {
+        "start": "西南路",
+        "end": "1036",
+        "meters": 225.998,
+        "lineOfSight": false
+      },
+      {
+        "start": "西南路",
+        "end": "1037",
+        "meters": 52.33,
+        "lineOfSight": false
+      },
+      {
+        "start": "东南路",
+        "end": "spawn",
+        "meters": 80.763,
+        "lineOfSight": true
+      },
+      {
+        "start": "东南路",
+        "end": "1036",
+        "meters": 264.19,
+        "lineOfSight": false
+      },
+      {
+        "start": "东南路",
+        "end": "1037",
+        "meters": 158.053,
+        "lineOfSight": true
+      },
+      {
+        "start": "西草场",
+        "end": "spawn",
+        "meters": 59.803,
+        "lineOfSight": true
+      },
+      {
+        "start": "西草场",
+        "end": "1036",
+        "meters": 170.1,
+        "lineOfSight": false
+      },
+      {
+        "start": "西草场",
+        "end": "1037",
+        "meters": 29.877,
+        "lineOfSight": true
+      },
+      {
+        "start": "椰谷",
+        "end": "spawn",
+        "meters": 31.362,
+        "lineOfSight": true
+      },
+      {
+        "start": "椰谷",
+        "end": "1036",
+        "meters": 168.75,
+        "lineOfSight": false
+      },
+      {
+        "start": "椰谷",
+        "end": "1037",
+        "meters": 108.789,
+        "lineOfSight": true
+      },
+      {
+        "start": "1035",
+        "end": "1038",
+        "meters": 170.385,
+        "lineOfSight": false
+      },
+      {
+        "start": "1038",
+        "end": "1035",
+        "meters": 168.48,
+        "lineOfSight": false
+      }
+    ],
+    "separatedRoutes": [],
+    "maskBytes": 21504,
+    "maskSha256": "ff9cdc644564a2a42a5f80b1cc058ccd4d48c35772fd7b0db270e9e417e8a168",
+    "engineAccepted": false,
+    "serverNavigationPublished": false
+  },
+  "navigationPlanPath": "Docs/VerificationEvidence/hd50-46-23000-new-charstyle-20261229/navigation-plan.json"
+}

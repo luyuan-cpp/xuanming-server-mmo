@@ -1,0 +1,59 @@
+{
+  "schemaVersion": 2,
+  "key": "map04000",
+  "sceneId": 4000,
+  "revision": "hd50-38-4000-new-20261229-charstyle-v2",
+  "name": "翠野石桥",
+  "appearance": "normal",
+  "resourceRoot": "World/QdaoMaps20261102/map04000/hd50-38-4000-new-20261229-charstyle-v2/normal/e3e5d9927e2a6c2519058416ec3dfeca8626e2570d0c95ee4f45b88097ffce98/",
+  "hasAlpha": false,
+  "clientOnly": false,
+  "authoritativeServerRegistered": true,
+  "artStatus": "formal_tiles_overview",
+  "layoutPixels": {
+    "width": 3584,
+    "height": 4096
+  },
+  "layoutSha256": "e3e5d9927e2a6c2519058416ec3dfeca8626e2570d0c95ee4f45b88097ffce98",
+  "layoutDerivation": "Byte identical to plates/overview_4k.png, 16 px per world meter, full worldRect with original lateral inset.",
+  "worldRect": {
+    "x": 0.0,
+    "y": 0.0,
+    "width": 224.0,
+    "height": 256.0
+  },
+  "effectiveWorldRect": {
+    "x": 0.09375,
+    "y": 0.0,
+    "width": 223.8125,
+    "height": 256.0
+  },
+  "cellSize": 0.5,
+  "imageRect": {
+    "x": 0,
+    "y": 0,
+    "width": 14336,
+    "height": 16384
+  },
+  "referenceWidth": 7168,
+  "referenceHeight": 8192,
+  "walkmaskColumns": 448,
+  "walkmaskRows": 512,
+  "spawnWorld": {
+    "x": 112.0,
+    "y": 0.0,
+    "z": 160.0
+  },
+  "navigationPlanPath": "Docs/VerificationEvidence/hd50-38-4000-new-20261229-charstyle-v2/navigation-plan.json",
+  "navigationPlanSha256": "a0529e0346da2e0468584dae2647936d37a93259b011495407acb9eefcd81de0",
+  "navigationSha256": "85a07cd75c041a4584c01a48eaf37c8776cf0fe60d01da4e27a38faf602b7b26",
+  "walkmaskSha256": "47e7413b3d5d6a505f3862ee5c11eec60a15a00cff83d9589799a6c6af2aa8ba",
+  "walkmaskPackedSha256": "420861373c203a86b2edab16f03d05f4fdde7628924ab805bb669f860280f931",
+  "maskEncoding": "base64-msb-first-row-major-top-to-bottom",
+  "walkableCellCount": 184487,
+  "navigationStatus": "offline_bake_verified",
+  "runtimeEngineAcceptance": false,
+  "sourceMasterPath": "designs/hd50-38-4000-new-20261229/charstyle-v2/plates/terrain_plate_16k.png",
+  "sourceMasterSha256": "55b70c59e37b0a396a57a424530407c8e08b3e04362027617d3d0c98fafd836e",
+  "sceneBinSha256": "6794d1ee97bda5fae6fa804269babfcb785d89b91920d52fe1e8c15d12f6bda7"
+}

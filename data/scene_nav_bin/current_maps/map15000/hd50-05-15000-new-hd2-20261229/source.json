@@ -1,0 +1,57 @@
+{
+  "schemaVersion": 2,
+  "key": "map15000",
+  "sceneId": 15000,
+  "revision": "hd50-05-15000-new-hd2-20261229",
+  "worldRect": {
+    "x": 0.0,
+    "y": 0.0,
+    "width": 128.0,
+    "height": 160.0
+  },
+  "effectiveWorldRect": {
+    "x": 0.0,
+    "y": 16.375,
+    "width": 120.0,
+    "height": 143.625
+  },
+  "cellSize": 0.5,
+  "referenceWidth": 13696,
+  "referenceHeight": 16384,
+  "imageRect": {
+    "x": 0,
+    "y": 0,
+    "width": 13696,
+    "height": 16384
+  },
+  "walkmaskColumns": 256,
+  "walkmaskRows": 320,
+  "spawnWorld": {
+    "x": 32.0,
+    "y": 0.0,
+    "z": 42.5
+  },
+  "name": "飞瀑仙潭",
+  "appearance": "normal",
+  "resourceRoot": "World/QdaoMaps20261102/map15000/hd50-05-15000-new-hd2-20261229/normal/7b0fc41bdf979bc5d8088ef79a222b9bec415ce11865bf802f1f1f04ce992e1a/",
+  "hasAlpha": false,
+  "clientOnly": false,
+  "authoritativeServerRegistered": true,
+  "artStatus": "formal_tiles_overview",
+  "layoutPixels": {
+    "width": 1024,
+    "height": 1280
+  },
+  "layoutSha256": "7b0fc41bdf979bc5d8088ef79a222b9bec415ce11865bf802f1f1f04ce992e1a",
+  "layoutDerivation": "Opaque art to 960x1149, pad east 64 and south 131 with transparent pixels in navigation layout only. 8 px per meter.",
+  "navigationPlanPath": "Docs/VerificationEvidence/hd50-05-15000-new-hd2-20261229/navigation-plan.json",
+  "navigationPlanSha256": "b2fdd509396656df44747f70afa8473a16365273bf8200c8d591125a3d5624c4",
+  "navigationSha256": "4732354460ec75f42cd56b1865ac92bfddd5af0be231248b2236dff2a3dc8fcd",
+  "walkmaskSha256": "9d2bb2e7df5a83432203dc22d53212d6ff9cc46027215862a69c3f0a4a25c2cc",
+  "walkmaskPackedSha256": "da6cf9f861890abc16ebd80175434f8cd2d4cdd3b18447526bf5b398a83a4a47",
+  "maskEncoding": "base64-msb-first-row-major-top-to-bottom",
+  "walkableCellCount": 51606,
+  "navigationStatus": "offline_bake_verified",
+  "runtimeEngineAcceptance": false,
+  "sceneBinSha256": "1393da2e94d153abca579a40de0936526395ee498f71a06d37074430e36aee31"
+}

@@ -1,0 +1,71 @@
+{
+  "schemaVersion": 1,
+  "source": {
+    "worldRect": {
+      "x": 0.0,
+      "y": 0.0,
+      "width": 180.0,
+      "height": 120.0
+    },
+    "effectiveWorldRect": {
+      "x": 0.0,
+      "y": 11.484375,
+      "width": 177.03125,
+      "height": 108.515625
+    },
+    "cellSize": 0.5,
+    "walkmaskColumns": 360,
+    "walkmaskRows": 240,
+    "referenceWidth": 4532,
+    "referenceHeight": 2778,
+    "spawnWorld": {
+      "x": 93.75,
+      "y": 0.0,
+      "z": 77.75
+    },
+    "imageRect": {
+      "x": 0,
+      "y": 0,
+      "width": 16384,
+      "height": 9984
+    }
+  },
+  "planSha256": "e4d902ff7e1137e54f7b2c6b7b6fafb1db636bbf503526a158e804af2607134a",
+  "navigationPlanSha256": "e4d902ff7e1137e54f7b2c6b7b6fafb1db636bbf503526a158e804af2607134a",
+  "stats": {
+    "totalCells": 86400,
+    "validCenters": 76818,
+    "outOfBoundsCenters": 9582,
+    "walkableCells": 49731,
+    "blockedCells": 36669,
+    "blockedValidCenters": 27087,
+    "walkableFractionOfEffectiveCenters": 0.6473873310942748,
+    "walkableFraction": 0.5755902777777778,
+    "intent": 0.8,
+    "componentCount": 1,
+    "componentSizes": [
+      49731
+    ],
+    "triggerTests": {
+      "1142": {
+        "total": 129,
+        "walkable": 129,
+        "radius": 3.2,
+        "edgeMargin": 20.05
+      },
+      "1143": {
+        "total": 129,
+        "walkable": 129,
+        "radius": 3.2,
+        "edgeMargin": 0.5656249999999998
+      },
+      "1151": {
+        "total": 129,
+        "walkable": 101,
+        "radius": 3.2,
+        "edgeMargin": 7.08125
+      }
+    }
+  },
+  "bakeReport": "C:/Users/luyua/.codex/visualizations/2026/12/29/01a2c012-9a79-70c0-845b-08ccb92fa6e3/15景真实联机验收/bake/24/bake-report.json"
+}

@@ -1,0 +1,57 @@
+{
+  "schemaVersion": 2,
+  "key": "taoliu-forest",
+  "sceneId": 25,
+  "name": "桃柳林",
+  "worldRect": {
+    "x": 0.0,
+    "y": 0.0,
+    "width": 144.0,
+    "height": 96.0
+  },
+  "effectiveWorldRect": {
+    "x": 0.0,
+    "y": 8.3125,
+    "width": 140.125,
+    "height": 87.6875
+  },
+  "cellSize": 0.5,
+  "walkmaskColumns": 288,
+  "walkmaskRows": 192,
+  "spawnWorld": {
+    "x": 67.5,
+    "y": 0.0,
+    "z": 57.875
+  },
+  "maskEncoding": "base64-msb-first-row-major-top-to-bottom",
+  "revision": "hd50-12-25-new-20261229-r2",
+  "appearance": "normal",
+  "resourceRoot": "World/QdaoMaps20261102/taoliu-forest/hd50-12-25-new-20261229-r2/normal/5f1eb04cf3a7e9632c5d441b4d2c75fd9067437dd131ac1714e87484b704d488/",
+  "hasAlpha": false,
+  "clientOnly": false,
+  "authoritativeServerRegistered": true,
+  "artStatus": "formal_tiles_overview",
+  "layoutPixels": {
+    "width": 4608,
+    "height": 3072
+  },
+  "layoutSha256": "5f1eb04cf3a7e9632c5d441b4d2c75fd9067437dd131ac1714e87484b704d488",
+  "layoutDerivation": "Full 144 by 96 m template, 32 px/m; effective art at [0,0,4484,2806], 124 east columns and 266 south rows black.",
+  "imageRect": {
+    "x": 0,
+    "y": 0,
+    "width": 16384,
+    "height": 10240
+  },
+  "referenceWidth": 8968,
+  "referenceHeight": 5612,
+  "walkmaskSha256": "8f08360ba6085bd8551373ad2d5258eedafe024e38bdf63a4acb80fbc1bc9050",
+  "walkmaskPackedSha256": "1977e2d0d8dbb09ec7e82da2211c2dabf614ba8178ac6cee2e5751ffaf0dae41",
+  "walkableCellCount": 38983,
+  "navigationStatus": "offline_bake_verified",
+  "runtimeEngineAcceptance": false,
+  "navigationPlanPath": "Docs/VerificationEvidence/hd50-12-25-new-20261229-r2/navigation-plan.json",
+  "navigationPlanSha256": "9a8ecaae18c7c19a2d00e12e2c4ee7a6cf2bd8789a24ad4b0a1af84982b2d16b",
+  "navigationSha256": "5315eba19e62a479438cdad35130caa748f443ede5b428ae27d9876915c75811",
+  "sceneBinSha256": "66b81ac178dcb8d0cf901c64d27758c9308a6120a8586cf505f4665fefabbe31"
+}

@@ -1,0 +1,22 @@
+{
+  "schemaVersion": 1,
+  "sceneId": 3,
+  "key": "village",
+  "revision": "hd50-01-3-new-20261229-charstyle-v2",
+  "navPath": "data/scene_nav_bin/current_maps/village/hd50-01-3-new-20261229-charstyle-v2/scene.bin",
+  "sourceSha256": "9f842ad5b2ea848e97f88e2d4fd88896e2c723a766bb2168b61ae826013b2938",
+  "walkmaskPackedSha256": "77d81627c02c3b02c7b2dae7517e3b6d4ac202720e0dffb043ac754a8dd8223b",
+  "navSha256": "6a62c6b3876aad68fa61e2706c706560e8eb87890444c76bdfeb03d8444eaaea",
+  "maskSha256": "b8028c5d546fd437f7d727b86040f0565236e5a64fea9a61bc7ef48c827ab8a1",
+  "navBytes": 530976,
+  "maskBytes": 73794,
+  "walkmaskRows": 512,
+  "walkmaskColumns": 576,
+  "walkableCells": 184853,
+  "spawnWorld": {
+    "x": 67.0,
+    "y": 0.0,
+    "z": 152.0
+  },
+  "plan2SceneSha256": "a78b4f894cc7577d4f86439f1a8cbab5e0f1af4bf7a219cdc0c79f85b0d30dd0"
+}

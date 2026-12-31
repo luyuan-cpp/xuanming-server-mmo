@@ -1,0 +1,22 @@
+{
+  "schemaVersion": 1,
+  "sceneId": 31,
+  "key": "dieyun-pass",
+  "revision": "hd50-34-31-new-charstyle-20261229",
+  "navPath": "data/scene_nav_bin/current_maps/dieyun-pass/hd50-34-31-new-charstyle-20261229/scene.bin",
+  "sourceSha256": "2a65f874d228f08e2890fd43372470ad89f6a86ea58141f5087f348e67dfebf3",
+  "walkmaskPackedSha256": "ede1a7cafe536847c407d15e7eee587e9b692c5cc2d56090156842076d0adeb3",
+  "navSha256": "09976778208f21086a18fd023c05562670554d20809e673586a89af434eafac1",
+  "maskSha256": "e8beabe8e11c989faad3a9fd34261d95e348e5446374972f989672c7b0a7824a",
+  "navBytes": 264392,
+  "maskBytes": 18491,
+  "walkmaskRows": 256,
+  "walkmaskColumns": 288,
+  "walkableCells": 52507,
+  "spawnWorld": {
+    "x": 65.489711,
+    "y": 0.0,
+    "z": 13.578734
+  },
+  "plan2SceneSha256": "7e330d46617087ed2907ac75ba8b64702f20de98d98ea154a99234f3537e45ad"
+}

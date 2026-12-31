@@ -1,0 +1,57 @@
+{
+  "schemaVersion": 2,
+  "key": "map10100",
+  "sceneId": 10100,
+  "revision": "hd50-43-10100-new-20261229",
+  "name": "翠崖深谷",
+  "appearance": "normal",
+  "resourceRoot": "World/QdaoMaps20261102/map10100/hd50-43-10100-new-20261229/normal/c87e6423de49c887a442433d272cd2332279256fa433bb2817beb2b5ac95d734/",
+  "hasAlpha": false,
+  "clientOnly": false,
+  "authoritativeServerRegistered": true,
+  "artStatus": "formal_tiles_overview",
+  "layoutPixels": {
+    "width": 2560,
+    "height": 1536
+  },
+  "layoutSha256": "c87e6423de49c887a442433d272cd2332279256fa433bb2817beb2b5ac95d734",
+  "layoutDerivation": "World rectangle at 12.8 px/m, NW origin. Effective rectangle [0,0,2346.5,1341) in edge pixels. Lanczos4 from V2 overview at valid pixel centers with replicated edge sampling. East 214 columns and south 195 rows outside, RGB zero. Reference dimensions describe original map metadata.",
+  "worldRect": {
+    "x": 0.0,
+    "y": 0.0,
+    "width": 200.0,
+    "height": 120.0
+  },
+  "effectiveWorldRect": {
+    "x": 0.0,
+    "y": 15.234375,
+    "width": 183.3203125,
+    "height": 104.765625
+  },
+  "cellSize": 0.5,
+  "imageRect": {
+    "x": 0,
+    "y": 0,
+    "width": 16384,
+    "height": 9344
+  },
+  "referenceWidth": 1659,
+  "referenceHeight": 948,
+  "walkmaskColumns": 400,
+  "walkmaskRows": 240,
+  "spawnWorld": {
+    "x": 113.75,
+    "y": 0.0,
+    "z": 83.75
+  },
+  "navigationPlanPath": "Docs/VerificationEvidence/hd50-43-10100-new-20261229/navigation-plan.json",
+  "navigationPlanSha256": "d2c422ef048eb07a94a98b7402fe6f846df1c18e7cdccf0bd02d4e9fab3de776",
+  "navigationSha256": "0c25ac2d46028d93159b50b932f00706f4e0c085f2a72eaca444611d9e7bf258",
+  "walkmaskSha256": "8d64f4fe15d8548b492b86624b7ff85a85f6e1188e90a30447e32fd8943c5f2d",
+  "walkmaskPackedSha256": "74f965f0af19b7ebd3fb31de45a35288b2e0a2c5675812b7539b626e607df26e",
+  "maskEncoding": "base64-msb-first-row-major-top-to-bottom",
+  "walkableCellCount": 55113,
+  "navigationStatus": "offline_bake_verified",
+  "runtimeEngineAcceptance": false,
+  "sceneBinSha256": "96420b2923d8483a438a0c7de547dd085ca6c4b2460fafa529a954f8da754daf"
+}

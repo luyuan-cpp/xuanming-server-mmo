@@ -1,0 +1,57 @@
+{
+  "schemaVersion": 2,
+  "key": "map19000",
+  "sceneId": 19000,
+  "revision": "hd50-20-19000-new-hq-20261229",
+  "name": "雪崖琼宫",
+  "appearance": "normal",
+  "resourceRoot": "World/QdaoMaps20261102/map19000/hd50-20-19000-new-hq-20261229/normal/86aa2da92c33061f418f583a075ed4ca914f09bc6cfd1ad12007e7f1b80d5af8/",
+  "hasAlpha": false,
+  "clientOnly": false,
+  "authoritativeServerRegistered": true,
+  "artStatus": "formal_tiles_overview",
+  "layoutPixels": {
+    "width": 2048,
+    "height": 2048
+  },
+  "layoutSha256": "86aa2da92c33061f418f583a075ed4ca914f09bc6cfd1ad12007e7f1b80d5af8",
+  "layoutDerivation": "area downsample from 4K overview",
+  "worldRect": {
+    "x": 0,
+    "y": 0,
+    "width": 160,
+    "height": 160
+  },
+  "effectiveWorldRect": {
+    "x": 0,
+    "y": 0,
+    "width": 160,
+    "height": 160
+  },
+  "cellSize": 0.5,
+  "imageRect": {
+    "x": 0,
+    "y": 0,
+    "width": 16384,
+    "height": 16384
+  },
+  "referenceWidth": 16384,
+  "referenceHeight": 16384,
+  "walkmaskColumns": 320,
+  "walkmaskRows": 320,
+  "spawnWorld": {
+    "x": 75.25,
+    "y": 0,
+    "z": 87.75
+  },
+  "navigationPlanPath": "Docs/VerificationEvidence/hd50-20-19000-new-hq-20261229/navigation-plan.json",
+  "navigationPlanSha256": "56ac1f06bc5b6e462c60f3632232136a1154a13857d7f53ec823bd59ad373e45",
+  "navigationSha256": "e0fdc26265cfed92976badc7921539424ddea121e394d071b2493b003feb1e6e",
+  "walkmaskSha256": "2d6683df8a78b7ce9bee1230a9d75022bbbfb33f9bb3ec8bd1649f94a0d5b09e",
+  "walkmaskPackedSha256": "7736d597ae6b960022640f857a64fbdad1722cf106bd027e3fb461fe9a40897b",
+  "maskEncoding": "base64-msb-first-row-major-top-to-bottom",
+  "walkableCellCount": 82038,
+  "navigationStatus": "offline_bake_verified",
+  "runtimeEngineAcceptance": false,
+  "sceneBinSha256": "f283a8187873d7d312af78ce951990501136e5a55d7b18950a9abc321d67b273"
+}

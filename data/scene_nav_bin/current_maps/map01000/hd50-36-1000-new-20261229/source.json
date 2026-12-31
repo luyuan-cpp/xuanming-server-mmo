@@ -1,0 +1,57 @@
+{
+  "schemaVersion": 2,
+  "key": "map01000",
+  "sceneId": 1000,
+  "revision": "hd50-36-1000-new-20261229",
+  "name": "青溪古镇",
+  "appearance": "normal",
+  "resourceRoot": "World/QdaoMaps20261102/map01000/hd50-36-1000-new-20261229/normal/e06450dc6c6994b6119c92937ed19a055cebdb90d4965d60acf38028dd2952cf/",
+  "hasAlpha": true,
+  "clientOnly": false,
+  "authoritativeServerRegistered": true,
+  "artStatus": "formal_tiles_overview",
+  "layoutPixels": {
+    "width": 2560,
+    "height": 1664
+  },
+  "layoutSha256": "e06450dc6c6994b6119c92937ed19a055cebdb90d4965d60acf38028dd2952cf",
+  "layoutDerivation": "World layout from plates/overview_4k.png. Project the full effectiveWorldRect into worldRect with Lanczos4 pixel-center sampling. Outside the effective bounds RGBA is (0,0,0,0). The terrain and marker coordinates remain relative to the effective art bounds.",
+  "worldRect": {
+    "x": -154.0,
+    "y": -110.0,
+    "width": 315.392,
+    "height": 205.0048
+  },
+  "effectiveWorldRect": {
+    "x": -154.0,
+    "y": -94.896484375,
+    "width": 308.0,
+    "height": 189.814453125
+  },
+  "cellSize": 0.5,
+  "imageRect": {
+    "x": 0,
+    "y": 0,
+    "width": 16384,
+    "height": 10112
+  },
+  "referenceWidth": 16384,
+  "referenceHeight": 10112,
+  "walkmaskColumns": 631,
+  "walkmaskRows": 411,
+  "spawnWorld": {
+    "x": -10.00000976562498,
+    "y": 0.0,
+    "z": 13.000001953125008
+  },
+  "navigationPlanPath": "Docs/VerificationEvidence/hd50-36-1000-new-20261229/navigation-plan.json",
+  "navigationPlanSha256": "08d40ba4784280ec4aa5306cf96ace5170e17d4c64696ab674d27413e6f59e75",
+  "navigationSha256": "b0e071932f1a322ea6cf4e0fa3ca81e2a724cad886145e9971917e4a78edf433",
+  "walkmaskSha256": "eb52b5b3391994035a12c2ecf557f25c70de16d6cd0a36ebbf2cba857ce45fec",
+  "walkmaskPackedSha256": "428305096173eef36f44185107b9cf456f3a53df97be3a2b9867bb3bc2f077bf",
+  "maskEncoding": "base64-msb-first-row-major-top-to-bottom",
+  "walkableCellCount": 162893,
+  "navigationStatus": "offline_bake_verified",
+  "runtimeEngineAcceptance": false,
+  "sceneBinSha256": "426bc56102d8146fc9ad26c0452c0499e6c4764b38f39e3dc6ed0d47441666e2"
+}

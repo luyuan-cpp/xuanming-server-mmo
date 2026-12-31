@@ -1,0 +1,57 @@
+{
+  "schemaVersion": 2,
+  "key": "summit-snow",
+  "sceneId": 18000,
+  "revision": "hd50-18-18000-new-charstyle-20261229",
+  "name": "琼华雪台",
+  "appearance": "normal",
+  "resourceRoot": "World/QdaoMaps20261102/summit-snow/hd50-18-18000-new-charstyle-20261229/normal/235f7c1649c77ead38e95f00a730e83fb3545dff13d4ea4482c0ef3e5e4dbfe7/",
+  "hasAlpha": true,
+  "clientOnly": false,
+  "authoritativeServerRegistered": true,
+  "artStatus": "formal_tiles_overview",
+  "layoutPixels": {
+    "width": 4096,
+    "height": 4608
+  },
+  "layoutSha256": "235f7c1649c77ead38e95f00a730e83fb3545dff13d4ea4482c0ef3e5e4dbfe7",
+  "layoutDerivation": "Resample overview to 3620x4525 Lanczos, paste at (0,0) in 4096x4608. East and south padding transparent. Uniform 12.8 px/m.",
+  "referenceWidth": 13056,
+  "referenceHeight": 16384,
+  "worldRect": {
+    "x": 0.0,
+    "y": 0.0,
+    "width": 320.0,
+    "height": 360.0
+  },
+  "effectiveWorldRect": {
+    "x": 0.0,
+    "y": 6.484375,
+    "width": 282.8125,
+    "height": 353.515625
+  },
+  "spawnWorld": {
+    "x": 148.4375,
+    "y": 0.0,
+    "z": 249.84375
+  },
+  "cellSize": 1.0,
+  "imageRect": {
+    "x": 0,
+    "y": 0,
+    "width": 13056,
+    "height": 16384
+  },
+  "walkmaskColumns": 320,
+  "walkmaskRows": 360,
+  "navigationPlanPath": "Docs/VerificationEvidence/hd50-18-18000-new-charstyle-20261229/navigation-plan.json",
+  "navigationPlanSha256": "0eafea1f97a55d7295cbe828ae875264c3082a82d4c4a49ace8b13034e6c303f",
+  "navigationSha256": "50e13ba90c6a81e189311002141e803b24500a7854c370e0358322bca8b1fd38",
+  "walkmaskSha256": "e68f9d58532bcb894766193989802d8463d77d8936070adf6894aac2089d129d",
+  "walkmaskPackedSha256": "64bd16b686a5b81eaab0bb55579cf156bd37f9b11886ee19021119435a92cf73",
+  "maskEncoding": "base64-msb-first-row-major-top-to-bottom",
+  "walkableCellCount": 78683,
+  "navigationStatus": "offline_bake_verified",
+  "runtimeEngineAcceptance": false,
+  "sceneBinSha256": "5b8b0903080c78ae81679fcc1026d39ead63cebbc75eddadadf9a261df4a60bd"
+}

@@ -1,0 +1,60 @@
+{
+  "schemaVersion": 2,
+  "key": "wulong-cavern",
+  "sceneId": 28,
+  "name": "五龙窟",
+  "hasAlpha": false,
+  "clientOnly": false,
+  "artStatus": "formal_tiles_overview",
+  "layoutPixels": {
+    "width": 5120,
+    "height": 3072
+  },
+  "worldRect": {
+    "x": 0.0,
+    "y": 0.0,
+    "width": 160.0,
+    "height": 96.0
+  },
+  "effectiveWorldRect": {
+    "x": 0.0,
+    "y": 12.125,
+    "width": 146.78125,
+    "height": 83.875
+  },
+  "cellSize": 0.5,
+  "walkmaskColumns": 320,
+  "walkmaskRows": 192,
+  "spawnWorld": {
+    "x": 78.0,
+    "y": 0.0,
+    "z": 56.0
+  },
+  "maskEncoding": "base64-msb-first-row-major-top-to-bottom",
+  "revision": "hd50-32-28-new-20261229-charstyle-v2",
+  "appearance": "normal",
+  "authoritativeServerRegistered": true,
+  "resourceRoot": "World/QdaoMaps20261102/wulong-cavern/hd50-32-28-new-20261229-charstyle-v2/normal/125151e932ac40bf240a1dc230647bb98f1332bbfd9a17d27dec07b6cbe69a96/",
+  "layoutSha256": "125151e932ac40bf240a1dc230647bb98f1332bbfd9a17d27dec07b6cbe69a96",
+  "layoutDerivation": "4K overview to 4697x2684 in north-west of a 5120x3072 layout (32 px/m), east and south out-of-bounds padded",
+  "imageRect": {
+    "x": 0,
+    "y": 0,
+    "width": 16384,
+    "height": 9344
+  },
+  "referenceWidth": 16384,
+  "referenceHeight": 9344,
+  "navigationPlanPath": "Docs/VerificationEvidence/hd50-32-28-new-20261229-charstyle-v2/navigation-plan.json",
+  "navigationPlanSha256": "3f0393c468d53189ebec0cbf44b154c8458139d7d48642bacb8f05a593caf1c0",
+  "navigationSha256": "9bfe2bf9e72c15a1c92645cf12b5d71a28e162b02d9ffd741db944dc3edab820",
+  "walkmaskSha256": "f0ff935cdc01a18751ff5f02bb5a3ad8c8655d0ab8fa31267b6b1de560142f09",
+  "walkmaskPackedSha256": "123b5f84f1f80cfea273db9eb109d8220cb11030e8fbe243b3ba314c7c0575b2",
+  "walkableCellCount": 23706,
+  "sourceMasterPath": "designs/hd50-32-28-new-20261229/charstyle-v2/plates/terrain_plate_16k.png",
+  "sourceMasterSha256": "185b1ed34f8db5401554f8b85c66e58f7467935c143dae2b584551d879849475",
+  "sourceMasterBytes": 238389722,
+  "navigationStatus": "offline_bake_verified",
+  "runtimeEngineAcceptance": false,
+  "sceneBinSha256": "387b346ec23fe726e63a69e42a2a0733595d32e3bdd1249c08e39e4f23367c33"
+}

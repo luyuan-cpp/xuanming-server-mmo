@@ -1,0 +1,72 @@
+{
+  "schemaVersion": 2,
+  "key": "waterfall-town",
+  "sceneId": 34,
+  "revision": "hd50-15-34-new-20261229",
+  "name": "清溪飞瀑镇",
+  "appearance": "normal",
+  "resourceRoot": "World/QdaoMaps20261102/waterfall-town/hd50-15-34-new-20261229/normal/d57f994d4104fa81bff24637c3894fc59db697b537598a7e79b531cbc0e30ffd/",
+  "hasAlpha": true,
+  "clientOnly": false,
+  "authoritativeServerRegistered": true,
+  "artStatus": "formal_tiles_overview",
+  "layoutPixels": {
+    "width": 2560,
+    "height": 1792
+  },
+  "layoutSha256": "d57f994d4104fa81bff24637c3894fc59db697b537598a7e79b531cbc0e30ffd",
+  "layoutDerivation": "Lanczos overview to 2500x1541 NW of 2560x1792 at 8 px/m. Right and bottom transparent.",
+  "referenceWidth": 32768,
+  "referenceHeight": 20224,
+  "worldRect": {
+    "x": 0.0,
+    "y": 0.0,
+    "width": 320.0,
+    "height": 224.0
+  },
+  "effectiveWorldRect": {
+    "x": 0.0,
+    "y": 31.40625,
+    "width": 312.5,
+    "height": 192.59375
+  },
+  "cellSize": 0.5,
+  "walkmaskColumns": 640,
+  "walkmaskRows": 448,
+  "spawnWorld": {
+    "x": 167.75,
+    "y": 0,
+    "z": 108.25
+  },
+  "imageRect": {
+    "x": 0,
+    "y": 0,
+    "width": 32768,
+    "height": 20224
+  },
+  "spawnAdjustment": {
+    "fromClient": {
+      "x": 167.5,
+      "y": 0.0,
+      "z": 111.0
+    },
+    "sourceCommit": "939c83eb8",
+    "used": {
+      "x": 167.75,
+      "y": 0,
+      "z": 108.25
+    },
+    "reason": "New version only. The original point is on the painted lintel. The adjusted spawn is on paving below it, clear of both timber posts.",
+    "keptPortalRecords": true
+  },
+  "navigationPlanPath": "Docs/VerificationEvidence/hd50-15-34-new-20261229/navigation-plan.json",
+  "navigationPlanSha256": "848af9c7651df262e373b9187a76b85f787e913604ef502a2ec579072c79f593",
+  "navigationSha256": "5c90d449d035922b7827ff19cb9f2937c573e8aa2a6c16793dc762849669592e",
+  "walkmaskSha256": "f6e5c04e439224108fc19f7836e497aff4107e44daf95585516d5a29467c3ef6",
+  "walkmaskPackedSha256": "ac683ef96658361789b2c994af339ed2b323e48568671d57ae88244e2dc13e63",
+  "maskEncoding": "base64-msb-first-row-major-top-to-bottom",
+  "walkableCellCount": 188645,
+  "navigationStatus": "offline_bake_verified",
+  "runtimeEngineAcceptance": false,
+  "sceneBinSha256": "6541edfc68079ad5740986b9071a164560e0c35ba954de44940485103d4aea63"
+}

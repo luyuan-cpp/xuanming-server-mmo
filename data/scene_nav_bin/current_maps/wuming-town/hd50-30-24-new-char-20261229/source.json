@@ -1,0 +1,59 @@
+{
+  "schemaVersion": 2,
+  "key": "wuming-town",
+  "sceneId": 24,
+  "revision": "hd50-30-24-new-char-20261229",
+  "name": "无名小镇",
+  "appearance": "normal",
+  "resourceRoot": "World/QdaoMaps20261102/wuming-town/hd50-30-24-new-char-20261229/normal/1f7c25ab7adf8922ed033a4dbce8cd2a1fc9a0f51f1bd69ebd447dea049c7ba8/",
+  "hasAlpha": false,
+  "clientOnly": false,
+  "authoritativeServerRegistered": true,
+  "artStatus": "formal_tiles_overview",
+  "layoutPixels": {
+    "width": 1536,
+    "height": 1920
+  },
+  "layoutSha256": "1f7c25ab7adf8922ed033a4dbce8cd2a1fc9a0f51f1bd69ebd447dea049c7ba8",
+  "layoutDerivation": "North-west aligned area resample of plates/overview_4k.png for 192 x 240 m grid, 8px/m. Effective 1535.625 x 1919.53125 rounded to 1536 x 1920. Use exact effectiveWorldRect for terrain.",
+  "worldRect": {
+    "x": 0,
+    "y": 0,
+    "width": 192,
+    "height": 240
+  },
+  "effectiveWorldRect": {
+    "x": 0.0,
+    "y": 0.05859375,
+    "width": 191.953125,
+    "height": 239.94140625
+  },
+  "cellSize": 0.5,
+  "imageRect": {
+    "x": 0,
+    "y": 0,
+    "width": 13056,
+    "height": 16384
+  },
+  "referenceWidth": 13056,
+  "referenceHeight": 16384,
+  "walkmaskColumns": 384,
+  "walkmaskRows": 480,
+  "spawnWorld": {
+    "x": 108.25,
+    "y": 0.0,
+    "z": 86.25
+  },
+  "navigationPlanPath": "Docs/VerificationEvidence/hd50-30-24-new-char-20261229/navigation-plan.json",
+  "navigationPlanSha256": "087182a8fc5a6330471b3552a8b12da96c67f5ed8766324c419733ffb680ebdd",
+  "navigationSha256": "f793fa3a8b8ca8897e8488f434bbade42e75164a8febd3c98004a0191ee45301",
+  "walkmaskSha256": "eb6c73aca961c75e9a974e943fef8cab6cf404b13cd5a71a461ae0ab7fbdd0a2",
+  "walkmaskPackedSha256": "63620f340d942aaf9e1fb825bb394009ea42fe9a3c5ae11f450bc46c420b0095",
+  "maskEncoding": "base64-msb-first-row-major-top-to-bottom",
+  "walkableCellCount": 146656,
+  "navigationStatus": "offline_bake_verified",
+  "runtimeEngineAcceptance": false,
+  "sourceMasterPath": "designs/hd50-30-24-new-char-20261229/plates/terrain_plate_16k.png",
+  "sourceMasterSha256": "17c498637073bd7a0548b2ab2ae0d1d5faeaaa32ac89efc71961ad97f03cdb2f",
+  "sceneBinSha256": "e9dbbcd7f2ab354f093ab1968a7c764a2e4da6389ce747bfe35f3698b58eafec"
+}

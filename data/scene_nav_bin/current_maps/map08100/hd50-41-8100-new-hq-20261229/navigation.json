@@ -1,0 +1,68 @@
+{
+  "schemaVersion": 1,
+  "planSha256": "e2d8af5e61b0b04e23a86a13b3d480798c905ecbd7095782b08b1dadd6bf305a",
+  "navigationPlanSha256": "e2d8af5e61b0b04e23a86a13b3d480798c905ecbd7095782b08b1dadd6bf305a",
+  "source": {
+    "worldRect": {
+      "x": 0,
+      "y": 0,
+      "width": 200,
+      "height": 120
+    },
+    "effectiveWorldRect": {
+      "x": 13.3984375,
+      "y": 4.453125,
+      "width": 173.1640625,
+      "height": 111.1328125
+    },
+    "cellSize": 0.5,
+    "imageRect": {
+      "x": 686,
+      "y": 226,
+      "width": 8866,
+      "height": 5690
+    },
+    "referenceWidth": 3743,
+    "referenceHeight": 2402,
+    "walkmaskColumns": 400,
+    "walkmaskRows": 240,
+    "spawnWorld": {
+      "x": 102.5,
+      "y": 0,
+      "z": 47.5
+    }
+  },
+  "totalCells": 96000,
+  "effectiveCells": 76812,
+  "walkableCellCount": 36054,
+  "blockedEffectiveCells": 40758,
+  "paddingCells": 19188,
+  "removedDetachedCells": 7,
+  "walkablePercentOfEffective": 46.938,
+  "caveInteriorDefinition": "Effective cells excluding only rock polygons touching an outer edge",
+  "perimeterPolygons": [
+    "north_wall",
+    "west_bowl",
+    "south_west",
+    "south_east"
+  ],
+  "caveInteriorCells": 41355,
+  "walkablePercentOfCaveInterior": 87.1817,
+  "walkablePercentOfWorldGrid": 37.5562,
+  "connectedComponents": 1,
+  "oldPortalCentersOffMesh": [
+    "1145",
+    "1146",
+    "1149",
+    "1150"
+  ],
+  "alternativeCentersOnMesh": [
+    "1146",
+    "1145",
+    "1148",
+    "1147",
+    "1149",
+    "1150"
+  ],
+  "registered": false
+}

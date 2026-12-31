@@ -1,0 +1,162 @@
+{
+  "sceneId": 60000,
+  "mapKey": "map60000",
+  "revision": "hd50-50-60000-new-detail-20261229",
+  "world": {
+    "worldRect": {
+      "x": 0.0,
+      "y": 0.0,
+      "width": 160.0,
+      "height": 120.0
+    },
+    "effectiveWorldRect": {
+      "x": 0.0,
+      "y": 0.0,
+      "width": 160.0,
+      "height": 120.0
+    },
+    "cellSize": 0.5,
+    "imageRect": {
+      "x": 0,
+      "y": 0,
+      "width": 16384,
+      "height": 12288
+    },
+    "referenceWidth": 16384,
+    "referenceHeight": 12288,
+    "walkmaskColumns": 320,
+    "walkmaskRows": 240,
+    "spawnWorld": {
+      "x": 70.0,
+      "y": 0.0,
+      "z": 40.0
+    }
+  },
+  "maskEncoding": "base64-msb-first-row-major-top-to-bottom",
+  "totalCells": 76800,
+  "walkableCells": 24933,
+  "blockedCells": 51867,
+  "walkableFraction": 0.3246484375,
+  "blockedFraction": 0.6753515625,
+  "targetFraction": 0.8,
+  "meetsTarget": false,
+  "reason": "Preserve selected ocean and reefs. Only real bridge decks, paths, steps and solid land are traversable, including projected ground under roofs and foliage.",
+  "tracePolicy": "Northeast bridge passes behind outcrop at the pearl dais. Check under-canopy occlusion in engine.",
+  "pairs": [
+    {
+      "portalId": 1135,
+      "pairPortalId": 1136,
+      "fromSceneId": 41081,
+      "toSceneId": 60000,
+      "fromUnityX": 120.25,
+      "fromUnityZ": 52.75,
+      "toLandingUnityX": 26.25,
+      "toLandingUnityZ": 35.25,
+      "fromServerX": 52.75,
+      "fromServerY": 120.25,
+      "fromServerZ": 0.0,
+      "toLandingServerX": 35.25,
+      "toLandingServerY": 26.25,
+      "toLandingServerZ": 0.0,
+      "triggerRadiusMeters": 3.2,
+      "approachPrefetchRadiusMeters": 20.0,
+      "exitDirection": "East",
+      "entryDirection": "West",
+      "portalKind": 4,
+      "displayName": "通往仙海珠台",
+      "enabled": true
+    },
+    {
+      "portalId": 1136,
+      "pairPortalId": 1135,
+      "fromSceneId": 60000,
+      "toSceneId": 41081,
+      "fromUnityX": 19.25,
+      "fromUnityZ": 35.25,
+      "toLandingUnityX": 113.25,
+      "toLandingUnityZ": 52.75,
+      "fromServerX": 35.25,
+      "fromServerY": 19.25,
+      "fromServerZ": 0.0,
+      "toLandingServerX": 52.75,
+      "toLandingServerY": 113.25,
+      "toLandingServerZ": 0.0,
+      "triggerRadiusMeters": 3.2,
+      "approachPrefetchRadiusMeters": 20.0,
+      "exitDirection": "West",
+      "entryDirection": "East",
+      "portalKind": 4,
+      "displayName": "通往石像演武台",
+      "enabled": true
+    },
+    {
+      "portalId": 1137,
+      "pairPortalId": 1138,
+      "fromSceneId": 60000,
+      "toSceneId": 2,
+      "fromUnityX": 71.75,
+      "fromUnityZ": 29.75,
+      "toLandingUnityX": 162.17,
+      "toLandingUnityZ": 349.17,
+      "fromServerX": 29.75,
+      "fromServerY": 71.75,
+      "fromServerZ": 0.0,
+      "toLandingServerX": 349.17,
+      "toLandingServerY": 162.17,
+      "toLandingServerZ": 0.0,
+      "triggerRadiusMeters": 3.2,
+      "approachPrefetchRadiusMeters": 20.0,
+      "exitDirection": "South",
+      "entryDirection": "North",
+      "portalKind": 4,
+      "displayName": "通往八景岛",
+      "enabled": true
+    },
+    {
+      "portalId": 1138,
+      "pairPortalId": 1137,
+      "fromSceneId": 2,
+      "toSceneId": 60000,
+      "fromUnityX": 167.17,
+      "fromUnityZ": 354.17,
+      "toLandingUnityX": 78.75,
+      "toLandingUnityZ": 29.75,
+      "fromServerX": 354.17,
+      "fromServerY": 167.17,
+      "fromServerZ": 0.0,
+      "toLandingServerX": 29.75,
+      "toLandingServerY": 78.75,
+      "toLandingServerZ": 0.0,
+      "triggerRadiusMeters": 3.2,
+      "approachPrefetchRadiusMeters": 20.0,
+      "exitDirection": "North",
+      "entryDirection": "South",
+      "portalKind": 4,
+      "displayName": "通往仙海珠台",
+      "enabled": true
+    }
+  ],
+  "triggerTests": {
+    "1136": {
+      "centerXZ": [
+        19.25,
+        35.25
+      ],
+      "radiusMeters": 3.2,
+      "triggerCells": 129,
+      "walkable": 129,
+      "blocked": 0
+    },
+    "1137": {
+      "centerXZ": [
+        71.75,
+        29.75
+      ],
+      "radiusMeters": 3.2,
+      "triggerCells": 129,
+      "walkable": 116,
+      "blocked": 13
+    }
+  },
+  "registrationChanged": false
+}

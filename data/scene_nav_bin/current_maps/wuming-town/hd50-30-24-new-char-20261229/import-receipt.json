@@ -1,0 +1,22 @@
+{
+  "schemaVersion": 1,
+  "sceneId": 24,
+  "key": "wuming-town",
+  "revision": "hd50-30-24-new-char-20261229",
+  "navPath": "data/scene_nav_bin/current_maps/wuming-town/hd50-30-24-new-char-20261229/scene.bin",
+  "sourceSha256": "3930cd8b6e5d799c69b30d44d39db0bed053bf17d2028a85e9f69579f20b1663",
+  "walkmaskPackedSha256": "63620f340d942aaf9e1fb825bb394009ea42fe9a3c5ae11f450bc46c420b0095",
+  "navSha256": "e9dbbcd7f2ab354f093ab1968a7c764a2e4da6389ce747bfe35f3698b58eafec",
+  "maskSha256": "caa0ec636c462b2bd16aac074c28d324174f2914acc4b6fe15c0def7670923db",
+  "navBytes": 403160,
+  "maskBytes": 46150,
+  "walkmaskRows": 480,
+  "walkmaskColumns": 384,
+  "walkableCells": 146656,
+  "spawnWorld": {
+    "x": 108.25,
+    "y": 0.0,
+    "z": 86.25
+  },
+  "plan2SceneSha256": "0da22be8b2180e79b261f9ed656d7cf2f0cda8afaf079e5cfed3b7148f1f35a2"
+}

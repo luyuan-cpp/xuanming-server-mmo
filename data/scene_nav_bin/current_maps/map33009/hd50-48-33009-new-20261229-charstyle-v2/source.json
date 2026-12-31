@@ -1,0 +1,57 @@
+{
+  "schemaVersion": 2,
+  "key": "map33009",
+  "sceneId": 33009,
+  "revision": "hd50-48-33009-new-20261229-charstyle-v2",
+  "worldRect": {
+    "x": 0.0,
+    "y": 0.0,
+    "width": 160.0,
+    "height": 128.0
+  },
+  "effectiveWorldRect": {
+    "x": 0.0,
+    "y": 15.5,
+    "width": 150.0,
+    "height": 112.5
+  },
+  "imageRect": {
+    "x": 0,
+    "y": 0,
+    "width": 16384,
+    "height": 12288
+  },
+  "referenceWidth": 16384,
+  "referenceHeight": 12288,
+  "cellSize": 0.5,
+  "walkmaskColumns": 320,
+  "walkmaskRows": 256,
+  "spawnWorld": {
+    "x": 78.0,
+    "y": 0.0,
+    "z": 81.0
+  },
+  "name": "九崖浮台",
+  "appearance": "normal",
+  "resourceRoot": "World/QdaoMaps20261102/map33009/hd50-48-33009-new-20261229-charstyle-v2/normal/1ddccdab9610a4d4546a8689053a439b93f7de9fca685c2564f9704010acafe6/",
+  "hasAlpha": true,
+  "clientOnly": false,
+  "authoritativeServerRegistered": true,
+  "artStatus": "formal_tiles_overview",
+  "layoutPixels": {
+    "width": 2560,
+    "height": 2048
+  },
+  "layoutSha256": "1ddccdab9610a4d4546a8689053a439b93f7de9fca685c2564f9704010acafe6",
+  "layoutDerivation": "Effective rect 2400x1800 at 16px/m, padded east 160px south 248px transparent outside map; main terrain opaque",
+  "navigationPlanPath": "Docs/VerificationEvidence/hd50-48-33009-new-20261229-charstyle-v2/navigation-plan.json",
+  "navigationPlanSha256": "fe7d1558f458f8e81fb7e7bf629f64e82328b0b7a9966c7da36d7d8d5816e3f1",
+  "navigationSha256": "7ad6144e4a413c1aadc2b504b107458e041f70b8e91fa0347df973066bcd53a5",
+  "walkmaskSha256": "aae11ce72e2fd7a2143b943916b3fb4dc4ef00d7523964d35852cb30473f4fec",
+  "walkmaskPackedSha256": "91bc834e040f9bcc29270cd9ab4cd7cdb34577dedc5c97f72e0f009d585a1581",
+  "maskEncoding": "base64-msb-first-row-major-top-to-bottom",
+  "walkableCellCount": 17277,
+  "navigationStatus": "offline_bake_verified",
+  "runtimeEngineAcceptance": false,
+  "sceneBinSha256": "48b9196d5cc1ed25787f8e6ae9f7955aed55a532f6e581cee4014eb20f0a0e6b"
+}

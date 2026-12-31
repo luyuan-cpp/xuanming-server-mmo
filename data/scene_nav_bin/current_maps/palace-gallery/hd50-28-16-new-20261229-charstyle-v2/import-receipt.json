@@ -1,0 +1,22 @@
+{
+  "schemaVersion": 1,
+  "sceneId": 16,
+  "key": "palace-gallery",
+  "revision": "hd50-28-16-new-20261229-charstyle-v2",
+  "navPath": "data/scene_nav_bin/current_maps/palace-gallery/hd50-28-16-new-20261229-charstyle-v2/scene.bin",
+  "sourceSha256": "1597fcd4f0f1125057a6ce7a03b789180dc9835d6c4e8393c2085030a08f6b78",
+  "walkmaskPackedSha256": "e32cbcfb7ead7529cc6651d055b621c35a5e1a8e8a2f3f75eb763541ae222535",
+  "navSha256": "739d83b73a7fcc75ff4e25f3c9b3a79f4d651acadaf62dac55acc91e034266a5",
+  "maskSha256": "fd364c758e7aaf4ae2ce23fb5ce671321baa2ea2913480df82b15ee32e63ccc4",
+  "navBytes": 313632,
+  "maskBytes": 24061,
+  "walkmaskRows": 240,
+  "walkmaskColumns": 400,
+  "walkableCells": 60365,
+  "spawnWorld": {
+    "x": 100.25,
+    "y": 0.0,
+    "z": 58.25
+  },
+  "plan2SceneSha256": "ef02cea5ae35f7d3f0f2b80be6de5b3d3ab61a0de591cc5f011f824158132fd8"
+}

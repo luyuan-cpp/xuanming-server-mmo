@@ -1,0 +1,57 @@
+{
+  "worldRect": {
+    "x": 0.0,
+    "y": 0.0,
+    "width": 400.0,
+    "height": 360.0
+  },
+  "effectiveWorldRect": {
+    "x": 0.0,
+    "y": 0.0,
+    "width": 400.0,
+    "height": 360.0
+  },
+  "imageRect": {
+    "x": 0,
+    "y": 0,
+    "width": 16384,
+    "height": 14720
+  },
+  "cellSize": 2,
+  "referenceWidth": 4000,
+  "referenceHeight": 3600,
+  "walkmaskColumns": 200,
+  "walkmaskRows": 180,
+  "spawnWorld": {
+    "x": 172,
+    "y": 0,
+    "z": 85
+  },
+  "schemaVersion": 2,
+  "key": "map09000",
+  "sceneId": 9000,
+  "revision": "hd50-17-9000-new-hd-20261229",
+  "name": "碧海渔湾",
+  "appearance": "normal",
+  "resourceRoot": "World/QdaoMaps20261102/map09000/hd50-17-9000-new-hd-20261229/normal/0dd928209499ec0ed894c74dbe08b4b402461a6b349132d96a0cd72fed49104d/",
+  "hasAlpha": false,
+  "clientOnly": false,
+  "authoritativeServerRegistered": true,
+  "artStatus": "formal_tiles_overview",
+  "layoutPixels": {
+    "width": 2000,
+    "height": 1800
+  },
+  "layoutSha256": "0dd928209499ec0ed894c74dbe08b4b402461a6b349132d96a0cd72fed49104d",
+  "layoutDerivation": "4K overview to 5 pixels per metre (area)",
+  "navigationPlanPath": "Docs/VerificationEvidence/hd50-17-9000-new-hd-20261229/navigation-plan.json",
+  "navigationPlanSha256": "c2e8d5613de1b2aa6bb1d04018bd857af8bbbc62ee0653c339dbd8790300aa12",
+  "navigationSha256": "02e928ed9f91bd78152145f69df2ed90b4037e5c3e72fb7c78e85c5831d01237",
+  "walkmaskSha256": "0e1d1c96491102e43835e25b3b5e679209d1f51070e729c45551cc65fd6484d2",
+  "walkmaskPackedSha256": "7266f65b3bc777c38950f31715adcbf4c549035f551a2ababcf6f240da4960c6",
+  "maskEncoding": "base64-msb-first-row-major-top-to-bottom",
+  "walkableCellCount": 27098,
+  "navigationStatus": "offline_bake_verified",
+  "runtimeEngineAcceptance": false,
+  "sceneBinSha256": "cf859b36e6b3b07e73f92762763b7d436afc936db140f9a349e3e3d28070a4da"
+}
