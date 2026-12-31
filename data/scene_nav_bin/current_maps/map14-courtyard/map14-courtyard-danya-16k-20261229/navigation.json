@@ -1,0 +1,1306 @@
+{
+  "schemaVersion": 1,
+  "planSha256": "a29c63d2976063652889154c7925b0466b69f5ee3bc40e07a9e5efd9020f36d3",
+  "navigationPlanSha256": "a29c63d2976063652889154c7925b0466b69f5ee3bc40e07a9e5efd9020f36d3",
+  "source": {
+    "worldRect": {
+      "x": 0,
+      "y": 0,
+      "width": 192,
+      "height": 144
+    },
+    "effectiveWorldRect": {
+      "x": 0,
+      "y": 0,
+      "width": 192,
+      "height": 144
+    },
+    "cellSize": 0.5,
+    "imageRect": {
+      "x": 0,
+      "y": 0,
+      "width": 16384,
+      "height": 12288
+    },
+    "referenceWidth": 16384,
+    "referenceHeight": 12288,
+    "walkmaskColumns": 384,
+    "walkmaskRows": 288,
+    "spawnWorld": {
+      "x": 116,
+      "y": 0,
+      "z": 52
+    }
+  },
+  "stats": {
+    "walkableCells": 88469,
+    "totalCells": 110592,
+    "blockedCells": 22123,
+    "walkableFraction": 0.7999584056712963,
+    "componentCount": 1,
+    "componentSizes": [
+      88469
+    ],
+    "spawnComponent": 0,
+    "landmarks": {
+      "spawn": {
+        "world": {
+          "x": 116,
+          "y": 0,
+          "z": 52
+        },
+        "pixel": [
+          9898.667,
+          7850.667
+        ],
+        "component": 0
+      },
+      "北口到达1013": {
+        "world": {
+          "x": 123.25,
+          "y": 0,
+          "z": 135.75
+        },
+        "pixel": [
+          10517.333,
+          704.0
+        ],
+        "component": 0
+      },
+      "北口出发1014": {
+        "world": {
+          "x": 116.25,
+          "y": 0,
+          "z": 135.75
+        },
+        "pixel": [
+          9920.0,
+          704.0
+        ],
+        "component": 0
+      },
+      "东口出发1015": {
+        "world": {
+          "x": 186.75,
+          "y": 0,
+          "z": 51.75
+        },
+        "pixel": [
+          15936.0,
+          7872.0
+        ],
+        "component": 0
+      },
+      "东口到达1016": {
+        "world": {
+          "x": 179.75,
+          "y": 0,
+          "z": 51.75
+        },
+        "pixel": [
+          15338.667,
+          7872.0
+        ],
+        "component": 0
+      },
+      "北谷道": {
+        "world": {
+          "x": 93.75,
+          "y": 0,
+          "z": 142.25
+        },
+        "pixel": [
+          8000.0,
+          149.333
+        ],
+        "component": 0
+      },
+      "北谷中": {
+        "world": {
+          "x": 95.25,
+          "y": 0,
+          "z": 104.75
+        },
+        "pixel": [
+          8128.0,
+          3349.333
+        ],
+        "component": 0
+      },
+      "南路口": {
+        "world": {
+          "x": 70.75,
+          "y": 0,
+          "z": 1.75
+        },
+        "pixel": [
+          6037.333,
+          12138.667
+        ],
+        "component": 0
+      },
+      "西路口": {
+        "world": {
+          "x": 2.75,
+          "y": 0,
+          "z": 73.75
+        },
+        "pixel": [
+          234.667,
+          5994.667
+        ],
+        "component": 0
+      },
+      "东路口": {
+        "world": {
+          "x": 189.75,
+          "y": 0,
+          "z": 70.75
+        },
+        "pixel": [
+          16192.0,
+          6250.667
+        ],
+        "component": 0
+      },
+      "中路口": {
+        "world": {
+          "x": 85.25,
+          "y": 0,
+          "z": 49.25
+        },
+        "pixel": [
+          7274.667,
+          8085.333
+        ],
+        "component": 0
+      },
+      "太极坪": {
+        "world": {
+          "x": 43.75,
+          "y": 0,
+          "z": 71.25
+        },
+        "pixel": [
+          3733.333,
+          6208.0
+        ],
+        "component": 0
+      },
+      "牌坊前坪": {
+        "world": {
+          "x": 138.25,
+          "y": 0,
+          "z": 60.25
+        },
+        "pixel": [
+          11797.333,
+          7146.667
+        ],
+        "component": 0
+      },
+      "牌坊门洞": {
+        "world": {
+          "x": 144.75,
+          "y": 0,
+          "z": 68.25
+        },
+        "pixel": [
+          12352.0,
+          6464.0
+        ],
+        "component": 0
+      },
+      "门北": {
+        "world": {
+          "x": 145.75,
+          "y": 0,
+          "z": 74.75
+        },
+        "pixel": [
+          12437.333,
+          5909.333
+        ],
+        "component": 0
+      },
+      "西阶脚": {
+        "world": {
+          "x": 60.75,
+          "y": 0,
+          "z": 94.75
+        },
+        "pixel": [
+          5184.0,
+          4202.667
+        ],
+        "component": 0
+      },
+      "西阶中": {
+        "world": {
+          "x": 56.25,
+          "y": 0,
+          "z": 101.25
+        },
+        "pixel": [
+          4800.0,
+          3648.0
+        ],
+        "component": 0
+      },
+      "西阶顶": {
+        "world": {
+          "x": 51.75,
+          "y": 0,
+          "z": 107.75
+        },
+        "pixel": [
+          4416.0,
+          3093.333
+        ],
+        "component": 0
+      },
+      "主殿门前": {
+        "world": {
+          "x": 48.75,
+          "y": 0,
+          "z": 109.75
+        },
+        "pixel": [
+          4160.0,
+          2922.667
+        ],
+        "component": 0
+      },
+      "香炉前": {
+        "world": {
+          "x": 34.25,
+          "y": 0,
+          "z": 105.25
+        },
+        "pixel": [
+          2922.667,
+          3306.667
+        ],
+        "component": 0
+      },
+      "折阶脚": {
+        "world": {
+          "x": 103.25,
+          "y": 0,
+          "z": 91.25
+        },
+        "pixel": [
+          8810.667,
+          4501.333
+        ],
+        "component": 0
+      },
+      "折阶中": {
+        "world": {
+          "x": 113.75,
+          "y": 0,
+          "z": 102.75
+        },
+        "pixel": [
+          9706.667,
+          3520.0
+        ],
+        "component": 0
+      },
+      "折阶顶": {
+        "world": {
+          "x": 126.25,
+          "y": 0,
+          "z": 113.25
+        },
+        "pixel": [
+          10773.333,
+          2624.0
+        ],
+        "component": 0
+      },
+      "双狮阶脚": {
+        "world": {
+          "x": 123.75,
+          "y": 0,
+          "z": 82.75
+        },
+        "pixel": [
+          10560.0,
+          5226.667
+        ],
+        "component": 0
+      },
+      "双狮阶中": {
+        "world": {
+          "x": 128.75,
+          "y": 0,
+          "z": 90.25
+        },
+        "pixel": [
+          10986.667,
+          4586.667
+        ],
+        "component": 0
+      },
+      "双狮阶顶": {
+        "world": {
+          "x": 135.75,
+          "y": 0,
+          "z": 97.75
+        },
+        "pixel": [
+          11584.0,
+          3946.667
+        ],
+        "component": 0
+      },
+      "钟亭前": {
+        "world": {
+          "x": 144.25,
+          "y": 0,
+          "z": 99.25
+        },
+        "pixel": [
+          12309.333,
+          3818.667
+        ],
+        "component": 0
+      },
+      "偏殿前": {
+        "world": {
+          "x": 162.25,
+          "y": 0,
+          "z": 115.75
+        },
+        "pixel": [
+          13845.333,
+          2410.667
+        ],
+        "component": 0
+      },
+      "洞口": {
+        "world": {
+          "x": 165.25,
+          "y": 0,
+          "z": 81.25
+        },
+        "pixel": [
+          14101.333,
+          5354.667
+        ],
+        "component": 0
+      },
+      "洞前": {
+        "world": {
+          "x": 163.25,
+          "y": 0,
+          "z": 75.75
+        },
+        "pixel": [
+          13930.667,
+          5824.0
+        ],
+        "component": 0
+      }
+    },
+    "blockedLandmarks": [
+      {
+        "name": "主殿",
+        "world": {
+          "x": 40.25,
+          "y": 0,
+          "z": 114.75
+        },
+        "pixel": [
+          3434.667,
+          2496.0
+        ]
+      },
+      {
+        "name": "香炉",
+        "world": {
+          "x": 29.75,
+          "y": 0,
+          "z": 107.25
+        },
+        "pixel": [
+          2538.667,
+          3136.0
+        ]
+      },
+      {
+        "name": "西崖",
+        "world": {
+          "x": 44.25,
+          "y": 0,
+          "z": 95.75
+        },
+        "pixel": [
+          3776.0,
+          4117.333
+        ]
+      },
+      {
+        "name": "东崖",
+        "world": {
+          "x": 150.75,
+          "y": 0,
+          "z": 90.25
+        },
+        "pixel": [
+          12864.0,
+          4586.667
+        ]
+      },
+      {
+        "name": "洞顶",
+        "world": {
+          "x": 165.75,
+          "y": 0,
+          "z": 89.25
+        },
+        "pixel": [
+          14144.0,
+          4672.0
+        ]
+      },
+      {
+        "name": "钟亭",
+        "world": {
+          "x": 145.75,
+          "y": 0,
+          "z": 106.25
+        },
+        "pixel": [
+          12437.333,
+          3221.333
+        ]
+      },
+      {
+        "name": "东偏殿",
+        "world": {
+          "x": 164.25,
+          "y": 0,
+          "z": 122.25
+        },
+        "pixel": [
+          14016.0,
+          1856.0
+        ]
+      },
+      {
+        "name": "东狮",
+        "world": {
+          "x": 133.25,
+          "y": 0,
+          "z": 82.25
+        },
+        "pixel": [
+          11370.667,
+          5269.333
+        ]
+      },
+      {
+        "name": "西狮",
+        "world": {
+          "x": 117.75,
+          "y": 0,
+          "z": 87.25
+        },
+        "pixel": [
+          10048.0,
+          4842.667
+        ]
+      },
+      {
+        "name": "牌坊西柱",
+        "world": {
+          "x": 139.25,
+          "y": 0,
+          "z": 69.25
+        },
+        "pixel": [
+          11882.667,
+          6378.667
+        ]
+      },
+      {
+        "name": "牌坊东柱",
+        "world": {
+          "x": 149.75,
+          "y": 0,
+          "z": 66.25
+        },
+        "pixel": [
+          12778.667,
+          6634.667
+        ]
+      },
+      {
+        "name": "西照壁",
+        "world": {
+          "x": 129.25,
+          "y": 0,
+          "z": 72.75
+        },
+        "pixel": [
+          11029.333,
+          6080.0
+        ]
+      },
+      {
+        "name": "东照壁",
+        "world": {
+          "x": 159.75,
+          "y": 0,
+          "z": 65.25
+        },
+        "pixel": [
+          13632.0,
+          6720.0
+        ]
+      },
+      {
+        "name": "残柱",
+        "world": {
+          "x": 174.75,
+          "y": 0,
+          "z": 45.25
+        },
+        "pixel": [
+          14912.0,
+          8426.667
+        ]
+      },
+      {
+        "name": "西院灯",
+        "world": {
+          "x": 24.25,
+          "y": 0,
+          "z": 71.25
+        },
+        "pixel": [
+          2069.333,
+          6208.0
+        ]
+      },
+      {
+        "name": "东院灯",
+        "world": {
+          "x": 138.25,
+          "y": 0,
+          "z": 51.25
+        },
+        "pixel": [
+          11797.333,
+          7914.667
+        ]
+      }
+    ],
+    "connectedRoutes": [
+      {
+        "start": "spawn",
+        "end": "北口到达1013",
+        "meters": 94.248,
+        "lineOfSight": false
+      },
+      {
+        "start": "spawn",
+        "end": "北口出发1014",
+        "meters": 91.134,
+        "lineOfSight": false
+      },
+      {
+        "start": "spawn",
+        "end": "东口出发1015",
+        "meters": 70.762,
+        "lineOfSight": false
+      },
+      {
+        "start": "spawn",
+        "end": "东口到达1016",
+        "meters": 63.763,
+        "lineOfSight": false
+      },
+      {
+        "start": "spawn",
+        "end": "北谷道",
+        "meters": 94.237,
+        "lineOfSight": false
+      },
+      {
+        "start": "spawn",
+        "end": "北谷中",
+        "meters": 56.937,
+        "lineOfSight": false
+      },
+      {
+        "start": "spawn",
+        "end": "南路口",
+        "meters": 67.622,
+        "lineOfSight": false
+      },
+      {
+        "start": "spawn",
+        "end": "西路口",
+        "meters": 115.579,
+        "lineOfSight": false
+      },
+      {
+        "start": "spawn",
+        "end": "东路口",
+        "meters": 77.62,
+        "lineOfSight": false
+      },
+      {
+        "start": "spawn",
+        "end": "中路口",
+        "meters": 30.873,
+        "lineOfSight": true
+      },
+      {
+        "start": "spawn",
+        "end": "太极坪",
+        "meters": 74.77,
+        "lineOfSight": true
+      },
+      {
+        "start": "spawn",
+        "end": "牌坊前坪",
+        "meters": 23.73,
+        "lineOfSight": true
+      },
+      {
+        "start": "spawn",
+        "end": "牌坊门洞",
+        "meters": 33.025,
+        "lineOfSight": true
+      },
+      {
+        "start": "spawn",
+        "end": "门北",
+        "meters": 38.118,
+        "lineOfSight": false
+      },
+      {
+        "start": "spawn",
+        "end": "西阶脚",
+        "meters": 69.858,
+        "lineOfSight": true
+      },
+      {
+        "start": "spawn",
+        "end": "西阶中",
+        "meters": 77.48,
+        "lineOfSight": true
+      },
+      {
+        "start": "spawn",
+        "end": "西阶顶",
+        "meters": 85.112,
+        "lineOfSight": false
+      },
+      {
+        "start": "spawn",
+        "end": "主殿门前",
+        "meters": 88.662,
+        "lineOfSight": false
+      },
+      {
+        "start": "spawn",
+        "end": "香炉前",
+        "meters": 100.684,
+        "lineOfSight": false
+      },
+      {
+        "start": "spawn",
+        "end": "折阶脚",
+        "meters": 41.296,
+        "lineOfSight": false
+      },
+      {
+        "start": "spawn",
+        "end": "折阶中",
+        "meters": 53.779,
+        "lineOfSight": false
+      },
+      {
+        "start": "spawn",
+        "end": "折阶顶",
+        "meters": 69.672,
+        "lineOfSight": false
+      },
+      {
+        "start": "spawn",
+        "end": "双狮阶脚",
+        "meters": 31.712,
+        "lineOfSight": true
+      },
+      {
+        "start": "spawn",
+        "end": "双狮阶中",
+        "meters": 40.32,
+        "lineOfSight": false
+      },
+      {
+        "start": "spawn",
+        "end": "双狮阶顶",
+        "meters": 50.045,
+        "lineOfSight": false
+      },
+      {
+        "start": "spawn",
+        "end": "钟亭前",
+        "meters": 57.492,
+        "lineOfSight": false
+      },
+      {
+        "start": "spawn",
+        "end": "偏殿前",
+        "meters": 87.596,
+        "lineOfSight": false
+      },
+      {
+        "start": "spawn",
+        "end": "洞口",
+        "meters": 57.281,
+        "lineOfSight": true
+      },
+      {
+        "start": "spawn",
+        "end": "洞前",
+        "meters": 52.883,
+        "lineOfSight": true
+      },
+      {
+        "start": "北谷道",
+        "end": "北谷中",
+        "meters": 37.53,
+        "lineOfSight": true
+      },
+      {
+        "start": "北谷中",
+        "end": "中路口",
+        "meters": 56.394,
+        "lineOfSight": true
+      },
+      {
+        "start": "中路口",
+        "end": "南路口",
+        "meters": 50.041,
+        "lineOfSight": false
+      },
+      {
+        "start": "西路口",
+        "end": "太极坪",
+        "meters": 41.077,
+        "lineOfSight": false
+      },
+      {
+        "start": "太极坪",
+        "end": "中路口",
+        "meters": 46.971,
+        "lineOfSight": true
+      },
+      {
+        "start": "中路口",
+        "end": "牌坊前坪",
+        "meters": 54.129,
+        "lineOfSight": true
+      },
+      {
+        "start": "牌坊前坪",
+        "end": "东路口",
+        "meters": 53.28,
+        "lineOfSight": false
+      },
+      {
+        "start": "太极坪",
+        "end": "西阶脚",
+        "meters": 29.004,
+        "lineOfSight": true
+      },
+      {
+        "start": "西阶脚",
+        "end": "西阶中",
+        "meters": 7.906,
+        "lineOfSight": true
+      },
+      {
+        "start": "西阶中",
+        "end": "西阶顶",
+        "meters": 7.906,
+        "lineOfSight": true
+      },
+      {
+        "start": "西阶顶",
+        "end": "主殿门前",
+        "meters": 3.606,
+        "lineOfSight": true
+      },
+      {
+        "start": "主殿门前",
+        "end": "香炉前",
+        "meters": 15.182,
+        "lineOfSight": false
+      },
+      {
+        "start": "北谷中",
+        "end": "折阶脚",
+        "meters": 17.289,
+        "lineOfSight": false
+      },
+      {
+        "start": "折阶脚",
+        "end": "折阶中",
+        "meters": 15.572,
+        "lineOfSight": true
+      },
+      {
+        "start": "折阶中",
+        "end": "折阶顶",
+        "meters": 16.325,
+        "lineOfSight": true
+      },
+      {
+        "start": "折阶顶",
+        "end": "偏殿前",
+        "meters": 36.087,
+        "lineOfSight": true
+      },
+      {
+        "start": "偏殿前",
+        "end": "钟亭前",
+        "meters": 30.165,
+        "lineOfSight": false
+      },
+      {
+        "start": "钟亭前",
+        "end": "双狮阶顶",
+        "meters": 8.631,
+        "lineOfSight": true
+      },
+      {
+        "start": "双狮阶顶",
+        "end": "双狮阶中",
+        "meters": 10.259,
+        "lineOfSight": true
+      },
+      {
+        "start": "双狮阶中",
+        "end": "双狮阶脚",
+        "meters": 9.014,
+        "lineOfSight": true
+      },
+      {
+        "start": "双狮阶脚",
+        "end": "折阶脚",
+        "meters": 22.942,
+        "lineOfSight": false
+      },
+      {
+        "start": "牌坊前坪",
+        "end": "牌坊门洞",
+        "meters": 10.308,
+        "lineOfSight": true
+      },
+      {
+        "start": "牌坊门洞",
+        "end": "门北",
+        "meters": 6.576,
+        "lineOfSight": true
+      },
+      {
+        "start": "门北",
+        "end": "洞前",
+        "meters": 17.529,
+        "lineOfSight": true
+      },
+      {
+        "start": "洞前",
+        "end": "洞口",
+        "meters": 5.852,
+        "lineOfSight": true
+      },
+      {
+        "start": "东口到达1016",
+        "end": "东口出发1015",
+        "meters": 7.0,
+        "lineOfSight": true
+      },
+      {
+        "start": "北口到达1013",
+        "end": "北口出发1014",
+        "meters": 7.0,
+        "lineOfSight": true
+      },
+      {
+        "start": "北口到达1013",
+        "end": "东口出发1015",
+        "meters": 147.896,
+        "lineOfSight": false
+      },
+      {
+        "start": "东口到达1016",
+        "end": "北口出发1014",
+        "meters": 140.542,
+        "lineOfSight": false
+      },
+      {
+        "start": "北口到达1013",
+        "end": "spawn",
+        "meters": 94.503,
+        "lineOfSight": false
+      },
+      {
+        "start": "北口出发1014",
+        "end": "spawn",
+        "meters": 92.97,
+        "lineOfSight": false
+      },
+      {
+        "start": "东口出发1015",
+        "end": "spawn",
+        "meters": 70.762,
+        "lineOfSight": false
+      },
+      {
+        "start": "东口到达1016",
+        "end": "spawn",
+        "meters": 63.763,
+        "lineOfSight": false
+      },
+      {
+        "start": "北谷道",
+        "end": "spawn",
+        "meters": 94.237,
+        "lineOfSight": false
+      },
+      {
+        "start": "北谷中",
+        "end": "spawn",
+        "meters": 56.937,
+        "lineOfSight": false
+      },
+      {
+        "start": "南路口",
+        "end": "spawn",
+        "meters": 67.622,
+        "lineOfSight": false
+      },
+      {
+        "start": "西路口",
+        "end": "spawn",
+        "meters": 115.58,
+        "lineOfSight": false
+      },
+      {
+        "start": "东路口",
+        "end": "spawn",
+        "meters": 76.77,
+        "lineOfSight": false
+      },
+      {
+        "start": "中路口",
+        "end": "spawn",
+        "meters": 30.873,
+        "lineOfSight": true
+      },
+      {
+        "start": "太极坪",
+        "end": "spawn",
+        "meters": 74.77,
+        "lineOfSight": true
+      },
+      {
+        "start": "牌坊前坪",
+        "end": "spawn",
+        "meters": 23.73,
+        "lineOfSight": true
+      },
+      {
+        "start": "牌坊门洞",
+        "end": "spawn",
+        "meters": 33.025,
+        "lineOfSight": true
+      },
+      {
+        "start": "门北",
+        "end": "spawn",
+        "meters": 38.118,
+        "lineOfSight": false
+      },
+      {
+        "start": "西阶脚",
+        "end": "spawn",
+        "meters": 70.099,
+        "lineOfSight": true
+      },
+      {
+        "start": "西阶中",
+        "end": "spawn",
+        "meters": 77.797,
+        "lineOfSight": true
+      },
+      {
+        "start": "西阶顶",
+        "end": "spawn",
+        "meters": 85.547,
+        "lineOfSight": false
+      },
+      {
+        "start": "主殿门前",
+        "end": "spawn",
+        "meters": 89.09,
+        "lineOfSight": false
+      },
+      {
+        "start": "香炉前",
+        "end": "spawn",
+        "meters": 100.943,
+        "lineOfSight": false
+      },
+      {
+        "start": "折阶脚",
+        "end": "spawn",
+        "meters": 41.296,
+        "lineOfSight": false
+      },
+      {
+        "start": "折阶中",
+        "end": "spawn",
+        "meters": 53.779,
+        "lineOfSight": false
+      },
+      {
+        "start": "折阶顶",
+        "end": "spawn",
+        "meters": 69.672,
+        "lineOfSight": false
+      },
+      {
+        "start": "双狮阶脚",
+        "end": "spawn",
+        "meters": 31.712,
+        "lineOfSight": true
+      },
+      {
+        "start": "双狮阶中",
+        "end": "spawn",
+        "meters": 40.32,
+        "lineOfSight": false
+      },
+      {
+        "start": "双狮阶顶",
+        "end": "spawn",
+        "meters": 50.045,
+        "lineOfSight": false
+      },
+      {
+        "start": "钟亭前",
+        "end": "spawn",
+        "meters": 57.492,
+        "lineOfSight": false
+      },
+      {
+        "start": "偏殿前",
+        "end": "spawn",
+        "meters": 87.617,
+        "lineOfSight": false
+      },
+      {
+        "start": "洞口",
+        "end": "spawn",
+        "meters": 57.281,
+        "lineOfSight": true
+      },
+      {
+        "start": "洞前",
+        "end": "spawn",
+        "meters": 52.883,
+        "lineOfSight": true
+      },
+      {
+        "start": "北谷中",
+        "end": "北谷道",
+        "meters": 37.53,
+        "lineOfSight": true
+      },
+      {
+        "start": "中路口",
+        "end": "北谷中",
+        "meters": 56.394,
+        "lineOfSight": true
+      },
+      {
+        "start": "南路口",
+        "end": "中路口",
+        "meters": 49.97,
+        "lineOfSight": false
+      },
+      {
+        "start": "太极坪",
+        "end": "西路口",
+        "meters": 41.077,
+        "lineOfSight": false
+      },
+      {
+        "start": "中路口",
+        "end": "太极坪",
+        "meters": 47.38,
+        "lineOfSight": true
+      },
+      {
+        "start": "牌坊前坪",
+        "end": "中路口",
+        "meters": 54.129,
+        "lineOfSight": true
+      },
+      {
+        "start": "东路口",
+        "end": "牌坊前坪",
+        "meters": 54.214,
+        "lineOfSight": false
+      },
+      {
+        "start": "西阶脚",
+        "end": "太极坪",
+        "meters": 29.004,
+        "lineOfSight": true
+      },
+      {
+        "start": "西阶中",
+        "end": "西阶脚",
+        "meters": 7.906,
+        "lineOfSight": true
+      },
+      {
+        "start": "西阶顶",
+        "end": "西阶中",
+        "meters": 7.906,
+        "lineOfSight": true
+      },
+      {
+        "start": "主殿门前",
+        "end": "西阶顶",
+        "meters": 3.606,
+        "lineOfSight": true
+      },
+      {
+        "start": "香炉前",
+        "end": "主殿门前",
+        "meters": 15.182,
+        "lineOfSight": false
+      },
+      {
+        "start": "折阶脚",
+        "end": "北谷中",
+        "meters": 17.289,
+        "lineOfSight": false
+      },
+      {
+        "start": "折阶中",
+        "end": "折阶脚",
+        "meters": 15.572,
+        "lineOfSight": true
+      },
+      {
+        "start": "折阶顶",
+        "end": "折阶中",
+        "meters": 16.325,
+        "lineOfSight": true
+      },
+      {
+        "start": "偏殿前",
+        "end": "折阶顶",
+        "meters": 36.087,
+        "lineOfSight": true
+      },
+      {
+        "start": "钟亭前",
+        "end": "偏殿前",
+        "meters": 30.165,
+        "lineOfSight": false
+      },
+      {
+        "start": "双狮阶顶",
+        "end": "钟亭前",
+        "meters": 8.631,
+        "lineOfSight": true
+      },
+      {
+        "start": "双狮阶中",
+        "end": "双狮阶顶",
+        "meters": 10.259,
+        "lineOfSight": true
+      },
+      {
+        "start": "双狮阶脚",
+        "end": "双狮阶中",
+        "meters": 9.014,
+        "lineOfSight": true
+      },
+      {
+        "start": "折阶脚",
+        "end": "双狮阶脚",
+        "meters": 22.942,
+        "lineOfSight": false
+      },
+      {
+        "start": "牌坊门洞",
+        "end": "牌坊前坪",
+        "meters": 10.308,
+        "lineOfSight": true
+      },
+      {
+        "start": "门北",
+        "end": "牌坊门洞",
+        "meters": 6.576,
+        "lineOfSight": true
+      },
+      {
+        "start": "洞前",
+        "end": "门北",
+        "meters": 17.529,
+        "lineOfSight": true
+      },
+      {
+        "start": "洞口",
+        "end": "洞前",
+        "meters": 5.852,
+        "lineOfSight": true
+      },
+      {
+        "start": "东口出发1015",
+        "end": "东口到达1016",
+        "meters": 7.0,
+        "lineOfSight": true
+      },
+      {
+        "start": "北口出发1014",
+        "end": "北口到达1013",
+        "meters": 7.0,
+        "lineOfSight": true
+      },
+      {
+        "start": "东口出发1015",
+        "end": "北口到达1013",
+        "meters": 149.083,
+        "lineOfSight": false
+      },
+      {
+        "start": "北口出发1014",
+        "end": "东口到达1016",
+        "meters": 140.935,
+        "lineOfSight": false
+      }
+    ],
+    "separatedRoutes": [],
+    "maskSha256": "4d2dbd00df261d955bffc0dac55852147ec96743124bd2c809d09e5d5820c323",
+    "maskBytes": 13824,
+    "engineAccepted": false,
+    "serverNavigationPublished": false
+  },
+  "navigationPlanPath": "Docs/VerificationEvidence/map14-courtyard-danya-16k-20261229/navigation-plan.json"
+}

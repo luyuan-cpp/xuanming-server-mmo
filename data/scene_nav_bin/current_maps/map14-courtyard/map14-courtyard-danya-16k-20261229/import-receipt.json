@@ -1,0 +1,22 @@
+{
+  "schemaVersion": 1,
+  "sceneId": 30,
+  "key": "map14-courtyard",
+  "revision": "map14-courtyard-danya-16k-20261229",
+  "navPath": "data/scene_nav_bin/current_maps/map14-courtyard/map14-courtyard-danya-16k-20261229/scene.bin",
+  "sourceSha256": "4f52665c4536ea4f0b568af0b30ff2aaed2b0fb32ca64a188479fd23c0496a22",
+  "walkmaskPackedSha256": "4d2dbd00df261d955bffc0dac55852147ec96743124bd2c809d09e5d5820c323",
+  "navSha256": "ef0c385aa7b954d4567237928cafda2ccfc046a3f50904066ca924fd59ac1534",
+  "maskSha256": "e6b2282964ecf707222236923dc018b5feb8b88d440ecdfe97c7a303b4a341d2",
+  "navBytes": 381920,
+  "maskBytes": 27693,
+  "walkmaskRows": 288,
+  "walkmaskColumns": 384,
+  "walkableCells": 88469,
+  "spawnWorld": {
+    "x": 116,
+    "y": 0,
+    "z": 52
+  },
+  "plan2SceneSha256": "43c82f447ef14b4b95adc14716651bb50c7d32c6bd0150961af73e9c966115ad"
+}

@@ -1,0 +1,57 @@
+{
+  "schemaVersion": 2,
+  "key": "map14-courtyard",
+  "sceneId": 30,
+  "revision": "map14-courtyard-danya-16k-20261229",
+  "name": "丹崖古观",
+  "appearance": "normal",
+  "resourceRoot": "World/QdaoMaps20261102/map14-courtyard/map14-courtyard-danya-16k-20261229/normal/8cc7c565bf9d2ab222c94019e82abcf1e5bffeff4629c1538337991cb2e5eb7f/",
+  "hasAlpha": false,
+  "clientOnly": false,
+  "authoritativeServerRegistered": true,
+  "artStatus": "formal_tiles_overview",
+  "layoutPixels": {
+    "width": 2048,
+    "height": 1536
+  },
+  "layoutSha256": "8cc7c565bf9d2ab222c94019e82abcf1e5bffeff4629c1538337991cb2e5eb7f",
+  "layoutDerivation": "plates/overview_4k.png 2x area reduction",
+  "worldRect": {
+    "x": 0,
+    "y": 0,
+    "width": 192,
+    "height": 144
+  },
+  "effectiveWorldRect": {
+    "x": 0,
+    "y": 0,
+    "width": 192,
+    "height": 144
+  },
+  "cellSize": 0.5,
+  "imageRect": {
+    "x": 0,
+    "y": 0,
+    "width": 16384,
+    "height": 12288
+  },
+  "referenceWidth": 16384,
+  "referenceHeight": 12288,
+  "walkmaskColumns": 384,
+  "walkmaskRows": 288,
+  "spawnWorld": {
+    "x": 116,
+    "y": 0,
+    "z": 52
+  },
+  "navigationPlanPath": "Docs/VerificationEvidence/map14-courtyard-danya-16k-20261229/navigation-plan.json",
+  "navigationPlanSha256": "a29c63d2976063652889154c7925b0466b69f5ee3bc40e07a9e5efd9020f36d3",
+  "navigationSha256": "bb5296e46602f6bdeb31af9a357c3a9c32d4791fada3900ab88b404afe061e32",
+  "walkmaskSha256": "0d9a83f190fdff41896aea9effaa17b1c7c529916001ea4228f85cba07b64291",
+  "walkmaskPackedSha256": "4d2dbd00df261d955bffc0dac55852147ec96743124bd2c809d09e5d5820c323",
+  "maskEncoding": "base64-msb-first-row-major-top-to-bottom",
+  "walkableCellCount": 88469,
+  "navigationStatus": "offline_bake_verified",
+  "runtimeEngineAcceptance": false,
+  "sceneBinSha256": "ef0c385aa7b954d4567237928cafda2ccfc046a3f50904066ca924fd59ac1534"
+}
